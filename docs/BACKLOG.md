@@ -12,7 +12,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-02 | Transport detector | V1-01 | DONE | `tests/test_detect.py` |
 | V1-03 | Workload detector, hysteresis tracker, audit log, calibrator | V1-01 | DONE (synthetic) | tests, `evidence/detector_eval_*.md` |
 | V1-04 | Fixtures, eval harness, stress sweep, detector micro-benchmark | V1-03 | DONE | `evidence/` |
-| V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | BLOCKED(no network to verify licences; no Docker to measure RAM) | human approval point |
+| V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | DONE (awaiting human approval at merge) | `docs/adr/ADR-001-broker-and-registry.md`; Apache Kafka 4.4.0 + Apicurio 3.3.6, both Apache-2.0, 0.61 GiB idle |
 | V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | DONE | `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md` |
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | BLOCKED(no Docker) | |
 | V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | TODO | unit-testable against stdlib mock servers offline; broker integration blocked |

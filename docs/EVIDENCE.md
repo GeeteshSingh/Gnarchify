@@ -33,6 +33,7 @@ python3 scripts/bench_detector.py
 | `evidence/bench_detector.md` | Detector-only throughput | real, **not a pipeline benchmark** |
 | `evidence/calibrator.json` | Isotonic calibrator fitted on dev | real |
 | `evidence/capability_audit_2026-12-06.md` | V1-00: every capability probe with command and raw output, on the real platform | real (2026-12-06 host) |
+| `evidence/compose_roundtrip_2026-12-06.md` | V1-05/V1-07: clean boot, real produce/consume round trip, offset and commit behaviour, broker/registry state, idle and load RAM | real (2026-12-06 host) |
 | `evidence/data_sources_2026-12-06.md` | V1-06: live HTTP status, headers, timings, payload schemas, licence/terms excerpts for Wikimedia SSE, USGS GeoJSON and USGS CSV, plus the measured 45 s event rate | real (2026-12-06 host) |
 
 ## What the numbers say, read honestly
@@ -54,6 +55,7 @@ Allowed today (each tied to a file):
 | "Evaluated it on separate dev and held-out synthetic suites (104 held-out scenarios) with a published confusion matrix, per-class precision and recall, latency and a boundary stress map that lists its failure regions" | `evidence/detector_eval_heldout.md`, `evidence/stress_sweep.md` |
 | "Implemented auditable manual overrides with a hash-chained audit log and hysteresis against label flapping" | `tests/test_detect.py` |
 | "Detector sustains roughly 320k events/s per core in isolation (Python, in-process)" | `evidence/bench_detector.md`; must be labelled detector-only |
+| "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
 | "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
 
 **Not allowed yet:** any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
