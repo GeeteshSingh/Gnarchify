@@ -26,7 +26,7 @@ from livelens.detect.calibration import ece, reliability                    # no
 from livelens.detect.workload import LABELS, UNKNOWN, DetectorConfig        # noqa: E402
 from livelens.eval import metrics                                          # noqa: E402
 from livelens.eval.adversarial import DEFAULT_PATH, load                   # noqa: E402
-from livelens.eval.runner import config_hash, evaluate, failures           # noqa: E402
+from livelens.eval.runner import config_hash, evaluate, failures, run_trace  # noqa: E402
 
 FROZEN_HASH = "b8fb072880a5cc1c"
 TICK_S, K = 5.0, 3
@@ -40,6 +40,106 @@ def fmt(x, d=3):
 def sha256_file(path: str) -> str:
     with open(path, "rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
+
+
+def _final(trace, cfg, tick_s=TICK_S, k=K) -> str:
+    return run_trace(trace, cfg, None, tick_s, k)["series"][-1][2]
+
+
+def perturbations(trace) -> Dict[str, List[float]]:
+    """Small perturbations that do not change what the source is doing."""
+    arr = list(trace.arrivals)
+    n = len(arr)
+    out: Dict[str, List[float]] = {}
+    if n >= 10:
+        i = n // 2
+        out["drop_one_interior"] = arr[:i] + arr[i + 1:]
+        gaps = sorted(b - a for a, b in zip(arr, arr[1:]) if b > a)
+        mg = gaps[len(gaps) // 2] if gaps else 0.0
+        shifted = list(arr)
+        j = n // 3
+        shifted[j] = max(arr[j - 1] if j else arr[j], shifted[j] - 0.2 * mg)
+        if shifted[j] < arr[j]:
+            out["shift_one_earlier"] = shifted
+        dup = arr[:i] + [arr[i] + 1e-3] + arr[i:]
+        if all(b >= a for a, b in zip(dup, dup[1:])) and dup[-1] <= trace.eval_time:
+            out["duplicate_one"] = dup
+        keep = [x for idx, x in enumerate(arr) if idx % 100 != 50]
+        if len(keep) < n:
+            out["drop_one_percent"] = keep
+    return out
+
+
+def stability(suite, cfg) -> dict:
+    rows, changed, tested = [], 0, 0
+    for t in suite.traces:
+        base = _final(t, cfg)
+        flips = {}
+        for name, arr in perturbations(t).items():
+            variant = type(t)(**{**t.__dict__, "arrivals": arr})
+            got = _final(variant, cfg)
+            tested += 1
+            if got != base:
+                flips[name] = got
+                changed += 1
+        if flips:
+            rows.append({"name": t.name, "base": base, "flips": flips})
+    return {"tested": tested, "changed": changed, "rate": changed / tested if tested else None,
+            "rows": rows,
+            "note": ("Each perturbation removes, duplicates or nudges a small number of arrivals; it does "
+                     "not change which kind of process produced the stream, so a label change here is "
+                     "label instability, not a relabelling.")}
+
+
+MARGIN_FIELDS = {
+    "periodic_cv_max": "max", "duty_max": "max", "separation_min": "min",
+    "min_bursts": "min", "min_median_burst_size": "min", "micro_max_period_s": "max",
+    "stream_max_mean_gap_s": "max", "idle_min_s": "min", "min_events": "min",
+    "burst_gap_factor": "min",
+}
+MARGIN_STEPS = [0.6, 0.7, 0.8, 0.9, 0.95, 1.05, 1.1, 1.25, 1.4, 1.6]
+
+
+def margin_audit(suite, cfg) -> dict:
+    """Smallest relative threshold change that flips each fixture's final label.
+
+    This measures how close the fixtures sit to the detector's decision boundaries.
+    No threshold is changed and none is proposed; the frozen config is what scores.
+    """
+    rows = []
+    for t in suite.traces:
+        base = _final(t, cfg)
+        worst = None
+        for field, _ in MARGIN_FIELDS.items():
+            cur = getattr(cfg, field)
+            for m in MARGIN_STEPS:
+                if m == 1.0:
+                    continue
+                val = cur * m
+                if field in ("min_bursts", "min_events"):
+                    val = max(2, int(round(val)))
+                if val <= 0:
+                    continue
+                got = _final(t, DetectorConfig(**{**cfg.__dict__, field: val}))
+                if got != base:
+                    dist = abs(m - 1.0)
+                    if worst is None or dist < worst["distance"]:
+                        worst = {"distance": dist, "field": field, "multiplier": m, "to": got}
+                    break
+        rows.append({"name": t.name, "base": base, "closest": worst})
+    dists = sorted(r["closest"]["distance"] for r in rows if r["closest"])
+    within = lambda q: sum(1 for d in dists if d <= q)
+    return {
+        "grid_multipliers": MARGIN_STEPS,
+        "fields": list(MARGIN_FIELDS),
+        "n_flipped_within_10pct": within(0.10),
+        "n_flipped_within_25pct": within(0.25),
+        "n_never_flipped": sum(1 for r in rows if not r["closest"]),
+        "median_closest_distance": dists[len(dists) // 2] if dists else None,
+        "rows": rows,
+        "note": ("A larger closest-distance means the fixture sits further inside its region, so it says "
+                 "little about the boundary. Nothing here changes or proposes a threshold."),
+    }
 
 
 def category_rows(samples: List[dict]) -> List[dict]:
@@ -90,6 +190,17 @@ def confidence_rows(samples: List[dict]) -> dict:
         "incorrect": stats([s for s in samples if not s["decision_ok"]]),
         "by_committed_label": by_label,
     }
+
+
+def flap_detail(suite, cfg) -> List[list]:
+    out = []
+    for t in suite.traces:
+        ser = run_trace(t, cfg, None, TICK_S, K)["series"]
+        seq = [(int(a[0]), a[2], b[2]) for a, b in zip(ser, ser[1:]) if a[2] != b[2]]
+        extra = max(0, len(seq) - (2 if t.change_at is not None else 0 if t.expected == UNKNOWN else 1))
+        if extra:
+            out.append([t.name, extra, [f"{a}s {b}->{c}" for a, b, c in seq]])
+    return out
 
 
 def markdown(suite, res, cfg_hash, out: dict) -> str:
@@ -165,7 +276,42 @@ def markdown(suite, res, cfg_hash, out: dict) -> str:
     L += ["", f"Raw score vs outcome gap (ECE-style) {res['ece_raw']:.3f}. This is a measurement of "
           f"miscalibration, not a calibration, and no calibrator is fitted on it.", ""]
 
-    L += ["## Runtime behaviour change", "",
+    st = out["stability"]
+    L += ["## Label stability under small perturbations", "",
+          f"{st['note']}", "",
+          f"{st['changed']}/{st['tested']} single perturbations changed the final label "
+          f"(rate {fmt(st['rate'])}).", ""]
+    if st["rows"]:
+        L += ["| fixture | base label | perturbation -> label |", "|---|---|---|"]
+        for r in st["rows"]:
+            flips = ", ".join(f"{k} -> {v}" for k, v in r["flips"].items())
+            L.append(f"| {r['name']} | {r['base']} | {flips} |")
+    else:
+        L.append("No perturbation changed a final label.")
+
+    cfg_for_margins = DetectorConfig()
+    ma = out["margin_audit"]
+    if ma.get("skipped"):
+        L += ["", "## Decision-boundary margin audit", "", "Skipped (--no-margin).", ""]
+        ma = {"note": "", "n_flipped_within_10pct": 0, "n_flipped_within_25pct": 0,
+              "n_never_flipped": 0, "median_closest_distance": None, "rows": []}
+    L += ["", "## Decision-boundary margin audit", "",
+          f"{ma['note']}", "",
+          f"- Fixtures whose label flips within a 10% threshold change: {ma['n_flipped_within_10pct']}/{len(suite.traces)}",
+          f"- Within 25%: {ma['n_flipped_within_25pct']}/{len(suite.traces)}; "
+          f"never flipped on the grid: {ma['n_never_flipped']}/{len(suite.traces)}",
+          f"- Median closest flip distance: {fmt(ma['median_closest_distance'])}", "",
+          "| fixture | label | nearest threshold | threshold change that flips it | flips to |",
+          "|---|---|---|---|---|"]
+    for r in ma["rows"]:
+        c = r["closest"]
+        if c:
+            L.append(f"| {r['name']} | {r['base']} | {c['field']} | "
+                     f"{getattr(cfg_for_margins, c['field']):g} -> {getattr(cfg_for_margins, c['field']) * c['multiplier']:g} | {c['to']} |")
+        else:
+            L.append(f"| {r['name']} | {r['base']} | none on the grid | unchanged (+-40%) | - |")
+
+    L += ["", "## Runtime behaviour change", "",
           "| fixture | from | to | label committed after change | delay s | events after change |",
           "|---|---|---|---|---|---|"]
     for c in res["change_delays"]:
@@ -175,6 +321,11 @@ def markdown(suite, res, cfg_hash, out: dict) -> str:
                  f"{fmt(c['events_after_change'], 0)} |")
     L += ["", f"Excess label flaps per fixture: mean {res['excess_flaps']['mean']:.3f}, "
           f"max {res['excess_flaps']['max']}.", ""]
+    if out["flaps"]:
+        L += ["| fixture | excess label changes | label changes (time s: from -> to) |", "|---|---|---|"]
+        for name, n, seq in out["flaps"]:
+            L.append(f"| {name} | {n} | {'; '.join(seq)} |")
+        L.append("")
 
     bad = failures(res)
     L += [f"## Every strict failure ({len(bad)})", ""]
@@ -193,6 +344,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fixtures", default=str(DEFAULT_PATH))
     ap.add_argument("--date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    ap.add_argument("--no-margin", action="store_true", help="skip the boundary margin audit (slow)")
     a = ap.parse_args()
 
     cfg = DetectorConfig()
@@ -221,6 +373,9 @@ def main() -> int:
         "fixture_digests": {t.name: t.digest() for t in suite.traces},
         "samples": res["samples"],
         "change_delays": res["change_delays"],
+        "stability": stability(suite, cfg),
+        "flaps": flap_detail(suite, cfg),
+        "margin_audit": ({"skipped": True} if a.no_margin else margin_audit(suite, cfg)),
     }
     md = markdown(suite, res, h, out)
     ev = os.path.join(ROOT, "evidence")
