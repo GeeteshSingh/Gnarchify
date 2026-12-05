@@ -1,0 +1,65 @@
+$ uname -a
+Linux opstree-Latitude-3410 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+$ node --version
+v22.23.1
+$ cd frontend && npm test
+npm notice run livelens-frontend@0.1.0 test
+npm notice run node --experimental-strip-types --test scripts/projection.test.mjs
+TAP version 13
+# Subtest: accepts empty and populated Phase B windows
+ok 1 - accepts empty and populated Phase B windows
+  ---
+  duration_ms: 4.379172
+  type: 'test'
+  ...
+# Subtest: rejects invalid health, shape and counts
+ok 2 - rejects invalid health, shape and counts
+  ---
+  duration_ms: 1.008019
+  type: 'test'
+  ...
+# Subtest: propagates failed requests
+ok 3 - propagates failed requests
+  ---
+  duration_ms: 70.929853
+  type: 'test'
+  ...
+# Subtest: decodes normal split UTF-8 responses
+ok 4 - decodes normal split UTF-8 responses
+  ---
+  duration_ms: 18.868867
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 1 chunk(s)
+ok 5 - cancels oversized response in 1 chunk(s)
+  ---
+  duration_ms: 5.188065
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 2 chunk(s)
+ok 6 - cancels oversized response in 2 chunk(s)
+  ---
+  duration_ms: 1.293111
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 400.80933
+$ cd frontend && npm run build
+npm notice run livelens-frontend@0.1.0 build
+npm notice run tsc --noEmit && vite build
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 31 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.36 kB │ gzip:  0.26 kB
+dist/assets/index-CdnbqTPL.css   13.10 kB │ gzip:  3.34 kB
+dist/assets/index-DDL6cgUY.js   208.18 kB │ gzip: 64.99 kB
+✓ built in 2.74s
