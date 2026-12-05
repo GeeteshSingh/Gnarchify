@@ -155,3 +155,26 @@ def usgs_source():
                                "potential_unacknowledged_observations is an upper bound within observed failed batches; "
                                "invalid_features counts identifiable features only, not malformed documents",
             "scope": "local poll accounting only; upstream completeness is unknown"}
+
+
+@app.get("/sources/csv")
+def csv_source():
+    checked_at = measured_at()
+    path = os.environ.get("LIVELENS_CSV_STATE_DB")
+    if not path or not os.path.isfile(path):
+        return {"status": "unknown", "checked_at": checked_at, "reason": "CSV batch state unavailable"}
+    try:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+            row = db.execute("""SELECT count(*),
+                coalesce(sum(stage='complete'), 0), coalesce(sum(stage='failed'), 0),
+                coalesce(sum(stage='publishing'), 0), coalesce(sum(uncertain_runs), 0),
+                coalesce(sum(CASE WHEN stage!='complete' THEN total-acknowledged ELSE 0 END), 0)
+                FROM csv_batches""").fetchone()
+    except sqlite3.Error:
+        return {"status": "unknown", "checked_at": checked_at, "reason": "CSV batch state unavailable"}
+    total, completed, failed, unresolved, uncertain_runs, potential = row
+    return {"status": "observed", "checked_at": checked_at, "batches": total,
+            "completed_batches": completed, "failed_batches": failed,
+            "inflight_unresolved_batches": unresolved, "uncertain_runs": uncertain_runs,
+            "potential_unacknowledged_rows": potential, "batch_capacity": 1000,
+            "scope": "local CSV batch metadata; uncertain rows are not proven lost"}

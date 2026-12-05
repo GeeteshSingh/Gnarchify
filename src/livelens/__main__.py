@@ -2,10 +2,11 @@ import argparse
 import os
 import socket
 import stat
+import sys
 import uuid
 from datetime import datetime, timezone
 
-from livelens import bounded_sources, pipeline
+from livelens import bounded_sources, csv_ingest, pipeline
 from livelens.silver import Silver
 
 
@@ -36,7 +37,7 @@ def open_regular_csv(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("source", "consumer", "usgs", "csv-check"))
+    parser.add_argument("mode", choices=("source", "consumer", "usgs", "csv-check", "csv-ingest"))
     parser.add_argument("--bootstrap", default="localhost:9092")
     parser.add_argument("--topic", default=pipeline.BRONZE)
     parser.add_argument("--endpoint", default="https://stream.wikimedia.org/v2/stream/recentchange")
@@ -46,6 +47,8 @@ def main():
     parser.add_argument("--db", default="livelens.sqlite3")
     parser.add_argument("--group", default="livelens-phase-b")
     parser.add_argument("--file")
+    parser.add_argument("--csv-state", default="livelens-csv-state.sqlite3")
+    parser.add_argument("--confirm-local-csv", action="store_true")
     args = parser.parse_args()
     if args.mode == "source":
         if args.limit is not None and args.limit < 1:
@@ -71,9 +74,11 @@ def main():
             print(f"usgs_acknowledged={len(records)}")
         finally:
             state.close()
-    elif args.mode == "csv-check":
+    elif args.mode in ("csv-check", "csv-ingest"):
         if not args.file:
-            parser.error("csv-check requires --file")
+            parser.error("CSV mode requires --file")
+        if args.mode == "csv-ingest" and not args.confirm_local_csv:
+            parser.error("csv-ingest requires --confirm-local-csv")
         with open_regular_csv(args.file) as stream:
             before = os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):
@@ -82,12 +87,22 @@ def main():
             after = os.fstat(stream.fileno())
             if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
                 raise ValueError("CSV input changed during read")
-        records = bounded_sources.csv_records(
-            raw, received_at=datetime.now(timezone.utc),
-            file_mtime=datetime.fromtimestamp(before.st_mtime, timezone.utc),
-            instance_id=str(uuid.uuid4()), host=socket.gethostname(),
-        )
-        print(f"csv_admitted={len(records)} published=0")
+        options = dict(received_at=datetime.now(timezone.utc),
+                       file_mtime=datetime.fromtimestamp(before.st_mtime, timezone.utc),
+                       instance_id=str(uuid.uuid4()), host=socket.gethostname())
+        if args.mode == "csv-check":
+            records = bounded_sources.csv_records(raw, **options)
+            print(f"csv_admitted={len(records)} published=0")
+        else:
+            bounded_sources.csv_records(raw, **options)
+            csv_ingest.require_local_broker(args.bootstrap)
+            state = csv_ingest.CsvState(args.csv_state)
+            try:
+                count = csv_ingest.publish_csv(raw, **options, state=state,
+                                               producer=pipeline.producer(args.bootstrap), topic=args.topic)
+                print(f"csv_acknowledged={count}")
+            finally:
+                state.close()
     else:
         db = Silver(args.db)
         client = pipeline.consumer(args.bootstrap, args.group, args.topic)
@@ -100,4 +115,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        if len(sys.argv) > 1 and sys.argv[1] in ("csv-check", "csv-ingest"):
+            print("CSV operation failed; inspect configuration and local batch status.", file=sys.stderr)
+            sys.exit(1)
+        raise

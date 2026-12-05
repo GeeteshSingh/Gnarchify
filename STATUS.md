@@ -31,8 +31,7 @@ five real USGS → Kafka → Silver → Gold → API smoke runs are recorded in
 `evidence/phase_c_verified_usgs_2026-12-06.log`, `evidence/phase_c_final_usgs_2026-12-06.log`,
 and `evidence/phase_c_head_usgs_2026-12-06.log`.
 USGS update-time meaning and the one-minute feed refresh were checked against provider documentation,
-but a real revision was not observed. CSV validation is bounded and local-only; CSV publication and
-upload workflows are not implemented. A failed or partially produced poll can miss a source snapshot.
+but a real revision was not observed. A failed or partially produced poll can miss a source snapshot.
 See `evidence/phase_c_head_tests_2026-12-06.log` and `docs/PHASE_B_RUN.md`.
 
 Review fixes reject FIFO, device and symlink CSV paths without blocking, and durably record bounded
@@ -41,6 +40,13 @@ batches and potentially unacknowledged observed records, not an actual lost-even
 death remains unresolved until restart accounting, and upstream/historical loss remains unknown.
 See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
 `evidence/phase_c_review_head_2026-12-06.log`.
+
+Bounded CSV publication now requires an explicit local-CSV confirmation and a loopback broker
+metadata preflight; the preflight is not an egress firewall. CSV retry resends the same file
+and relies on Silver dedup; no web upload or export exists. Synthetic `PIPELINE_REPLAY` passed
+twice through local Kafka and independent SQLite projections with matching digests, not a live
+completeness proof. See `evidence/phase_c_csv_ingest_final_2026-12-06.log` and
+`evidence/phase_c_csv_final_review_2026-12-06.log`.
 
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.

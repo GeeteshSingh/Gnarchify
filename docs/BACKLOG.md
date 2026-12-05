@@ -16,14 +16,14 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | DONE (awaiting human approval at merge) | `docs/adr/ADR-001-broker-and-registry.md`; Apache Kafka 4.4.0 + Apicurio 3.3.6, both Apache-2.0, 0.61 GiB idle |
 | V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | DONE | `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md` |
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | DONE | `docker-compose.yml`, `scripts/roundtrip_demo.py`, `evidence/compose_roundtrip_2026-12-06.md` |
-| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL | Wikimedia SSE, one-shot USGS with bounded uncertainty accounting; CSV safe local validation only |
+| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL | Wikimedia SSE, one-shot USGS with uncertainty accounting, explicit local CSV CLI; web upload pending |
 | V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
 | V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | PARTIAL | producer/consumer and SQLite metadata quarantine; pre-Bronze quarantine and DLQ pending |
 | V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL | three-source projection, USGS deterministic latest, metadata quarantine; bounded capacity, no expiry |
 | V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | source-separated minute counts and measured Wikimedia acknowledgement/broker state; anomaly detection pending |
 | V1-13 | API (REST + SSE) | V1-12 | PARTIAL | REST health, windows and asserted provenance; API SSE pending |
 | V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
-| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | TODO | |
+| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | PARTIAL | synthetic CSV through local Kafka and two independent projections; no full-source replay proof |
 | V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | TODO (needs V1-13; npm available) | consumes `design-system/`; no dashboard code exists yet |
 | V1-16a | Design system: identity, semantic + machine-readable tokens, three-screen IA, style tile | V1-20 | DONE | `design-system/MASTER.md`, `tokens.json`, `tokens.css`, `style-tile.html`; `evidence/design_system_2026-12-06.md` |
 | V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | TODO | |

@@ -20,7 +20,7 @@ PYTHONPATH=src LIVELENS_USER_AGENT='LiveLensBot/0.1 (https://github.com/GeeteshS
 ```
 
 ```sh
-PYTHONPATH=src LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" LIVELENS_USGS_POLL_DB="$HOME/.capy/work/livelens-data/usgs-poll.sqlite3" LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
+PYTHONPATH=src LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" LIVELENS_USGS_POLL_DB="$HOME/.capy/work/livelens-data/usgs-poll.sqlite3" LIVELENS_CSV_STATE_DB="$HOME/.capy/work/livelens-data/csv-state.sqlite3" LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
 ```
 
 The consumer and source run continuously. Use `--limit 3` on the source for a finite smoke.
@@ -111,10 +111,37 @@ validated before returning byte-exact row envelopes, with a 1 MiB file,
 1,000 row, 64 column and 4,096-character field limit, strict quoting and consistent columns.
 CSV has no universal magic signature; the check rejects NUL, BOM, disallowed control bytes and
 invalid UTF-8 rather than claiming a conclusive file-type signature. CLI output is counts only;
-`csv-check` does not publish or export user content. Programmatic CSV envelopes are supported by
-Silver and source-separated Gold, but an upload/publish workflow is not implemented. Rows using
-file mtime rather than a declared `time` are excluded from event-time windows. No CSV export is
-implemented; a future exporter must address formula injection.
+`csv-check` does not publish or export user content.
+
+To explicitly publish a validated public-data CSV to the **trusted local broker**, with the
+consumer already running, a person can run:
+
+```sh
+PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens csv-ingest --file /path/to/public.csv --confirm-local-csv --csv-state "$HOME/.capy/work/livelens-data/csv-state.sqlite3"
+```
+
+The confirmation flag is required. The CLI rejects non-loopback bootstrap addresses and non-loopback
+advertised brokers before sending; this is a metadata preflight, **not an OS egress firewall**.
+Use only a trusted, locally controlled broker; do not use private, client or employer data.
+No web upload workflow is implemented. A complete file is validated before the first send.
+Acknowledged rows and batch state are recorded durably without storing raw rows in the state DB.
+On failure or interruption, `/sources/csv` reports uncertain batches and potentially
+unacknowledged rows, not proven loss. Retry by explicitly running the same command with the
+same file bytes; the entire file is re-sent and Silver deduplicates stable row identities.
+The first observed file mtime is pinned per file digest so a later touch does not cause a false
+identity conflict. Batch metadata is capped at 1,000 distinct file digests and fails closed at
+capacity. Rows using file mtime rather than a declared `time` are excluded from event-time windows.
+No CSV export is implemented; a future exporter must address formula injection.
+
+## Synthetic pipeline replay
+
+With local Kafka running, `PYTHONPATH=src python scripts/verify_pipeline_replay.py` sends two
+synthetic CSV rows and one deliberate duplicate through Kafka, then consumes them with two fresh
+groups and independent SQLite projections. It hashes sorted Silver identities and source-specific
+window counts, excluding ingest/producer metadata, and requires equal digests. This is labeled
+`PIPELINE_REPLAY` and `source=synthetic`; it does not prove live-feed completeness, replay beyond
+Kafka retention, or exactly-once behavior under process crashes. Each run creates a one-hour
+retention test topic; topics are not deleted automatically.
 
 Reproduce the local broker integration suite with `LIVELENS_TEST_KAFKA=1 python -m unittest
 discover -s tests`; it creates a uniquely named test topic with a one-hour retention setting.

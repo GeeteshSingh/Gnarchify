@@ -2,6 +2,8 @@ import io
 import json
 import multiprocessing
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,7 +14,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from livelens import api, bounded_sources, pipeline, silver, wikimedia
+from livelens import api, bounded_sources, csv_ingest, pipeline, silver, wikimedia
 from test_contract import USGS_FEATURE, WIKI_EVENT
 
 
@@ -319,6 +321,99 @@ class FrameTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("LIVELENS_TEST_KAFKA") == "1", "set LIVELENS_TEST_KAFKA=1 for local broker")
 class KafkaIntegrationTest(unittest.TestCase):
+    def test_csv_real_ack_failure_then_retry_projects_once(self):
+        from confluent_kafka.admin import AdminClient, NewTopic
+
+        topic = "livelens.test.csvretry." + uuid.uuid4().hex
+        admin = AdminClient({"bootstrap.servers": "localhost:9092"})
+        admin.create_topics([NewTopic(topic, 1, 1, config={"retention.ms": "3600000"})])[topic].result(20)
+        now = datetime.now(timezone.utc)
+        raw = ("time,name\n" + now.isoformat() + ",synthetic-a\n" + now.isoformat() + ",synthetic-b\n").encode()
+        kwargs = dict(received_at=now, file_mtime=now, instance_id=str(uuid.uuid4()), host="test-host", topic=topic)
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = os.path.join(tmp, "csv-state.db")
+            state = csv_ingest.CsvState(state_path)
+            producer = pipeline.producer("localhost:9092")
+            real_send = pipeline.send
+            calls = []
+            def fail_second(client, dest, record):
+                calls.append(True)
+                if len(calls) == 2:
+                    raise RuntimeError("injected failure")
+                real_send(client, dest, record)
+            with patch.object(pipeline, "send", side_effect=fail_second):
+                with self.assertRaises(RuntimeError):
+                    csv_ingest.publish_csv(raw, **kwargs, state=state, producer=producer)
+            self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
+                             (2, 1, "failed", 1))
+            state.close()
+            state = csv_ingest.CsvState(state_path)
+            self.assertEqual(csv_ingest.publish_csv(raw, **kwargs, state=state, producer=producer), 2)
+            state.close()
+            store = silver.Silver(os.path.join(tmp, "projection.db"))
+            client = pipeline.consumer("localhost:9092", "csv-retry-" + uuid.uuid4().hex, topic)
+            results = []
+            try:
+                for _ in range(40):
+                    result = pipeline.consume_one(client, store, timeout=1)
+                    if result is not None:
+                        results.append(result)
+                    if len(results) == 3:
+                        break
+                self.assertEqual(results.count(True), 2)
+                self.assertEqual(results.count(False), 1)
+                self.assertEqual(store.db.execute("SELECT sum(count) FROM source_counts WHERE source='upload.csv'").fetchone()[0], 2)
+            finally:
+                client.close()
+                store.close()
+
+    def test_synthetic_pipeline_replay_script(self):
+        env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+        script = os.path.join(os.path.dirname(__file__), "..", "scripts", "verify_pipeline_replay.py")
+        result = subprocess.run([sys.executable, script], env=env, capture_output=True, text=True, timeout=60, check=True)
+        self.assertIn("label=PIPELINE_REPLAY source=synthetic", result.stdout)
+        self.assertIn("runs_match=true", result.stdout)
+
+    def test_csv_cli_retry_through_kafka_is_idempotent(self):
+        from confluent_kafka.admin import AdminClient, NewTopic
+
+        topic = "livelens.test.csv." + uuid.uuid4().hex
+        admin = AdminClient({"bootstrap.servers": "localhost:9092"})
+        admin.create_topics([NewTopic(topic, 1, 1, config={"retention.ms": "3600000"})])[topic].result(20)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "synthetic.csv")
+            with open(path, "wb") as stream:
+                stream.write(b"name\nsynthetic-a\nsynthetic-b\n")
+            state_path = os.path.join(tmp, "csv-state.db")
+            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            command = [sys.executable, "-m", "livelens", "csv-ingest", "--file", path,
+                       "--confirm-local-csv", "--csv-state", state_path, "--topic", topic]
+            first = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30, check=True)
+            self.assertEqual(first.stdout.strip(), "csv_acknowledged=2")
+            os.utime(path, (os.stat(path).st_atime, os.stat(path).st_mtime + 2))
+            second = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30, check=True)
+            self.assertEqual(second.stdout.strip(), "csv_acknowledged=2")
+            store = silver.Silver(os.path.join(tmp, "projection.db"))
+            client = pipeline.consumer("localhost:9092", "csv-test-" + uuid.uuid4().hex, topic)
+            results = []
+            try:
+                for _ in range(40):
+                    result = pipeline.consume_one(client, store, timeout=1)
+                    if result is not None:
+                        results.append(result)
+                    if len(results) == 4:
+                        break
+                self.assertEqual(results.count(True), 2)
+                self.assertEqual(results.count(False), 2)
+                self.assertEqual(store.db.execute("SELECT count(*) FROM events").fetchone()[0], 2)
+                self.assertEqual(store.db.execute("SELECT count(*) FROM quarantine").fetchone()[0], 0)
+                with patch.dict(os.environ, {"LIVELENS_CSV_STATE_DB": state_path}):
+                    status = api.csv_source()
+                self.assertEqual(status["completed_batches"], 1)
+            finally:
+                client.close()
+                store.close()
+
     def test_real_first_broker_ack_then_injected_second_failure_is_counted(self):
         from confluent_kafka.admin import AdminClient, NewTopic
 

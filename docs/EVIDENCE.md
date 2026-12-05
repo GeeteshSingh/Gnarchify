@@ -142,6 +142,16 @@ Allowed today (each tied to a file):
   uncertain local-batch accounting, not measured lost events.
 - `evidence/phase_c_review_head_2026-12-06.log`: after the accounting-description update,
   130 tests passed and the synthetic-state Uvicorn HTTP check passed again.
+- `evidence/phase_c_csv_replay_tests_2026-12-06.log` and
+  `evidence/phase_c_csv_ingest_final_2026-12-06.log`: latest 138 tests passed, including synthetic
+  CSV through local Kafka, retry after a real acknowledgement plus injected failure, broker-address
+  rejection, explicit confirmation, privacy-safe error output and local HTTP status checks.
+- `evidence/phase_c_csv_replay_head_2026-12-06.log`: 138 tests and two synthetic `PIPELINE_REPLAY`
+  runs passed with internally matching SHA-256 digests; no digest values or CSV rows are printed.
+  The test replays Kafka records into two independent SQLite projections, including one duplicate.
+  This is not live-source completeness, replay beyond retention, or crash-proof exactly-once.
+- `evidence/phase_c_csv_final_review_2026-12-06.log`: 138 tests passed after adding a
+  loopback-hostname spoofing regression; local Uvicorn and synthetic pipeline replay passed.
 
 ## Skills
 

@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 
 from test_contract import USGS_FEATURE
-from livelens import api, bounded_sources as bounded, contract, pipeline, silver
+from livelens import api, bounded_sources as bounded, contract, csv_ingest, pipeline, silver
 
 
 NOW = datetime(2026, 12, 5, 20, 5, 6, tzinfo=timezone.utc)
@@ -24,6 +24,13 @@ def die_after_first_usgs_ack(path):
     state.batch(bounded.USGS_URL, 3)
     state.acknowledged(bounded.USGS_URL)
     os._exit(41)
+
+
+def die_after_first_csv_ack(path):
+    state = csv_ingest.CsvState(path)
+    state.begin("a" * 64, NOW.isoformat(), 2)
+    state.acknowledged("a" * 64)
+    os._exit(42)
 
 
 class UsgsTests(unittest.TestCase):
@@ -221,6 +228,103 @@ class UsgsTests(unittest.TestCase):
 
 
 class CsvTests(unittest.TestCase):
+    def test_process_death_leaves_csv_batch_unresolved_then_records_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            process = multiprocessing.Process(target=die_after_first_csv_ack, args=(path,))
+            process.start()
+            process.join(10)
+            self.assertEqual(process.exitcode, 42)
+            with patch.dict(os.environ, {"LIVELENS_CSV_STATE_DB": path}):
+                before = api.csv_source()
+            self.assertEqual(before["inflight_unresolved_batches"], 1)
+            self.assertEqual(before["potential_unacknowledged_rows"], 1)
+            self.assertNotIn("a" * 64, repr(before))
+            self.assertNotIn(path, repr(before))
+            state = csv_ingest.CsvState(path)
+            pinned = state.begin("a" * 64, NOW.replace(second=7).isoformat(), 2)
+            self.assertEqual(pinned, NOW.isoformat())
+            self.assertEqual(state.db.execute("SELECT uncertain_runs FROM csv_batches").fetchone(), (1,))
+            state.close()
+
+    def test_publish_requires_confirmation_and_local_broker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "input.csv")
+            with open(path, "wb") as stream:
+                stream.write(b"name\nsynthetic\n")
+            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            result = subprocess.run([sys.executable, "-m", "livelens", "csv-ingest", "--file", path],
+                                    env=env, capture_output=True, text=True, timeout=3)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("--confirm-local-csv", result.stderr)
+        with self.assertRaises(ValueError):
+            csv_ingest.require_local_broker("example.com:9092")
+        with self.assertRaises(ValueError):
+            csv_ingest.require_local_broker("localhost.example.com:9092")
+        class Broker:
+            host = "192.0.2.1"
+        class Metadata:
+            brokers = {1: Broker()}
+        class Admin:
+            def list_topics(self, timeout): return Metadata()
+        with patch.object(csv_ingest, "AdminClient", return_value=Admin()):
+            with self.assertRaises(ValueError):
+                csv_ingest.require_local_broker("127.0.0.1:9092")
+            Broker.host = "127.0.0.1.example.com"
+            with self.assertRaises(ValueError):
+                csv_ingest.require_local_broker("127.0.0.1:9092")
+
+    def test_csv_partial_failure_and_retry_preserve_original_mtime(self):
+        raw = b"name\nsynthetic-a\nsynthetic-b\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            state = csv_ingest.CsvState(os.path.join(tmp, "state.db"))
+            first_records = []
+            def fail_second(_producer, _topic, record):
+                first_records.append(record)
+                if len(first_records) == 2:
+                    raise RuntimeError("ack failed")
+            with patch.object(pipeline, "send", side_effect=fail_second):
+                with self.assertRaises(RuntimeError):
+                    csv_ingest.publish_csv(raw, received_at=NOW, file_mtime=NOW, instance_id=ARGS["instance_id"],
+                                           host=ARGS["host"], state=state, producer=object(), topic="test")
+            self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
+                             (2, 1, "failed", 1))
+            sent = []
+            with patch.object(pipeline, "send", side_effect=lambda _p, _t, record: sent.append(record)):
+                count = csv_ingest.publish_csv(raw, received_at=NOW, file_mtime=NOW.replace(second=7),
+                                               instance_id=ARGS["instance_id"], host=ARGS["host"], state=state,
+                                               producer=object(), topic="test")
+            self.assertEqual(count, 2)
+            self.assertEqual(sent[0]["event_time"], first_records[0]["event_time"])
+            self.assertEqual(sent[0]["event_id"], first_records[0]["event_id"])
+            self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
+                             (2, 2, "complete", 1))
+            state.close()
+
+    def test_bad_csv_never_publishes_or_creates_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = csv_ingest.CsvState(os.path.join(tmp, "state.db"))
+            with patch.object(pipeline, "send") as send:
+                with self.assertRaises(ValueError):
+                    csv_ingest.publish_csv(b"a,b\nvalid,row\nbroken\n", received_at=NOW, file_mtime=NOW,
+                                           instance_id=ARGS["instance_id"], host=ARGS["host"],
+                                           state=state, producer=object(), topic="test")
+                send.assert_not_called()
+            self.assertEqual(state.db.execute("SELECT count(*) FROM csv_batches").fetchone(), (0,))
+            state.close()
+
+    def test_csv_cli_errors_do_not_log_path_or_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "PRIVATE_PATH.csv")
+            with open(path, "wb") as stream:
+                stream.write(b"time,name\nPRIVATE_ROW,synthetic\n")
+            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            result = subprocess.run([sys.executable, "-m", "livelens", "csv-check", "--file", path],
+                                    env=env, capture_output=True, text=True, timeout=3)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("PRIVATE_PATH", result.stderr + result.stdout)
+            self.assertNotIn("PRIVATE_ROW", result.stderr + result.stdout)
+
     def test_cli_rejects_fifo_special_file_and_symlinks_without_hanging(self):
         with tempfile.TemporaryDirectory() as tmp:
             fifo = os.path.join(tmp, "pipe")
