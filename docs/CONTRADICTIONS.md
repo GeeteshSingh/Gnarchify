@@ -24,6 +24,16 @@ Reviewer stance: principal data architect, staff engineer, hiring manager. Each 
 | 18 | "Zero cost" while naming free hosting that needs a card or sleeps | The constraint was ambiguous | "No card on the default path"; hosted backend optional and verified; DEMO_REPLAY otherwise | Reading |
 | 19 | Resume statements allowed without a rule | Invites unsupported numbers | Claims ledger in `docs/EVIDENCE.md`; statements generated only from it | Reading |
 
+## Tensions and gaps found while writing the Bronze contract (Phase A, 2026-12-06)
+
+| # | Finding | Why it matters | Resolution applied | Found by |
+|---|---|---|---|---|
+| T1 | Spec §7 requires PIPELINE_REPLAY output to be "byte-identical across runs" by controlling clocks, but the Bronze envelope carries `ingest_time` from the adapter's wall clock | Two runs over the same recording would differ in that one field, so a naive whole-record hash comparison would fail every time | The replay harness injects the recorded ingest clock rather than reading the wall clock, and determinism is compared on `(event_id, payload.sha256)` plus the full envelope with the recorded `ingest_time`. Recorded in the contract §6 and left as an implementation requirement for V1-15. | Contract writing |
+| T2 | Spec §6 lists Bronze metadata as "source id, ingest time, adapter version" and says nothing about event identity or raw-bytes retention | Without a stated identity rule, dedup in Silver would be a guess, and "at-least-once" would be untestable | Contract adds `event_id` (deterministic per source), `payload.sha256` + `payload.bytes` (byte-exactness), `source_schema`, `hints`, and producer cursor metadata | Contract writing |
+| T3 | MediaWiki docs describe `rc_user` = 0 and `rc_user_text` = IP for anonymous edits; in 489 observed events `userid` was absent from the stream entirely and `user` was always a username or bot name | An identity rule that used `userid` would fail on every event; a privacy rule that ignored `user` could publish an IP | Identity uses `rc_id` (+ domain) only. `user` is treated as IP-capable and excluded from every projection (contract §7) | Live capture |
+| T4 | USGS's own "Feed Lifecycle Policy" link returns HTTP 404 | The reference that would define feed stability is unavailable | Documented as unavailable; the 60 s poll is justified by the measured `cache-control: max-age=60` and the USGS FAQ instead | Live capture |
+| T5 | Spec §11 makes the broker/registry choice a human approval point, while the crew brief assigns ADR-001 as build work | Building before approval could waste effort; blocking would stall Phase B | Implemented and measured, marked "Proposed — merge is the approval point", with the licence and footprint evidence in the ADR so approval is a reading decision | Reading |
+
 ## Defects found while executing V1 (code-level)
 
 | # | Finding | Fix | Evidence |
