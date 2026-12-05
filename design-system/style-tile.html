@@ -16,7 +16,7 @@
 <style>
 /* tokens:begin */
 /* LiveLens design tokens — GENERATED FILE, do not edit.
- * Source: design-system/tokens.json (sha256 5023ec5df4f26838cda893b02b979924f1ec7f1c49e9bdab96ce18a87d9b14d8)
+ * Source: design-system/tokens.json (sha256 430c81234b0bb8ce1dbb92d430ed5e9b12df12b51ac078f5b7f35122945821db)
  * Rebuild: python3 scripts/build_tokens.py
  * Identity: Instrument Slate. One theme (dark). Names match tokens.json exactly. */
 
@@ -132,6 +132,8 @@
   --font-line-height-metric-lg: 1.11;
   --font-letter-spacing-tight: -0.01em;
   --font-letter-spacing-normal: 0em;
+  --font-letter-spacing-chip: 0.02em;
+  --font-letter-spacing-code: 0.04em;
   --font-letter-spacing-label: 0.06em;
 
   /* duration */
@@ -252,7 +254,7 @@ a:hover { text-decoration-color: var(--color-ink-primary); }
 .swatch { border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface-panel); }
 .swatch .chip { height: 56px; border-bottom: 1px solid var(--color-rule-hairline); }
 .swatch .meta { padding: var(--space-md); display: flex; flex-direction: column; gap: 2px; }
-.swatch .meta b { font-weight: var(--font-weight-medium); font-size: var(--font-size-ui); letter-spacing: 0; text-transform: none; color: var(--color-ink-primary); }
+.swatch .meta b { font-weight: var(--font-weight-medium); font-size: var(--font-size-ui); letter-spacing: var(--font-letter-spacing-normal); text-transform: none; color: var(--color-ink-primary); }
 .swatch .meta code { font-family: var(--font-family-mono); font-size: var(--font-size-caption); color: var(--color-ink-tertiary); }
 .swatch .meta em { font-style: normal; font-size: var(--font-size-micro); letter-spacing: var(--font-letter-spacing-label); text-transform: uppercase; color: var(--color-ink-secondary); }
 
@@ -262,7 +264,7 @@ a:hover { text-decoration-color: var(--color-ink-primary); }
   height: 24px; padding: 0 var(--space-md);
   border-radius: var(--radius-xs); border: 1px solid currentColor;
   font-size: var(--font-size-ui); font-weight: var(--font-weight-medium);
-  letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
+  letter-spacing: var(--font-letter-spacing-chip); text-transform: uppercase; white-space: nowrap;
 }
 .chip-state svg { width: 10px; height: 10px; flex: none; }
 .s-healthy { color: var(--color-state-healthy-fg); background: var(--color-state-healthy-bg); border-color: var(--color-state-healthy-border); }
@@ -287,7 +289,7 @@ a:hover { text-decoration-color: var(--color-ink-primary); }
   display: inline-flex; align-items: center; gap: var(--space-sm); height: 24px; padding: 0 var(--space-md);
   border-radius: var(--radius-xs); border: 1px solid var(--color-rule-hairline);
   background: var(--color-surface-raised); color: var(--color-ink-secondary);
-  font-family: var(--font-family-mono); font-size: var(--font-size-micro); letter-spacing: 0.04em;
+  font-family: var(--font-family-mono); font-size: var(--font-size-micro); letter-spacing: var(--font-letter-spacing-code);
 }
 .verdict {
   border: 1px solid var(--color-rule-strong); border-radius: var(--radius-sm);
@@ -332,6 +334,21 @@ svg text { font-family: var(--font-family-mono); }
 .plot-state .pb { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-md); font-size: var(--font-size-ui); color: var(--color-ink-secondary); text-align: center; }
 .plot-state.stale .pb { color: var(--color-ink-tertiary); }
 
+details { border-top: 1px solid var(--color-rule-hairline); }
+summary {
+  height: 32px; display: flex; align-items: center; padding: 0 var(--space-lg);
+  font-size: var(--font-size-caption); color: var(--color-ink-secondary); cursor: pointer;
+}
+summary::marker { color: var(--color-ink-tertiary); }
+details[open] summary { color: var(--color-ink-primary); }
+.data-table { padding: 0 var(--space-lg) var(--space-lg); }
+.data-table caption { text-align: left; font-size: var(--font-size-caption); color: var(--color-ink-tertiary); padding-bottom: var(--space-md); }
+.inline-link {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--color-ink-secondary);
+  text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--color-rule-control); cursor: pointer;
+}
+.inline-link:hover { color: var(--color-ink-primary); }
+
 /* ---------- miniature overview ---------- */
 .appframe { border: 1px solid var(--color-rule-strong); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-canvas); container-type: inline-size; }
 .banner { height: 32px; display: flex; align-items: center; gap: var(--space-md); padding: 0 var(--space-xl); background: var(--color-state-replaying-bg); color: var(--color-state-replaying-fg); border-bottom: 1px solid var(--color-state-replaying-border); font-size: var(--font-size-ui); }
@@ -341,9 +358,9 @@ svg text { font-family: var(--font-family-mono); }
 .topbar .right { display: flex; align-items: center; gap: var(--space-xl); }
 .shell { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 520px; }
 .nav { border-right: 1px solid var(--color-rule-hairline); padding: var(--space-lg) var(--space-md); }
-.nav a { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 var(--space-md); font-size: var(--font-size-ui); color: var(--color-ink-secondary); text-decoration: none; border-radius: var(--radius-xs); }
-.nav a + a { margin-top: 2px; }
-.nav a.current { background: var(--color-surface-raised); color: var(--color-ink-primary); box-shadow: inset 2px 0 0 var(--color-selection-rule); font-weight: var(--font-weight-medium); }
+.nav .nav-item { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 var(--space-md); font-size: var(--font-size-ui); color: var(--color-ink-secondary); text-decoration: none; border-radius: var(--radius-xs); }
+.nav .nav-item + .nav-item { margin-top: 2px; }
+.nav .nav-item.current { background: var(--color-surface-raised); color: var(--color-ink-primary); box-shadow: inset 2px 0 0 var(--color-selection-rule); font-weight: var(--font-weight-medium); }
 .nav .count { font-family: var(--font-family-mono); font-size: var(--font-size-micro); color: var(--color-ink-tertiary); }
 .main { padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
 .verdict-strip { display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-md); background: var(--color-surface-panel); }
@@ -358,11 +375,11 @@ svg text { font-family: var(--font-family-mono); }
 .panel { background: var(--color-surface-panel); border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-md); }
 .panel-head { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-lg); border-bottom: 1px solid var(--color-rule-hairline); }
 table { width: 100%; border-collapse: collapse; font-size: var(--font-size-ui); }
-.appframe table { font-size: 12px; }
+.appframe table { font-size: var(--font-size-caption); }
 .appframe th, .appframe td { padding: 0 var(--space-md); }
 .appframe td.wl { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; vertical-align: middle; }
-.appframe td.wl .score { font-family: var(--font-family-mono); font-size: 10px; color: var(--color-ink-tertiary); line-height: 1; }
-.appframe td.wl .chip-state { height: 18px; font-size: 11px; }
+.appframe td.wl .score { font-family: var(--font-family-mono); font-size: var(--font-size-micro); color: var(--color-ink-tertiary); line-height: 1; }
+.appframe td.wl .chip-state { height: 18px; font-size: var(--font-size-micro); }
 .appframe td { height: 32px; }
 .appframe td.id { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 th { text-align: left; height: 28px; padding: 0 var(--space-lg); font-size: var(--font-size-micro); letter-spacing: var(--font-letter-spacing-label); text-transform: uppercase; color: var(--color-ink-secondary); font-weight: var(--font-weight-medium); background: var(--color-surface-raised); border-bottom: 1px solid var(--color-rule-hairline); white-space: nowrap; }
@@ -429,7 +446,7 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
 </style>
 </head>
 <body>
-<div class="page stack">
+<main class="page stack">
 
   <header class="identity">
     <div>
@@ -590,7 +607,7 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
     <header><h2>Chart frame</h2><span class="micro">horizontal grid · labelled threshold · no chartjunk</span></header>
     <div class="chart-panel">
       <div class="chart-head">
-        <h3 style="text-transform: none; letter-spacing: 0; font-size: var(--font-size-micro); color: var(--color-ink-secondary)">P95 end-to-end lag · last 60 min</h3>
+        <h3 style="text-transform: none; letter-spacing: var(--font-letter-spacing-normal); font-size: var(--font-size-micro); color: var(--color-ink-secondary)">P95 end-to-end lag · last 60 min</h3>
         <div class="legend">
           <span><i style="background: var(--color-chart-series-1)"></i> p95 lag</span>
           <span><i style="background: var(--color-chart-threshold)"></i> SLO 2.0 s</span>
@@ -626,15 +643,34 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
       </div>
       <div class="chart-foot">
         <span class="alt">Alt text: dip-free for 48 minutes, one breach at 14:32 after a consumer restart, recovered by 14:38.</span>
-        <a href="#chart-data" style="font-size: var(--font-size-caption)">Show data table</a>
       </div>
+      <details>
+        <summary>Show data table</summary>
+        <div class="data-table">
+          <table>
+            <caption>p95 end-to-end lag by 5-minute bucket, synthetic sample</caption>
+            <thead><tr><th>bucket (utc)</th><th class="num">p95 lag</th><th>slo 2.0 s</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">14:00</td><td class="num">1.5 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:05</td><td class="num">1.6 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:10</td><td class="num">1.7 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:15</td><td class="num">1.8 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:20</td><td class="num">1.6 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:25</td><td class="num">1.9 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:30</td><td class="num">2.4 s</td><td>breach</td></tr>
+              <tr><td class="mono">14:35</td><td class="num">1.7 s</td><td>inside</td></tr>
+              <tr><td class="mono">14:40</td><td class="num">1.6 s</td><td>inside</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
 
     <div class="plot-states" style="margin-top: var(--space-lg)">
       <div class="plot-state"><div class="ph micro">loading</div><div class="pb"><span class="muted">Loading window…</span></div></div>
       <div class="plot-state"><div class="ph micro">empty</div><div class="pb">No events in the selected window.</div></div>
       <div class="plot-state stale"><div class="ph micro">stale</div><div class="pb">Keep the last shape at 0.55 opacity · <span class="mono">stale · last sample 14 s ago</span></div></div>
-      <div class="plot-state"><div class="ph micro">error</div><div class="pb" style="border-left: 4px solid var(--color-state-failed-border); justify-content: flex-start; text-align: left">Could not load this window. <span class="mono muted" style="margin-left: 6px">req 7f3a…</span> <a href="#retry" style="margin-left: 8px">Retry</a></div></div>
+      <div class="plot-state"><div class="ph micro">error</div><div class="pb" style="border-left: 4px solid var(--color-state-failed-border); justify-content: flex-start; text-align: left">Could not load this window. <span class="mono muted" style="margin-left: 6px">req 7f3a…</span> <button type="button" class="inline-link" style="margin-left: 8px">Retry</button></div></div>
     </div>
   </section>
 
@@ -652,15 +688,15 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
       </div>
       <div class="shell">
         <nav class="nav" aria-label="Primary">
-          <a class="current" href="#overview">Overview <span class="count">4</span></a>
-          <a href="#inspector">Source Inspector</a>
-          <a href="#alerts">Alerts <span class="count">2</span></a>
+          <span class="nav-item current" aria-current="page">Overview <span class="count">4</span></span>
+          <span class="nav-item">Source Inspector</span>
+          <span class="nav-item">Alerts <span class="count">2</span></span>
         </nav>
         <div class="main">
           <div class="verdict-strip">
             <span class="chip-state s-degraded lg"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2 9.2 8.6H0.8z" fill="currentColor"/></svg>Degraded</span>
             <span style="font-size: var(--font-size-body)"><span class="mono">1</span> of <span class="mono">4</span> sources degraded · <span class="mono">2</span> alerts unacknowledged · since <span class="mono">14:02 UTC</span></span>
-            <a class="go" href="#deg">Open the 1 degraded source</a>
+            <a class="go" href="#sources">Open the 1 degraded source</a>
           </div>
           <div class="metrics">
             <div class="metric"><span class="micro">events / s</span><span class="v">412</span><span class="d">+6% vs prev 5 min</span><span class="t">target &gt; 300</span></div>
@@ -669,8 +705,8 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
             <div class="metric"><span class="micro">freshness age</span><span class="v">3 s</span><span class="d">oldest source 41 s</span><span class="t">budget 60 s</span></div>
           </div>
           <div class="split">
-            <div class="panel">
-              <div class="panel-head"><h3 style="text-transform: none; letter-spacing: 0; color: var(--color-ink-primary)">Sources · three registers</h3><span class="micro" style="color: var(--color-ink-tertiary)">worst first</span></div>
+            <div class="panel" id="sources">
+              <div class="panel-head"><h3 style="text-transform: none; letter-spacing: var(--font-letter-spacing-normal); color: var(--color-ink-primary)">Sources · three registers</h3><span class="micro" style="color: var(--color-ink-tertiary)">worst first</span></div>
               <table>
                 <thead><tr><th>State</th><th>Source</th><th>Transport</th><th>Arrival</th><th>Workload</th><th class="num">Freshness</th><th class="num col-volume">ev/s</th></tr></thead>
                 <tbody>
@@ -679,7 +715,7 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
                     <td class="id">wikimedia-recentchange</td>
                     <td><span class="pipe" style="height: 20px"><span aria-hidden="true">▸</span> SSE</span></td>
                     <td><svg width="72" height="16" viewBox="0 0 72 16" role="img" aria-label="Arrival pulse: continuous, one gap."><g fill="var(--color-ink-secondary)"><rect x="0" y="6" width="1" height="10"/><rect x="3" y="3" width="1" height="13"/><rect x="6" y="7" width="1" height="9"/><rect x="9" y="4" width="1" height="12"/><rect x="12" y="8" width="1" height="8"/><rect x="15" y="2" width="1" height="14"/><rect x="18" y="6" width="1" height="10"/><rect x="21" y="5" width="1" height="11"/><rect x="24" y="7" width="1" height="9"/><rect x="27" y="3" width="1" height="13"/><rect x="30" y="6" width="1" height="10"/><rect x="33" y="8" width="1" height="8"/><rect x="36" y="4" width="1" height="12"/><rect x="39" y="6" width="1" height="10"/><rect x="42" y="2" width="1" height="14"/><rect x="45" y="7" width="1" height="9"/><rect x="48" y="5" width="1" height="11"/><rect x="51" y="8" width="1" height="8"/><rect x="54" y="6" width="1" height="10"/><rect x="57" y="3" width="1" height="13"/><rect x="60" y="7" width="1" height="9"/><rect x="63" y="5" width="1" height="11"/><rect x="66" y="8" width="1" height="8"/><rect x="69" y="6" width="1" height="10"/></g></svg></td>
-                    <td class="wl"><span class="chip-state" style="text-transform: none; letter-spacing: 0; background: transparent; border-color: var(--color-rule-strong)">MICRO_BATCH</span><span class="score">0.62 · uncal</span></td>
+                    <td class="wl"><span class="chip-state" style="background: transparent; border-color: var(--color-rule-strong)">MICRO_BATCH</span><span class="score">0.62 · uncal</span></td>
                     <td class="num">3 s</td><td class="num col-volume">385</td>
                   </tr>
                   <tr>
@@ -687,7 +723,7 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
                     <td class="id">usgs-earthquakes</td>
                     <td><span class="pipe" style="height: 20px"><span aria-hidden="true">↻</span> HTTP_POLL</span></td>
                     <td><svg width="72" height="16" viewBox="0 0 72 16" role="img" aria-label="Arrival pulse: one tick every 5 seconds."><g fill="var(--color-ink-secondary)"><rect x="0" y="2" width="1" height="14"/><rect x="15" y="2" width="1" height="14"/><rect x="30" y="2" width="1" height="14"/><rect x="45" y="2" width="1" height="14"/><rect x="60" y="2" width="1" height="14"/></g><g fill="var(--color-rule-subtle)"><rect x="3" y="15" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="24" y="15" width="1" height="1"/><rect x="27" y="15" width="1" height="1"/></g></svg></td>
-                    <td class="wl"><span class="chip-state" style="text-transform: none; letter-spacing: 0; background: transparent; border-color: var(--color-rule-strong)">BATCH</span><span class="score">0.91 · uncal</span></td>
+                    <td class="wl"><span class="chip-state" style="background: transparent; border-color: var(--color-rule-strong)">BATCH</span><span class="score">0.91 · uncal</span></td>
                     <td class="num">8 s</td><td class="num col-volume">21</td>
                   </tr>
                   <tr>
@@ -695,7 +731,7 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
                     <td class="id">csv-upload-2026-12-04</td>
                     <td><span class="pipe" style="height: 20px"><span aria-hidden="true">▣</span> FILE_STATIC</span></td>
                     <td><svg width="72" height="16" viewBox="0 0 72 16" role="img" aria-label="Arrival pulse: a single block at the start, nothing since."><g fill="var(--color-ink-secondary)"><rect x="0" y="0" width="1" height="16"/><rect x="2" y="0" width="1" height="16"/><rect x="4" y="0" width="1" height="16"/><rect x="6" y="0" width="1" height="16"/></g><g fill="var(--color-rule-subtle)"><rect x="12" y="15" width="1" height="1"/><rect x="15" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="24" y="15" width="1" height="1"/><rect x="27" y="15" width="1" height="1"/><rect x="30" y="15" width="1" height="1"/><rect x="33" y="15" width="1" height="1"/></g></svg></td>
-                    <td class="wl"><span class="chip-state" style="text-transform: none; letter-spacing: 0; background: transparent; border-color: var(--color-rule-strong)">UNKNOWN</span><span class="score">n/a</span></td>
+                    <td class="wl"><span class="chip-state" style="background: transparent; border-color: var(--color-rule-strong)">UNKNOWN</span><span class="score">n/a</span></td>
                     <td class="num">41 m</td><td class="num col-volume">0</td>
                   </tr>
                   <tr>
@@ -703,22 +739,22 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
                     <td class="id">nasa-landslide-events</td>
                     <td><span class="pipe" style="height: 20px"><span aria-hidden="true">▸</span> WEBSOCKET</span></td>
                     <td><svg width="72" height="16" viewBox="0 0 72 16" role="img" aria-label="Arrival pulse: sparse irregular ticks."><g fill="var(--color-ink-secondary)"><rect x="2" y="6" width="1" height="10"/><rect x="14" y="4" width="1" height="12"/><rect x="23" y="7" width="1" height="9"/><rect x="38" y="3" width="1" height="13"/><rect x="47" y="6" width="1" height="10"/><rect x="61" y="5" width="1" height="11"/></g></svg></td>
-                    <td class="wl"><span class="chip-state" style="text-transform: none; letter-spacing: 0; background: transparent; border-color: var(--color-rule-strong)">STREAMING</span><span class="score">0.74 · uncal</span></td>
+                    <td class="wl"><span class="chip-state" style="background: transparent; border-color: var(--color-rule-strong)">STREAMING</span><span class="score">0.74 · uncal</span></td>
                     <td class="num">5 s</td><td class="num col-volume">6</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div style="display: flex; flex-direction: column; gap: var(--space-md)">
-              <div class="panel">
-                <div class="panel-head"><h3 style="text-transform: none; letter-spacing: 0; color: var(--color-ink-primary)">Alerts</h3><a href="#alerts" class="micro" style="color: var(--color-ink-secondary)">all</a></div>
+              <div class="panel" id="alerts">
+                <div class="panel-head"><h3 style="text-transform: none; letter-spacing: var(--font-letter-spacing-normal); color: var(--color-ink-primary)">Alerts</h3><span class="micro" style="color: var(--color-ink-tertiary)">2 open</span></div>
                 <div class="alert-list">
                   <div class="alert"><span class="chip-state s-failed" style="height: 20px"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6 1.6 8.4 8.4M8.4 1.6 1.6 8.4" stroke="currentColor" stroke-width="1.8"/></svg>Critical</span><div>p95 lag over SLO<span class="meta">wikimedia-recentchange · 14:32</span></div></div>
                   <div class="alert"><span class="chip-state s-degraded" style="height: 20px"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2 9.2 8.6H0.8z" fill="currentColor"/></svg>Warning</span><div>quarantine rate 0.31%<span class="meta">usgs-earthquakes · 14:20</span></div></div>
                 </div>
               </div>
               <div class="panel">
-                <div class="panel-head"><h3 style="text-transform: none; letter-spacing: 0; color: var(--color-ink-primary)">Recent changes</h3><span class="micro" style="color: var(--color-ink-tertiary)">60 min</span></div>
+                <div class="panel-head"><h3 style="text-transform: none; letter-spacing: var(--font-letter-spacing-normal); color: var(--color-ink-primary)">Recent changes</h3><span class="micro" style="color: var(--color-ink-tertiary)">60 min</span></div>
                 <div class="changes">
                   <div class="change"><span class="ts">14:22</span><span>consumer restart · partition 2 assigned</span></div>
                   <div class="change"><span class="ts">14:19</span><span>label flip <span class="mono">MICRO_BATCH → STREAMING</span> (shadow)</span></div>
@@ -756,6 +792,6 @@ footer { border-top: 1px solid var(--color-rule-hairline); margin-top: var(--spa
     <span>Instrument Slate · design-system/MASTER.md · tokens.json · tokens.css</span>
     <span class="mono">sample data only · nothing here is a measured product result</span>
   </footer>
-</div>
+</main>
 </body>
 </html>

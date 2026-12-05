@@ -1,5 +1,5 @@
 /* LiveLens design tokens — GENERATED FILE, do not edit.
- * Source: design-system/tokens.json (sha256 5023ec5df4f26838cda893b02b979924f1ec7f1c49e9bdab96ce18a87d9b14d8)
+ * Source: design-system/tokens.json (sha256 430c81234b0bb8ce1dbb92d430ed5e9b12df12b51ac078f5b7f35122945821db)
  * Rebuild: python3 scripts/build_tokens.py
  * Identity: Instrument Slate. One theme (dark). Names match tokens.json exactly. */
 
@@ -115,6 +115,8 @@
   --font-line-height-metric-lg: 1.11;
   --font-letter-spacing-tight: -0.01em;
   --font-letter-spacing-normal: 0em;
+  --font-letter-spacing-chip: 0.02em;
+  --font-letter-spacing-code: 0.04em;
   --font-letter-spacing-label: 0.06em;
 
   /* duration */

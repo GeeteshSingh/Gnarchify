@@ -30,6 +30,8 @@ python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if 
 | `evidence/design_system_2026-12-06.md` | Design system verification: token parity both ways, measured WCAG 2.2 AA contrast for every pair the design uses, CIEDE2000 separation of the chart ramp under protan/deutan/tritanopia, rendered DOM geometry read back from headless Chrome at 1440/1024/768/500 px, horizontal-overflow measurement, sha256 of every deliverable | real |
 | `evidence/design_system_skill_raw_2026-12-06.md` | Raw `ui-ux-pro-max` output for both generator runs (prescribed command, then corrected query with density dials), showing the landing-page pattern and what replaced it | real |
 | `evidence/design_system_review_2026-12-06.md` | Self-review of PR #1 head `f2b4c73`: brief coverage (37/37 items present), quoted numbers versus recomputed numbers (0 mismatches), token-reference audit (20 shorthand references, finding F1), external-request audit (0), structural accessibility audit of the style tile, and findings F1–F5 with limitations. **Single-agent review, not independent** | real |
+| `evidence/design_system_review_fixes_2026-12-06.md` | The F1–F5 fixes with the two new guards and their negative tests (both fail correctly, exit 1), re-rendered geometry, responsive measurements and hashes. Supersedes the token count of the reviewed head (146 → 148 tokens) | real |
+| `evidence/design_system_style_tile_v2_2026-12-06.png` | Re-render after the fixes at 1440 px and 768 px | real, static page |
 | `evidence/design_system_style_tile_*.png` | Headless Chrome renders of `design-system/style-tile.html` at 1440 px and 768 px; a render of a static specification page, not a product screenshot | real, static page |
 
 ## What the numbers say, read honestly
@@ -78,7 +80,7 @@ Allowed today (each tied to a file):
 Reproduce: `python3 scripts/build_tokens.py --check && python3 scripts/design_check.py` (both must
 exit 0; the second prints the measured report stored in `evidence/design_system_2026-12-06.md`).
 
-- 146 tokens, one theme, named identically in `design-system/tokens.json` (DTCG) and
+- 148 tokens (146 at the reviewed head), one theme, named identically in `design-system/tokens.json` (DTCG) and
   `design-system/tokens.css`; parity verified in both directions, so no token can exist in one
   file and not the other. `tokens.css` and the token block in `style-tile.html` are generated.
 - Every text pair the design uses measures >= 4.50:1 (lowest: failed-state text on its chip,
@@ -90,6 +92,10 @@ exit 0; the second prints the measured report stored in `evidence/design_system_
 - The style tile renders as specified: 24 px state chips (32 px large), 28 px table rows, 1 px
   hairline panels at 4 px radius with no shadow, a 10-segment confidence bar with 6 segments
   filled for score 0.62, and zero horizontal overflow at 1440/1024/768/500 px.
+- The specification is checked against the tokens by machine: every token name quoted in
+  MASTER.md must resolve in tokens.json, and the style tile may not contain a literal type value,
+  a dead in-page link, a second `<main>` or an unlabelled graphic (`design_check.py` sections 5–6,
+  with negative tests proving both guards fail when they should).
 - Not verified: any rendered application UI, focus order and live regions in a running page,
   screen-reader output, and cross-browser font metrics. Those belong to Phase D.
 

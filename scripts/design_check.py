@@ -22,11 +22,16 @@ import json
 import math
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS_JSON = ROOT / "design-system" / "tokens.json"
 TOKENS_CSS = ROOT / "design-system" / "tokens.css"
+MASTER_MD = ROOT / "design-system" / "MASTER.md"
+STYLE_TILE = ROOT / "design-system" / "style-tile.html"
+TOKEN_GROUPS = ("color", "space", "radius", "border", "font", "duration", "easing",
+                "elevation", "opacity", "size", "breakpoint")
 
 STATES = ["healthy", "degraded", "stale", "replaying", "failed", "unknown"]
 
@@ -319,6 +324,119 @@ def check_scales(flat):
     print()
 
 
+def check_master_refs(flat):
+    """Every token reference written in MASTER.md must exist in tokens.json.
+
+    Guards the defect where prose and code drift: a reader who greps tokens.json for a name
+    quoted in the specification must find it. Wildcards are allowed for per-state tokens,
+    e.g. color.state.<state>.fg.
+    """
+    paths = set()
+    for name in flat:
+        parts = name.split("-")
+        for i in range(1, len(parts) + 1):
+            paths.add("-".join(parts[:i]))
+    text = MASTER_MD.read_text()
+    refs = {m.group(1) for m in re.finditer(r"`([a-z][a-z0-9-]*(?:\.[A-Za-z0-9<>{}_-]+)+)`", text)}
+    refs = {r for r in refs if r.split(".")[0] in TOKEN_GROUPS}
+    unresolved, wildcard = [], []
+    for ref in sorted(refs):
+        segments = ref.split(".")
+        if any(s.startswith(("<", "{")) for s in segments):
+            wildcard.append(ref)
+            continue
+        if "-".join(segments) not in paths:
+            unresolved.append(ref)
+    print("## 5. Token names quoted in MASTER.md\n")
+    print(f"- distinct token references: {len(refs)} ({len(wildcard)} with a per-state wildcard)")
+    print(f"- references that do not resolve in tokens.json: {len(unresolved)} {unresolved if unresolved else ''}")
+    if unresolved:
+        failures.append("MASTER.md quotes a token name that does not exist")
+    print()
+
+
+class _TileAudit(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.headings, self.svgs, self.hrefs, self.ids, self.tabindex = [], [], [], set(), []
+        self.mains = self.lang = self.details = self.summaries = self.tables = 0
+        self.buttons = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.headings.append(tag)
+        if tag == "svg":
+            self.svgs.append(a)
+        if tag == "a" and a.get("href", "").startswith("#"):
+            self.hrefs.append(a["href"])
+        if tag == "button":
+            self.buttons.append(a)
+        if "id" in a:
+            self.ids.add(a["id"])
+        if "tabindex" in a:
+            self.tabindex.append(a["tabindex"])
+        if tag == "main":
+            self.mains += 1
+        if tag == "html" and "lang" in a:
+            self.lang += 1
+        if tag == "details":
+            self.details += 1
+        if tag == "summary":
+            self.summaries += 1
+        if tag == "table":
+            self.tables += 1
+
+
+def check_tile():
+    """Structural checks on the rendered proof: landmarks, headings, ARIA, links, token use."""
+    source = STYLE_TILE.read_text()
+    audit = _TileAudit()
+    audit.feed(source)
+    css = source.split("@media (prefers-reduced-motion")[0]
+    literal_sizes = re.findall(r"(?<![\w-])(font-size|letter-spacing)\s*:\s*(?!var\()([^;]+);", css)
+    skips = [f"{audit.headings[i - 1]}->{audit.headings[i]}"
+             for i in range(1, len(audit.headings))
+             if int(audit.headings[i][1]) - int(audit.headings[i - 1][1]) > 1]
+    unlabelled = [a for a in audit.svgs
+                  if not (a.get("aria-hidden") == "true" or (a.get("role") == "img" and a.get("aria-label")))]
+    dead = sorted({h for h in audit.hrefs if h[1:] not in audit.ids})
+    positive = [t for t in audit.tabindex if t.isdigit() and int(t) > 0]
+    problems = []
+    if audit.mains != 1:
+        problems.append(f"{audit.mains} <main> landmarks (need exactly 1)")
+    if audit.lang != 1:
+        problems.append("html element has no lang attribute")
+    if audit.headings.count("h1") != 1:
+        problems.append(f"{audit.headings.count('h1')} h1 elements (need exactly 1)")
+    if skips:
+        problems.append(f"heading level jumps: {skips}")
+    if unlabelled:
+        problems.append(f"{len(unlabelled)} svg without aria-hidden or role=img+aria-label")
+    if positive:
+        problems.append(f"positive tabindex: {positive}")
+    if literal_sizes:
+        problems.append(f"literal type values instead of tokens: {literal_sizes}")
+    if dead:
+        problems.append(f"fragment links with no target: {dead}")
+    if audit.details != audit.summaries:
+        problems.append("a <details> element has no <summary>")
+    if audit.tables < 3:
+        problems.append("the chart's text alternative (a data table) is missing")
+
+    print("## 6. Style tile structure (design-system/style-tile.html)\n")
+    print(f"- one <main>, one h1, no heading jumps: {audit.mains == 1 and audit.headings.count('h1') == 1 and not skips}")
+    print(f"- {len(audit.svgs)} svg elements, all labelled or aria-hidden: {not unlabelled}")
+    print(f"- {len(audit.hrefs)} in-page links, all resolving to an id: {not dead}")
+    print(f"- {audit.details} <details> + {audit.summaries} <summary> (chart text alternative), {audit.tables} tables")
+    print(f"- no literal font-size/letter-spacing outside tokens: {not literal_sizes}")
+    print(f"- no positive tabindex: {not positive}")
+    print(f"- problems: {problems if problems else 'none'}")
+    if problems:
+        failures.append("style tile structure")
+    print()
+
+
 def main() -> int:
     data, flat = tokens()
     print("# LiveLens design token report\n")
@@ -328,6 +446,8 @@ def main() -> int:
     check_contrast(flat)
     check_cvd(flat)
     check_scales(flat)
+    check_master_refs(flat)
+    check_tile()
     print("## Verdict\n")
     if failures:
         print("FAIL: " + "; ".join(failures))

@@ -203,7 +203,7 @@ columns align and a changing digit count does not shift layout.
 
 | Token | Size / line-height | Weight | Tracking | Use |
 |---|---|---|---|---|
-| `font.size.micro` | 11 / 14 | 500 | +0.06em, uppercase | Column headers, axis ticks, chip labels, unit suffixes |
+| `font.size.micro` | 11 / 14 | 500 | +0.06em, uppercase | Column headers, axis ticks, unit suffixes |
 | `font.size.caption` | 12 / 16 | 400 | 0 | Timestamps, helper text, panel meta |
 | `font.size.ui` | 13 / 18 | 400 (500 for column heads) | 0 | Dense table cells, chips, secondary UI |
 | `font.size.body` | 14 / 20 | 400 | 0 | Default text |
@@ -220,6 +220,16 @@ surface and fail in glare.
 Casing: sentence case for every title, label and sentence. Uppercase is reserved for the six
 state labels, the six transport codes, the four workload labels, and `micro` column headers
 (where the tracking compensates). Never uppercase a sentence.
+
+The tracking that goes with those uppercase forms is fixed once, here, and nowhere else:
+
+| Uppercase form | Token | Value |
+|---|---|---|
+| Operational state chip label | `font.letter-spacing.chip` | 0.02em |
+| Transport mechanism code (mono) | `font.letter-spacing.code` | 0.04em |
+| Workload verdict badge, column heads, micro labels | `font.letter-spacing.label` | 0.06em |
+| The 11px compact verdict badge inside a table row | `font.letter-spacing.chip` | 0.02em (0.06em at 11px collides with the chip edge) |
+| Prose, values, table cells | `font.letter-spacing.normal` | 0 |
 
 Numerals in tables are right-aligned; units live in the column header (`P95 LAG (MS)`) or in a
 `caption` suffix, never repeated inside every cell.
@@ -317,8 +327,10 @@ A **verdict badge**, the only element on the screen that is allowed to state a c
                held 4m 12s · 3/4 confirm ticks
 ```
 
-- Label: 13px sans, weight 600, +0.06em, uppercase, one of `STREAMING`, `MICRO_BATCH`,
-  `BATCH`, `UNKNOWN`.
+- Label: 13px sans, weight 600, `font.letter-spacing.label` (+0.06em), uppercase, one of
+  `STREAMING`, `MICRO_BATCH`, `BATCH`, `UNKNOWN`. The 11px compact variant used inside a table row
+  keeps the `font.letter-spacing.chip` (+0.02em) tracking, because 0.06em at 11px collides with the
+  chip edge.
 - Badge: `color.surface.raised` fill, `color.rule.strong` border, 3px radius, achromatic —
   because the label is a conclusion, not a state; states describe delivery health and are a
   different register. (Do not paint the workload badge with a state colour.)
@@ -389,7 +401,7 @@ A **verdict badge**, the only element on the screen that is allowed to state a c
 
 ### 8.4 Series identity
 
-- Assign `series.1…6` in order. A series keeps its hue across every chart on a screen.
+- Assign `color.chart.series.1`…`color.chart.series.6` in order. A series keeps its hue across every chart on a screen.
 - Every series has a direct label at the end of the line (line charts) or at the bar (bars), and
   a legend swatch + label + last value in the panel header only when direct labels do not fit.
 - Dash patterns and markers are part of the identity, not decoration: series 1 solid, 2 dashed
@@ -410,7 +422,7 @@ header is the title).
 
 | State | Rendering | Copy |
 |---|---|---|
-| Loading | Keep the exact final geometry: axis rules at their final positions, a single 1px `rule.subtle` rule at plot mid-height. No shimmer, no spinner | `Loading window…` as visually hidden text; the panel has `aria-busy="true"` |
+| Loading | Keep the exact final geometry: axis rules at their final positions, a single 1px `color.rule.subtle` rule at plot mid-height. No shimmer, no spinner | `Loading window…` as visually hidden text; the panel has `aria-busy="true"` |
 | Empty | The frame plus a hairline-free centred block: 24px icon slot omitted, one 13px line | `No events in the selected window.` plus the window control |
 | Stale | Chart at `opacity.stale` (0.55), a 12px hatch in `color.ink` at `opacity.hatch` over the region after the last sample, caption | `stale · last sample 14 s ago` and the reason if known (`adapter disconnected`) |
 | Error | No fake frame: replace plot with a 4px-left `failed` rule and inline text + a `Retry` button | `Could not load this window.` + request id in 11px mono |
@@ -453,6 +465,10 @@ no information on their own.
   heights) on targets, and no sticky element covers more than 48px of the viewport.
 - Focus order follows reading order: skip link → banner → header → nav → verdict strip → metric
   cells → source table → alerts → change log.
+- Exactly one `<main>` landmark per screen, with the top rail in `<header>`, primary navigation in
+  `<nav aria-label="Primary">` and the change log in `<footer>`. Table and chart regions carry an
+  accessible name (`aria-labelledby` to the panel title) so a screen-reader user can jump between
+  panels.
 
 ### 9.3 Keyboard
 
@@ -622,30 +638,30 @@ Two panes: list 5 columns, detail 7.
 
 ### 13.1 State chip
 
-Height 24 (20 in table cells) · padding 0 8 · radius 2 · fill `state.bg` · border 1px
-`state.border` (dashed for stale, dotted for unknown) · glyph 10px `currentColor` · label
-`font.size.ui` 500, `state.fg`, uppercase with +0.02em. Large variant for the verdict strip:
+Height 24 (20 in table cells) · padding 0 8 · radius 2 · fill `color.state.<state>.bg` · border 1px
+`color.state.<state>.border` (dashed for stale, dotted for unknown) · glyph 10px `currentColor` · label
+`font.size.ui` 500, `color.state.<state>.fg`, uppercase with `font.letter-spacing.chip` (+0.02em). Large variant for the verdict strip:
 32px tall, `font.size.body` 600. `role="status"` is **not** set per chip; the page-level live
 region announces transitions.
 
 ### 13.2 Transport pipe chip
 
-24px · padding 0 8 · radius 2 · fill `surface.raised` · border `rule.hairline` · mono 11px
-uppercase + 12px direction glyph · `color.ink.secondary`. Never gains a state colour. Tooltip
+24px · padding 0 8 · radius 2 · fill `color.surface.raised` · border `color.rule.hairline` · mono 11px
+uppercase at `font.letter-spacing.code` (+0.04em) + the 12px direction glyph · `color.ink.secondary`. Never gains a state colour. Tooltip
 carries the adapter version.
 
 ### 13.3 Workload verdict badge
 
-As §7.3. Border `rule.strong`, fill `surface.raised`. The score bar is achromatic. Overrides add
-a 2px `state.degraded` left rule and the word `OVERRIDE` in micro, with the actor in the audit
+As §7.3. Border `color.rule.strong`, fill `color.surface.raised`. The score bar is achromatic. Overrides add
+a 2px `color.state.degraded.fg` left rule and the word `OVERRIDE` in micro, with the actor in the audit
 list.
 
 ### 13.4 Table
 
-- Header: `surface.raised`, 11px uppercase `ink.secondary`, +0.06em, 28px tall, sticky, 1px
-  `rule.hairline` bottom.
-- Row: 28px, 1px `rule.subtle` separator, hover `surface.raised`, selected `surface.raised` plus
-  a 2px `selection.rule` left rule.
+- Header: `color.surface.raised`, 11px uppercase `color.ink.secondary`, +0.06em, 28px tall, sticky, 1px
+  `color.rule.hairline` bottom.
+- Row: 28px, 1px `color.rule.subtle` separator, hover `color.surface.raised`, selected `color.surface.raised` plus
+  a 2px `color.selection.rule` left rule.
 - Numeric cells right-aligned, mono, tabular. First text column left-aligned. No vertical
   borders. No zebra striping (the hairline is enough).
 - Sort affordance is a real button in the header with `aria-sort`; the sorted column shows a
@@ -662,29 +678,29 @@ caption. Sparkline 24px tall, 1px line, no fill, no axis. Stale variant: value a
 
 ### 13.6 Panel
 
-Fill `surface.panel`, 1px `rule.hairline`, radius 4, no shadow. 36px header with the question as
+Fill `color.surface.panel`, 1px `color.rule.hairline`, radius 4, no shadow. 36px header with the question as
 its title, 16px body padding (0 for tables). One panel, one question. Panels are never nested
 and never have their own scrollbar.
 
 ### 13.7 Banner
 
-32px, full width, `state.bg` fill with `state.fg` text and a 1px bottom border in
-`state.border`. One banner at a time, in priority order: failed → replaying → stale-global.
+32px, full width, `color.state.<state>.bg` fill with `color.state.<state>.fg` text and a 1px bottom border in
+`color.state.<state>.border`. One banner at a time, in priority order: failed → replaying → stale-global.
 Banner text states the fact and the recording date in mono; it never offers a dismiss control
 for `replaying` (the fact must stay visible).
 
 ### 13.8 Buttons and inputs
 
-- Primary: `surface.raised` fill, 1px `rule.control` border, ink.primary text, 32px tall, radius
+- Primary: `color.surface.raised` fill, 1px `color.rule.control` border, ink.primary text, 32px tall, radius
   3, 13px 500. No filled chromatic button exists in the product.
-- Secondary: transparent, 1px `rule.control`, `ink.secondary` text at rest, `ink.primary` on
+- Secondary: transparent, 1px `color.rule.control`, `color.ink.secondary` text at rest, `color.ink.primary` on
   hover.
-- Destructive: same shape, 1px `state.failed.border`, `state.failed.fg` text. It is never filled.
-- Input: 32px, `surface.sunken` fill, 1px `rule.control`, radius 3, 14px text, placeholder in
-  `ink.tertiary`; label is always visible above (never placeholder-only); error text
-  `state.failed.fg` at `caption` below the field with a 16px failed glyph, and the field border
-  becomes `state.failed.border`.
-- Disabled: `ink.disabled` text, `rule.hairline` border, `opacity.disabled`, `aria-disabled`.
+- Destructive: same shape, 1px `color.state.failed.border`, `color.state.failed.fg` text. It is never filled.
+- Input: 32px, `color.surface.sunken` fill, 1px `color.rule.control`, radius 3, 14px text, placeholder in
+  `color.ink.tertiary`; label is always visible above (never placeholder-only); error text
+  `color.state.failed.fg` at `caption` below the field with a 16px failed glyph, and the field border
+  becomes `color.state.failed.border`.
+- Disabled: `color.ink.disabled` text, `color.rule.hairline` border, `opacity.disabled`, `aria-disabled`.
 
 ### 13.9 Change log entry
 
