@@ -1,0 +1,118 @@
+# Milestone backlog and dependency graph
+
+Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = cannot be executed in the current environment | NOT STARTED.
+"DONE" means verified by a command run in this repository. Nothing here is marked DONE on the basis of intent.
+
+## V1: Core
+
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| V1-00 | Capability audit | none | DONE (sandbox only) | `docs/CAPABILITIES.md`; must be re-run on the real agent platform |
+| V1-01 | Repo skeleton, docs scaffolding, git init | V1-00 | DONE | this repository |
+| V1-02 | Transport detector | V1-01 | DONE | `tests/test_detect.py` |
+| V1-03 | Workload detector, hysteresis tracker, audit log, calibrator | V1-01 | DONE (synthetic) | tests, `evidence/detector_eval_*.md` |
+| V1-04 | Fixtures, eval harness, stress sweep, detector micro-benchmark | V1-03 | DONE | `evidence/` |
+| V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | BLOCKED(no network to verify licences; no Docker to measure RAM) | human approval point |
+| V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | BLOCKED(no network) | |
+| V1-07 | docker compose: broker + registry, resource limits | V1-05 | BLOCKED(no Docker) | |
+| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | TODO | unit-testable against stdlib mock servers offline; broker integration blocked |
+| V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | BLOCKED(no network) | closes the synthetic-ground-truth gap |
+| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | BLOCKED(no broker) | |
+| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | TODO | offline-testable |
+| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | TODO | offline-testable |
+| V1-13 | API (REST + SSE) | V1-12 | BLOCKED(dependencies unavailable offline) | |
+| V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
+| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | TODO | |
+| V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) + design tokens | V1-13 | BLOCKED(npm deps offline) | |
+| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | TODO | |
+| V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO | cannot be run here |
+| V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
+
+**Next executable in this environment, in order:** V1-11, V1-12, V1-08 (offline parts), V1-15 (against mock sources).
+
+## V2: Production engineering
+
+| ID | Task | Depends on |
+|---|---|---|
+| V2-01 | ADR-003 physical storage; Parquet layers + serving store | V1-19 |
+| V2-02 | Event time, watermarks, late-data policy | V2-01 |
+| V2-03 | Checkpointing and restart equivalence | V2-01 |
+| V2-04 | Schema evolution (additive and breaking) | V2-01 |
+| V2-05 | Duplicate-injection proof; stated delivery semantics | V2-01 |
+| V2-06 | Lineage Gold to Bronze offsets | V2-01 |
+| V2-07 | Data-quality framework with quarantine and reconciliation | V2-01 |
+| V2-08 | Chaos and recovery evidence | V2-02, V2-03, V2-05 |
+| V2-09 | Four separate benchmarks | V2-08 |
+| V2-10 | Resource limits, retention, bounded queues, rate limiting, upload validation | V1-19 |
+| V2-11 | Optional Spark Structured Streaming profile (human approval first) | V2-02..V2-05 |
+| V2-12 | Local-to-Azure/Databricks mapping document | V2-01 |
+| V2-13 | V2 gate | all V2 |
+
+## V3: AI-ready and polish
+
+| ID | Task | Depends on |
+|---|---|---|
+| V3-01 | Read-only MCP server with the eight tools | V2-13 |
+| V3-02 | Rule-based investigator over the MCP tools | V3-01 |
+| V3-03 | Prompt-injection and read-only enforcement tests | V3-01 |
+| V3-04 | UI polish list with cost/benefit; skill vetting for impeccable | V2-13 |
+| V3-05 | Decide on deferred features (palette, export, scrub, themes) | V3-04 |
+| V3-06 | Two-minute demo | V3-02, V3-05 |
+| V3-07 | Claims ledger to resume statements | V3-06 |
+| V3-08 | V3 gate | all V3 |
+
+## Dependency graph
+
+```mermaid
+flowchart LR
+  subgraph V1[V1 Core]
+    V1_00[V1-00 Capability audit] --> V1_01[V1-01 Skeleton]
+    V1_01 --> V1_02[V1-02 Transport]
+    V1_01 --> V1_03[V1-03 Workload detector]
+    V1_03 --> V1_04[V1-04 Eval harness]
+    V1_00 --> V1_05[V1-05 ADR-001 broker]
+    V1_00 --> V1_06[V1-06 Data sources]
+    V1_05 --> V1_07[V1-07 Compose]
+    V1_06 --> V1_08[V1-08 Adapters]
+    V1_06 --> V1_09[V1-09 Real captures]
+    V1_08 --> V1_09
+    V1_07 --> V1_10[V1-10 Schemas + DLQ]
+    V1_08 --> V1_10
+    V1_08 --> V1_11[V1-11 Silver]
+    V1_11 --> V1_12[V1-12 Gold + anomalies]
+    V1_12 --> V1_13[V1-13 API]
+    V1_08 --> V1_14[V1-14 Label-flip invariants]
+    V1_10 --> V1_14
+    V1_11 --> V1_14
+    V1_08 --> V1_15[V1-15 PIPELINE_REPLAY]
+    V1_11 --> V1_15
+    V1_12 --> V1_15
+    V1_13 --> V1_16[V1-16 Dashboard]
+    V1_15 --> V1_17[V1-17 DEMO_REPLAY]
+    V1_16 --> V1_17
+    V1_15 --> V1_18[V1-18 CI]
+    V1_09 --> V1_19[V1-19 V1 gate]
+    V1_14 --> V1_19
+    V1_17 --> V1_19
+    V1_18 --> V1_19
+  end
+  subgraph V2[V2 Production engineering]
+    V2_01[V2-01 Storage ADR] --> V2_02[V2-02 Event time]
+    V2_01 --> V2_03[V2-03 Checkpoint]
+    V2_01 --> V2_05[V2-05 Dedup proof]
+    V2_02 --> V2_08[V2-08 Chaos]
+    V2_03 --> V2_08
+    V2_05 --> V2_08
+    V2_08 --> V2_09[V2-09 Benchmarks]
+    V2_03 --> V2_11[V2-11 Spark optional]
+    V2_09 --> V2_13[V2-13 V2 gate]
+  end
+  subgraph V3[V3 AI-ready and polish]
+    V3_01[V3-01 MCP read-only] --> V3_02[V3-02 Investigator]
+    V3_01 --> V3_03[V3-03 Injection tests]
+    V3_02 --> V3_06[V3-06 Demo]
+    V3_06 --> V3_08[V3-08 V3 gate]
+  end
+  V1_19 --> V2_01
+  V2_13 --> V3_01
+```

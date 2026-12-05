@@ -1,0 +1,39 @@
+# Review of master prompt revision 1: contradictions and unnecessary complexity
+
+Reviewer stance: principal data architect, staff engineer, hiring manager. Each row is a defect in revision 1 and how revision 2 resolves it. "Found by" says whether the defect was spotted by reading the prompt or by running code.
+
+| # | Defect in revision 1 | Why it matters | Resolution in revision 2 | Found by |
+|---|---|---|---|---|
+| 1 | "Ingestion adapts to the label" (continuous vs scheduled pull) | A label flip would reconfigure live connections: reconnect storms, loss or duplicates, the exact risks the prompt also forbade | Control plane and data plane split. One durable adapter per source writes Bronze before classification; the label only changes downstream policy (spec section 3.1) | Reading |
+| 2 | Transport listed as a classification signal | SSE can be idle, polled HTTP can be a stream, a file can grow. Transport tells you how bytes arrive, not how work is delivered | Separate `transport.py` and `workload.py`; a unit test pins the classifier's signature to timestamps only | Reading, enforced by test |
+| 3 | One "REPLAY" mode | A hosted demo that replays outputs would not exercise the pipeline, and CI that replays outputs proves nothing | PIPELINE_REPLAY (CI, real pipeline) vs DEMO_REPLAY (static, hash-linked to a real run) | Reading |
+| 4 | "Kafka + Schema Registry" with a $0, open-source story | Apache Kafka ships no registry. Confluent's registry and Redpanda have non-Apache licences (verify) | ADR-001 with verified licence text; candidates named; human approval point | Reading |
+| 5 | DuckDB for "recent history" plus an API reading it | Single-writer limit makes API reads a design problem | Physical storage deferred to ADR-003 with the limit named; V1 uses the minimum storage | Reading |
+| 6 | "60 fps at 500 events/s" as one budget | Mixes ingestion, processing and rendering. A browser should never render raw events | Four separate benchmarks; UI renders aggregates | Reading |
+| 7 | Three engines on the table (Python, Spark, ksqlDB) | Triple the surface for no extra hiring signal | Python default; Spark optional in V2 only; ksqlDB deferred | Reading |
+| 8 | Command palette, PNG export, scrubbing, themes in the base scope | Polish before a working core is the classic portfolio failure | Deferred to V3 behind a cost/benefit check | Reading |
+| 9 | Lighthouse and 60 fps budgets on a "hosted demo" with no definition of what it runs | Performance claims for a demo that may be static data | Budgets apply to the DEMO_REPLAY build, measured in V3 | Reading |
+| 10 | "Dedup" and "idempotent" with no delivery-semantics statement | Invites an unproven exactly-once claim | Stated semantics; "effectively-once into Silver" only after a duplicate-injection test; no exactly-once claim without kill-at-every-stage proof | Reading |
+| 11 | Milestones M0-M5 and no release boundaries | Nothing is shippable until the end | Three independently releasable versions with gates | Reading |
+| 12 | "Log every label change" and, separately, "manual override" | Two logs, no audit guarantee | One append-only hash-chained audit log; overrides require actor and reason; automatic transitions continue in shadow (implemented and tested) | Reading, then code |
+| 13 | Detector "tested on labelled fixtures" | Same author wrote fixtures and detector; ground truth by construction | Disjoint dev and held-out seeds, shifted parameters, run logs, plus a boundary stress sweep; real-feed validation task (V1-09) | Code: held-out scored 100%, which showed the fixtures were too easy |
+| 14 | Calibration listed as a metric | With no errors, calibration is untestable | Rule: calibration claimed only if held-out has at least 10 strict errors; otherwise "not demonstrated" | Code: held-out ECE 0.000 was meaningless |
+| 15 | Agents assumed to be independent with isolated worktrees | Capy.ai's actual capabilities are unknown and this sandbox has none | Capability audit gate; "single-agent review" disclosure | Reading, sandbox probe |
+| 16 | LLM "explain this alert" in the core product | Credentials and cost in the default path | Moved to V3; rule-based investigator is the default and the tested one | Reading |
+| 17 | Skill list contradicted "keep it small" | Context cost and instruction collisions | Max three skills, mapped to versions | Reading |
+| 18 | "Zero cost" while naming free hosting that needs a card or sleeps | The constraint was ambiguous | "No card on the default path"; hosted backend optional and verified; DEMO_REPLAY otherwise | Reading |
+| 19 | Resume statements allowed without a rule | Invites unsupported numbers | Claims ledger in `docs/EVIDENCE.md`; statements generated only from it | Reading |
+
+## Defects found while executing V1 (code-level)
+
+| # | Finding | Fix | Evidence |
+|---|---|---|---|
+| A | Burst threshold of 8x median gap split large bursts spuriously (Poisson tail), so 300-event scheduled batches were missed | Threshold raised to 20x | `evidence/dev_runs.log` runs 1-2 |
+| B | Rate-modulated streams were read as "irregular bursts" once the threshold changed | Added duty-cycle feature: schedule-like bursts occupy a small fraction of time, rate modulation does not | dev run 3 |
+| C | A single early burst was labelled STREAMING | Low-duty, unconfirmed bursts now yield UNKNOWN until structure is confirmed | dev run 3 |
+| D | Small-sample CV let irregular polling look periodic early | `min_bursts` 4 to 6 | dev run 3 |
+| E | Burst history of 128 kept stale regime data, so stream-to-micro changes were never detected | Burst history reduced to 10 | dev run 3 to 4 |
+| F | Fixture bug: 1-second-period traces were shorter than the hysteresis window | Fixtures guarantee at least 120 s of data | dev run 4 |
+| G | One unit test failed because the test harness stopped ticking before the last events (not a detector bug) | Harness ticks past the final arrival | test run 1 |
+
+All of A to F were tuned or fixed on the dev split before the single held-out run.

@@ -1,0 +1,1992 @@
+{
+ "n_traces": 100,
+ "n_samples": 104,
+ "events_total": 419730,
+ "wall_s": 1.7057023390000055,
+ "samples": [
+  {
+   "name": "poisson_r1_s900001",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.898321025184924,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r1_s900002",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.8981069145282945,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r3_s900003",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9648510907256467,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r3_s900004",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.964985647327483,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r7_s900005",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9860994344967368,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r7_s900006",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9853625278128533,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r15_s900007",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9933227161008628,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r15_s900008",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9932881946738567,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r80_s900009",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9987925918565814,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r80_s900010",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9987978166451538,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r120_s900011",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9991475050510569,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "poisson_r120_s900012",
+   "category": "stream_poisson",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9991457167568758,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "regular_r2_s900013",
+   "category": "stream_regular",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.949852186647252,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "regular_r2_s900014",
+   "category": "stream_regular",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9496619222835213,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "regular_r40_s900015",
+   "category": "stream_regular",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9974476380961182,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "regular_r40_s900016",
+   "category": "stream_regular",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9974369359994119,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "bursty_stream_lo3_x15_s900017",
+   "category": "stream_bursty",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "bursty_stream_lo3_x15_s900018",
+   "category": "stream_bursty",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.14391644552976074,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "bursty_stream_lo1_x20_s900019",
+   "category": "stream_bursty",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "bursty_stream_lo1_x20_s900020",
+   "category": "stream_bursty",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "bursty_stream_lo8_x12_s900021",
+   "category": "stream_bursty",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.05537395423358878,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "bursty_stream_lo8_x12_s900022",
+   "category": "stream_bursty",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "delayed_r8_d1.0_s900023",
+   "category": "stream_delayed_arrival",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.987494201696387,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "delayed_r8_d1.0_s900024",
+   "category": "stream_delayed_arrival",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "delayed_r30_d3.0_s900025",
+   "category": "stream_delayed_arrival",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.08081541161622532,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "delayed_r30_d3.0_s900026",
+   "category": "stream_delayed_arrival",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p2_n10_j0.05_s900027",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p2_n10_j0.2_s900028",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6105495288538132,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p2_n50_j0.05_s900029",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p2_n50_j0.2_s900030",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.7108442128069683,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p2_n400_j0.05_s900031",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p2_n400_j0.2_s900032",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6891407565428999,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p10_n10_j0.05_s900033",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p10_n10_j0.2_s900034",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.5307055719957885,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p10_n50_j0.05_s900035",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p10_n50_j0.2_s900036",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.5852239564268765,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p10_n400_j0.05_s900037",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p10_n400_j0.2_s900038",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p30_n10_j0.05_s900039",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p30_n10_j0.2_s900040",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6068650727552845,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p30_n50_j0.05_s900041",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p30_n50_j0.2_s900042",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.7000975787602339,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p30_n400_j0.05_s900043",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p30_n400_j0.2_s900044",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6608197114763508,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p120_n10_j0.05_s900045",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p120_n10_j0.2_s900046",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.5582934654573419,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p120_n50_j0.05_s900047",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p120_n50_j0.2_s900048",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.660297526114946,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p120_n400_j0.05_s900049",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p120_n400_j0.2_s900050",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.7387899750777013,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p300_n10_j0.05_s900051",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6717051328258599,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p300_n10_j0.2_s900052",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6708068076099856,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p300_n50_j0.05_s900053",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6586042030324613,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p300_n50_j0.2_s900054",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6574595635315466,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p300_n400_j0.05_s900055",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6590187875559599,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "micro_p300_n400_j0.2_s900056",
+   "category": "micro_batch",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.34271778374582773,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_poll_p10_uniform_s900057",
+   "category": "irregular_polling",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_poll_p10_exp_s900058",
+   "category": "irregular_polling",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_poll_p40_uniform_s900059",
+   "category": "irregular_polling",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_poll_p40_exp_s900060",
+   "category": "irregular_polling",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_poll_p120_uniform_s900061",
+   "category": "irregular_polling",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_poll_p120_exp_s900062",
+   "category": "irregular_polling",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p2400_n150_s900063",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p2400_n150_s900064",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p2400_n1000_s900065",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p2400_n1000_s900066",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p7200_n150_s900067",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p7200_n150_s900068",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p7200_n1000_s900069",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "scheduled_batch_p7200_n1000_s900070",
+   "category": "batch_scheduled",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 0.6666666666666666,
+   "reason": "scheduled_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "finite_file_n60_s900071",
+   "category": "finite_file_eof",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "finite_file_n60_s900072",
+   "category": "finite_file_eof",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "finite_file_n20000_s900073",
+   "category": "finite_file_eof",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "finite_file_n20000_s900074",
+   "category": "finite_file_eof",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_stream_r1.5_s900075",
+   "category": "growing_file_stream",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9344225514424515,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_stream_r30_s900076",
+   "category": "growing_file_stream",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9968156686108599,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_chunks_p5_n8_s900077",
+   "category": "growing_file_chunks",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.7558783832470091,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_chunks_p20_n200_s900078",
+   "category": "growing_file_chunks",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.7660330342718036,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_chunks_p45_n8_s900079",
+   "category": "growing_file_chunks",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6650054178312848,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_chunks_p45_n200_s900080",
+   "category": "growing_file_chunks",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8008953111178104,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_chunks_p5_n200_s900081",
+   "category": "growing_file_chunks",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.7976720093943838,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "growing_chunks_p20_n8_s900082",
+   "category": "growing_file_chunks",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.6596250519246776,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "idle_after_stream_r3_s900083",
+   "category": "idle_stream",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "idle_after_stream_r3_s900084",
+   "category": "idle_stream",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "idle_after_stream_r40_s900085",
+   "category": "idle_stream",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "idle_after_stream_r40_s900086",
+   "category": "idle_stream",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "too_few_n24_s900087",
+   "category": "too_few_events",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "insufficient_events",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "too_few_n5_s900088",
+   "category": "too_few_events",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "insufficient_events",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "too_few_n28_s900089",
+   "category": "too_few_events",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "insufficient_events",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "too_few_n5_s900090",
+   "category": "too_few_events",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "insufficient_events",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "slow_regular_p20_s900091",
+   "category": "ambiguous_slow_regular",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "STREAMING"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "sparse_or_slow",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "slow_regular_p60_s900092",
+   "category": "ambiguous_slow_regular",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "STREAMING"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "sparse_or_slow",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_bursts_g15_20-120_s900093",
+   "category": "irregular_bursts",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH",
+    "STREAMING"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_bursts_g90_20-120_s900094",
+   "category": "irregular_bursts",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH",
+    "STREAMING"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_bursts_g15_60-120_s900095",
+   "category": "irregular_bursts",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH",
+    "STREAMING"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular_bursts_g90_60-120_s900096",
+   "category": "irregular_bursts",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN",
+    "MICRO_BATCH",
+    "STREAMING"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_stream_to_micro_s900097",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9959811649581835,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_stream_to_micro_s900097",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_stream_to_micro_s900098",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9960150272630718,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_stream_to_micro_s900098",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_micro_to_stream_s900099",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_micro_to_stream_s900099",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.8543679147455924,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_micro_to_stream_s900100",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "change_micro_to_stream_s900100",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.8255734615049949,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  }
+ ],
+ "confusion": {
+  "STREAMING": {
+   "STREAMING": 32,
+   "MICRO_BATCH": 0,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  },
+  "MICRO_BATCH": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 40,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  },
+  "BATCH": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 0,
+   "BATCH": 12,
+   "UNKNOWN": 0
+  },
+  "UNKNOWN": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 0,
+   "BATCH": 0,
+   "UNKNOWN": 20
+  }
+ },
+ "per_class": {
+  "STREAMING": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 32.0
+  },
+  "MICRO_BATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 40.0
+  },
+  "BATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 12.0
+  },
+  "UNKNOWN": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 20.0
+  }
+ },
+ "accuracy_strict": 1.0,
+ "accuracy_lenient": 1.0,
+ "by_category": [
+  {
+   "category": "ambiguous_slow_regular",
+   "n": 2,
+   "strict_ok": 2,
+   "lenient_ok": 2,
+   "wrong_outputs": []
+  },
+  {
+   "category": "batch_scheduled",
+   "n": 8,
+   "strict_ok": 8,
+   "lenient_ok": 8,
+   "wrong_outputs": []
+  },
+  {
+   "category": "finite_file_eof",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "wrong_outputs": []
+  },
+  {
+   "category": "growing_file_chunks",
+   "n": 6,
+   "strict_ok": 6,
+   "lenient_ok": 6,
+   "wrong_outputs": []
+  },
+  {
+   "category": "growing_file_stream",
+   "n": 2,
+   "strict_ok": 2,
+   "lenient_ok": 2,
+   "wrong_outputs": []
+  },
+  {
+   "category": "idle_stream",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "wrong_outputs": []
+  },
+  {
+   "category": "irregular_bursts",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "wrong_outputs": []
+  },
+  {
+   "category": "irregular_polling",
+   "n": 6,
+   "strict_ok": 6,
+   "lenient_ok": 6,
+   "wrong_outputs": []
+  },
+  {
+   "category": "micro_batch",
+   "n": 30,
+   "strict_ok": 30,
+   "lenient_ok": 30,
+   "wrong_outputs": []
+  },
+  {
+   "category": "runtime_change",
+   "n": 8,
+   "strict_ok": 8,
+   "lenient_ok": 8,
+   "wrong_outputs": []
+  },
+  {
+   "category": "stream_bursty",
+   "n": 6,
+   "strict_ok": 6,
+   "lenient_ok": 6,
+   "wrong_outputs": []
+  },
+  {
+   "category": "stream_delayed_arrival",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "wrong_outputs": []
+  },
+  {
+   "category": "stream_poisson",
+   "n": 12,
+   "strict_ok": 12,
+   "lenient_ok": 12,
+   "wrong_outputs": []
+  },
+  {
+   "category": "stream_regular",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "wrong_outputs": []
+  },
+  {
+   "category": "too_few_events",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "wrong_outputs": []
+  }
+ ],
+ "latency_s": {
+  "STREAMING": {
+   "n": 28.0,
+   "median": 19.393082541622142,
+   "p90": 424.5186207120162,
+   "max": 544.4949881465851
+  },
+  "MICRO_BATCH": {
+   "n": 36.0,
+   "median": 168.70973970228613,
+   "p90": 1535.9070738384212,
+   "max": 2585.2823926175693
+  },
+  "BATCH": {
+   "n": 12.0,
+   "median": 11765.939814318515,
+   "p90": 36309.06254722566,
+   "max": 36395.67829351361
+  }
+ },
+ "latency_events": {
+  "STREAMING": {
+   "n": 28.0,
+   "median": 293.0,
+   "p90": 3646.0,
+   "max": 13535.0
+  },
+  "MICRO_BATCH": {
+   "n": 36.0,
+   "median": 307.5,
+   "p90": 2809.0,
+   "max": 5493.0
+  },
+  "BATCH": {
+   "n": 12.0,
+   "median": 2887.5,
+   "p90": 20000.0,
+   "max": 20000.0
+  }
+ },
+ "excess_flaps": {
+  "mean": 0.39,
+  "max": 6
+ },
+ "change_delays": [
+  {
+   "name": "change_stream_to_micro_s900097",
+   "from": "STREAMING",
+   "to": "MICRO_BATCH",
+   "delay_s": 115.0,
+   "events_after_change": 1196
+  },
+  {
+   "name": "change_stream_to_micro_s900098",
+   "from": "STREAMING",
+   "to": "MICRO_BATCH",
+   "delay_s": 115.0,
+   "events_after_change": 1128
+  },
+  {
+   "name": "change_micro_to_stream_s900099",
+   "from": "MICRO_BATCH",
+   "to": "STREAMING",
+   "delay_s": 130.0,
+   "events_after_change": 760
+  },
+  {
+   "name": "change_micro_to_stream_s900100",
+   "from": "MICRO_BATCH",
+   "to": "STREAMING",
+   "delay_s": 115.0,
+   "events_after_change": 615
+  }
+ ],
+ "ece_raw": 0.3163226489601485,
+ "ece_calibrated": 0.0,
+ "reliability_raw": [
+  {
+   "bin_lo": 0.0,
+   "bin_hi": 0.1,
+   "n": 8.0,
+   "mean_confidence": 0.017023670731226764,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.1,
+   "bin_hi": 0.2,
+   "n": 1.0,
+   "mean_confidence": 0.14391644552976074,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.3,
+   "bin_hi": 0.4,
+   "n": 1.0,
+   "mean_confidence": 0.34271778374582773,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.5,
+   "bin_hi": 0.6,
+   "n": 23.0,
+   "mean_confidence": 0.5075749127773915,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.6,
+   "bin_hi": 0.7,
+   "n": 20.0,
+   "mean_confidence": 0.6601615446694201,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.7,
+   "bin_hi": 0.8,
+   "n": 6.0,
+   "mean_confidence": 0.7448858655930167,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.8,
+   "bin_hi": 0.9,
+   "n": 22.0,
+   "mean_confidence": 0.8383605133521946,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.9,
+   "bin_hi": 1.0,
+   "n": 23.0,
+   "mean_confidence": 0.9864748060193201,
+   "accuracy": 1.0
+  }
+ ],
+ "reliability_calibrated": [
+  {
+   "bin_lo": 0.9,
+   "bin_hi": 1.0,
+   "n": 104.0,
+   "mean_confidence": 1.0,
+   "accuracy": 1.0
+  }
+ ]
+}
