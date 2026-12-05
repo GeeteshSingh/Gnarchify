@@ -27,6 +27,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | TODO | |
 | V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO | cannot be run here |
 | V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
+| V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |
 
 **Next executable in this environment, in order:** V1-11, V1-12, V1-08 (offline parts), V1-15 (against mock sources).
 
