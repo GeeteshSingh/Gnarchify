@@ -83,6 +83,13 @@ Allowed today (each tied to a file):
 - No genuine defect found, so `src/livelens/detect/` is untouched. Flap counts (mean 1.111, max 8 on a decaying flush schedule) are recorded as design behaviour, not patched.
 - Full reasoning and limits: `docs/DETECTOR_EVAL.md`.
 
+## Phase B offline building blocks
+
+- `evidence/wikimedia_envelope_offline_2026-12-06.log`: envelope tests and full suite, 95 passed.
+- `evidence/phase_b_offline_2026-12-06.log`: envelope and SQLite projection tests and full suite,
+  96 passed. The existing contract test emits a `ResourceWarning`; the detector freeze refusal
+  is expected test output. These are offline tests, not a live-pipeline proof.
+
 ## Skills
 
 | What | Evidence |

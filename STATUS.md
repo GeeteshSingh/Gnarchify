@@ -2,6 +2,14 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## Phase B in progress
+
+Offline-only building blocks: Wikimedia envelope construction and a single-process SQLite
+identity projection with transactional minute counts. They are not connected to SSE, Kafka,
+quarantine, a classifier, or an API and are not a vertical slice. The SQLite state has no
+retention policy yet and must not be deployed as-is. Live Wikimedia verification awaits an
+approved public operator-contact URL. See `evidence/phase_b_offline_2026-12-06.log`.
+
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).

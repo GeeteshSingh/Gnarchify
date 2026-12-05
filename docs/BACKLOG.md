@@ -19,8 +19,8 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | TODO | sources verified and broker available; contract in `docs/contracts/bronze_envelope.md` |
 | V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
 | V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | TODO (broker ready; needs V1-08 adapters) | contract, JSON Schema, identity module, admission validator and 31 contract tests landed; DLQ topic and producer/consumer wiring pending |
-| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | TODO | offline-testable |
-| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | TODO | offline-testable |
+| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL (offline projection only; no broker or quarantine) | offline-testable |
+| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL (offline minute counts only) | offline-testable |
 | V1-13 | API (REST + SSE) | V1-12 | TODO (needs V1-12; packages installable now) | |
 | V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
 | V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | TODO | |
