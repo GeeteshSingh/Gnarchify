@@ -2,6 +2,8 @@
 
 Status: frozen for V1. Owner: Phase A (GNAR-4). Consumers: adapters (V1-08), Silver (V1-11), DLQ/replay (V1-10, V1-15).
 Machine-readable definition: [`bronze_envelope.schema.json`](bronze_envelope.schema.json) (JSON Schema 2020-12).
+Admission is `src/livelens/contract.py:validate_record`, which requires `jsonschema==4.26.0` (`requirements.txt`) and
+fails closed if the schema cannot be loaded.
 
 This document fixes what every record written to Bronze must contain and how its identity is derived. Bronze is
 append-only and is written **before** any classification: an adapter that has bytes from a source must be able to
@@ -150,11 +152,12 @@ Wikimedia `recentchange` is public data about public edits, and three fields sti
 There is no separate `ip` field in the recentchange stream schema (verified against
 `mediawiki/recentchange/1.0.1`); the DB column `rc_ip` exists but is not published in the stream.
 
-Retention rule applied (and the only one): the raw payload, and therefore every editor identifier, exists for at
-most **24 hours** in the Bronze topic and nowhere else (§4). No materialised copy, export or log may outlive that;
-Gold aggregates must be identifier-free by construction. This is well inside Wikimedia's own 90-day guideline for
-non-public data (`Policy:Data_retention_guidelines`, checked 2026-12-06), but it is our rule, not theirs, and the
-consequence is that Bronze cannot answer a question about raw Wikimedia bytes after a day.
+Retention rule applied (and the only one): editor identifiers exist only inside the raw payload, which exists only
+in the Bronze topic and is subject to the retention window of §4. That window is configured at 24 hours, but it is
+**not a deletion deadline** — Kafka deletes whole closed segments on a periodic check, so the real lifetime is at
+least the window and may be longer. In practice the identifiers are expected to live about a day; the system promises
+no maximum and performs no erasure, so this text does not claim either. Gold aggregates must be identifier-free by
+construction, which is the part that does not depend on timing.
 
 Licence and attribution obligations for the payload content are in `docs/DATA_SOURCES.md`; enrichers must keep the
 source label on every display that shows Wikimedia text.
@@ -205,29 +208,37 @@ them separately (`dedup_dropped_total`). The reason-code vocabulary is closed �
 
 ## 11. Delivery guarantee and offset/commit behaviour
 
-What is implemented and measured (V1-07, `evidence/compose_roundtrip_2026-12-06.md`):
+The design rules are fixed here; the measured behaviour is narrower and is stated as such.
 
-- The producer runs with `enable.idempotence=true` and `acks=all`, so a retried produce inside one producer session does
-  not create a duplicate.
-- The adapter's rule is **sink-then-commit**: it publishes a record to Bronze, waits for the broker ack, and only then
-  advances its source cursor (SSE offset, HTTP validator pair, file position). A crash between ack and cursor advance
-  re-reads and re-produces the record: the same `event_id` is written twice.
-- The consumer's rule is **sink-then-commit** too: it writes the Silver result (or quarantine record), then commits the
-  offset with `enable.auto.commit=false`. A crash between the write and the commit re-processes the same record, and
-  Silver deduplicates on `event_id`.
+**Design rules (not yet verified end to end)**
 
-Therefore the guarantee into Bronze is **at least once**. The round-trip evidence shows exactly this: a consumer that
-commits after a first batch and stops without committing the rest sees the remaining records again on restart, and
-distinct `event_id` values collapse those duplicates. **Exactly-once is not claimed and is not tested.** Kafka
-transactions were not used and no test kills processes at every stage; the duplicate-injection proof is V2-05.
+- The producer runs with `enable.idempotence=true` and `acks=all`, so a retried produce inside one producer session
+  does not create a duplicate.
+- The adapter's rule is **sink-then-commit**: publish to Bronze, wait for the ack, then advance the source cursor
+  (SSE offset, HTTP validator pair, file position). A crash between the ack and the cursor advance re-reads and
+  re-produces the record, so the same `event_id` is written twice.
+- The consumer's rule is **sink-then-commit** too: write the Silver result (or quarantine record), then commit the
+  offset with `enable.auto.commit=false`.
 
-Silver can claim *effectively once* only after the duplicate-injection test (V1-14/V2-05) passes end to end.
+**Measured in V1-07 (and nothing more)**
+
+The round trip establishes exactly two things: admission refuses malformed records on the producing path, and the
+consumer's offset behaviour matches the sink-then-commit rule — a session that stops before committing leaves no
+offset and the next session re-reads every retained record, while a commit after the read reaches the log end and a
+restart re-delivers nothing (`evidence/admission_roundtrip_2026-12-06.md`).
+
+It does **not** establish at-least-once into Bronze. Nothing here kills a producer mid-flight, restarts an SSE
+connection from its cursor, or exercises a durable Silver sink; the adapter path is V1-08 and the duplicate-injection
+proof is V1-14/V2-05. No exactly-once or effectively-once claim is made anywhere, and none may be made until those
+tests exist. The intended guarantee, once those tests pass, is at least once into Bronze with `event_id` dedup
+downstream.
 
 ## 12. Conformance for Phase B
 
 An implementation conforms when, for every Bronze write:
 
-1. the record validates against `bronze_envelope.schema.json` (fail closed, quarantine `Q_SCHEMA_INVALID`);
+1. the record passes `livelens.contract.validate_record` — the frozen schema **and** the semantic checks — and a
+   failure quarantines the record rather than producing it;
 2. `event_id` and `entity_id` equal the values recomputed from the payload by the §2 rules
    (`Q_EVENT_ID_MISMATCH` otherwise);
 3. `payload.sha256` and `payload.bytes` match `payload.data` after decoding;

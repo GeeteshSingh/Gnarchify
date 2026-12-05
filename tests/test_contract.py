@@ -363,5 +363,105 @@ class SchemaAgreementTest(unittest.TestCase):
 
 
 
+
+
+class SchemaCoverageRegressionTest(unittest.TestCase):
+    """Regressions for the re-review: the handwritten checks alone missed these."""
+
+    def codes(self, record):
+        return sorted({f["code"] for f in contract.validate_record(record, now=contract.utcnow())})
+
+    def test_nested_extra_field_is_refused(self):
+        record = sample_envelope()
+        record["hints"]["extra"] = "x"
+        self.assertTrue(self.codes(record))
+
+    def test_negative_producer_sequence_is_refused(self):
+        record = sample_envelope()
+        record["producer"]["sequence"] = -1
+        self.assertTrue(self.codes(record))
+
+    def test_empty_media_type_is_refused(self):
+        record = sample_envelope()
+        record["payload"]["media_type"] = ""
+        self.assertTrue(self.codes(record))
+
+    def test_producer_with_unknown_field_is_refused(self):
+        record = sample_envelope()
+        record["producer"]["future_field"] = 1
+        self.assertTrue(self.codes(record))
+
+    def test_overlong_field_is_refused(self):
+        record = sample_envelope()
+        record["producer"]["adapter_id"] = "a" * 200
+        self.assertTrue(self.codes(record))
+
+    def test_admit_splits_and_never_admits_a_refusal(self):
+        good = sample_envelope()
+        bad = sample_envelope()
+        bad["payload"]["media_type"] = ""
+        admitted, refused = contract.admit([good, bad], now=contract.utcnow())
+        self.assertEqual([good], admitted)
+        self.assertEqual(1, len(refused))
+        self.assertTrue(refused[0][1])
+
+
+class CsvAdmissionTest(unittest.TestCase):
+    """CSV is dispatched by source before any JSON parsing; a real row must be admitted."""
+
+    ROW = b"time,latitude,longitude,depth,mag\n2026-12-05T19:46:24.630Z,38.7,-122.7,1.3,1.85\n"
+
+    def record(self, cursor="file_sha256=" + "a" * 64 + ";row=2"):
+        import hashlib
+
+        record = sample_envelope()
+        record.update(source_id=contract.UPLOAD_CSV, source_schema=None,
+                      event_id=contract.csv_event_id("a" * 64, 2),
+                      entity_id=contract.csv_entity_id("a" * 64, 2))
+        record["payload"] = {"encoding": "utf-8", "media_type": "text/csv", "bytes": len(self.ROW),
+                             "sha256": hashlib.sha256(self.ROW).hexdigest(), "data": self.ROW.decode("utf-8")}
+        record["producer"]["cursor"] = cursor
+        return record
+
+    def test_valid_raw_csv_is_admitted(self):
+        self.assertEqual([], contract.validate_record(self.record()))
+
+    def test_csv_identity_follows_the_cursor(self):
+        self.assertEqual((contract.csv_event_id("a" * 64, 2), contract.csv_entity_id("a" * 64, 2)),
+                         contract.derived_ids(self.record()))
+
+    def test_malformed_cursor_is_refused(self):
+        self.assertTrue(contract.validate_record(self.record(cursor="row=2")))
+
+    def test_row_zero_is_refused(self):
+        self.assertTrue(contract.validate_record(self.record(cursor="file_sha256=" + "a" * 64 + ";row=0")))
+
+    def test_csv_payload_is_not_parsed_as_json(self):
+        # The regression: a JSON-first validator rejected this record before it looked at the cursor.
+        self.assertFalse(self.record()["payload"]["data"].lstrip().startswith("{"))
+
+
+class ProduceBoundaryTest(unittest.TestCase):
+    """`require_admitted` is what `produce()` calls, so a caller cannot bypass the gate."""
+
+    def test_require_admitted_refuses_a_bad_record(self):
+        bad = sample_envelope()
+        bad["payload"]["media_type"] = ""
+        with self.assertRaises(ValueError):
+            contract.require_admitted([sample_envelope(), bad])
+
+    def test_require_admitted_accepts_good_records(self):
+        self.assertIsNone(contract.require_admitted([sample_envelope()], now=contract.utcnow()))
+
+    def test_produce_calls_require_admitted(self):
+        import ast
+
+        source_path = os.path.join(os.path.dirname(__file__), "..", "scripts", "roundtrip_demo.py")
+        tree = ast.parse(open(source_path, encoding="utf-8").read())
+        called = {node.func.attr for node in ast.walk(tree)
+                  if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)}
+        self.assertIn("require_admitted", called)
+
+
 if __name__ == "__main__":
     unittest.main()

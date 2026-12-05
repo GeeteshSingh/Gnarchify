@@ -217,6 +217,13 @@ def produce(records: list[dict], rate: float | None = None) -> dict:
         else:
             delivered.append((msg.key().decode(), msg.partition(), msg.offset()))
 
+    # The producer itself refuses anything that does not pass admission, so a future caller
+    # cannot bypass the gate by calling produce() directly.
+    try:
+        contract.require_admitted(records, now=contract.utcnow())
+    except ValueError as exc:
+        raise SystemExit(f"produce() refused an unadmitted record: {exc}")
+
     p = Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "acks": "all",
                   "client.id": "livelens-roundtrip-producer"})
     started = time.perf_counter()
@@ -284,6 +291,27 @@ def consume_pass(group: str, limit: int | None, commit: bool, label: str) -> dic
             "log_end": end, "messages": seen}
 
 
+def csv_smoke() -> tuple[bool, bool]:
+    """Admission for a real CSV row, dispatched by source (no JSON parsing) and a bad-cursor refusal."""
+    import base64  # noqa: F401  (kept for symmetry with the envelope builder)
+
+    row = b"time,latitude,longitude,depth,mag\n2026-12-05T19:46:24.630Z,38.7,-122.7,1.3,1.85\n"
+    file_sha = hashlib.sha256(b"whole-file").hexdigest()
+    good = envelope({"$schema": None}, contract.UPLOAD_CSV,
+                    contract.csv_event_id(file_sha, 2), contract.csv_entity_id(file_sha, 2),
+                    "2026-12-05T19:46:24.630Z", 0)
+    good.update(source_schema=None, event_time_basis="source_declared")
+    good["payload"] = {"encoding": "utf-8", "media_type": "text/csv", "bytes": len(row),
+                       "sha256": hashlib.sha256(row).hexdigest(), "data": row.decode("utf-8")}
+    good["producer"].update(adapter_id="upload.csv", endpoint=None, cursor=f"file_sha256={file_sha};row=2")
+    accepted = not contract.validate_record(good, now=contract.utcnow())
+
+    bad = copy.deepcopy(good)
+    bad["producer"]["cursor"] = "row=2"
+    refused = bool(contract.validate_record(bad, now=contract.utcnow()))
+    return accepted, refused
+
+
 def check(condition: bool, message: str, failures: list[str]) -> None:
     print(f"assert {'ok' if condition else 'FAILED'}: {message}")
     if not condition:
@@ -296,7 +324,7 @@ def main() -> int:
     ap.add_argument("--input", help="JSONL file of raw source events (one per line)")
     ap.add_argument("--produce-only", action="store_true", help="measure produce rate only (ADR-001 load probe)")
     ap.add_argument("--rate", type=float, default=None, help="throttle produce to this many events/s")
-    ap.add_argument("--inject-invalid", type=int, default=3,
+    ap.add_argument("--inject-invalid", type=int, default=6,
                     help="records that must be refused by admission (never produced)")
     args = ap.parse_args()
 
@@ -315,6 +343,10 @@ def main() -> int:
         print("  refused:", detail)
 
     failures: list[str] = []
+    csv_ok, csv_refused = csv_smoke()
+    print(f"csv admission: raw row admitted={csv_ok}, malformed cursor refused={csv_refused}")
+    check(csv_ok, "a valid raw CSV row is admitted by source (no JSON parsing)", failures)
+    check(csv_refused, "a CSV record with a malformed cursor is refused", failures)
     check(len(admitted) == len(records), "no genuine record was refused", failures)
     check(refused == args.inject_invalid, "every injected record was refused and nothing else", failures)
 

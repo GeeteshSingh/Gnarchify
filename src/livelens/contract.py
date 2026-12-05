@@ -14,6 +14,8 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 
+import jsonschema
+
 SCHEMA_VERSION = "bronze.envelope/1"
 RETENTION_CLASS = "short_24h"
 MAX_PAYLOAD_BYTES = 1024 * 1024
@@ -28,6 +30,17 @@ TRANSPORTS = ("SSE", "WEBSOCKET", "HTTP_POLL", "FILE_TAIL", "FILE_STATIC", "UNKN
 TIME_BASES = ("source_declared", "source_modified", "file_mtime", "unknown")
 RETENTION_CLASSES = ("short_24h",)
 MAX_EVENT_SKEW = timedelta(days=3650)
+
+
+def _load_schema() -> dict:
+    with open(os.path.normpath(SCHEMA_PATH), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+SCHEMA = _load_schema()
+jsonschema.Draft202012Validator.check_schema(SCHEMA)
+SCHEMA_VALIDATOR = jsonschema.Draft202012Validator(
+    SCHEMA, format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER)
 
 
 def _digest(*parts: object) -> str:
@@ -102,22 +115,26 @@ def derived_ids(record: dict) -> tuple[str, str] | None:
     records in ``producer.cursor`` as ``file_sha256=<hex>;row=<n>``.
     """
     payload = record.get("payload") or {}
+    source = record.get("source_id")
     try:
         raw = decode_payload(payload)
-        body = json.loads(raw)
     except (ValueError, binascii.Error, UnicodeDecodeError):
         return None
-    source = record.get("source_id")
+    try:
+        if source == UPLOAD_CSV:
+            # A CSV row is not JSON: dispatch by source before any JSON parsing.
+            cursor = (record.get("producer") or {}).get("cursor") or ""
+            parts = dict(p.split("=", 1) for p in cursor.split(";") if "=" in p)
+            file_sha, row = parts["file_sha256"], int(parts["row"])
+            return csv_event_id(file_sha, row), csv_entity_id(file_sha, row)
+        body = json.loads(raw)
+    except (ValueError, KeyError, TypeError, binascii.Error, UnicodeDecodeError):
+        return None
     try:
         if source == WIKIMEDIA:
             return wikimedia_event_id(body), wikimedia_entity_id(body)
         if source == USGS:
             return usgs_event_id(body), usgs_entity_id(body)
-        if source == UPLOAD_CSV:
-            cursor = (record.get("producer") or {}).get("cursor") or ""
-            parts = dict(p.split("=", 1) for p in cursor.split(";") if "=" in p)
-            return csv_event_id(parts["file_sha256"], int(parts["row"])), csv_entity_id(
-                parts["file_sha256"], int(parts["row"]))
     except (KeyError, ValueError, TypeError):
         return None
     return None
@@ -169,101 +186,121 @@ def _parse_time(value: object, field: str, now: datetime | None, errors: list) -
         errors.append(QuarantineFinding("Q_EVENT_TIME_INVALID", f"{field} is more than 10 years from now"))
 
 
-def validate_record(record: dict, now: datetime | None = None, check_identity: bool = True) -> list:
-    """Admission check. Returns a list of findings; an empty list means admitted.
+def _map_schema_error(error) -> "QuarantineFinding":
+    """Map a JSON Schema violation onto the closed quarantine vocabulary."""
+    path = list(error.path)
+    validator = error.validator
+    if validator == "required":
+        return QuarantineFinding("Q_MISSING_FIELD", error.message)
+    if validator == "additionalProperties":
+        return QuarantineFinding("Q_FIELD_TYPE", f"unexpected field ({error.message})")
+    if validator == "format":
+        return QuarantineFinding("Q_EVENT_TIME_INVALID", f"{'.'.join(map(str, path))}: {error.message}")
+    if validator == "maxLength":
+        return QuarantineFinding("Q_FIELD_TOO_LARGE", f"{'.'.join(map(str, path))}: {error.message}")
+    if validator in ("maximum", "minimum", "exclusiveMaximum", "exclusiveMinimum"):
+        if path[:1] == ["payload"] and path[1:2] == ["bytes"]:
+            return QuarantineFinding("Q_PAYLOAD_TOO_LARGE", error.message)
+        return QuarantineFinding("Q_FIELD_TYPE", f"{'.'.join(map(str, path))}: {error.message}")
+    if validator == "pattern" and path and path[0] in ("event_id", "entity_id"):
+        return QuarantineFinding("Q_EVENT_ID_MISMATCH", error.message)
+    if validator in ("enum", "type", "pattern", "const", "minLength", "minItems", "maxItems"):
+        return QuarantineFinding("Q_FIELD_TYPE", f"{'.'.join(map(str, path))}: {error.message}")
+    return QuarantineFinding("Q_SCHEMA_INVALID", f"{'.'.join(map(str, path))}: {error.message}")
 
-    This is enforcement, not documentation: it checks structure, enum values, actual decoded payload
-    size, the payload hash, timestamp parseability and (when the payload is parseable) that the
-    declared identities match the ones derived from the payload. A caller must not produce a record
-    for which this returns anything, and must count each rejection by code.
+
+def validate_record(record: dict, now: datetime | None = None, check_identity: bool = True) -> list:
+    """Admission check: the frozen JSON Schema **plus** semantics the schema cannot express.
+
+    Two layers, both mandatory:
+
+    1. the frozen schema in ``docs/contracts/bronze_envelope.schema.json`` — required fields, nested
+       object shapes, types, enums, lengths, patterns, numeric bounds, ``additionalProperties: false``
+       everywhere and ``format: date-time`` with a format checker;
+    2. semantics JSON Schema cannot see — that ``payload.bytes`` and ``payload.sha256`` describe the
+       actual decoded bytes, that ``event_time`` is within ten years of now, and that the declared
+       ``event_id``/``entity_id`` are exactly the ones derived from the payload.
+
+    Returns a list of findings; an empty list means admitted. A caller must never produce a record for
+    which this returns anything, and must count each rejection by code.
     """
-    errors: list = []
+    findings: list = []
     if not isinstance(record, dict):
         return [QuarantineFinding("Q_SCHEMA_INVALID", "record is not an object")]
 
-    required = ("schema_version", "source_id", "event_id", "entity_id", "event_time", "event_time_basis",
-                "ingest_time", "retention_class", "source_schema", "payload", "hints", "producer")
-    for field in required:
-        if field not in record:
-            errors.append(QuarantineFinding("Q_MISSING_FIELD", f"missing {field}"))
-    allowed = set(required)
-    for field in sorted(set(record) - allowed):
-        errors.append(QuarantineFinding("Q_FIELD_TYPE", f"unexpected field {field}"))
-    if errors:
-        return errors
+    for error in sorted(SCHEMA_VALIDATOR.iter_errors(record), key=lambda e: list(e.path)):
+        findings.append(_map_schema_error(error))
+    if findings:
+        return findings
 
-    if record["schema_version"] != SCHEMA_VERSION:
-        errors.append(QuarantineFinding("Q_UNSUPPORTED_SCHEMA_VERSION", f"schema_version {record['schema_version']!r}"))
     if record["source_id"] not in SUPPORTED_SOURCES:
-        errors.append(QuarantineFinding("Q_SOURCE_SCHEMA_UNKNOWN", f"unknown source_id {record['source_id']!r}"))
+        findings.append(QuarantineFinding("Q_SOURCE_SCHEMA_UNKNOWN", f"unknown source_id {record['source_id']!r}"))
     if record["retention_class"] not in RETENTION_CLASSES:
-        errors.append(QuarantineFinding("Q_FIELD_TYPE", f"unknown retention_class {record['retention_class']!r}"))
-    if record["event_time_basis"] not in TIME_BASES:
-        errors.append(QuarantineFinding("Q_FIELD_TYPE", f"unknown event_time_basis {record['event_time_basis']!r}"))
+        findings.append(QuarantineFinding("Q_FIELD_TYPE", f"unknown retention_class {record['retention_class']!r}"))
 
-    for field in ("event_id", "entity_id"):
-        value = record[field]
-        if not (isinstance(value, str) and value.startswith("sha256:") and len(value) == 71
-                and all(c in "0123456789abcdef" for c in value[7:])):
-            errors.append(QuarantineFinding("Q_EVENT_ID_MISMATCH", f"{field} is not sha256:<64 hex>"))
+    _parse_time(record["event_time"], "event_time", now, findings)
+    _parse_time(record["ingest_time"], "ingest_time", None, findings)
 
-    _parse_time(record["event_time"], "event_time", now, errors)
-    _parse_time(record["ingest_time"], "ingest_time", None, errors)
-    if record["source_schema"] is not None and not isinstance(record["source_schema"], str):
-        errors.append(QuarantineFinding("Q_FIELD_TYPE", "source_schema must be a string or null"))
+    payload = record["payload"]
+    try:
+        raw = decode_payload(payload)
+    except (ValueError, binascii.Error, UnicodeDecodeError) as exc:
+        findings.append(QuarantineFinding("Q_ENCODING_INVALID", f"payload.data does not decode: {exc}"))
+        raw = b""
+    if len(raw) != payload["bytes"]:
+        findings.append(QuarantineFinding("Q_SCHEMA_INVALID",
+                                          f"payload.bytes {payload['bytes']} != decoded {len(raw)}"))
+    actual = hashlib.sha256(raw).hexdigest()
+    if payload["sha256"] != actual:
+        findings.append(QuarantineFinding("Q_SCHEMA_INVALID", "payload.sha256 does not match the bytes"))
+    if len(raw) > MAX_PAYLOAD_BYTES:
+        findings.append(QuarantineFinding("Q_PAYLOAD_TOO_LARGE", f"payload {len(raw)} bytes"))
 
-    hints = record["hints"] if isinstance(record["hints"], dict) else {}
-    if hints.get("transport") not in TRANSPORTS:
-        errors.append(QuarantineFinding("Q_FIELD_TYPE", f"unknown transport hint {hints.get('transport')!r}"))
-    if hints.get("workload") is not None:
-        errors.append(QuarantineFinding("Q_FIELD_TYPE", "hints.workload must be null in Bronze"))
-
-    payload = record["payload"] if isinstance(record["payload"], dict) else {}
-    payload_complete = True
-    for field in ("encoding", "media_type", "bytes", "sha256", "data"):
-        if field not in payload:
-            errors.append(QuarantineFinding("Q_MISSING_FIELD", f"missing payload.{field}"))
-            payload_complete = False
-    if payload_complete:
-        try:
-            raw = decode_payload(payload)
-        except (ValueError, binascii.Error, UnicodeDecodeError) as exc:
-            errors.append(QuarantineFinding("Q_ENCODING_INVALID", f"payload.data does not decode: {exc}"))
-            raw = b""
-        declared = payload.get("bytes")
-        if not isinstance(declared, int) or isinstance(declared, bool):
-            errors.append(QuarantineFinding("Q_FIELD_TYPE", "payload.bytes must be an integer"))
-        else:
-            if len(raw) != declared:
-                errors.append(QuarantineFinding("Q_SCHEMA_INVALID",
-                                               f"payload.bytes {declared} != decoded {len(raw)}"))
-            if declared > MAX_PAYLOAD_BYTES or len(raw) > MAX_PAYLOAD_BYTES:
-                errors.append(QuarantineFinding("Q_PAYLOAD_TOO_LARGE",
-                                                f"payload {max(declared, len(raw))} bytes"))
-        digest = payload.get("sha256")
-        actual = hashlib.sha256(raw).hexdigest()
-        if not isinstance(digest, str) or digest != actual:
-            errors.append(QuarantineFinding("Q_SCHEMA_INVALID", "payload.sha256 does not match the bytes"))
-
-    producer = record["producer"] if isinstance(record["producer"], dict) else {}
-    for field in ("adapter_id", "adapter_version", "instance_id", "host", "sequence", "attempt"):
-        if field not in producer:
-            errors.append(QuarantineFinding("Q_MISSING_FIELD", f"missing producer.{field}"))
-    if errors:
-        return errors
+    if record["source_id"] == UPLOAD_CSV:
+        if not payload["media_type"].startswith("text/"):
+            findings.append(QuarantineFinding("Q_FIELD_TYPE", "csv payload media_type must be text/*"))
+        if payload["encoding"] != "utf-8":
+            findings.append(QuarantineFinding("Q_ENCODING_INVALID", "csv payload must be utf-8"))
+        if b"\x00" in raw:
+            findings.append(QuarantineFinding("Q_ENCODING_INVALID", "csv payload contains NUL bytes"))
 
     if check_identity:
         ids = derived_ids(record)
         if ids is None:
-            errors.append(QuarantineFinding("Q_SCHEMA_INVALID", "payload is not parseable for identity re-derivation"))
+            findings.append(QuarantineFinding("Q_SCHEMA_INVALID",
+                                              "payload or cursor does not allow identity re-derivation"))
         else:
             if ids[0] != record["event_id"]:
-                errors.append(QuarantineFinding("Q_EVENT_ID_MISMATCH",
-                                               f"declared event_id does not match payload ({ids[0]})"))
+                findings.append(QuarantineFinding("Q_EVENT_ID_MISMATCH",
+                                                  f"declared event_id does not match payload ({ids[0]})"))
             if ids[1] != record["entity_id"]:
-                errors.append(QuarantineFinding("Q_EVENT_ID_MISMATCH",
-                                               f"declared entity_id does not match payload ({ids[1]})"))
-    return errors
+                findings.append(QuarantineFinding("Q_EVENT_ID_MISMATCH",
+                                                  f"declared entity_id does not match payload ({ids[1]})"))
+    return findings
+
+
+def admit(records: list, now: datetime | None = None) -> tuple[list, list]:
+    """Split records into (admitted, refused) where refused is ``[(record, findings)]``.
+
+    This is the boundary helper every producer must use: nothing in ``refused`` may be produced.
+    """
+    admitted: list = []
+    refused: list = []
+    for record in records:
+        findings = validate_record(record, now=now)
+        if findings:
+            refused.append((record, findings))
+        else:
+            admitted.append(record)
+    return admitted, refused
+
+
+def require_admitted(records: list, now: datetime | None = None) -> None:
+    """Raise on the first record that fails admission. Every producer must call this before sending."""
+    for index, record in enumerate(records):
+        findings = validate_record(record, now=now)
+        if findings:
+            raise ValueError(f"record {index} refused by admission: {findings[0]['code']}: {findings[0]['detail']}")
 
 
 def utcnow() -> datetime:

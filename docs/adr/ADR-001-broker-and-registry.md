@@ -21,7 +21,8 @@ The registry matters because Apache Kafka ships without one, and the two best-kn
 ## Decision
 
 1. **Broker: Apache Kafka 4.4.0, single node, KRaft mode** (no ZooKeeper). 3 partitions, replication factor 1,
-   `min.insync.replicas=1`, 24 h retention, produce with `acks=all` and `enable.idempotence=true`.
+   `min.insync.replicas=1`, a 24 h retention window (configured, not a per-record deadline — see ADR-002/contract §4),
+   produce with `acks=all` and `enable.idempotence=true`.
 2. **Registry: Apicurio Registry 3.3.6 with KafkaSQL storage**, so the registry's own state lives in the broker's
    `livelens-apicurio-journal` topic and no extra database container is needed.
 3. **Client: confluent-kafka-python 2.16.2 (librdkafka 2.16.0)**, Apache-2.0 client, BSD-2-Clause native library.
@@ -80,7 +81,7 @@ Raw output: `evidence/compose_roundtrip_2026-12-06.md`.
 | Idle CPU (`docker stats`) | Kafka 1.6–4 % with occasional spike samples (log flush/JMX); registry < 1 % |
 | Modest load: 30,000 records in 60 s (500 events/s, ~12× the live feed rate) | Kafka 376–463 MiB RAM, 1.0–1.8 cores; registry 271–283 MiB; **0 produce errors** |
 | Container limits enforced | Kafka `mem_limit 1280m`, `cpus 2.0`; registry `mem_limit 768m`, `cpus 1.0` (total ceiling 2 GiB, ~⅓ of the budget) |
-| Disk | Images 458 MB (Kafka) + ~330 MB (registry); broker volume bounded by 24 h retention and 256 MiB segments |
+| Disk | Images 458 MB (Kafka) + ~330 MB (registry). Broker data is bounded only while the broker runs: 24 h retention on 64 MiB segments with hourly rolls and a 60 s check. A stopped broker deletes nothing, so disk use grows while it is down; 228 GB free was measured, and a disk-full policy is a V2 item |
 
 The stack fits the budget with room to spare, so no smaller alternative is proposed. For the record, the fallback
 would have been Kafka alone with the envelope schema validated in-process (no registry service), which loses
@@ -99,8 +100,10 @@ would have been Kafka alone with the envelope schema validated in-process (no re
 
 ## Consequences
 
-- **Durability is single-node.** Replication factor 1 and `min.insync.replicas=1`: a disk loss loses the log. That is
-  stated rather than hidden, and Bronze is reproducible from the source cursor for the retention window.
+- **Durability is single-node.** Replication factor 1 and `min.insync.replicas=1`: a disk loss loses the log. Bronze is
+  not reproducible from the source on demand: a replay depends on the feed still serving that window (Wikimedia's
+  EventStreams exposes a bounded `since` window and no archive) and on the adapter having recorded its cursor. Neither
+  is implemented in V1, so no reproduction claim is made.
 - **No authentication, loopback only.** Both ports bind `127.0.0.1`. No SASL/TLS in V1; anything beyond a local demo
   would need it, and that is recorded as a V2 concern, not silently assumed.
 - **Registry state is in Kafka.** `livelens-apicurio-journal` and `kafkasql-snapshots` are part of the broker's disk
@@ -110,8 +113,9 @@ would have been Kafka alone with the envelope schema validated in-process (no re
   container limit and get OOM-killed.
 - **Upgrades** require stopping the stack and keeping the volume; Kafka's KRaft metadata and Apicurio's journal are both
   version-sensitive, so an upgrade is a drain-and-restart operation with a replay check, not a rolling one.
-- **Disk growth** is bounded three ways: topic retention, broker segment size, and Docker `json-file` log rotation
-  (10 MB × 3 per container).
+- **Disk growth** is bounded by topic retention while the broker runs, and by Docker `json-file` log rotation
+  (10 MB × 3 per container). Retention is asynchronous and segment-granular, so a burst larger than one segment, or a
+  broker that is stopped, can exceed the nominal 24 h footprint.
 
 ## Approval
 
