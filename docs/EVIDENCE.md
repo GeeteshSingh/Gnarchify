@@ -17,6 +17,11 @@ python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if 
 
 | File | What it shows | Status |
 |---|---|---|
+| `evidence/frontend_foundation_2026-12-06.log`, `evidence/frontend_browser*.log`, `evidence/impeccable_critique_2026-12-06.md`, `evidence/{desktop,mobile}-*.png` | Fixture shell build, audit, token checks, Chrome rendering and limited keyboard checks; critique is explicitly degraded | real, synthetic fixtures |
+| `evidence/frontend_phase_b_integration_2026-12-06.log`, `evidence/frontend_projection_*`, `evidence/impeccable_critique_projection_2026-12-06.md` | Experimental API integration against synthetic SQLite; browser failure/retry tests and screenshots | real, synthetic projection |
+| `evidence/frontend_stream_limit_2026-12-06.log` | Streaming response byte-cap, split UTF-8 and cancellation tests; build | real |
+| `evidence/frontend_final_contract*.log`, `evidence/frontend_final_contract_notes_2026-12-06.md`, `evidence/frontend_final_loading*.log`, `evidence/frontend_final_contract*.png`, `evidence/impeccable_critique_final_contract_2026-12-06.md` | Final Phase B contract integration against synthetic SQLite, screenshots, loading/error/stale/retry; includes an interrupted run and failed-then-corrected browser harness attempt | real, synthetic projection |
+| `evidence/frontend_accessibility_2026-12-06.log`, `evidence/frontend_accessibility_first_2026-12-06.log`, `evidence/frontend_accessibility_notes_2026-12-06.md` | Axe-core 4.11.1 WCAG-tagged automated checks across three screens in projection and fixture modes at two sizes, keyboard navigation, malformed UTF-8/abort tests and build; first run includes a corrected harness assertion, contrast incomplete in 10 of 12 runs | real, synthetic projection |
 | `evidence/dev_runs.log` | Four dev-split runs while tuning (run 1 logged retroactively; logging was added after it) | real |
 | `evidence/heldout_runs.log` | One held-out run, config `b8fb072880a5cc1c`, after the config was frozen | real |
 | `evidence/detector_eval_dev.md` / `.json` | Dev result, calibrator fitted here (in-sample, so its ECE is not evidence) | real |

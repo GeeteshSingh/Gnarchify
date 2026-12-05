@@ -42,3 +42,21 @@ for (const chunks of [[200_001], [100_000, 100_001]]) {
     } finally { globalThis.fetch = original; }
   });
 }
+test('rejects malformed UTF-8', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async path => path.endsWith('/health') ? new Response(JSON.stringify(health)) : path.endsWith('/provenance') ? new Response(JSON.stringify(provenance)) : new Response(new Uint8Array([0xc3, 0x28]));
+  try { await assert.rejects(loadProjection(new AbortController().signal), TypeError); } finally { globalThis.fetch = original; }
+});
+test('propagates abort without accepting a partial response', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async (_path, { signal }) => {
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    return new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true }));
+  };
+  try {
+    const controller = new AbortController();
+    const result = loadProjection(controller.signal);
+    controller.abort();
+    await assert.rejects(result, { name: 'AbortError' });
+  } finally { globalThis.fetch = original; }
+});
