@@ -11,14 +11,17 @@ Everything below was produced by a command run in this repository. Two hosts are
 ## Reproduce
 
 ```
-bash scripts/capability_audit.sh                   # V1-00, output in evidence/capability_audit_2026-12-06.md
-docker compose up -d                               # V1-05/V1-07 broker + registry
-~/.capy/work/venvs/gnar4/bin/python scripts/roundtrip_demo.py --input capture.jsonl   # V1-07 round trip
-python3 -m unittest discover -s tests -v          # 21 tests
+| "Froze a Bronze envelope contract with deterministic per-source event identity, byte-exact payload retention, per-source personal-data minimisation, closed quarantine/DLQ reason codes and an at-least-once-only delivery statement, backed by a JSON Schema that 234 real records validate against" | `docs/contracts/bronze_envelope.md`, `docs/contracts/bronze_envelope.schema.json`, `evidence/compose_roundtrip_2026-12-06.md` |
+| "Stood up a two-container Kafka + registry stack that boots from empty volumes on a laptop and round-trips real feed records with measured at-least-once delivery (crash before commit re-delivers, commit after sink write, restart after commit re-delivers nothing)" | `evidence/compose_roundtrip_2026-12-06.md`, `scripts/roundtrip_demo.py` |
+| "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
+| "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
+| "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
+| "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
 python3 scripts/evaluate_detector.py --split dev
 python3 scripts/evaluate_detector.py --split heldout   # logged in evidence/heldout_runs.log
 python3 scripts/stress_detector.py
 python3 scripts/bench_detector.py
+python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if the config hash moved
 ```
 
 ## Evidence files
@@ -36,6 +39,9 @@ python3 scripts/bench_detector.py
 | `docs/contracts/bronze_envelope.schema.json` | V1-10: machine-readable Bronze envelope; every one of the 234 round-trip records validated against it | real (validated in the round trip) |
 | `evidence/compose_roundtrip_2026-12-06.md` | V1-05/V1-07: clean boot, real produce/consume round trip, offset and commit behaviour, broker/registry state, idle and load RAM | real (2026-12-06 host) |
 | `evidence/data_sources_2026-12-06.md` | V1-06: live HTTP status, headers, timings, payload schemas, licence/terms excerpts for Wikimedia SSE, USGS GeoJSON and USGS CSV, plus the measured 45 s event rate | real (2026-12-06 host) |
+| `evidence/skill_pin_2026-12-06.md` | Skill vetting: remote-head pins, licence files as read, offline run of ui-ux-pro-max `search.py` and its pytest suite, impeccable launcher audit | real |
+| `evidence/skill_pin_2026-12-06.json` | sha256 of every installed skill file plus a tree hash per skill | real |
+| `evidence/detector_adversarial_2026-12-06.md` / `.json` | Adversarial round: 27 independently authored fixtures, 8 categories, frozen config, per-category UNKNOWN rates, confusion matrix, perturbation stability, boundary margin audit | real, synthetic |
 
 ## What the numbers say, read honestly
 
@@ -60,8 +66,27 @@ Allowed today (each tied to a file):
 | "Stood up a two-container Kafka + registry stack that boots from empty volumes on a laptop and round-trips real feed records with measured at-least-once delivery (crash before commit re-delivers, commit after sink write, restart after commit re-delivers nothing)" | `evidence/compose_roundtrip_2026-12-06.md`, `scripts/roundtrip_demo.py` |
 | "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
 | "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
+| "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
+| "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
 
-**Not allowed yet:** any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
+**Not allowed yet:** any adversarial-round accuracy figure presented as evidence of generalisation (the rule and the detector share their cut-offs; the fixtures sit inside the decision regions -- see `docs/DETECTOR_EVAL.md` section 7); any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
+
+## Adversarial round (GNAR-5, 2026-12-06)
+
+- 27 fixtures in 8 categories, authored by a separate agent from `docs/DETECTOR_LABELLING_RULE.md` (written and committed before any fixture). Frozen config `b8fb072880a5cc1c`, no threshold changed, no calibrator fitted.
+- Strict accuracy 1.000 on 30 samples, no confusion between labels, 10 `UNKNOWN`s all correct, 0 abstentions on definite fixtures.
+- **Read it as a conformance check, not accuracy.** The labelling rule states the same operational cut-offs the detector implements, so a faithful author labels where the detector draws its lines. The margin audit shows 26/27 fixtures never change label under a +-40% change in any of 10 thresholds, and 81 single-arrival perturbations change nothing: the suite sits inside the decision regions. Where the detector actually degrades is `evidence/stress_sweep.md`, which this round did not contradict.
+- Proven and useful: the same 332-arrival pattern through SSE, HTTP poll and file tail gives identical decisions tick for tick (transport is not read); scheduled-flush, trickle, empty-cycle, redelivery, dead-stream, sparse and delayed-cluster shapes all get the rule's answer; runtime-change delays 215 s / 50 s / 130 s.
+- No genuine defect found, so `src/livelens/detect/` is untouched. Flap counts (mean 1.111, max 8 on a decaying flush schedule) are recorded as design behaviour, not patched.
+- Full reasoning and limits: `docs/DETECTOR_EVAL.md`.
+
+## Skills
+
+| What | Evidence |
+|---|---|
+| Three skills vetted; two installed (ui-ux-pro-max at `d13dcbe`, impeccable at `fd00b34`, instructions only), ponytail folded into `AGENTS.md` at `ebd8654` | `docs/SKILL_VETTING.md`, `evidence/skill_pin_2026-12-06.{md,json}` |
+| Resident cost measured (metadata + `AGENTS.md`), per-load cost measured with `tiktoken` 0.14.0 | `docs/SKILL_EFFECTIVENESS.md` |
+| No token saving claimed for any skill: no treatment/baseline pair has been run | `docs/SKILL_EFFECTIVENESS.md` §4 |
 
 ## Not run (and why)
 

@@ -1,14 +1,16 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-06 (UTC). Version in progress: **V1**. Gate not reached.
+Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
-- V1-05: ADR-001 accepted for implementation: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0 with licence hashes, measured at ~0.61 GiB idle / 0.75 GiB at 500 events/s. Approval at merge.
-- V1-10 (contract half): Bronze envelope contract and JSON Schema frozen (`docs/contracts/`), with identity rules per source, quarantine reason codes and the at-least-once statement. Adapter and DLQ wiring still TODO.
-- V1-07: `docker-compose.yml` (Kafka 4.4.0 + Apicurio 3.3.6, digest-pinned, healthchecked, resource-limited, loopback-bound) boots from empty volumes; a real client registered the envelope schema, produced and consumed 234 real Wikimedia events (2× for duplicate injection) with offset/commit evidence. `evidence/compose_roundtrip_2026-12-06.md`.
-- V1-06: Wikimedia SSE, USGS GeoJSON and USGS CSV verified live (status, headers, timings, payload schema, licence, User-Agent, attribution, personal-data fields). `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).
+- V1-04a adversarial round (GNAR-5): written labelling rule (`docs/DETECTOR_LABELLING_RULE.md`, committed before any fixture), 27 fixtures in 8 categories by a separate author, frozen config `b8fb072880a5cc1c` unchanged. 30/30 strict, no confusions, UNKNOWN 10/10 correct, transport invariance proven (SSE = HTTP poll = file tail on one pattern). Margin audit shows the fixtures sit inside the decision regions, so this is a conformance check, not a generalisation claim. 47 unit tests pass. `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md`.
+- V1-05: ADR-001 accepted for implementation: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0 with licence hashes, measured at ~0.61 GiB idle / 0.75 GiB at 500 events/s. Approval at merge.
+- V1-06: Wikimedia SSE, USGS GeoJSON and USGS CSV verified live (status, headers, timings, payload schema, licence, User-Agent, attribution, personal-data fields). `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md`.
+- V1-07: `docker-compose.yml` (Kafka 4.4.0 + Apicurio 3.3.6, digest-pinned, healthchecked, resource-limited, loopback-bound) boots from empty volumes; a real client registered the envelope schema, produced and consumed 234 real Wikimedia events (2× for duplicate injection) with offset/commit evidence. `evidence/compose_roundtrip_2026-12-06.md`.
+- V1-10 (contract half): Bronze envelope contract and JSON Schema frozen (`docs/contracts/`), with identity rules per source, quarantine reason codes and the at-least-once statement. Adapter and DLQ wiring still TODO.
+- V1-20: three skills vetted, two installed and pinned (ui-ux-pro-max, impeccable), ponytail folded into project `AGENTS.md`; see `docs/SKILL_VETTING.md`.
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
 ## Blocked by environment
@@ -22,13 +24,15 @@ its own dependencies (see `docs/BACKLOG.md`).
 4. V1-15 PIPELINE_REPLAY harness with a determinism hash test.
 
 ## Decisions awaiting a human
-- ADR-001 approval at merge (Kafka 4.4.0 KRaft + Apicurio 3.3.6, both Apache-2.0, measured footprint).
-ADR-001 broker and registry choice; whether to treat the held-out 100% as grounds to add harder fixtures before V1-09 (recommended: yes, add adversarial fixtures first, with a new config hash and a regenerated held-out suite if thresholds change).
+- ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
+- Detector: the adversarial fixtures are in (V1-04a) and needed no config change; the open question they raise is the next round's design: labelling rule v2 with labels from producer semantics, plus boundary fixtures at duty 0.25, CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (see `docs/DETECTOR_EVAL.md` section 9).
 
 ## Config freeze
 Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, a new dev run log entry, and a regenerated held-out suite.
 
 ## Known open issues
 - Held-out suite is too easy; calibration not demonstrated.
+- The adversarial round's labelling rule states the same cut-offs as the detector, so it could not test the rule itself; boundary fixtures and semantics-based labels are the next round (`docs/DETECTOR_EVAL.md` section 9).
+- `periodic-flush-empty-cycles` flaps `UNKNOWN <-> MICRO_BATCH` 8 times before settling correctly; flap policy for decaying schedules needs an ADR, not a threshold edit.
 - `ModeTracker` has an unused import (`BATCH`).
 - No pytest, no CI; tests run with `python3 -m unittest`.

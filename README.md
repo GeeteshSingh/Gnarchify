@@ -11,3 +11,4 @@ python3 scripts/stress_detector.py
 ```
 
 Start with `docs/MASTER_SPEC.md`. Read `docs/EVIDENCE.md` before quoting any number: results are on synthetic data and are labelled as such.
+# Gnarchify
