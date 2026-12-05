@@ -39,7 +39,12 @@
       "description": "Source-reported event time, RFC 3339 UTC."
     },
     "event_time_basis": {
-      "enum": ["source_declared", "source_modified", "file_mtime", "unknown"],
+      "enum": [
+        "source_declared",
+        "source_modified",
+        "file_mtime",
+        "unknown"
+      ],
       "description": "Provenance of event_time."
     },
     "ingest_time": {
@@ -48,24 +53,45 @@
       "description": "Adapter clock at receipt. Never part of event_id."
     },
     "source_schema": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "maxLength": 512,
       "description": "Schema id declared by the payload ($schema), or null."
     },
     "payload": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["encoding", "media_type", "bytes", "sha256", "data"],
+      "required": [
+        "encoding",
+        "media_type",
+        "bytes",
+        "sha256",
+        "data"
+      ],
       "properties": {
-        "encoding": { "enum": ["utf-8", "base64"] },
-        "media_type": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "encoding": {
+          "enum": [
+            "utf-8",
+            "base64"
+          ]
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
         "bytes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 1048576,
           "description": "Length of the original bytes. Larger payloads are quarantined, never truncated."
         },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "data": {
           "type": "string",
           "description": "Byte-exact raw payload: UTF-8 text verbatim, or standard base64 for non-UTF-8 bytes."
@@ -75,15 +101,27 @@
     "hints": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["transport", "workload"],
+      "required": [
+        "transport",
+        "workload"
+      ],
       "description": "Advisory only. Must never gate, delay, reorder or drop ingestion.",
       "properties": {
         "transport": {
-          "enum": ["SSE", "WEBSOCKET", "HTTP_POLL", "FILE_TAIL", "FILE_STATIC", "UNKNOWN"]
+          "enum": [
+            "SSE",
+            "WEBSOCKET",
+            "HTTP_POLL",
+            "FILE_TAIL",
+            "FILE_STATIC",
+            "UNKNOWN"
+          ]
         },
         "workload": {
-          "enum": ["STREAMING", "MICRO_BATCH", "BATCH", "UNKNOWN", null],
-          "description": "Always null in Bronze."
+          "type": [
+            "null"
+          ],
+          "description": "Always null in Bronze: the schema enforces it. The workload label lives in the Gold/classification stream with its own provenance, and never gates ingestion."
         }
       }
     },
@@ -104,20 +142,69 @@
         "last_modified"
       ],
       "properties": {
-        "adapter_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "adapter_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
         "instance_id": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
         },
-        "host": { "type": "string", "minLength": 1, "maxLength": 255 },
-        "sequence": { "type": "integer", "minimum": 0 },
-        "endpoint": { "type": ["string", "null"], "maxLength": 2048 },
-        "cursor": { "type": ["string", "null"], "maxLength": 1024 },
-        "attempt": { "type": "integer", "minimum": 1 },
-        "http_status": { "type": ["integer", "null"], "minimum": 100, "maximum": 599 },
-        "etag": { "type": ["string", "null"], "maxLength": 256 },
-        "last_modified": { "type": ["string", "null"], "maxLength": 64 }
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endpoint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "http_status": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 599
+        },
+        "etag": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "last_modified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        }
       }
     }
   },
@@ -144,19 +231,49 @@
       "description": "Shape of a record on livelens.bronze.quarantine.v1: the original envelope, unmodified, plus why it was quarantined.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["envelope", "error"],
+      "required": [
+        "envelope",
+        "error"
+      ],
       "properties": {
-        "envelope": { "$ref": "#" },
+        "envelope": {
+          "$ref": "#"
+        },
         "error": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["code", "stage", "detail", "first_seen"],
+          "required": [
+            "code",
+            "stage",
+            "detail",
+            "first_seen"
+          ],
           "properties": {
-            "code": { "$ref": "#/$defs/quarantine_reason_code" },
-            "stage": { "enum": ["adapter", "silver", "gold"] },
-            "detail": { "type": "string", "maxLength": 2048 },
-            "field": { "type": ["string", "null"], "maxLength": 128 },
-            "first_seen": { "type": "string", "format": "date-time" }
+            "code": {
+              "$ref": "#/$defs/quarantine_reason_code"
+            },
+            "stage": {
+              "enum": [
+                "adapter",
+                "silver",
+                "gold"
+              ]
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "field": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 128
+            },
+            "first_seen": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         }
       }

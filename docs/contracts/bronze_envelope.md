@@ -84,7 +84,8 @@ against. They are written at ingest time and never rewritten. No adapter may ope
 connection because of a hint, and a wrong hint cannot change what lands in Bronze. Bronze always records
 `hints.workload: null`; the workload label, once computed, lives in the Gold/classification stream with its own
 provenance. Transport is an observation of the adapter's own behaviour (SSE connection, poll interval, file tail),
-which is why it is allowed at ingest.
+which is why it is allowed at ingest. The JSON Schema enforces the null: a Bronze record with any other
+`hints.workload` value fails validation, so the rule cannot drift into a convention.
 
 ## 6. Producer metadata for replay
 
