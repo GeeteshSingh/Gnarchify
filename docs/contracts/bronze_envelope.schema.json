@@ -9,9 +9,11 @@
     "schema_version",
     "source_id",
     "event_id",
+    "entity_id",
     "event_time",
     "event_time_basis",
     "ingest_time",
+    "retention_class",
     "source_schema",
     "payload",
     "hints",
@@ -33,6 +35,11 @@
       "pattern": "^sha256:[0-9a-f]{64}$",
       "description": "Deterministic identity derived only from source-stable fields; never from ingest time."
     },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Identity of the object the observation is about, stable across revisions (USGS earthquake, Wikimedia page, CSV row). Separate from event_id, which identifies this observation."
+    },
     "event_time": {
       "type": "string",
       "format": "date-time",
@@ -51,6 +58,12 @@
       "type": "string",
       "format": "date-time",
       "description": "Adapter clock at receipt. Never part of event_id."
+    },
+    "retention_class": {
+      "enum": [
+        "short_24h"
+      ],
+      "description": "Retention boundary this record was written under. V1 is always short_24h: byte-exact raw bytes survive at most 24 hours."
     },
     "source_schema": {
       "type": [

@@ -18,7 +18,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | DONE | `docker-compose.yml`, `scripts/roundtrip_demo.py`, `evidence/compose_roundtrip_2026-12-06.md` |
 | V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | TODO | sources verified and broker available; contract in `docs/contracts/bronze_envelope.md` |
 | V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
-| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | TODO (broker ready; needs V1-08 adapters) | envelope contract + JSON Schema landed; DLQ topic and producer/consumer wiring pending |
+| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | TODO (broker ready; needs V1-08 adapters) | contract, JSON Schema, identity module and tests landed; DLQ topic and producer/consumer wiring pending |
 | V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | TODO | offline-testable |
 | V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | TODO | offline-testable |
 | V1-13 | API (REST + SSE) | V1-12 | TODO (needs V1-12; packages installable now) | |

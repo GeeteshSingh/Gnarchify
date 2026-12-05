@@ -22,6 +22,9 @@ from datetime import datetime, timezone
 from confluent_kafka import Consumer, KafkaError, Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from livelens import contract  # noqa: E402
+
 BOOTSTRAP = os.environ.get("LIVELENS_BOOTSTRAP", "localhost:9092")
 REGISTRY = os.environ.get("LIVELENS_REGISTRY", "http://localhost:8081")
 TOPIC = os.environ.get("LIVELENS_TOPIC", "livelens.bronze.raw.v1")
@@ -32,15 +35,17 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
-def envelope(payload: dict, source_id: str, event_id: str, event_time: str, seq: int) -> dict:
+def envelope(payload: dict, source_id: str, event_id: str, entity_id: str, event_time: str, seq: int) -> dict:
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return {
-        "schema_version": "bronze.envelope/1",
+        "schema_version": contract.SCHEMA_VERSION,
         "source_id": source_id,
         "event_id": event_id,
+        "entity_id": entity_id,
         "event_time": event_time,
         "event_time_basis": "source_declared",
         "ingest_time": now_iso(),
+        "retention_class": contract.RETENTION_CLASS,
         "source_schema": payload.get("$schema"),
         "payload": {
             "encoding": "utf-8",
@@ -64,15 +69,6 @@ def envelope(payload: dict, source_id: str, event_id: str, event_time: str, seq:
             "last_modified": None,
         },
     }
-
-
-def wikimedia_event_id(ev: dict) -> str:
-    """Contract §2: rc_id with the domain; meta.id fallback when rc_id is null."""
-    if ev.get("id") is not None:
-        key = f"wikimedia.recentchange|{ev['meta']['domain']}|{ev['id']}"
-    else:
-        key = f"wikimedia.recentchange|{ev['wiki']}|{ev['meta']['id']}"
-    return "sha256:" + hashlib.sha256(key.encode()).hexdigest()
 
 
 def synthetic_events(count: int):
@@ -224,9 +220,9 @@ def main() -> int:
     raw_events = list(file_events(args.input)) if args.input else list(synthetic_events(args.count))
     records = []
     for seq, ev in enumerate(raw_events):
-        eid = wikimedia_event_id(ev)
-        et = ev["meta"]["dt"]
-        records.append(envelope(ev, "wikimedia.recentchange", eid, et, seq))
+        records.append(envelope(ev, contract.WIKIMEDIA,
+                                contract.wikimedia_event_id(ev), contract.wikimedia_entity_id(ev),
+                                ev["meta"]["dt"], seq))
     import jsonschema
 
     with open(SCHEMA_PATH, encoding="utf-8") as fh:

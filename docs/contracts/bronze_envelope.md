@@ -13,10 +13,12 @@ write a valid envelope without asking the detector anything.
 |---|---|---|---|
 | `schema_version` | string, const `bronze.envelope/1` | yes | Version of *this* envelope, not of the source payload. |
 | `source_id` | string | yes | Stable source identifier, `^[a-z0-9]+(\.[a-z0-9-]+)+$`. Assigned once per configured source, never derived from the payload and never changed by classification. Examples: `wikimedia.recentchange`, `usgs.earthquake.summary`, `upload.csv`. |
-| `event_id` | string, `^sha256:[0-9a-f]{64}$` | yes | Deterministic identity, derived only from source-stable fields (§2). Two deliveries of the same source event produce the same `event_id`. |
+| `event_id` | string, `^sha256:[0-9a-f]{64}$` | yes | Deterministic identity of **this observation**, derived only from source-stable fields (§2). Two deliveries of the same observation produce the same `event_id`; a genuine revision is a different observation and gets a different one. |
+| `entity_id` | string, `^sha256:[0-9a-f]{64}$` | yes | Identity of the **object the observation is about**, stable across revisions (§2). USGS: the earthquake. Wikimedia: the page as observed. CSV: the row. Silver uses it for latest-state semantics; `event_id` is for delivery-level dedup. |
 | `event_time` | string, RFC 3339 UTC | yes | Time the source says the event happened (see §3 for the basis). |
 | `event_time_basis` | enum `source_declared`, `source_modified`, `file_mtime`, `unknown` | yes | Provenance of `event_time`, so Silver never has to guess what a timestamp means. |
-| `ingest_time` | string, RFC 3339 UTC | yes | Adapter clock at receipt, millisecond precision. **Never** part of `event_id`, never used for ordering or dedup. |
+| `ingest_time` | string, RFC 3339 UTC | yes | Adapter clock at receipt, millisecond precision. **Never** part of `event_id` or `entity_id`, never used for ordering or dedup. |
+| `retention_class` | enum `short_24h` | yes | The retention boundary this record was written under (§4). V1 has exactly one class; the field exists so a later per-source policy can diverge without re-keying identities. |
 | `source_schema` | string or null | yes (may be null) | Schema id declared by the source payload (`$schema`), e.g. `/mediawiki/recentchange/1.0.0`. Null when the source declares none. |
 | `payload` | object | yes | Byte-exact raw payload (§4). |
 | `payload.encoding` | enum `utf-8`, `base64` | yes | `utf-8` when the received bytes are valid UTF-8 and stored as text; `base64` for any other bytes. |
@@ -41,19 +43,28 @@ write a valid envelope without asking the detector anything.
 
 Unknown fields are rejected (`additionalProperties: false`). Adding a field is a version bump of the envelope.
 
-## 2. Deterministic event identity
+## 2. Deterministic identity: two levels
 
-`event_id` is a SHA-256 over a namespaced, source-stable tuple, formatted `sha256:<hex>`. It must not contain ingest
-time, adapter instance, attempt number, partition, offset, host, or anything else that changes on redelivery.
+Bronze carries two identities, because "which observation is this" and "which object is this about" are different
+questions. Confirming that a redelivery is the same bytes is the first; answering "what is the current state of this
+earthquake" is the second.
 
-| `source_id` | Identity tuple | Why it is stable |
-|---|---|---|
-| `wikimedia.recentchange` | `wikimedia.recentchange\|<meta.domain>\|<id>` where `id` is `rc_id` | `rc_id` is the recent-changes primary key, unique within one wiki and immutable. Including the domain makes it unique across ~1,000 wikis. Redelivery after a reconnect, a replay from a stream offset, or a duplicate at-least-once produce all yield the same id. If `id` is null (schema allows it), fall back to `wikimedia.recentchange\|<wiki>\|<meta.id>` and record the fallback in `producer.cursor`; the fallback is a distinct id space only for those rare events. |
-| `usgs.earthquake.summary` | `usgs.earthquake.summary\|<feature.id>` | USGS re-publishes the same earthquake as magnitudes and locations are revised. Identity is the *event*, not the observation, so revisions collapse to one `event_id` in Silver (keep the row with the greatest `properties.updated`). This is intentional: a revision is the same event, and counting revisions as new earthquakes would overstate the feed. |
-| `upload.csv` | `upload.csv\|<file_sha256>\|<row_number>` | A file is a bounded, immutable input. Re-reading the same file re-yields the same ids; editing the file yields a new file hash and therefore new ids, which is the correct behaviour. `row_number` counts data rows after the header, starting at 1. |
+- `event_id` identifies **one observation** of a source object. It is stable across redelivery (same bytes, new
+  ingest time, new attempt, new connection) and **changes when the source publishes a genuine revision**.
+- `entity_id` identifies the **object** itself and does not change when the object is revised.
 
-Any new source must add its rule here **and** in the same commit to a unit test that computes the id twice from the
-same input and once from a redelivery-shaped variant (different ingest time, different attempt) and asserts equality.
+Both are `sha256:<hex>` over a namespaced, source-stable tuple. Neither may contain ingest time, adapter instance,
+attempt number, partition, offset or host, and neither may depend on another record.
+
+| `source_id` | `entity_id` | `event_id` | Why this is stable, and what changes it |
+|---|---|---|---|
+| `wikimedia.recentchange` | `sha256("wikimedia.page\|<wiki>\|<namespace>\|<title>")` | `sha256("wikimedia.recentchange\|<meta.domain>\|<rc_id>")`; fallback `sha256("wikimedia.recentchange\|<wiki>\|<meta.id>")` when `rc_id` is absent (4 of 489 captured events) | A recent-change row is never revised, so the observation is the fact: `rc_id` is its primary key within one wiki and the domain makes it unique across ~1,000 wikis. Redelivery after a reconnect, a replay from a stream position, or a duplicate produce all yield the same `event_id`. The page identity lets Silver answer "what changed on this page last" without guessing. A page move yields a new `entity_id`: stated limitation. |
+| `usgs.earthquake.summary` | `sha256("usgs.earthquake\|<feature.id>")` | `sha256("usgs.earthquake.summary\|<feature.id>\|<properties.updated>")` | USGS republishes the same earthquake as magnitude, location and status are revised, stamping `properties.updated` (epoch ms) on every revision. Same revision redelivered → same `event_id`. Real revision → **new `event_id`, same `entity_id`**, so both events are kept in Bronze and Silver can materialise "latest state per earthquake" by taking the greatest `properties.updated` for an `entity_id`. Collapsing revisions onto one id would have silently destroyed USGS's own corrections, which is why the earlier draft rule was wrong. A revision that USGS publishes without bumping `updated` would collapse onto the previous id; Silver detects that case by finding an `entity_id` whose payload hash changed at an unchanged revision time and counts it (`Q_EVENT_ID_MISMATCH` audit path). |
+| `upload.csv` | `sha256("upload.row\|<file_sha256>\|<row_number>")` | same as `entity_id` | A file is an immutable bounded input and a row is not revised in place. Re-reading the same file re-yields the same ids; editing the file yields a new file hash and therefore new ids, which is correct. `row_number` counts data rows after the header, starting at 1. |
+
+Implementations live in `src/livelens/contract.py`; `tests/test_contract.py` pins each rule, including the redelivery
+invariance (same payload, different ingest time and attempt → same ids) and the USGS revision behaviour (changed
+`updated` → new `event_id`, unchanged `entity_id`).
 
 ## 3. Time semantics
 
@@ -67,15 +78,34 @@ same input and once from a redelivery-shaped variant (different ingest time, dif
 - No clock synchronisation is assumed between adapter and source. A negative ingestion delay (event_time ahead of
   ingest_time) is recorded as-is, not clamped, so a skew problem stays visible.
 
-## 4. Raw payload retention (byte-exact)
+## 4. Raw payload retention and its boundary
 
-- `payload.data` holds the exact bytes received, plus `payload.sha256` and `payload.bytes` so a reader can verify it.
-  Adapters must not parse-then-re-serialise: JSON whitespace, key order, unicode escaping and invalid-but-tolerated
-  content all survive.
-- 1 MiB cap per payload (feeds deliver about 1–3 KB per Wikimedia event and about 0.7 KB per USGS feature; measured in
-  `docs/DATA_SOURCES.md`). A larger payload is quarantined whole, not truncated.
-- Retention: the Kafka topic keeps raw Bronze for 24 hours (compose `retention.ms`). A source whose payload carries
-  personal data (`wikimedia.recentchange`) gets no longer raw retention in V1; see §7.
+Byte-exactness and minimisation are both real requirements and they apply to different things. The contract does not
+claim both for the same bytes at the same time; this is the boundary.
+
+**What is byte-exact, and for how long.** `payload.data` holds the exact bytes received (`payload.sha256`,
+`payload.bytes` let a reader verify them) for as long as Bronze keeps the record. In V1 that is **at most 24 hours**,
+enforced by the Kafka topic's `retention.ms=86400000`; `retention_class` is `short_24h` on every record. There is no
+longer-lived copy of a raw payload anywhere in the system: no file sink, no log line, no database row. Adapters must
+not parse-then-re-serialise; JSON whitespace, key order, unicode escaping and tolerated-invalid content survive inside
+that window. The 1 MiB cap is enforced before the write (a larger payload is quarantined whole, never truncated).
+
+**What survives the boundary.** After the Kafka retention window the raw bytes are gone. What remains is Gold-level
+aggregate state (counts, windows, source health, classification history) which the contract requires to be built
+without editor identifiers. Bronze is not an archive and must not be described as one.
+
+**Personal-data boundary.** For `wikimedia.recentchange`, `user`, `comment` and `parsedcomment` are personal data
+(§7). They exist only inside the raw bytes, therefore only inside the 24-hour window, and are never projected into
+Silver or Gold, never logged, never exported, never rendered.
+
+**Consequences, stated plainly.**
+
+| Question | Answer |
+|---|---|
+| Can a replay two days later rebuild an event from Bronze? | No. `PIPELINE_REPLAY` can only replay what Bronze still holds (≤24 h), or a separately recorded fixture captured deliberately. A fixture is a test artefact, not Bronze, and must be redacted at capture time if it contains personal data. |
+| Does a crash risk losing the only copy? | Yes, beyond the window. Bronze is a buffer with a 24-hour replay horizon, not durable storage; durability is V2's ADR-003 problem. |
+| Is the raw payload anonymised? | No. It is unmodified, which is why the window is short. Nobody may claim bronze payloads are anonymised. |
+| Can the window be extended for one source? | Only by a new `retention_class`, a new ADR and a matching topic policy. USGS carries no personal data, but V1 keeps one class so no record can outlive its policy by accident. |
 
 ## 5. Hints are not authority
 
@@ -114,10 +144,11 @@ Wikimedia `recentchange` is public data about public edits, and three fields sti
 There is no separate `ip` field in the recentchange stream schema (verified against
 `mediawiki/recentchange/1.0.1`); the DB column `rc_ip` exists but is not published in the stream.
 
-Retention rule applied: Bronze keeps the byte-exact payload in Kafka for at most 24 hours, and any materialised
-copy must not outlive 7 days for `wikimedia.recentchange`. Editor identifiers never leave Bronze in any projection.
-This satisfies byte-exact replay for recent data while keeping the product inside Wikimedia's own 90-day
-data-retention guideline for non-public data (`Policy:Data_retention_guidelines`, checked 2026-12-06).
+Retention rule applied (and the only one): the raw payload, and therefore every editor identifier, exists for at
+most **24 hours** in the Bronze topic and nowhere else (§4). No materialised copy, export or log may outlive that;
+Gold aggregates must be identifier-free by construction. This is well inside Wikimedia's own 90-day guideline for
+non-public data (`Policy:Data_retention_guidelines`, checked 2026-12-06), but it is our rule, not theirs, and the
+consequence is that Bronze cannot answer a question about raw Wikimedia bytes after a day.
 
 Licence and attribution obligations for the payload content are in `docs/DATA_SOURCES.md`; enrichers must keep the
 source label on every display that shows Wikimedia text.
@@ -191,7 +222,10 @@ Silver can claim *effectively once* only after the duplicate-injection test (V1-
 An implementation conforms when, for every Bronze write:
 
 1. the record validates against `bronze_envelope.schema.json` (fail closed, quarantine `Q_SCHEMA_INVALID`);
-2. `event_id` equals the value recomputed from the payload by the §2 rule (`Q_EVENT_ID_MISMATCH` otherwise);
+2. `event_id` and `entity_id` equal the values recomputed from the payload by the §2 rules
+   (`Q_EVENT_ID_MISMATCH` otherwise);
 3. `payload.sha256` and `payload.bytes` match `payload.data` after decoding;
 4. `hints.workload` is null and no field derived from classification appears in the record;
-5. `schema_version` is exactly `bronze.envelope/1`.
+5. `schema_version` is exactly `bronze.envelope/1` and `retention_class` is `short_24h`;
+6. `entity_id` is stable for a USGS event across revisions while `event_id` changes, verified against
+   `src/livelens/contract.py`.
