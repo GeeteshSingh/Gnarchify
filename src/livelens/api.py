@@ -128,3 +128,30 @@ def provenance():
         "attribution": "Source: Wikimedia projects, CC BY-SA 4.0",
         "attribution_url": "https://www.wikimedia.org/",
     }
+
+
+@app.get("/sources/usgs")
+def usgs_source():
+    checked_at = measured_at()
+    path = os.environ.get("LIVELENS_USGS_POLL_DB")
+    if not path or not os.path.isfile(path):
+        return {"status": "unknown", "checked_at": checked_at, "reason": "poll state unavailable"}
+    try:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+            rows = db.execute("""SELECT attempts, completed, unknown_loss_batches, potential_unacknowledged,
+                invalid_features, stage, batch_total, acknowledged, last_reason, accounting_since FROM polls LIMIT 2""").fetchall()
+    except sqlite3.Error:
+        return {"status": "unknown", "checked_at": checked_at, "reason": "poll state unavailable or requires migration"}
+    if len(rows) != 1:
+        return {"status": "unknown", "checked_at": checked_at, "reason": "expected exactly one poll state"}
+    attempts, completed, unknown, potential, invalid, stage, total, acked, reason, since = rows[0]
+    return {"status": "observed", "checked_at": checked_at, "attempts": attempts, "completed": completed,
+            "unknown_loss_batches": unknown, "potential_unacknowledged_observations": potential,
+            "invalid_features": invalid, "last_stage": stage, "last_reason": reason,
+            "inflight_unresolved": stage in ("fetching", "publishing"),
+            "last_batch_total": total, "last_batch_acknowledged": acked,
+            "counters_since": since, "historical_loss": "unknown",
+            "counter_meaning": "unknown_loss_batches counts uncertain batches, not lost events; "
+                               "potential_unacknowledged_observations is an upper bound within observed failed batches; "
+                               "invalid_features counts identifiable features only, not malformed documents",
+            "scope": "local poll accounting only; upstream completeness is unknown"}

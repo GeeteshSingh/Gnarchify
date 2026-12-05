@@ -1,0 +1,2 @@
+$ PYTHONPATH=src python scripts/verify_usgs_pipeline.py
+source=usgs bronze_acknowledged=7 silver_committed=7 gold_count=7 api_http=200 payloads=withheld

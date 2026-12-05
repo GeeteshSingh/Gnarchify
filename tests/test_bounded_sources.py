@@ -1,6 +1,7 @@
 import copy
 import io
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -10,11 +11,19 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 
 from test_contract import USGS_FEATURE
-from livelens import bounded_sources as bounded, contract, silver
+from livelens import api, bounded_sources as bounded, contract, pipeline, silver
 
 
 NOW = datetime(2026, 12, 5, 20, 5, 6, tzinfo=timezone.utc)
 ARGS = {"received_at": NOW, "instance_id": "123e4567-e89b-12d3-a456-426614174000", "host": "test-host"}
+
+
+def die_after_first_usgs_ack(path):
+    state = bounded.PollState(path)
+    state.claim(bounded.USGS_URL, 1000)
+    state.batch(bounded.USGS_URL, 3)
+    state.acknowledged(bounded.USGS_URL)
+    os._exit(41)
 
 
 class UsgsTests(unittest.TestCase):
@@ -105,8 +114,132 @@ class UsgsTests(unittest.TestCase):
                 fetch.assert_not_called()
             state.close()
 
+    def test_invalid_snapshot_accounted_without_raw(self):
+        class Headers:
+            def get_content_type(self): return "application/json"
+        class Response(io.BytesIO):
+            headers = Headers()
+        valid = copy.deepcopy(USGS_FEATURE)
+        invalid = copy.deepcopy(valid)
+        invalid["geometry"] = None
+        document = json.dumps({"type": "FeatureCollection", "features": [valid, invalid]}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            state = bounded.PollState(path)
+            with patch.object(bounded, "urlopen", return_value=Response(document)):
+                with self.assertRaisesRegex(ValueError, "snapshot rejected"):
+                    bounded.poll_usgs(state=state, instance_id=ARGS["instance_id"], host=ARGS["host"], clock=lambda: 1000)
+            state.close()
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                result = api.usgs_source()
+            self.assertEqual(result["unknown_loss_batches"], 1)
+            self.assertEqual(result["potential_unacknowledged_observations"], 2)
+            self.assertEqual(result["invalid_features"], 1)
+            self.assertEqual(result["last_stage"], "failed")
+            self.assertIn("not lost events", result["counter_meaning"])
+            self.assertNotIn(valid["id"], repr(result))
+
+    def test_publish_failure_and_interruption_are_accounted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            state = bounded.PollState(path)
+            state.claim(bounded.USGS_URL, 1000)
+            state.batch(bounded.USGS_URL, 3)
+            with patch.object(pipeline, "send", side_effect=[None, RuntimeError("broker failed")]):
+                with self.assertRaises(RuntimeError):
+                    bounded.publish_usgs([{}, {}, {}], state=state, producer=object(), topic="test")
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                result = api.usgs_source()
+            self.assertEqual(result["unknown_loss_batches"], 1)
+            self.assertEqual(result["potential_unacknowledged_observations"], 2)
+            self.assertEqual(result["last_batch_acknowledged"], 1)
+            state.claim(bounded.USGS_URL, 1060)
+            state.batch(bounded.USGS_URL, 3)
+            state.acknowledged(bounded.USGS_URL)
+            state.close()
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                self.assertTrue(api.usgs_source()["inflight_unresolved"])
+            state = bounded.PollState(path)
+            state.claim(bounded.USGS_URL, 1120)
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                result = api.usgs_source()
+            self.assertEqual(result["unknown_loss_batches"], 2)
+            self.assertEqual(result["potential_unacknowledged_observations"], 4)
+            state.close()
+
+    def test_failed_accounting_leaves_unresolved_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            state = bounded.PollState(path)
+            state.claim(bounded.USGS_URL, 1000)
+            state.batch(bounded.USGS_URL, 1)
+            with patch.object(pipeline, "send", side_effect=RuntimeError("broker failed")), \
+                 patch.object(state, "failed", side_effect=OSError("disk failed")):
+                with self.assertRaises(OSError):
+                    bounded.publish_usgs([{}], state=state, producer=object(), topic="test")
+            state.close()
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                self.assertTrue(api.usgs_source()["inflight_unresolved"])
+
+    def test_unparseable_snapshot_records_unknown_loss_batch(self):
+        class Headers:
+            def get_content_type(self): return "application/json"
+        class Response(io.BytesIO):
+            headers = Headers()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            state = bounded.PollState(path)
+            with patch.object(bounded, "urlopen", return_value=Response(b"{invalid")):
+                with self.assertRaises(ValueError):
+                    bounded.poll_usgs(state=state, instance_id=ARGS["instance_id"], host=ARGS["host"], clock=lambda: 1000)
+            state.close()
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                result = api.usgs_source()
+            self.assertEqual(result["unknown_loss_batches"], 1)
+            self.assertEqual(result["potential_unacknowledged_observations"], 0)
+            self.assertEqual(result["historical_loss"], "unknown")
+
+    def test_process_death_leaves_unresolved_then_counts_on_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            process = multiprocessing.Process(target=die_after_first_usgs_ack, args=(path,))
+            process.start()
+            process.join(10)
+            self.assertEqual(process.exitcode, 41)
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                before = api.usgs_source()
+            self.assertTrue(before["inflight_unresolved"])
+            self.assertEqual((before["last_batch_total"], before["last_batch_acknowledged"]), (3, 1))
+            state = bounded.PollState(path)
+            state.claim(bounded.USGS_URL, 1060)
+            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+                after = api.usgs_source()
+            self.assertEqual(after["unknown_loss_batches"], 1)
+            self.assertEqual(after["potential_unacknowledged_observations"], 2)
+            self.assertEqual(after["historical_loss"], "unknown")
+            state.close()
+
 
 class CsvTests(unittest.TestCase):
+    def test_cli_rejects_fifo_special_file_and_symlinks_without_hanging(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fifo = os.path.join(tmp, "pipe")
+            os.mkfifo(fifo)
+            target = os.path.join(tmp, "target.csv")
+            with open(target, "wb") as stream:
+                stream.write(b"name\nsynthetic\n")
+            link = os.path.join(tmp, "link.csv")
+            os.symlink(target, link)
+            directory_link = os.path.join(tmp, "linked-dir")
+            os.symlink(tmp, directory_link)
+            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            for path in (fifo, "/dev/null", link, os.path.join(directory_link, "target.csv")):
+                with self.subTest(path=path):
+                    result = subprocess.run([sys.executable, "-m", "livelens", "csv-check", "--file", path],
+                                            env=env, capture_output=True, text=True, timeout=3)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("csv_admitted", result.stdout)
+
     def test_cli_checks_synthetic_file_without_publishing(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "input.csv")

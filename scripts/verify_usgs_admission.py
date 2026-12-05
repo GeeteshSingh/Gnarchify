@@ -15,6 +15,7 @@ def main():
         invalid = sum(bool(validate_record(record)) for record in records)
         if not records or invalid:
             raise RuntimeError("USGS admission did not pass")
+        state.failed("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson", "admission_only")
         print(f"source=usgs request_count=1 admitted={len(records)} invalid={invalid} payloads=withheld")
     finally:
         state.close()

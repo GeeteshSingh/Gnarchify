@@ -319,6 +319,38 @@ class FrameTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("LIVELENS_TEST_KAFKA") == "1", "set LIVELENS_TEST_KAFKA=1 for local broker")
 class KafkaIntegrationTest(unittest.TestCase):
+    def test_real_first_broker_ack_then_injected_second_failure_is_counted(self):
+        from confluent_kafka.admin import AdminClient, NewTopic
+
+        topic = "livelens.test.phasec." + uuid.uuid4().hex
+        admin = AdminClient({"bootstrap.servers": "localhost:9092"})
+        admin.create_topics([NewTopic(topic, 1, 1, config={"retention.ms": "3600000"})])[topic].result(20)
+        now = datetime.now(timezone.utc)
+        event = dict(USGS_FEATURE)
+        event["properties"] = dict(USGS_FEATURE["properties"],
+                                   time=int(now.timestamp() * 1000), updated=int(now.timestamp() * 1000))
+        raw = json.dumps({"type": "FeatureCollection", "features": [event]}).encode()
+        record = bounded_sources.usgs_records(raw, received_at=now, instance_id=str(uuid.uuid4()),
+                                              host="test-host", endpoint="https://example.test/feed")[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            state = bounded_sources.PollState(os.path.join(tmp, "poll.db"))
+            state.claim(bounded_sources.USGS_URL, 1000)
+            state.batch(bounded_sources.USGS_URL, 2)
+            real_send = pipeline.send
+            called = []
+            def fail_second(producer, dest, item):
+                called.append(True)
+                if len(called) == 2:
+                    raise RuntimeError("injected acknowledgement failure")
+                real_send(producer, dest, item)
+            with patch.object(pipeline, "send", side_effect=fail_second):
+                with self.assertRaises(RuntimeError):
+                    bounded_sources.publish_usgs([record, record], state=state,
+                                                 producer=pipeline.producer("localhost:9092"), topic=topic)
+            row = state.db.execute("SELECT acknowledged, potential_unacknowledged, unknown_loss_batches FROM polls").fetchone()
+            self.assertEqual(row, (1, 1, 1))
+            state.close()
+
     def test_mock_sse_through_kafka_to_api(self):
         from confluent_kafka.admin import AdminClient, NewTopic
 

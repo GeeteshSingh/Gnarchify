@@ -21,13 +21,13 @@ def main():
     state = bounded_sources.PollState(state_path)
     try:
         records = bounded_sources.poll_usgs(state=state, instance_id=str(uuid.uuid4()), host="local-verification")
+        if not records:
+            state.failed(bounded_sources.USGS_URL, "empty_smoke")
+            raise RuntimeError("USGS returned no events; smoke cannot demonstrate event traversal")
+        producer = pipeline.producer(endpoint)
+        bounded_sources.publish_usgs(records, state=state, producer=producer, topic=topic)
     finally:
         state.close()
-    if not records:
-        raise RuntimeError("USGS returned no events; smoke cannot demonstrate event traversal")
-    producer = pipeline.producer(endpoint)
-    for record in records:
-        pipeline.send(producer, topic, record)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "silver.sqlite3")
         store = silver.Silver(path)

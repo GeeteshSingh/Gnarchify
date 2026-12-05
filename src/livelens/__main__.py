@@ -9,6 +9,31 @@ from livelens import bounded_sources, pipeline
 from livelens.silver import Silver
 
 
+def open_regular_csv(path):
+    """Open each path component without following symlinks; reject special files without blocking."""
+    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_NONBLOCK"):
+        raise RuntimeError("safe CSV open is unsupported on this platform")
+    parts = [part for part in path.split("/") if part not in ("", ".")]
+    if not parts or ".." in parts:
+        raise ValueError("CSV path must not contain parent traversal")
+    directory = os.open("/" if path.startswith("/") else ".", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        for part in parts[:-1]:
+            next_dir = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            os.close(directory)
+            directory = next_dir
+        fd = os.open(parts[-1], os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise ValueError("CSV input must be a regular file")
+            return os.fdopen(fd, "rb")
+        except BaseException:
+            os.close(fd)
+            raise
+    finally:
+        os.close(directory)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("source", "consumer", "usgs", "csv-check"))
@@ -37,16 +62,19 @@ def main():
         state = bounded_sources.PollState(args.poll_db)
         try:
             records = bounded_sources.poll_usgs(state=state, instance_id=str(uuid.uuid4()), host=socket.gethostname())
-            client = pipeline.producer(args.bootstrap)
-            for record in records:
-                pipeline.send(client, args.topic, record)
+            try:
+                client = pipeline.producer(args.bootstrap)
+            except Exception:
+                state.failed(bounded_sources.USGS_URL, "producer_initialization")
+                raise
+            bounded_sources.publish_usgs(records, state=state, producer=client, topic=args.topic)
             print(f"usgs_acknowledged={len(records)}")
         finally:
             state.close()
     elif args.mode == "csv-check":
         if not args.file:
             parser.error("csv-check requires --file")
-        with open(args.file, "rb") as stream:
+        with open_regular_csv(args.file) as stream:
             before = os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):
                 raise ValueError("CSV input must be a regular file")

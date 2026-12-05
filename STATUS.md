@@ -35,6 +35,13 @@ but a real revision was not observed. CSV validation is bounded and local-only; 
 upload workflows are not implemented. A failed or partially produced poll can miss a source snapshot.
 See `evidence/phase_c_head_tests_2026-12-06.log` and `docs/PHASE_B_RUN.md`.
 
+Review fixes reject FIFO, device and symlink CSV paths without blocking, and durably record bounded
+USGS failure/uncertainty metadata before the next poll attempt. `/sources/usgs` reports uncertain
+batches and potentially unacknowledged observed records, not an actual lost-event count. Process
+death remains unresolved until restart accounting, and upstream/historical loss remains unknown.
+See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
+`evidence/phase_c_review_head_2026-12-06.log`.
+
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).

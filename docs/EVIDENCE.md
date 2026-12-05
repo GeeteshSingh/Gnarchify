@@ -129,6 +129,19 @@ Allowed today (each tied to a file):
   with seven features in each of the first three and six in each of the last two, acknowledged by Kafka,
   projected into Silver and source-specific Gold, and returned as an API aggregate. No actual
   live revision, completeness, recovery across a changed snapshot, or long-running polling was proven.
+- `evidence/phase_c_review_fixes_tests_2026-12-06.log` and
+  `evidence/phase_c_review_checkpoint_tests_2026-12-06.log`: latest 130 tests passed, including
+  FIFO/device/symlink rejection, invalid snapshot accounting, a real local broker acknowledgement
+  followed by an injected second failure, failure to persist accounting, and process exit/restart.
+  One interim test run failed after a test was accidentally nested; it was fixed before these runs.
+- `evidence/phase_c_review_fixes_live_2026-12-06.log` and
+  `evidence/phase_c_review_checkpoint_live_2026-12-06.log`: two further live USGS smoke runs,
+  seven events each. They do not prove feed completeness.
+- `evidence/phase_c_review_api_http_2026-12-06.log`: Uvicorn served the new read-only accounting
+  endpoint with synthetic failure state and a real local broker metadata check; counts are
+  uncertain local-batch accounting, not measured lost events.
+- `evidence/phase_c_review_head_2026-12-06.log`: after the accounting-description update,
+  130 tests passed and the synthetic-state Uvicorn HTTP check passed again.
 
 ## Skills
 

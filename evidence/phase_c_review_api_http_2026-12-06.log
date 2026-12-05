@@ -1,0 +1,2 @@
+$ PYTHONPATH=src python scripts/verify_api_http.py
+uvicorn_http=200 health=ok broker=reachable source=recent_ack windows=0 mode=synthetic replay=unknown uncertain_batches=1 potential_unacknowledged=1

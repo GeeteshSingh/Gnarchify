@@ -20,7 +20,7 @@ PYTHONPATH=src LIVELENS_USER_AGENT='LiveLensBot/0.1 (https://github.com/GeeteshS
 ```
 
 ```sh
-PYTHONPATH=src LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
+PYTHONPATH=src LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" LIVELENS_USGS_POLL_DB="$HOME/.capy/work/livelens-data/usgs-poll.sqlite3" LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
 ```
 
 The consumer and source run continuously. Use `--limit 3` on the source for a finite smoke.
@@ -81,7 +81,18 @@ The persisted poll state enforces at least 60 seconds between request attempts, 
 failure and restart, when processes share that state file. It is a local policy based on USGS's
 one-minute feed refresh, not a published hard rate limit. Do not run independent pollers with
 separate state files for the same endpoint. A failed or partially produced snapshot can lose events
-that disappear before the next poll; no completeness or at-least-once claim is made. Each feature's
+that disappear before the next poll; no completeness or at-least-once claim is made. The poll
+state records each acknowledged item and exposes `/sources/usgs` when `LIVELENS_USGS_POLL_DB`
+points to that state database. Invalid features reject the entire snapshot and count both the
+invalid features and the observed batch as potentially unacknowledged. A failed publish records
+the remaining observed items as potentially unacknowledged; a broker timeout can still have
+delivered them. `unknown_loss_batches` counts batches whose loss is uncertain, **not lost events**.
+`potential_unacknowledged_observations` is an upper bound only for observed failed batches, not
+an upper bound on events that the source never exposed. Counters start at `counters_since`;
+historical loss and feed completeness are unknown. An interrupted in-flight batch is exposed as
+unresolved and is accounted atomically before the next permitted poll attempt. The state stores
+no raw payloads and is bounded to eight endpoints; counter persistence failure stops processing.
+Each feature's
 original JSON byte slice is admitted before sending and acknowledged individually. `GET
 /metrics/windows?source=usgs.earthquake.summary` returns source-separated observation counts,
 not distinct earthquakes; updates to one entity count as separate observations. Silver latest-state
@@ -94,7 +105,9 @@ Validate a **public-data-only** CSV locally without publishing it:
 PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens csv-check --file /path/to/public.csv
 ```
 
-The entire UTF-8 CSV is validated before returning byte-exact row envelopes, with a 1 MiB file,
+The CLI opens path components without following symlinks and opens the final descriptor nonblocking
+before requiring a regular file; FIFOs and special files are rejected. The entire UTF-8 CSV is
+validated before returning byte-exact row envelopes, with a 1 MiB file,
 1,000 row, 64 column and 4,096-character field limit, strict quoting and consistent columns.
 CSV has no universal magic signature; the check rejects NUL, BOM, disallowed control bytes and
 invalid UTF-8 rather than claiming a conclusive file-type signature. CLI output is counts only;
