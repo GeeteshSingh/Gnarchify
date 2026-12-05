@@ -187,7 +187,9 @@ source label on every display that shows Wikimedia text.
 ## 10. Quarantine and DLQ reason codes
 
 Amendment 2026-12-06: a rejected Bronze record is quarantined as bounded diagnostic metadata:
-reason code, configured source, topic, partition, offset and SHA-256 of the broker value. The raw envelope
+reason code, configured source, topic, partition, offset and a tagged SHA-256 digest of the broker value.
+The digest input is `0x00` for a null Kafka value and `0x01` followed by the value bytes otherwise,
+so a tombstone is distinguishable from any byte value. The raw envelope
 and editor identifiers are never copied outside Bronze. Phase B stores metadata durably in SQLite before
 committing the broker offset; if this fails, the offset is not committed. Metadata cannot provide byte-exact
 replay after Bronze retention. A source frame rejected before Bronze has no broker offset and stops the adapter;

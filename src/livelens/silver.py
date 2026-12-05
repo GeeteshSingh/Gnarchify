@@ -1,5 +1,7 @@
 """Minimal durable, idempotent Wikimedia projection and minute counts."""
 
+import hashlib
+import json
 import sqlite3
 from datetime import datetime, timezone
 
@@ -35,6 +37,10 @@ class Silver:
                 PRIMARY KEY (topic, partition_id, offset_id)
             );
         """)
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(events)")}
+        if "semantic_sha256" not in columns:
+            self.db.execute("ALTER TABLE events ADD COLUMN semantic_sha256 TEXT")
+            self.db.commit()
 
     def close(self):
         self.db.close()
@@ -52,18 +58,26 @@ class Silver:
             raise ValueError("unsupported event time basis")
         event_time = datetime.fromisoformat(record["event_time"].replace("Z", "+00:00"))
         minute = event_time.astimezone(timezone.utc).replace(second=0, microsecond=0).isoformat().replace("+00:00", "Z")
+        event = json.loads(contract.decode_payload(record["payload"]))
+        meta = event.get("meta")
+        if isinstance(meta, dict):
+            for field in ("offset", "partition", "topic"):
+                meta.pop(field, None)
+        semantic_sha256 = hashlib.sha256(contract.canonical_json(event)).hexdigest()
         with self.db:
             existing = self.db.execute(
-                "SELECT payload_sha256 FROM events WHERE event_id = ?", (record["event_id"],)
+                "SELECT entity_id, event_time, semantic_sha256 FROM events WHERE event_id = ?", (record["event_id"],)
             ).fetchone()
             if existing:
+                if existing != (record["entity_id"], record["event_time"], semantic_sha256):
+                    raise ValueError("Q_EVENT_ID_MISMATCH")
                 return False
             if self.db.execute("SELECT count(*) FROM events").fetchone()[0] >= self.max_events:
                 raise RuntimeError("Silver capacity reached; offset not committed")
             self.db.execute(
-                "INSERT INTO events VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO events (event_id, entity_id, event_time, ingest_time, payload_sha256, semantic_sha256) VALUES (?, ?, ?, ?, ?, ?)",
                 (record["event_id"], record["entity_id"], record["event_time"],
-                 record["ingest_time"], record["payload"]["sha256"]),
+                 record["ingest_time"], record["payload"]["sha256"], semantic_sha256),
             )
             self.db.execute(
                 "INSERT INTO minute_counts VALUES (?, 1) "

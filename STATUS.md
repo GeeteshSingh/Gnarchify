@@ -11,9 +11,14 @@ sanitized quarantine metadata. See `evidence/phase_b_live_final_2026-12-06.log` 
 `evidence/phase_b_integration_final_2026-12-06.log`; the checkpoint rerun is in
 `evidence/phase_b_checkpoint_tests_2026-12-06.log` and `evidence/phase_b_checkpoint_live_2026-12-06.log`.
 This is not a production-ready service:
-no source reconnect/cursor checkpoint, pre-Bronze quarantine, classifier integration, ongoing
+no pre-Bronze raw quarantine, classifier integration, ongoing
 source/broker health, or state retention; fixed capacity stops ingestion rather than evicting.
 There is no end-to-end at-least-once or effectively-once claim.
+
+The review fixes add an acknowledged, durable SSE cursor with bounded retry, semantic collision
+quarantine, and null-value quarantine. Cursor replay is upstream-dependent and incomplete-frame
+failures stop at the last checkpoint; see `docs/PHASE_B_RUN.md`. Review-fix evidence is
+`evidence/phase_b_review_fixes_2026-12-06.log` and `evidence/phase_b_review_live_2026-12-06.log`.
 
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.

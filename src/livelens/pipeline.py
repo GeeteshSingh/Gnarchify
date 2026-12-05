@@ -2,9 +2,13 @@
 
 import json
 import hashlib
+import random
 import socket
+import sqlite3
+import time
 import uuid
 from datetime import datetime, timezone
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from confluent_kafka import Consumer, Producer
@@ -13,6 +17,38 @@ from livelens import contract, wikimedia
 
 BRONZE = "livelens.bronze.raw.v1"
 MAX_FRAME = contract.MAX_PAYLOAD_BYTES
+
+
+class SourceState:
+    """Single-adapter durable acknowledged SSE cursor and rejection count."""
+
+    def __init__(self, path):
+        self.db = sqlite3.connect(path)
+        self.db.execute("PRAGMA synchronous=FULL")
+        self.db.execute("""CREATE TABLE IF NOT EXISTS source_state (
+            endpoint TEXT NOT NULL, topic TEXT NOT NULL, cursor TEXT,
+            rejected INTEGER NOT NULL DEFAULT 0, last_reason TEXT,
+            PRIMARY KEY(endpoint, topic))""")
+        self.db.commit()
+
+    def cursor(self, endpoint, topic):
+        row = self.db.execute("SELECT cursor FROM source_state WHERE endpoint=? AND topic=?",
+                              (endpoint, topic)).fetchone()
+        return row[0] if row else None
+
+    def acknowledge(self, endpoint, topic, cursor):
+        with self.db:
+            self.db.execute("""INSERT INTO source_state(endpoint, topic, cursor) VALUES (?, ?, ?)
+                ON CONFLICT(endpoint, topic) DO UPDATE SET cursor=excluded.cursor""", (endpoint, topic, cursor))
+
+    def reject(self, endpoint, topic, reason):
+        with self.db:
+            self.db.execute("""INSERT INTO source_state(endpoint, topic, rejected, last_reason) VALUES (?, ?, 1, ?)
+                ON CONFLICT(endpoint, topic) DO UPDATE SET rejected=rejected+1, last_reason=excluded.last_reason""",
+                (endpoint, topic, reason))
+
+    def close(self):
+        self.db.close()
 
 
 def frames(stream):
@@ -60,29 +96,48 @@ def send(producer, topic, record):
         raise RuntimeError("D_PRODUCE_REJECTED")
 
 
-def source(endpoint, producer, user_agent, *, limit=None, cursor=None, topic=BRONZE):
+def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, retry_delay=time.sleep):
     if not user_agent or "\n" in user_agent or "\r" in user_agent:
         raise ValueError("a descriptive operator-contact User-Agent is required")
-    headers = {"User-Agent": user_agent, "Accept": "text/event-stream"}
-    if cursor:
-        headers["Last-Event-ID"] = cursor
-    request = Request(endpoint, headers=headers)
     instance = str(uuid.uuid4())
     count = 0
-    with urlopen(request, timeout=30) as stream:
-        if stream.headers.get_content_type() != "text/event-stream":
-            raise ValueError("unexpected source content type")
-        for raw, next_cursor in frames(stream):
-            record = wikimedia.envelope(
-                raw, instance_id=instance, host=socket.gethostname(), sequence=count,
-                cursor=next_cursor, received_at=datetime.now(timezone.utc), endpoint=endpoint,
-            )
-            send(producer, topic, record)
-            count += 1
-            cursor = next_cursor
-            if limit is not None and count >= limit:
-                break
-    return count, cursor
+    failures = 0
+    while True:
+        cursor = state.cursor(endpoint, topic)
+        headers = {"User-Agent": user_agent, "Accept": "text/event-stream"}
+        if cursor:
+            headers["Last-Event-ID"] = cursor
+        request = Request(endpoint, headers=headers)
+        try:
+            with urlopen(request, timeout=30) as stream:
+                if stream.headers.get_content_type() != "text/event-stream":
+                    raise ValueError("unexpected source content type")
+                for raw, next_cursor in frames(stream):
+                    if not next_cursor or "\r" in next_cursor or "\n" in next_cursor:
+                        raise ValueError("Q_SOURCE_SCHEMA_UNKNOWN")
+                    record = wikimedia.envelope(
+                        raw, instance_id=instance, host=socket.gethostname(), sequence=count,
+                        cursor=next_cursor, received_at=datetime.now(timezone.utc), endpoint=endpoint,
+                    )
+                    send(producer, topic, record)
+                    state.acknowledge(endpoint, topic, next_cursor)
+                    failures = 0
+                    count += 1
+                    if limit is not None and count >= limit:
+                        return count, next_cursor
+        except (ValueError, UnicodeError) as exc:
+            reason = str(exc)
+            if reason not in contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"]:
+                reason = "Q_SOURCE_SCHEMA_UNKNOWN"
+            state.reject(endpoint, topic, reason)
+            raise ValueError("source frame rejected; last acknowledged cursor retained") from None
+        except HTTPError as exc:
+            if exc.code < 500 and exc.code != 429:
+                raise
+        except (URLError, TimeoutError, ConnectionError, OSError):
+            pass
+        failures = min(failures + 1, 6)
+        retry_delay(min(30.0, 0.5 * 2 ** (failures - 1)) * random.uniform(0.8, 1.0))
 
 
 def producer(bootstrap):
@@ -105,7 +160,8 @@ def consume_one(client, store, timeout=1.0):
     if message.error():
         raise RuntimeError("Kafka consumer error")
     try:
-        record = json.loads(message.value())
+        value = message.value()
+        record = json.loads(value)
         inserted = store.apply(record)
     except (ValueError, TypeError, KeyError, UnicodeDecodeError) as exc:
         reason = str(exc)
@@ -113,7 +169,7 @@ def consume_one(client, store, timeout=1.0):
         if reason not in valid_codes:
             reason = "Q_SCHEMA_INVALID"
         store.quarantine(message.topic(), message.partition(), message.offset(), reason,
-                         hashlib.sha256(message.value()).hexdigest())
+                         hashlib.sha256(b"\x00" if message.value() is None else b"\x01" + message.value()).hexdigest())
         inserted = False
     offsets = client.commit(message=message, asynchronous=False)
     if any(offset.error for offset in offsets):

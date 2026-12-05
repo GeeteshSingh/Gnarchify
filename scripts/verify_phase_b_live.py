@@ -20,11 +20,15 @@ def main():
     admin.create_topics([NewTopic(topic, 1, 1, config={
         "retention.ms": "86400000", "segment.ms": "3600000", "segment.bytes": "67108864"
     })])[topic].result(30)
-    count, _ = pipeline.source(
-        "https://stream.wikimedia.org/v2/stream/recentchange",
-        pipeline.producer(bootstrap), agent, limit=3, topic=topic,
-    )
     with tempfile.TemporaryDirectory() as tmp:
+        state = pipeline.SourceState(os.path.join(tmp, "source.sqlite3"))
+        try:
+            count, _ = pipeline.source(
+                "https://stream.wikimedia.org/v2/stream/recentchange",
+                pipeline.producer(bootstrap), agent, state=state, limit=3, topic=topic,
+            )
+        finally:
+            state.close()
         path = os.path.join(tmp, "silver.sqlite3")
         store = silver.Silver(path)
         consumer = pipeline.consumer(bootstrap, "livelens-smoke-" + uuid.uuid4().hex, topic)

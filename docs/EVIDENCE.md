@@ -97,6 +97,12 @@ Allowed today (each tied to a file):
   three separate live three-event Wikimedia → local Kafka → SQLite → API smoke checks. Output
   contains aggregate counts only. These do not prove stream completeness, reconnect recovery,
   sustained operation, full classification, or end-to-end delivery guarantees.
+- `evidence/phase_b_review_fixes_2026-12-06.log`: 110 tests passed, including local Kafka and
+  mocked disconnect/restart, acknowledgement failure, checkpoint failure, identity collision,
+  tombstone quarantine, and quarantine failure. An earlier test run failed on a newly introduced
+  indentation error; it was corrected before this run.
+- `evidence/phase_b_review_live_2026-12-06.log`: a fresh three-event live smoke after the review
+  fixes; it does not exercise live Wikimedia replay or prove gap-free recovery.
 
 ## Skills
 

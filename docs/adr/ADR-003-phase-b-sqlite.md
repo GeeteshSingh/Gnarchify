@@ -11,6 +11,6 @@ sanitized quarantine metadata in SQLite before their offsets are committed.
 
 This is not V2's physical storage decision, an end-to-end delivery guarantee, a multi-writer
 design, a retention solution, or a recovery proof. Operational limits, quarantine, state retention,
-state retention, source reconnect, and stronger failure-injection tests are still required before a
+state retention, verified upstream replay coverage, and stronger failure-injection tests are still required before a
 long-running deployment. FastAPI and Uvicorn provide the required local read API; confluent-kafka
 implements Kafka clients, and all runtime dependencies are pinned in `requirements.txt`.
