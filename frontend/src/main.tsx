@@ -1,0 +1,54 @@
+import React, { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import type { Alert, DataState, Source } from './data';
+import { fixtureData } from './data';
+import '../../design-system/tokens.css';
+import './style.css';
+
+type Page = 'Overview' | 'Source Inspector' | 'Alerts';
+const pages: Page[] = ['Overview', 'Source Inspector', 'Alerts'];
+
+function State({ value }: { value: string }) {
+  const tone = value === 'DEGRADED' || value === 'WARNING' ? 'degraded' : 'unknown';
+  return <span className={`state ${tone}`}><span aria-hidden="true">{tone === 'degraded' ? '▲' : '◇'}</span> {value}</span>;
+}
+function Verdict({ source }: { source: Source }) {
+  return <span className="verdict">{source.verdict} <span className="muted">{source.score === null ? 'score n/a' : `score ${source.score.toFixed(2)} · uncalibrated`}</span></span>;
+}
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return <section className="panel"><h2>{title}</h2><div className="panel-body">{children}</div></section>;
+}
+function SourceList({ sources, open }: { sources: Source[]; open: (source: Source) => void }) {
+  return <div className="source-list">{sources.map(source => <button className="source-row" key={source.id} onClick={() => open(source)}>
+    <span><State value={source.state} /> <strong className="mono source-name">{source.id}</strong></span>
+    <span className="register"><span className="pipe">▸ {source.transport}</span><span className="pulse" aria-label="Arrival data unavailable">— — — — —</span><Verdict source={source} /></span>
+    <span className="muted mono">freshness {source.freshness} · {source.rate}</span>
+  </button>)}</div>;
+}
+function AlertList({ alerts, open }: { alerts: Alert[]; open: (alert: Alert) => void }) {
+  return <div>{alerts.map(alert => <button key={alert.id} className="alert-row" onClick={() => open(alert)}><State value={alert.severity} /><strong>{alert.name}</strong><span className="muted mono">{alert.source}</span></button>)}</div>;
+}
+function App() {
+  const [page, setPage] = useState<Page>('Overview');
+  const [data, setData] = useState<DataState>(fixtureData);
+  const [sourceId, setSourceId] = useState('wikimedia-recentchange');
+  const [alertId, setAlertId] = useState('lag');
+  const openSource = (source: Source) => { setSourceId(source.id); setPage('Source Inspector'); };
+  const openAlert = (alert: Alert) => { setAlertId(alert.id); setPage('Alerts'); };
+  const result = data.status === 'ready' ? data.data : null;
+  const source = result?.sources.find(s => s.id === sourceId);
+  const alert = result?.alerts.find(a => a.id === alertId);
+  return <><a className="skip" href="#main">Skip to content</a><div className="fixture-banner">DEVELOPMENT FIXTURES · Static example data, not connected to a backend</div>
+    <header><div className="brand"><span className="brand-mark">L</span> LiveLens <span className="brand-sub">/ stream observability</span></div><span className="header-status">◇ DEVELOPMENT MODE</span></header>
+    <div className="shell"><nav aria-label="Primary"><div className="nav-label">WORKSPACE</div>{pages.map((item, index) => <button key={item} className={page === item ? 'active' : ''} aria-current={page === item ? 'page' : undefined} onClick={() => setPage(item)}><span aria-hidden="true">{['▦', '◫', '△'][index]}</span>{item}</button>)}<div className="nav-foot">FIXTURE DATA<br /><span>Backend not connected</span></div></nav>
+      <main id="main" tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">WORKSPACE / {page.toUpperCase()}</p><h1>{page}</h1><p className="subtitle">{page === 'Overview' ? 'Source health and workload at a glance.' : page === 'Source Inspector' ? 'Examine source transport and classification evidence.' : 'Review alert context and next steps.'}</p></div><span className="fixture-label">STATIC EXAMPLE</span></div>
+      {data.status !== 'ready' ? <Panel title="Can the dashboard load?"><p role="status">{data.message}</p><button className="button" onClick={() => setData(fixtureData())}>Retry fixtures</button></Panel> : page === 'Overview' ? <>
+        <section className="summary"><div><State value="DEGRADED" /> <strong>1 of 3 example sources degraded</strong><p>1 example alert · values are illustrative and do not update</p></div><button className="text-button" onClick={() => setPage('Alerts')}>Review alert →</button></section>
+        <div className="metrics">{[['EVENTS / SECOND', '412', 'Example source rate'], ['P95 END-TO-END LAG', '2.4 s', 'Example threshold 2.0 s'], ['QUARANTINE RATE', '—', 'Not available in fixture'], ['FRESHNESS AGE', '3 s', 'Static example value']].map(([label, value, caption]) => <div className="metric" key={label}><span className="eyebrow">{label}</span><strong className="metric-value mono">{value}</strong><span className="muted">{caption}</span></div>)}</div>
+        <div className="overview-grid"><Panel title="Which sources need attention?"><div className="panel-note">TRANSPORT → ARRIVAL → WORKLOAD VERDICT</div><SourceList sources={result!.sources} open={openSource} /></Panel><div className="stack"><Panel title="What needs attention?"><AlertList alerts={result!.alerts} open={openAlert} /></Panel><Panel title="What changed?"><p className="empty">No change history in this fixture.</p></Panel></div></div>
+        <Panel title="How is end-to-end lag changing?"><p className="empty">No time-series data in this fixture.</p></Panel>
+      </> : page === 'Source Inspector' ? <><div className="selector"><label htmlFor="source">Source</label><select id="source" value={sourceId} onChange={e => setSourceId(e.target.value)}>{result!.sources.map(s => <option key={s.id} value={s.id}>{s.id}</option>)}</select></div>{source && <><div className="source-header"><h2 className="mono">{source.id}</h2><State value={source.state} /><span className="pipe">▸ {source.transport}</span></div><div className="detail-grid"><div className="stack"><Panel title="What is the workload verdict?"><Verdict source={source} /><p className="muted">Heuristic score is uncalibrated; it is not a probability.</p><p className="empty">No verdict history in this fixture.</p></Panel><Panel title="What does arrival evidence show?"><p className="empty">No arrival buckets in this fixture.</p></Panel><Panel title="How is the source connected?"><dl><dt>Transport</dt><dd className="mono">{source.transport}</dd><dt>Last ingest</dt><dd className="mono">{source.freshness}</dd><dt>Connection details</dt><dd>Not available in fixture</dd></dl></Panel></div><div className="stack"><Panel title="How are throughput and lag changing?"><p className="empty">No time-series data in this fixture.</p></Panel><Panel title="What is the data quality?"><p className="empty">No quarantine details in this fixture.</p></Panel><Panel title="Where is the data in the pipeline?"><p className="empty">No offsets or lineage in this fixture.</p></Panel><Panel title="Have overrides been applied?"><p className="empty">No override history in this fixture.</p></Panel></div></div></>}</> : <div className="detail-grid"><Panel title="Which alerts fired?"><AlertList alerts={result!.alerts} open={openAlert} /></Panel><Panel title="What does this alert mean?">{alert && <><State value={alert.severity} /><h2 className="alert-title">{alert.name}</h2><p className="muted mono">{alert.source}</p><div className="facts">{[['OBSERVED', alert.observed], ['THRESHOLD', alert.threshold], ['WINDOW', alert.window]].map(([label, value]) => <div key={label}><span className="eyebrow">{label}</span><strong className="mono">{value}</strong></div>)}</div><h3>What changed?</h3><p className="empty">No transition history in this fixture.</p><h3>What to do</h3><p>Inspect the source and its lag when a backend is connected.</p><button className="button" onClick={() => { const found = result!.sources.find(s => s.id === alert.source); if (found) openSource(found); }}>Open source inspector</button><p className="muted">Acknowledgement is unavailable in development fixtures.</p></>}</Panel></div>}
+      <footer>LiveLens · Development fixture · No data sent or fetched</footer></main></div></>;
+}
+
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
