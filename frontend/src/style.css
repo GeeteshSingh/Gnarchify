@@ -21,3 +21,6 @@ main { min-width: 0; padding: var(--space-4xl); max-width: 1680px; width: 100%; 
 .verdict { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); max-width: 100%; }
 .panel-body > .verdict + p { margin-top: var(--space-lg); }
 .detail-grid { align-items: start; }
+.window-list { max-height: var(--size-chart-lg); overflow-y: auto; }
+.window-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-lg); padding: var(--space-md) 0; border-top: 1px solid var(--color-rule-hairline); overflow-wrap: anywhere; }
+.window-head { color: var(--color-ink-tertiary); font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-letter-spacing-label); }

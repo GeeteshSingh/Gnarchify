@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Alert, DataState, Source } from './data';
 import { fixtureData } from './data';
+import { loadProjection } from './projection';
+import type { Projection } from './projection';
 import '../../design-system/tokens.css';
 import './style.css';
 
@@ -28,7 +30,7 @@ function SourceList({ sources, open }: { sources: Source[]; open: (source: Sourc
 function AlertList({ alerts, open }: { alerts: Alert[]; open: (alert: Alert) => void }) {
   return <div>{alerts.map(alert => <button key={alert.id} className="alert-row" onClick={() => open(alert)}><State value={alert.severity} /><strong>{alert.name}</strong><span className="muted mono">{alert.source}</span></button>)}</div>;
 }
-function App() {
+function FixtureApp({ onExit }: { onExit: () => void }) {
   const [page, setPage] = useState<Page>('Overview');
   const [data, setData] = useState<DataState>(fixtureData);
   const [sourceId, setSourceId] = useState('wikimedia-recentchange');
@@ -38,7 +40,7 @@ function App() {
   const result = data.status === 'ready' ? data.data : null;
   const source = result?.sources.find(s => s.id === sourceId);
   const alert = result?.alerts.find(a => a.id === alertId);
-  return <><a className="skip" href="#main">Skip to content</a><div className="fixture-banner">DEVELOPMENT FIXTURES · Static example data, not connected to a backend</div>
+  return <><a className="skip" href="#main">Skip to content</a><div className="fixture-banner">DEVELOPMENT FIXTURES · Static example data, not connected to a backend <button className="text-button" onClick={onExit}>Return to projection</button></div>
     <header><div className="brand"><span className="brand-mark">L</span> LiveLens <span className="brand-sub">/ stream observability</span></div><span className="header-status">◇ DEVELOPMENT MODE</span></header>
     <div className="shell"><nav aria-label="Primary"><div className="nav-label">WORKSPACE</div>{pages.map((item, index) => <button key={item} className={page === item ? 'active' : ''} aria-current={page === item ? 'page' : undefined} onClick={() => setPage(item)}><span aria-hidden="true">{['▦', '◫', '△'][index]}</span>{item}</button>)}<div className="nav-foot">FIXTURE DATA<br /><span>Backend not connected</span></div></nav>
       <main id="main" tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">WORKSPACE / {page.toUpperCase()}</p><h1>{page}</h1><p className="subtitle">{page === 'Overview' ? 'Source health and workload at a glance.' : page === 'Source Inspector' ? 'Examine source transport and classification evidence.' : 'Review alert context and next steps.'}</p></div><span className="fixture-label">STATIC EXAMPLE</span></div>
@@ -49,6 +51,49 @@ function App() {
         <Panel title="How is end-to-end lag changing?"><p className="empty">No time-series data in this fixture.</p></Panel>
       </> : page === 'Source Inspector' ? <><div className="selector"><label htmlFor="source">Source</label><select id="source" value={sourceId} onChange={e => setSourceId(e.target.value)}>{result!.sources.map(s => <option key={s.id} value={s.id}>{s.id}</option>)}</select></div>{source && <><div className="source-header"><h2 className="mono">{source.id}</h2><State value={source.state} /><span className="pipe">▸ {source.transport}</span></div><div className="detail-grid"><div className="stack"><Panel title="What is the workload verdict?"><Verdict source={source} /><p className="muted">Heuristic score is uncalibrated; it is not a probability.</p><p className="empty">No verdict history in this fixture.</p></Panel><Panel title="What does arrival evidence show?"><p className="empty">No arrival buckets in this fixture.</p></Panel><Panel title="How is the source connected?"><dl><dt>Transport</dt><dd className="mono">{source.transport}</dd><dt>Last ingest</dt><dd className="mono">{source.freshness}</dd><dt>Connection details</dt><dd>Not available in fixture</dd></dl></Panel></div><div className="stack"><Panel title="How are throughput and lag changing?"><p className="empty">No time-series data in this fixture.</p></Panel><Panel title="What is the data quality?"><p className="empty">No quarantine details in this fixture.</p></Panel><Panel title="Where is the data in the pipeline?"><p className="empty">No offsets or lineage in this fixture.</p></Panel><Panel title="Have overrides been applied?"><p className="empty">No override history in this fixture.</p></Panel></div></div></>}</> : <div className="detail-grid"><Panel title="Which alerts fired?"><AlertList alerts={result!.alerts} open={openAlert} /></Panel><Panel title="What does this alert mean?">{alert && <><State value={alert.severity} /><h2 className="alert-title">{alert.name}</h2><p className="muted mono">{alert.source}</p><div className="facts">{[['OBSERVED', alert.observed], ['THRESHOLD', alert.threshold], ['WINDOW', alert.window]].map(([label, value]) => <div key={label}><span className="eyebrow">{label}</span><strong className="mono">{value}</strong></div>)}</div><h3>What changed?</h3><p className="empty">No transition history in this fixture.</p><h3>What to do</h3><p>Inspect the source and its lag when a backend is connected.</p><button className="button" onClick={() => { const found = result!.sources.find(s => s.id === alert.source); if (found) openSource(found); }}>Open source inspector</button><p className="muted">Acknowledgement is unavailable in development fixtures.</p></>}</Panel></div>}
       <footer>LiveLens · Development fixture · No data sent or fetched</footer></main></div></>;
+}
+
+type ProjectionState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready' | 'stale'; data: Projection };
+
+function App() {
+  const [fixture, setFixture] = useState(false);
+  const [page, setPage] = useState<Page>('Overview');
+  const [state, setState] = useState<ProjectionState>({ status: 'loading' });
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (fixture) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let controller: AbortController;
+    async function refresh() {
+      controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const data = await loadProjection(controller.signal);
+        if (!cancelled) setState({ status: 'ready', data });
+      } catch {
+        if (!cancelled) setState(previous => previous.status === 'ready' || previous.status === 'stale' ? { status: 'stale', data: previous.data } : { status: 'error', message: 'Could not load the local projection. Check that the backend is running and try again.' });
+      } finally {
+        clearTimeout(timeout);
+        if (!cancelled) timer = setTimeout(refresh, 30000);
+      }
+    }
+    void refresh();
+    return () => { cancelled = true; clearTimeout(timer); controller?.abort(); };
+  }, [fixture, retry]);
+  if (fixture) return <FixtureApp onExit={() => { setState({ status: 'loading' }); setFixture(false); }} />;
+  const data = state.status === 'ready' || state.status === 'stale' ? state.data : null;
+  return <><a className="skip" href="#main">Skip to content</a>
+    <div className="fixture-banner">LOCAL PROJECTION · Origin and replay status not provided by API · Not a live-source health indicator <button className="text-button" onClick={() => setFixture(true)}>Open development fixtures</button></div>
+    <header><div className="brand"><span className="brand-mark">L</span> LiveLens <span className="brand-sub">/ stream observability</span></div><span className="header-status">◇ PROJECTION ONLY</span></header>
+    <div className="shell"><nav aria-label="Primary"><div className="nav-label">WORKSPACE</div>{pages.map((item, index) => <button key={item} className={page === item ? 'active' : ''} aria-current={page === item ? 'page' : undefined} onClick={() => setPage(item)}><span aria-hidden="true">{['▦', '◫', '△'][index]}</span>{item}</button>)}<div className="nav-foot">LOCAL PROJECTION<br /><span>API scope: projection only</span></div></nav>
+      <main id="main" tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">WORKSPACE / {page.toUpperCase()}</p><h1>{page}</h1><p className="subtitle">Phase B projection · source and replay status unavailable.</p></div></div>
+      {state.status === 'loading' ? <Panel title="Can the projection load?"><p role="status">Loading projection…</p></Panel> : state.status === 'error' ? <Panel title="Can the projection load?"><p role="alert">{state.message}</p><button className="button" onClick={() => { setState({ status: 'loading' }); setRetry(n => n + 1); }}>Retry</button></Panel> : <>
+        {state.status === 'stale' && <div className="summary" role="status"><strong>◇ STALE · Refresh failed; showing the last successful response.</strong><button className="button" onClick={() => setRetry(n => n + 1)}>Retry</button></div>}
+        {page === 'Overview' ? <><section className="summary"><div><State value="UNKNOWN" /> <strong>Source health and freshness unknown</strong><p>API health covers the stored projection only; it does not prove upstream or broker connectivity.</p></div></section>
+          <Panel title="How many events are in each minute?">{data!.windows.length === 0 ? <p className="empty">No minute windows in this projection.</p> : <><p className="muted">Event-time minute counts, newest first. These are stored counts, not current throughput. The API does not identify whether data is live or replayed.</p><div className="window-list" role="table" aria-label="Stored event counts by UTC minute"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">COUNT</span></div>{data!.windows.map((window, index) => <div className="window-row mono" role="row" key={`${window.minute}-${index}`}><span role="cell">{window.minute}</span><span role="cell">{window.count}</span></div>)}</div></>}</Panel>
+          <Panel title="Which sources need attention?"><p className="empty">Source health, transport and verdicts are not available from this API.</p></Panel></> : <Panel title={page === 'Alerts' ? 'Which alerts fired?' : 'What is known about this source?'}><p className="empty">{page === 'Alerts' ? 'Alert data is not available from this API.' : 'Source details and workload verdicts are not available from this API.'}</p></Panel>}
+      </>}<footer>LiveLens · Local projection · Read-only API</footer></main></div></>;
 }
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
