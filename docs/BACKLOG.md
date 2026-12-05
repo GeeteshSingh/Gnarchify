@@ -12,6 +12,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-02 | Transport detector | V1-01 | DONE | `tests/test_detect.py` |
 | V1-03 | Workload detector, hysteresis tracker, audit log, calibrator | V1-01 | DONE (synthetic) | tests, `evidence/detector_eval_*.md` |
 | V1-04 | Fixtures, eval harness, stress sweep, detector micro-benchmark | V1-03 | DONE | `evidence/` |
+| V1-04a | Adversarial detector round: written labelling rule, independently authored fixtures (8 categories), frozen-config evaluation | V1-04 | DONE (synthetic) | `docs/DETECTOR_LABELLING_RULE.md`, `docs/DETECTOR_EVAL.md`, `evidence/detector_adversarial_2026-12-06.md` |
 | V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | BLOCKED(no network to verify licences; no Docker to measure RAM) | human approval point |
 | V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | BLOCKED(no network) | |
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | BLOCKED(no Docker) | |

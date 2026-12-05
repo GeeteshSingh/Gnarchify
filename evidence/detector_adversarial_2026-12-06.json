@@ -1,0 +1,1185 @@
+{
+ "n_traces": 27,
+ "n_samples": 30,
+ "events_total": 36869,
+ "wall_s": 0.8668293439986883,
+ "samples": [
+  {
+   "name": "control-poisson-stream",
+   "category": "control",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.8967106163163163,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "control-regular-stream",
+   "category": "control",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "control-micro-batch-10s",
+   "category": "control",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "control-bounded-body-eof",
+   "category": "control",
+   "stage": "final",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "periodic-flush-15s",
+   "category": "periodic_event_driven",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "periodic-flush-30s-busy",
+   "category": "periodic_event_driven",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "periodic-flush-60s-light",
+   "category": "periodic_event_driven",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "periodic-flush-empty-cycles",
+   "category": "periodic_event_driven",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "periodic-flush-trickle",
+   "category": "periodic_event_driven",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.16920530367493403,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular-trigger-bursts",
+   "category": "irregular_micro_batches",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular-human-paced",
+   "category": "irregular_micro_batches",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "irregular-wide-scatter-large-bursts",
+   "category": "irregular_micro_batches",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "overlap-zero-gap-redelivery",
+   "category": "overlapping_batches",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "overlap-mid-cycle-redelivery",
+   "category": "overlapping_batches",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "overlap-redelivery-fills-gaps",
+   "category": "overlapping_batches",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9287215109109109,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "sparse-poisson-003",
+   "category": "sparse_and_idle",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "sparse_or_slow",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "stream-stops-dead",
+   "category": "sparse_and_idle",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "single-event-poll-45s",
+   "category": "sparse_and_idle",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "sparse_or_slow",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "stream-trailing-silence",
+   "category": "sparse_and_idle",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "runtime-stream-to-microbatch",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9445502324324324,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "runtime-stream-to-microbatch",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "runtime-microbatch-to-stream",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "runtime-microbatch-to-stream",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.825523707530926,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "runtime-stream-to-idle",
+   "category": "runtime_change",
+   "stage": "before_change",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9308839712712713,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "runtime-stream-to-idle",
+   "category": "runtime_change",
+   "stage": "after_change",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "idle",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "duplicate-10pct-stream",
+   "category": "duplicate_and_delayed",
+   "stage": "final",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.9396406189189189,
+   "reason": "continuous_arrivals",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "delayed-jittered-transport-clusters",
+   "category": "duplicate_and_delayed",
+   "stage": "final",
+   "expected": "UNKNOWN",
+   "acceptable": [
+    "UNKNOWN"
+   ],
+   "committed": "UNKNOWN",
+   "decision": "UNKNOWN",
+   "raw_conf": 0.5,
+   "reason": "irregular_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "transport-sse-micro-batch",
+   "category": "transport_variants",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "transport-http-poll-micro-batch",
+   "category": "transport_variants",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  },
+  {
+   "name": "transport-file-tail-micro-batch",
+   "category": "transport_variants",
+   "stage": "final",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.8333333333333334,
+   "reason": "periodic_bursts",
+   "strict_ok": true,
+   "lenient_ok": true,
+   "decision_ok": true
+  }
+ ],
+ "confusion": {
+  "STREAMING": {
+   "STREAMING": 8,
+   "MICRO_BATCH": 0,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  },
+  "MICRO_BATCH": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 11,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  },
+  "BATCH": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 0,
+   "BATCH": 1,
+   "UNKNOWN": 0
+  },
+  "UNKNOWN": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 0,
+   "BATCH": 0,
+   "UNKNOWN": 10
+  }
+ },
+ "per_class": {
+  "STREAMING": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 8.0
+  },
+  "MICRO_BATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 11.0
+  },
+  "BATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 1.0
+  },
+  "UNKNOWN": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 10.0
+  }
+ },
+ "accuracy_strict": 1.0,
+ "accuracy_lenient": 1.0,
+ "by_category": [
+  {
+   "category": "control",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "unknown_rate": 0.0,
+   "abstain_on_definite": 0.0,
+   "expected_mix": {
+    "BATCH": 1,
+    "MICRO_BATCH": 1,
+    "STREAMING": 2
+   },
+   "committed_mix": {
+    "BATCH": 1,
+    "MICRO_BATCH": 1,
+    "STREAMING": 2
+   },
+   "wrong": []
+  },
+  {
+   "category": "duplicate_and_delayed",
+   "n": 2,
+   "strict_ok": 2,
+   "lenient_ok": 2,
+   "unknown_rate": 0.5,
+   "abstain_on_definite": 0.0,
+   "expected_mix": {
+    "STREAMING": 1,
+    "UNKNOWN": 1
+   },
+   "committed_mix": {
+    "STREAMING": 1,
+    "UNKNOWN": 1
+   },
+   "wrong": []
+  },
+  {
+   "category": "irregular_micro_batches",
+   "n": 3,
+   "strict_ok": 3,
+   "lenient_ok": 3,
+   "unknown_rate": 1.0,
+   "abstain_on_definite": null,
+   "expected_mix": {
+    "UNKNOWN": 3
+   },
+   "committed_mix": {
+    "UNKNOWN": 3
+   },
+   "wrong": []
+  },
+  {
+   "category": "overlapping_batches",
+   "n": 3,
+   "strict_ok": 3,
+   "lenient_ok": 3,
+   "unknown_rate": 0.0,
+   "abstain_on_definite": 0.0,
+   "expected_mix": {
+    "MICRO_BATCH": 2,
+    "STREAMING": 1
+   },
+   "committed_mix": {
+    "MICRO_BATCH": 2,
+    "STREAMING": 1
+   },
+   "wrong": []
+  },
+  {
+   "category": "periodic_event_driven",
+   "n": 5,
+   "strict_ok": 5,
+   "lenient_ok": 5,
+   "unknown_rate": 0.2,
+   "abstain_on_definite": 0.0,
+   "expected_mix": {
+    "MICRO_BATCH": 3,
+    "STREAMING": 1,
+    "UNKNOWN": 1
+   },
+   "committed_mix": {
+    "MICRO_BATCH": 3,
+    "STREAMING": 1,
+    "UNKNOWN": 1
+   },
+   "wrong": []
+  },
+  {
+   "category": "runtime_change",
+   "n": 6,
+   "strict_ok": 6,
+   "lenient_ok": 6,
+   "unknown_rate": 0.16666666666666666,
+   "abstain_on_definite": 0.0,
+   "expected_mix": {
+    "MICRO_BATCH": 2,
+    "STREAMING": 3,
+    "UNKNOWN": 1
+   },
+   "committed_mix": {
+    "MICRO_BATCH": 2,
+    "STREAMING": 3,
+    "UNKNOWN": 1
+   },
+   "wrong": []
+  },
+  {
+   "category": "sparse_and_idle",
+   "n": 4,
+   "strict_ok": 4,
+   "lenient_ok": 4,
+   "unknown_rate": 1.0,
+   "abstain_on_definite": null,
+   "expected_mix": {
+    "UNKNOWN": 4
+   },
+   "committed_mix": {
+    "UNKNOWN": 4
+   },
+   "wrong": []
+  },
+  {
+   "category": "transport_variants",
+   "n": 3,
+   "strict_ok": 3,
+   "lenient_ok": 3,
+   "unknown_rate": 0.0,
+   "abstain_on_definite": 0.0,
+   "expected_mix": {
+    "MICRO_BATCH": 3
+   },
+   "committed_mix": {
+    "MICRO_BATCH": 3
+   },
+   "wrong": []
+  }
+ ],
+ "latency_s": {
+  "STREAMING": {
+   "n": 5.0,
+   "median": 40.0,
+   "p90": 49.0,
+   "max": 49.0
+  },
+  "MICRO_BATCH": {
+   "n": 9.0,
+   "median": 430.096864,
+   "p90": 849.915548,
+   "max": 1210.0
+  },
+  "BATCH": {
+   "n": 1.0,
+   "median": 724.0,
+   "p90": 724.0,
+   "max": 724.0
+  }
+ },
+ "latency_events": {
+  "STREAMING": {
+   "n": 5.0,
+   "median": 57.0,
+   "p90": 68.0,
+   "max": 68.0
+  },
+  "MICRO_BATCH": {
+   "n": 9.0,
+   "median": 87.0,
+   "p90": 87.0,
+   "max": 109.0
+  },
+  "BATCH": {
+   "n": 1.0,
+   "median": 1002.0,
+   "p90": 1002.0,
+   "max": 1002.0
+  }
+ },
+ "excess_flaps": {
+  "mean": 1.1111111111111112,
+  "max": 8
+ },
+ "change_delays": [
+  {
+   "name": "runtime-stream-to-microbatch",
+   "from": "STREAMING",
+   "to": "MICRO_BATCH",
+   "delay_s": 215.0,
+   "events_after_change": 50
+  },
+  {
+   "name": "runtime-microbatch-to-stream",
+   "from": "MICRO_BATCH",
+   "to": "STREAMING",
+   "delay_s": 50.0,
+   "events_after_change": 107
+  },
+  {
+   "name": "runtime-stream-to-idle",
+   "from": "STREAMING",
+   "to": "UNKNOWN",
+   "delay_s": 130.0,
+   "events_after_change": 0
+  }
+ ],
+ "ece_raw": 0.2766032457425875,
+ "reliability_raw": [
+  {
+   "bin_lo": 0.1,
+   "bin_hi": 0.2,
+   "n": 1.0,
+   "mean_confidence": 0.16920530367493403,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.5,
+   "bin_hi": 0.6,
+   "n": 10.0,
+   "mean_confidence": 0.5,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.8,
+   "bin_hi": 0.9,
+   "n": 13.0,
+   "mean_confidence": 0.8376077685010699,
+   "accuracy": 1.0
+  },
+  {
+   "bin_lo": 0.9,
+   "bin_hi": 1.0,
+   "n": 6.0,
+   "mean_confidence": 0.9406327222555889,
+   "accuracy": 1.0
+  }
+ ],
+ "generated_utc": "2026-12-05T20:12:03+00:00",
+ "config_hash": "b8fb072880a5cc1c",
+ "tick_s": 5.0,
+ "confirm_ticks": 3,
+ "fixture_path": "tests/fixtures/adversarial/adversarial_fixtures.json",
+ "fixture_sha256": "b37ff4f2608340e2b9adf0930828031702d82b2efc0b165c485af955aa8ac20d",
+ "fixture_author": "independent fixture author (Capy subagent), working from RULE.md only",
+ "producer": {
+  "script": "adversarial_generate.py",
+  "sha256": "f3d883b6dc624c3929b47042bce4bb8f68d1e4ada5547a126be3120efeeaf5a8"
+ },
+ "rule_version": "1",
+ "rule_sha256": "a599914efc48b41dd64247c8a2b3c399d56aef66be757735f66667a529fecdca",
+ "host": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "cpus": 8,
+ "confusions": {},
+ "confidence": {
+  "note": "raw_confidence is an uncalibrated heuristic margin in [0,1], not a probability. No calibrator was fitted on these results; fitting one here would be in-sample and would demonstrate nothing.",
+  "correct": {
+   "n": 30,
+   "mean": 0.7233967542574126,
+   "min": 0.16920530367493403,
+   "max": 1.0
+  },
+  "incorrect": {
+   "n": 0,
+   "mean": null,
+   "min": null,
+   "max": null
+  },
+  "by_committed_label": {
+   "STREAMING": {
+    "n": 8,
+    "mean": 0.8169044951319637,
+    "min": 0.16920530367493403,
+    "max": 0.9445502324324324
+   },
+   "MICRO_BATCH": {
+    "n": 11,
+    "mean": 0.8333333333333335,
+    "min": 0.8333333333333334,
+    "max": 0.8333333333333334
+   },
+   "BATCH": {
+    "n": 1,
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "UNKNOWN": {
+    "n": 10,
+    "mean": 0.5,
+    "min": 0.5,
+    "max": 0.5
+   }
+  }
+ },
+ "calibrator": "none fitted, none applied",
+ "fixture_digests": {
+  "control-poisson-stream": "0edcc09f8242fbe2",
+  "control-regular-stream": "ae3558515d3d353c",
+  "control-micro-batch-10s": "2e794c76341cb000",
+  "control-bounded-body-eof": "e1613d450b05da50",
+  "periodic-flush-15s": "14d9666a6185bb10",
+  "periodic-flush-30s-busy": "80666343f1ddc30a",
+  "periodic-flush-60s-light": "13f4f9029e1fabc3",
+  "periodic-flush-empty-cycles": "7cb29ef0caee0c1a",
+  "periodic-flush-trickle": "d172eb36a984bccc",
+  "irregular-trigger-bursts": "fbd7275c4f2c0b7c",
+  "irregular-human-paced": "de857bb93c6495a0",
+  "irregular-wide-scatter-large-bursts": "abd6fe5aa23a6668",
+  "overlap-zero-gap-redelivery": "e81a640074e6140f",
+  "overlap-mid-cycle-redelivery": "8cbcbae36cb77f8b",
+  "overlap-redelivery-fills-gaps": "7f1fed8387d412ab",
+  "sparse-poisson-003": "f7f383eedb229be6",
+  "stream-stops-dead": "ecd3d4038de91eb7",
+  "single-event-poll-45s": "3ef14c8dfc3199ec",
+  "stream-trailing-silence": "44e2f8270b02051e",
+  "runtime-stream-to-microbatch": "3e8ae8edc6323f28",
+  "runtime-microbatch-to-stream": "cca219a24b0acba5",
+  "runtime-stream-to-idle": "c8f58406e5eb835c",
+  "duplicate-10pct-stream": "1e2a7d5898ebaa9c",
+  "delayed-jittered-transport-clusters": "0e530fe0fbbdaa8c",
+  "transport-sse-micro-batch": "0d4da85c81c3d7f1",
+  "transport-http-poll-micro-batch": "0d4da85c81c3d7f1",
+  "transport-file-tail-micro-batch": "0d4da85c81c3d7f1"
+ },
+ "stability": {
+  "tested": 81,
+  "changed": 0,
+  "rate": 0.0,
+  "rows": [],
+  "note": "Each perturbation removes, duplicates or nudges a small number of arrivals; it does not change which kind of process produced the stream, so a label change here is label instability, not a relabelling."
+ },
+ "flaps": [
+  [
+   "control-micro-batch-10s",
+   1,
+   [
+    "150s UNKNOWN->STREAMING",
+    "175s STREAMING->MICRO_BATCH"
+   ]
+  ],
+  [
+   "control-bounded-body-eof",
+   2,
+   [
+    "35s UNKNOWN->STREAMING",
+    "80s STREAMING->MICRO_BATCH",
+    "720s MICRO_BATCH->BATCH"
+   ]
+  ],
+  [
+   "periodic-flush-15s",
+   1,
+   [
+    "115s UNKNOWN->STREAMING",
+    "220s STREAMING->MICRO_BATCH"
+   ]
+  ],
+  [
+   "periodic-flush-30s-busy",
+   1,
+   [
+    "100s UNKNOWN->STREAMING",
+    "220s STREAMING->MICRO_BATCH"
+   ]
+  ],
+  [
+   "periodic-flush-empty-cycles",
+   8,
+   [
+    "1715s UNKNOWN->MICRO_BATCH",
+    "1985s MICRO_BATCH->UNKNOWN",
+    "2885s UNKNOWN->MICRO_BATCH",
+    "3185s MICRO_BATCH->UNKNOWN",
+    "3215s UNKNOWN->MICRO_BATCH",
+    "3275s MICRO_BATCH->UNKNOWN",
+    "3365s UNKNOWN->MICRO_BATCH",
+    "3395s MICRO_BATCH->UNKNOWN"
+   ]
+  ],
+  [
+   "irregular-trigger-bursts",
+   2,
+   [
+    "325s UNKNOWN->STREAMING",
+    "665s STREAMING->UNKNOWN"
+   ]
+  ],
+  [
+   "irregular-wide-scatter-large-bursts",
+   2,
+   [
+    "160s UNKNOWN->MICRO_BATCH",
+    "310s MICRO_BATCH->UNKNOWN"
+   ]
+  ],
+  [
+   "overlap-zero-gap-redelivery",
+   1,
+   [
+    "370s UNKNOWN->STREAMING",
+    "555s STREAMING->MICRO_BATCH"
+   ]
+  ],
+  [
+   "overlap-mid-cycle-redelivery",
+   2,
+   [
+    "1100s UNKNOWN->MICRO_BATCH",
+    "1205s MICRO_BATCH->UNKNOWN",
+    "1325s UNKNOWN->MICRO_BATCH"
+   ]
+  ],
+  [
+   "stream-stops-dead",
+   2,
+   [
+    "45s UNKNOWN->STREAMING",
+    "1025s STREAMING->UNKNOWN"
+   ]
+  ],
+  [
+   "stream-trailing-silence",
+   2,
+   [
+    "35s UNKNOWN->STREAMING",
+    "4325s STREAMING->UNKNOWN"
+   ]
+  ],
+  [
+   "runtime-microbatch-to-stream",
+   1,
+   [
+    "130s UNKNOWN->STREAMING",
+    "215s STREAMING->MICRO_BATCH",
+    "1245s MICRO_BATCH->STREAMING"
+   ]
+  ],
+  [
+   "delayed-jittered-transport-clusters",
+   2,
+   [
+    "10s UNKNOWN->STREAMING",
+    "35s STREAMING->UNKNOWN"
+   ]
+  ],
+  [
+   "transport-sse-micro-batch",
+   1,
+   [
+    "250s UNKNOWN->STREAMING",
+    "455s STREAMING->MICRO_BATCH"
+   ]
+  ],
+  [
+   "transport-http-poll-micro-batch",
+   1,
+   [
+    "250s UNKNOWN->STREAMING",
+    "455s STREAMING->MICRO_BATCH"
+   ]
+  ],
+  [
+   "transport-file-tail-micro-batch",
+   1,
+   [
+    "250s UNKNOWN->STREAMING",
+    "455s STREAMING->MICRO_BATCH"
+   ]
+  ]
+ ],
+ "margin_audit": {
+  "grid_multipliers": [
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   0.95,
+   1.05,
+   1.1,
+   1.25,
+   1.4,
+   1.6
+  ],
+  "fields": [
+   "periodic_cv_max",
+   "duty_max",
+   "separation_min",
+   "min_bursts",
+   "min_median_burst_size",
+   "micro_max_period_s",
+   "stream_max_mean_gap_s",
+   "idle_min_s",
+   "min_events",
+   "burst_gap_factor"
+  ],
+  "n_flipped_within_10pct": 0,
+  "n_flipped_within_25pct": 0,
+  "n_never_flipped": 26,
+  "median_closest_distance": 0.6000000000000001,
+  "rows": [
+   {
+    "name": "control-poisson-stream",
+    "base": "STREAMING",
+    "closest": null
+   },
+   {
+    "name": "control-regular-stream",
+    "base": "STREAMING",
+    "closest": null
+   },
+   {
+    "name": "control-micro-batch-10s",
+    "base": "MICRO_BATCH",
+    "closest": {
+     "distance": 0.6000000000000001,
+     "field": "min_median_burst_size",
+     "multiplier": 1.6,
+     "to": "UNKNOWN"
+    }
+   },
+   {
+    "name": "control-bounded-body-eof",
+    "base": "BATCH",
+    "closest": null
+   },
+   {
+    "name": "periodic-flush-15s",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "periodic-flush-30s-busy",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "periodic-flush-60s-light",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "periodic-flush-empty-cycles",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "periodic-flush-trickle",
+    "base": "STREAMING",
+    "closest": null
+   },
+   {
+    "name": "irregular-trigger-bursts",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "irregular-human-paced",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "irregular-wide-scatter-large-bursts",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "overlap-zero-gap-redelivery",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "overlap-mid-cycle-redelivery",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "overlap-redelivery-fills-gaps",
+    "base": "STREAMING",
+    "closest": null
+   },
+   {
+    "name": "sparse-poisson-003",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "stream-stops-dead",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "single-event-poll-45s",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "stream-trailing-silence",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "runtime-stream-to-microbatch",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "runtime-microbatch-to-stream",
+    "base": "STREAMING",
+    "closest": null
+   },
+   {
+    "name": "runtime-stream-to-idle",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "duplicate-10pct-stream",
+    "base": "STREAMING",
+    "closest": null
+   },
+   {
+    "name": "delayed-jittered-transport-clusters",
+    "base": "UNKNOWN",
+    "closest": null
+   },
+   {
+    "name": "transport-sse-micro-batch",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "transport-http-poll-micro-batch",
+    "base": "MICRO_BATCH",
+    "closest": null
+   },
+   {
+    "name": "transport-file-tail-micro-batch",
+    "base": "MICRO_BATCH",
+    "closest": null
+   }
+  ],
+  "note": "A larger closest-distance means the fixture sits further inside its region, so it says little about the boundary. Nothing here changes or proposes a threshold."
+ }
+}
