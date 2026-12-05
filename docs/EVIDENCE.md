@@ -25,6 +25,9 @@ python3 scripts/bench_detector.py
 | `evidence/calibrator.json` | Isotonic calibrator fitted on dev | real |
 | `evidence/skill_pin_2026-12-06.md` | Skill vetting: remote-head pins, licence files as read, offline run of ui-ux-pro-max `search.py` and its pytest suite, impeccable launcher audit | real |
 | `evidence/skill_pin_2026-12-06.json` | sha256 of every installed skill file plus a tree hash per skill | real |
+| `evidence/design_system_2026-12-06.md` | Design system verification: token parity both ways, measured WCAG 2.2 AA contrast for every pair the design uses, CIEDE2000 separation of the chart ramp under protan/deutan/tritanopia, rendered DOM geometry read back from headless Chrome at 1440/1024/768/500 px, horizontal-overflow measurement, sha256 of every deliverable | real |
+| `evidence/design_system_skill_raw_2026-12-06.md` | Raw `ui-ux-pro-max` output for both generator runs (prescribed command, then corrected query with density dials), showing the landing-page pattern and what replaced it | real |
+| `evidence/design_system_style_tile_2026-12-06.png` (~/work copy) | Headless Chrome render of `design-system/style-tile.html` at 1440 px and 768 px; a render, not a product screenshot | real, static page |
 
 ## What the numbers say, read honestly
 
@@ -56,6 +59,26 @@ Allowed today (each tied to a file):
 | Resident cost measured (metadata + `AGENTS.md`), per-load cost measured with `tiktoken` 0.14.0 | `docs/SKILL_EFFECTIVENESS.md` |
 | No token saving claimed for any skill: no treatment/baseline pair has been run | `docs/SKILL_EFFECTIVENESS.md` §4 |
 
+## Design system (V1-16a)
+
+Reproduce: `python3 scripts/build_tokens.py --check && python3 scripts/design_check.py` (both must
+exit 0; the second prints the measured report stored in `evidence/design_system_2026-12-06.md`).
+
+- 146 tokens, one theme, named identically in `design-system/tokens.json` (DTCG) and
+  `design-system/tokens.css`; parity verified in both directions, so no token can exist in one
+  file and not the other. `tokens.css` and the token block in `style-tile.html` are generated.
+- Every text pair the design uses measures >= 4.50:1 (lowest: failed-state text on its chip,
+  6.95:1; tertiary/axis text on panel, 5.74:1; body text 15.25:1). Every non-text pair measures
+  >= 3.00:1 (lowest: stale chip border 3.02:1, input boundary 3.08:1, chart series 5 at 4.95:1).
+- The six-hue categorical ramp keeps a minimum pairwise CIEDE2000 of 20.1 under normal vision and
+  8.9 under simulated tritanopia (12.3 protanopia, 13.7 deuteranopia). Because 8.9 is
+  "distinguishable, not comfortable", the system forbids identifying a series by hue alone.
+- The style tile renders as specified: 24 px state chips (32 px large), 28 px table rows, 1 px
+  hairline panels at 4 px radius with no shadow, a 10-segment confidence bar with 6 segments
+  filled for score 0.62, and zero horizontal overflow at 1440/1024/768/500 px.
+- Not verified: any rendered application UI, focus order and live regions in a running page,
+  screen-reader output, and cross-browser font metrics. Those belong to Phase D.
+
 ## Not run in this session
 
-Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests, CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
+Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
