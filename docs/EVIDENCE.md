@@ -42,6 +42,12 @@ python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if 
 | `evidence/skill_pin_2026-12-06.md` | Skill vetting: remote-head pins, licence files as read, offline run of ui-ux-pro-max `search.py` and its pytest suite, impeccable launcher audit | real |
 | `evidence/skill_pin_2026-12-06.json` | sha256 of every installed skill file plus a tree hash per skill | real |
 | `evidence/detector_adversarial_2026-12-06.md` / `.json` | Adversarial round: 27 independently authored fixtures, 8 categories, frozen config, per-category UNKNOWN rates, confusion matrix, perturbation stability, boundary margin audit | real, synthetic |
+| `evidence/design_system_2026-12-06.md` | Design system verification: token parity both ways, measured WCAG 2.2 AA contrast for every pair the design uses, CIEDE2000 separation of the chart ramp under protan/deutan/tritanopia, rendered DOM geometry read back from headless Chrome at 1440/1024/768/500 px, horizontal-overflow measurement, sha256 of every deliverable | real |
+| `evidence/design_system_skill_raw_2026-12-06.md` | Raw `ui-ux-pro-max` output for both generator runs (prescribed command, then corrected query with density dials), showing the landing-page pattern and what replaced it | real |
+| `evidence/design_system_review_2026-12-06.md` | Self-review of PR #1 head `f2b4c73`: brief coverage (37/37 items present), quoted numbers versus recomputed numbers (0 mismatches), token-reference audit (20 shorthand references, finding F1), external-request audit (0), structural accessibility audit of the style tile, and findings F1–F5 with limitations. **Single-agent review, not independent** | real |
+| `evidence/design_system_review_fixes_2026-12-06.md` | The F1–F5 fixes with the two new guards and their negative tests (both fail correctly, exit 1), re-rendered geometry, responsive measurements and hashes. Supersedes the token count of the reviewed head (146 → 148 tokens) | real |
+| `evidence/design_system_style_tile_v2_2026-12-06.png` | Re-render after the fixes at 1440 px and 768 px | real, static page |
+| `evidence/design_system_style_tile_*.png` | Headless Chrome renders of `design-system/style-tile.html` at 1440 px and 768 px; a render of a static specification page, not a product screenshot | real, static page |
 
 ## What the numbers say, read honestly
 
@@ -98,3 +104,31 @@ Allowed today (each tied to a file):
 - A real-feed *pipeline* run (source → Bronze → Silver → Gold): the broker round trip in
   `evidence/compose_roundtrip_2026-12-06.md` moves real feed records through Kafka, but downstream layers do not exist
   yet, so no end-to-end pipeline claim is made.
+
+## Design system (V1-16a)
+
+Reproduce: `python3 scripts/build_tokens.py --check && python3 scripts/design_check.py` (both must
+exit 0; the second prints the measured report stored in `evidence/design_system_2026-12-06.md`).
+
+- 148 tokens (146 at the reviewed head), one theme, named identically in `design-system/tokens.json` (DTCG) and
+  `design-system/tokens.css`; parity verified in both directions, so no token can exist in one
+  file and not the other. `tokens.css` and the token block in `style-tile.html` are generated.
+- Every text pair the design uses measures >= 4.50:1 (lowest: failed-state text on its chip,
+  6.95:1; tertiary/axis text on panel, 5.74:1; body text 15.25:1). Every non-text pair measures
+  >= 3.00:1 (lowest: stale chip border 3.02:1, input boundary 3.08:1, chart series 5 at 4.95:1).
+- The six-hue categorical ramp keeps a minimum pairwise CIEDE2000 of 20.1 under normal vision and
+  8.9 under simulated tritanopia (12.3 protanopia, 13.7 deuteranopia). Because 8.9 is
+  "distinguishable, not comfortable", the system forbids identifying a series by hue alone.
+- The style tile renders as specified: 24 px state chips (32 px large), 28 px table rows, 1 px
+  hairline panels at 4 px radius with no shadow, a 10-segment confidence bar with 6 segments
+  filled for score 0.62, and zero horizontal overflow at 1440/1024/768/500 px.
+- The specification is checked against the tokens by machine: every token name quoted in
+  MASTER.md must resolve in tokens.json, and the style tile may not contain a literal type value,
+  a dead in-page link, a second `<main>` or an unlabelled graphic (`design_check.py` sections 5–6,
+  with negative tests proving both guards fail when they should).
+- Not verified: any rendered application UI, focus order and live regions in a running page,
+  screen-reader output, and cross-browser font metrics. Those belong to Phase D.
+
+## Not run in this session
+
+Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.

@@ -11,11 +11,13 @@ Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 - V1-07: `docker-compose.yml` (Kafka 4.4.0 + Apicurio 3.3.6, digest-pinned, healthchecked, resource-limited, loopback-bound) boots from empty volumes; a real client registered the envelope schema, produced and consumed 234 real Wikimedia events (2× for duplicate injection) with offset/commit evidence. `evidence/compose_roundtrip_2026-12-06.md`.
 - V1-10 (contract half): Bronze envelope contract and JSON Schema frozen (`docs/contracts/`), with two-level identity per source (`entity_id` vs revision-scoped `event_id`, so USGS corrections are preserved), one explicit 24 h byte-exact retention boundary, quarantine reason codes and the at-least-once statement. Identity rules in `src/livelens/contract.py`, enforcement in `tests/test_contract.py` (18 tests; 65 total). Adapter and DLQ wiring still TODO.
 - V1-20: three skills vetted, two installed and pinned (ui-ux-pro-max, impeccable), ponytail folded into project `AGENTS.md`; see `docs/SKILL_VETTING.md`.
+- V1-16a: design system produced once, before any frontend code: `design-system/MASTER.md` (identity, semantic state tokens, data-visualisation rules, three-screen IA, accessibility), `tokens.json`/`tokens.css` (146 tokens, parity-checked both ways), `style-tile.html` (self-contained render). Measured contrast and rendered geometry in `evidence/design_system_2026-12-06.md`. No application code exists yet.
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
 ## Blocked by environment
-Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone; the remaining work is blocked only by
-its own dependencies (see `docs/BACKLOG.md`).
+Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone, so the only remaining blockers are
+dependency chains between tasks (see `docs/BACKLOG.md`): V1-09 needs V1-08, V1-10 wiring needs V1-08, V1-13 needs
+V1-12, V1-16 implementation needs V1-13 (its design input V1-16a is done), V1-18 needs V1-15.
 
 ## Executable next, in order
 1. V1-11 Silver: parse, validate, dedup on deterministic `event_id`, quarantine (stdlib, unit-testable).
