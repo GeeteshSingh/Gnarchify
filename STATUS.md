@@ -4,6 +4,7 @@ Updated: 2026-12-05 (UTC). Version in progress: **V1**. Gate not reached.
 
 ## Done and verified (commands run, output stored)
 - V1-00 to V1-04: capability audit, skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass.
+- V1-20: three skills vetted, two installed and pinned (ui-ux-pro-max, impeccable), ponytail folded into project `AGENTS.md`; see `docs/SKILL_VETTING.md`.
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
 ## Blocked by environment (needs Docker, network or packages)
