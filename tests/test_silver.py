@@ -9,6 +9,23 @@ from livelens import silver, wikimedia
 
 
 class SilverTests(unittest.TestCase):
+    def test_capacity_stops_new_records_without_removing_dedup_state(self):
+        event = dict(WIKI_EVENT)
+        options = dict(instance_id="123e4567-e89b-12d3-a456-426614174000",
+                       host="test-host", sequence=0, cursor=None,
+                       received_at=datetime(2026, 12, 5, 20, 5, 6, tzinfo=timezone.utc))
+        first = wikimedia.envelope(json.dumps(event).encode(), **options)
+        event["id"] += 1
+        second = wikimedia.envelope(json.dumps(event).encode(), **options)
+        with tempfile.TemporaryDirectory() as temp:
+            db = silver.Silver(os.path.join(temp, "silver.db"), max_events=1)
+            self.assertTrue(db.apply(first))
+            with self.assertRaisesRegex(RuntimeError, "capacity"):
+                db.apply(second)
+            self.assertFalse(db.apply(first))
+            self.assertEqual(sum(count for _, count in db.counts()), 1)
+            db.close()
+
     def test_restart_and_duplicate_do_not_inflate_window(self):
         raw = json.dumps(WIKI_EVENT).encode()
         record = wikimedia.envelope(

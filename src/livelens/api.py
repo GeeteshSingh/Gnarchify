@@ -3,27 +3,92 @@
 import os
 import sqlite3
 from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
 
+from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
+
+
+def measured_at():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def database():
     path = os.environ.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         raise HTTPException(status_code=503, detail="projection unavailable")
-    return sqlite3.connect(f"file:{os.path.abspath(path)}?mode=ro", uri=True)
+    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+
+
+def source_status():
+    checked_at = measured_at()
+    path = os.environ.get("LIVELENS_SOURCE_DB")
+    if not path or not os.path.isfile(path):
+        return {"status": "unknown", "reason": "source state unavailable", "checked_at": checked_at}
+    try:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+            rows = db.execute(
+                "SELECT acknowledged_at, rejected, last_reason, rejected_at FROM source_state LIMIT 2"
+            ).fetchall()
+    except sqlite3.Error:
+        return {"status": "unknown", "reason": "source state unavailable or requires migration", "checked_at": checked_at}
+    if len(rows) != 1:
+        return {"status": "unknown", "reason": "expected exactly one source state", "checked_at": checked_at}
+    acknowledged_at, rejected, last_reason, rejected_at = rows[0]
+    status = "unknown"
+    if acknowledged_at:
+        try:
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(acknowledged_at.replace("Z", "+00:00"))).total_seconds()
+            status = "recent_ack" if 0 <= age <= 120 else "unknown"
+        except (TypeError, ValueError):
+            pass
+    if rejected_at and (not acknowledged_at or rejected_at >= acknowledged_at):
+        try:
+            rejected_age = (datetime.now(timezone.utc) - datetime.fromisoformat(rejected_at.replace("Z", "+00:00"))).total_seconds()
+            status = "rejected" if 0 <= rejected_age <= 120 else "unknown"
+        except (TypeError, ValueError):
+            status = "unknown"
+    return {"status": status, "last_acknowledged_at": acknowledged_at, "rejected_total": rejected,
+            "last_rejection_reason": last_reason, "last_rejected_at": rejected_at,
+            "process_liveness": "unknown", "checked_at": checked_at}
+
+
+def broker_status():
+    bootstrap = os.environ.get("LIVELENS_KAFKA_BOOTSTRAP")
+    if not bootstrap:
+        return {"status": "unknown", "reason": "broker probe not configured", "checked_at": None}
+    checked_at = measured_at()
+    try:
+        metadata = AdminClient({"bootstrap.servers": bootstrap, "socket.timeout.ms": 1000}).list_topics(timeout=2)
+        return {"status": "reachable" if metadata.brokers else "unavailable",
+                "scope": "broker metadata only", "checked_at": checked_at}
+    except Exception:
+        return {"status": "unavailable", "scope": "broker metadata only", "checked_at": checked_at}
 
 
 @app.get("/health")
 def health():
     try:
         with closing(database()) as db:
-            db.execute("SELECT count(*) FROM events").fetchone()
+            count, latest = db.execute("SELECT count(*), max(ingest_time) FROM events").fetchone()
+            quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None
-    return {"status": "ok", "scope": "projection only"}
+    broker = broker_status()
+    source = source_status()
+    status = ("ok" if broker["status"] == "reachable" and source["status"] == "recent_ack"
+              and count < 100_000 and quarantined < 100_000 else "degraded")
+    return {"status": "ok", "scope": "projection only", "overall_status": status, "components": {
+        "projection": {"status": "readable", "event_count": count, "quarantine_count": quarantined,
+                       "event_capacity": 100_000, "quarantine_capacity": 100_000,
+                       "retention": "no automatic expiry; consumption stops at capacity",
+                       "latest_ingest_time": latest, "checked_at": measured_at()},
+        "broker": broker, "source": source,
+    }, "limitations": ["source process liveness and completeness are unknown",
+                       "broker probe does not verify topic delivery"]}
 
 
 @app.get("/metrics/windows")
@@ -33,4 +98,23 @@ def windows():
             rows = db.execute("SELECT minute, count FROM minute_counts ORDER BY minute DESC LIMIT 1440").fetchall()
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None
-    return {"windows": [{"minute": minute, "count": count} for minute, count in rows]}
+    return {"windows": [{"minute": minute, "count": count} for minute, count in rows],
+            "window": "1 minute", "time_basis": "source event time", "source": "wikimedia.recentchange",
+            "attribution": "Source: Wikimedia projects, CC BY-SA 4.0",
+            "attribution_url": "https://www.wikimedia.org/"}
+
+
+@app.get("/provenance")
+def provenance():
+    configured = os.environ.get("LIVELENS_DATA_MODE", "unspecified")
+    if configured not in ("live", "synthetic", "unspecified"):
+        configured = "unspecified"
+    return {
+        "source": "wikimedia.recentchange",
+        "mode": configured,
+        "mode_basis": "operator configured; not verified from records",
+        "replay": {"status": "unknown", "reason": "upstream replay coverage and completeness not verified"},
+        "delivery": "no end-to-end delivery guarantee established",
+        "attribution": "Source: Wikimedia projects, CC BY-SA 4.0",
+        "attribution_url": "https://www.wikimedia.org/",
+    }

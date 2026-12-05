@@ -103,6 +103,13 @@ Allowed today (each tied to a file):
   indentation error; it was corrected before this run.
 - `evidence/phase_b_review_live_2026-12-06.log`: a fresh three-event live smoke after the review
   fixes; it does not exercise live Wikimedia replay or prove gap-free recovery.
+- `evidence/phase_b_api_health_tests_2026-12-06.log`, `evidence/phase_b_api_contract_2026-12-06.log`
+  and `evidence/phase_b_api_checkpoint_2026-12-06.log`: local Kafka suite (latest 114 tests),
+  API health/provenance cases, capacity stop and a process exit after SQLite projection before
+  a mocked broker commit followed by idempotent redelivery. Uvicorn HTTP verification used
+  synthetic state and a real local broker metadata probe.
+- `evidence/phase_b_api_http_2026-12-06.log`: the initial local Uvicorn HTTP check with synthetic
+  state; its inline Python command was later made reproducible as `scripts/verify_api_http.py`.
 
 ## Skills
 

@@ -1,24 +1,35 @@
 # Phase B experimental slice
 
-Run from this checkout with Python 3.12 and the pinned requirements installed in a virtualenv
-outside the repository. Start the Phase A Kafka broker using `docker compose up -d kafka`.
-The source, consumer, and API are separate processes:
+Run from this checkout with Python 3.12. Set up the virtualenv and Kafka once:
 
 ```sh
-export PYTHONPATH=src
-export LIVELENS_USER_AGENT='LiveLensBot/0.1 (https://github.com/GeeteshSingh)'
-python -m livelens consumer --db /absolute/path/to/livelens.sqlite3
-python -m livelens source --limit 3
-LIVELENS_DB=/absolute/path/to/livelens.sqlite3 python -m uvicorn livelens.api:app --host 127.0.0.1
+python3 -m venv ~/.capy/work/venvs/livelens-b
+~/.capy/work/venvs/livelens-b/bin/pip install -r requirements.txt
+mkdir -p ~/.capy/work/livelens-data
+docker compose up -d kafka
 ```
 
-Run those last three commands in separate terminals; the consumer runs continuously. Verify
-`GET /health` and `GET /metrics/windows` at `127.0.0.1:8000`. Health covers the SQLite projection
-only, not broker or upstream connectivity. Source waits for each Kafka acknowledgement before
+From the repository directory, run these in **three separate terminals**:
+
+```sh
+PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens consumer --db "$HOME/.capy/work/livelens-data/silver.sqlite3"
+```
+
+```sh
+PYTHONPATH=src LIVELENS_USER_AGENT='LiveLensBot/0.1 (https://github.com/GeeteshSingh)' ~/.capy/work/venvs/livelens-b/bin/python -m livelens source --source-db "$HOME/.capy/work/livelens-data/source.sqlite3"
+```
+
+```sh
+PYTHONPATH=src LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
+```
+
+The consumer and source run continuously. Use `--limit 3` on the source for a finite smoke.
+Verify `GET /health`, `GET /metrics/windows` and `GET /provenance` at `127.0.0.1:8000`.
+Source waits for each Kafka acknowledgement before
 reading the next frame. The consumer commits a broker offset after the SQLite transaction
 persists either an accepted observation and minute count or bounded quarantine metadata.
 
-The source persists the SSE cursor to `livelens-source.sqlite3` only after a broker acknowledgement,
+The source persists the SSE cursor to its source database only after a broker acknowledgement,
 resumes with `Last-Event-ID` after restart and retries disconnects, timeouts, 429 and 5xx with
 bounded exponential backoff and jitter. Set `--source-db` to a durable per-source path; use a
 single source process per endpoint/topic/state database. A broker acknowledgement followed by
@@ -29,7 +40,8 @@ and stops at the last acknowledged cursor, requiring operator action; no raw pre
 is retained. Producer errors stop the process. Quarantine before Bronze, classifier integration,
 state retention, and process-kill recovery have not been established. State is capped at 100,000 events and 100,000 quarantine entries;
 reaching either cap stops consumption without committing that offset. SQLite is single-consumer
-only. Never claim lossless, at-least-once end-to-end, or effectively-once based on the smoke test.
+only. No automatic expiry is implemented: expiring deduplication state without a replay/late-event
+boundary could count old redeliveries again. Never claim lossless, at-least-once end-to-end, or effectively-once based on the smoke test.
 Raw Bronze retention is configured as a 24-hour eligibility window, not a deletion deadline.
 
 Duplicate event IDs are compared using entity ID, event time, and a canonical payload digest
@@ -37,6 +49,25 @@ excluding only Wikimedia `meta.offset`, `meta.partition`, and `meta.topic`; othe
 are quarantined as identity conflicts. Existing databases created before this digest was added
 cannot prove semantic equality for old rows: a redelivery of such a row is quarantined, not
 silently discarded. Rebuild the projection from retained Bronze if this is unacceptable.
+
+## API contract
+
+- `/health`: existing `status: ok` and `scope: projection only` mean only that SQLite is readable;
+  HTTP 503 means it is not. `overall_status` is `ok` only when broker metadata is reachable, a
+  source acknowledgement is recent, and both record counts are below capacity; otherwise it is
+  `degraded`. `components` exposes projection counts, capacities, latest ingest and check time;
+  broker metadata reachability and check time; and last source acknowledgement, rejection count
+  and last rejection time/reason. Broker status is `unknown` if not configured. Source status is
+  `unknown` if unchecked, ambiguous, stale (>120 s), clock-skewed or unavailable. Recent source
+  acknowledgement is not proof of current process liveness or feed completeness; `process_liveness`
+  is always `unknown`. A broker metadata check does not prove topic delivery.
+- `/metrics/windows`: `windows` has minute/count rows; additive metadata gives one-minute window,
+  source-event-time basis, source ID and attribution. At most 1,440 rows are returned.
+- `/provenance`: `mode` is `live`, `synthetic`, or `unspecified`, set only by `LIVELENS_DATA_MODE`.
+  It is an **operator assertion**, not a verified property of the stored records. Replay status is
+  `unknown`; no delivery guarantee is established. Attribution is included.
+
+No endpoint returns raw events, editor names, cursor values or comments.
 
 Reproduce the local broker integration suite with `LIVELENS_TEST_KAFKA=1 python -m unittest
 discover -s tests`; it creates a uniquely named test topic with a one-hour retention setting.

@@ -1,5 +1,6 @@
 import io
 import json
+import multiprocessing
 import os
 import tempfile
 import threading
@@ -13,6 +14,16 @@ from fastapi.testclient import TestClient
 
 from livelens import api, pipeline, silver, wikimedia
 from test_contract import WIKI_EVENT
+
+
+def die_after_projection(path, record):
+    class Message:
+        def error(self): return None
+        def value(self): return json.dumps(record).encode()
+    class Client:
+        def poll(self, timeout): return Message()
+        def commit(self, **kwargs): os._exit(73)
+    pipeline.consume_one(Client(), silver.Silver(path))
 
 
 class FrameTests(unittest.TestCase):
@@ -253,8 +264,57 @@ class FrameTests(unittest.TestCase):
             self.assertEqual(client.get("/health").status_code, 503)
             store = silver.Silver(os.environ["LIVELENS_DB"])
             store.close()
-            self.assertEqual(client.get("/health").json(), {"status": "ok", "scope": "projection only"})
-            self.assertEqual(client.get("/metrics/windows").json(), {"windows": []})
+            health = client.get("/health").json()
+            self.assertEqual(health["status"], "ok")
+            self.assertEqual(health["overall_status"], "degraded")
+            self.assertEqual(health["components"]["projection"]["status"], "readable")
+            self.assertEqual(health["components"]["broker"]["status"], "unknown")
+            self.assertEqual(client.get("/metrics/windows").json()["windows"], [])
+            self.assertEqual(client.get("/provenance").json()["replay"]["status"], "unknown")
+
+    def test_source_health_reports_ack_and_rejection_without_cursor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "source.db")
+            state = pipeline.SourceState(path)
+            state.acknowledge("http://localhost/mock", "test", "private-cursor")
+            with patch.dict(os.environ, {"LIVELENS_SOURCE_DB": path}):
+                result = api.source_status()
+                self.assertEqual(result["status"], "recent_ack")
+                self.assertEqual(result["process_liveness"], "unknown")
+                self.assertNotIn("private-cursor", repr(result))
+                state.reject("http://localhost/mock", "test", "Q_SCHEMA_INVALID")
+                self.assertEqual(api.source_status()["status"], "rejected")
+                state.db.execute("UPDATE source_state SET acknowledged_at='2000-01-01T00:00:00Z', rejected_at=NULL")
+                state.db.commit()
+                self.assertEqual(api.source_status()["status"], "unknown")
+            state.close()
+
+    def test_broker_probe_has_measurement_time_and_no_error_details(self):
+        with patch.dict(os.environ, {"LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092"}):
+            with patch.object(api, "AdminClient", side_effect=RuntimeError("private error")):
+                result = api.broker_status()
+                self.assertEqual(result["status"], "unavailable")
+                self.assertIsNotNone(result["checked_at"])
+                self.assertNotIn("private error", repr(result))
+
+    def test_process_death_after_projection_redelivery_is_idempotent(self):
+        now = datetime.now(timezone.utc)
+        event = dict(WIKI_EVENT)
+        event["meta"] = dict(event["meta"], dt=now.isoformat().replace("+00:00", "Z"))
+        record = wikimedia.envelope(
+            json.dumps(event).encode(), instance_id="123e4567-e89b-12d3-a456-426614174000",
+            host="test-host", sequence=0, cursor=None, received_at=now,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "db")
+            process = multiprocessing.Process(target=die_after_projection, args=(path, record))
+            process.start()
+            process.join(10)
+            self.assertEqual(process.exitcode, 73)
+            store = silver.Silver(path)
+            self.assertFalse(store.apply(record))
+            self.assertEqual(sum(count for _, count in store.counts()), 1)
+            store.close()
 
 
 @unittest.skipUnless(os.environ.get("LIVELENS_TEST_KAFKA") == "1", "set LIVELENS_TEST_KAFKA=1 for local broker")
@@ -301,10 +361,20 @@ class KafkaIntegrationTest(unittest.TestCase):
                     if result is not None:
                         break
                 self.assertIs(result, True)
-                with patch.dict(os.environ, {"LIVELENS_DB": path}):
-                    response = TestClient(api.app).get("/metrics/windows")
+                with patch.dict(os.environ, {"LIVELENS_DB": path, "LIVELENS_SOURCE_DB": os.path.join(tmp, "source.db"),
+                                             "LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092",
+                                             "LIVELENS_DATA_MODE": "synthetic"}):
+                    test_api = TestClient(api.app)
+                    response = test_api.get("/metrics/windows")
+                    health = test_api.get("/health").json()
+                    provenance = test_api.get("/provenance").json()
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(sum(row["count"] for row in response.json()["windows"]), 1)
+                self.assertEqual(health["overall_status"], "ok")
+                self.assertEqual(health["components"]["broker"]["status"], "reachable")
+                self.assertEqual(health["components"]["source"]["status"], "recent_ack")
+                self.assertEqual(provenance["mode"], "synthetic")
+                self.assertEqual(provenance["replay"]["status"], "unknown")
                 store.close()
         finally:
             if client is not None:

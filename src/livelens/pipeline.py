@@ -29,6 +29,10 @@ class SourceState:
             endpoint TEXT NOT NULL, topic TEXT NOT NULL, cursor TEXT,
             rejected INTEGER NOT NULL DEFAULT 0, last_reason TEXT,
             PRIMARY KEY(endpoint, topic))""")
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(source_state)")}
+        for name in ("acknowledged_at", "rejected_at"):
+            if name not in columns:
+                self.db.execute(f"ALTER TABLE source_state ADD COLUMN {name} TEXT")
         self.db.commit()
 
     def cursor(self, endpoint, topic):
@@ -37,15 +41,18 @@ class SourceState:
         return row[0] if row else None
 
     def acknowledge(self, endpoint, topic, cursor):
+        now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         with self.db:
-            self.db.execute("""INSERT INTO source_state(endpoint, topic, cursor) VALUES (?, ?, ?)
-                ON CONFLICT(endpoint, topic) DO UPDATE SET cursor=excluded.cursor""", (endpoint, topic, cursor))
+            self.db.execute("""INSERT INTO source_state(endpoint, topic, cursor, acknowledged_at) VALUES (?, ?, ?, ?)
+                ON CONFLICT(endpoint, topic) DO UPDATE SET cursor=excluded.cursor, acknowledged_at=excluded.acknowledged_at""",
+                (endpoint, topic, cursor, now))
 
     def reject(self, endpoint, topic, reason):
+        now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         with self.db:
-            self.db.execute("""INSERT INTO source_state(endpoint, topic, rejected, last_reason) VALUES (?, ?, 1, ?)
-                ON CONFLICT(endpoint, topic) DO UPDATE SET rejected=rejected+1, last_reason=excluded.last_reason""",
-                (endpoint, topic, reason))
+            self.db.execute("""INSERT INTO source_state(endpoint, topic, rejected, last_reason, rejected_at) VALUES (?, ?, 1, ?, ?)
+                ON CONFLICT(endpoint, topic) DO UPDATE SET rejected=rejected+1, last_reason=excluded.last_reason,
+                rejected_at=excluded.rejected_at""", (endpoint, topic, reason, now))
 
     def close(self):
         self.db.close()
