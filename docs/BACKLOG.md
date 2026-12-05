@@ -7,7 +7,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 
 | ID | Task | Depends on | Status | Evidence / note |
 |---|---|---|---|---|
-| V1-00 | Capability audit | none | DONE (sandbox only) | `docs/CAPABILITIES.md`; must be re-run on the real agent platform |
+| V1-00 | Capability audit | none | DONE | re-run on the real platform 2026-12-06: `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md` |
 | V1-01 | Repo skeleton, docs scaffolding, git init | V1-00 | DONE | this repository |
 | V1-02 | Transport detector | V1-01 | DONE | `tests/test_detect.py` |
 | V1-03 | Workload detector, hysteresis tracker, audit log, calibrator | V1-01 | DONE (synthetic) | tests, `evidence/detector_eval_*.md` |

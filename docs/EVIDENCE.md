@@ -1,10 +1,19 @@
 # Evidence index and claims ledger
 
-Everything below was produced by commands run in this repository on the host described in `docs/CAPABILITIES.md` (1 vCPU, ~4 GB, Python 3.12.3, no network, no Docker).
+Everything below was produced by a command run in this repository. Two hosts are involved and are named per row:
+
+- **2026-12-05, sandbox** — 1 vCPU, ~4 GB, Python 3.12.3, no network, no Docker. All detector evidence predates the
+  move and keeps its original numbers; it is not re-run or restated.
+- **2026-12-06, real platform** — `opstree-Latitude-3410`, 8 vCPU, 15.7 GiB RAM, Python 3.12.3, Node 22, Java 21,
+  Docker 29.1.3, open network, GitHub access (`docs/CAPABILITIES.md`). Infrastructure and source evidence below is from
+  this host.
 
 ## Reproduce
 
 ```
+bash scripts/capability_audit.sh                   # V1-00, output in evidence/capability_audit_2026-12-06.md
+docker compose up -d                               # V1-05/V1-07 broker + registry
+~/.capy/work/venvs/gnar4/bin/python scripts/roundtrip_demo.py --input capture.jsonl   # V1-07 round trip
 python3 -m unittest discover -s tests -v          # 21 tests
 python3 scripts/evaluate_detector.py --split dev
 python3 scripts/evaluate_detector.py --split heldout   # logged in evidence/heldout_runs.log
@@ -23,6 +32,7 @@ python3 scripts/bench_detector.py
 | `evidence/stress_sweep.md` | Where the detector degrades (7 one-parameter sweeps, 8 seeds each) | real, synthetic |
 | `evidence/bench_detector.md` | Detector-only throughput | real, **not a pipeline benchmark** |
 | `evidence/calibrator.json` | Isotonic calibrator fitted on dev | real |
+| `evidence/capability_audit_2026-12-06.md` | V1-00: every capability probe with command and raw output, on the real platform | real (2026-12-06 host) |
 
 ## What the numbers say, read honestly
 
@@ -46,6 +56,13 @@ Allowed today (each tied to a file):
 
 **Not allowed yet:** any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
 
-## Not run in this session
+## Not run (and why)
 
-Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests, CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
+- Pipeline invariant test (V1-14), PIPELINE_REPLAY (V1-15), adapters (V1-08), Silver/Gold (V1-11/V1-12), API (V1-13),
+  dashboard (V1-16): not built yet.
+- CI (V1-18): no workflow exists; nothing has run on GitHub Actions.
+- `pip-audit` / `npm audit`, secret scan: not installed yet (V1-18).
+- Browser-driven UI tests: headless Chrome works on this host (see the capability audit), but there is no UI to drive.
+- A real-feed *pipeline* run (source → Bronze → Silver → Gold): the broker round trip in
+  `evidence/compose_roundtrip_2026-12-06.md` moves real feed records through Kafka, but downstream layers do not exist
+  yet, so no end-to-end pipeline claim is made.

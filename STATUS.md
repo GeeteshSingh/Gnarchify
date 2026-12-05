@@ -1,13 +1,15 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-05 (UTC). Version in progress: **V1**. Gate not reached.
+Updated: 2026-12-06 (UTC). Version in progress: **V1**. Gate not reached.
 
 ## Done and verified (commands run, output stored)
-- V1-00 to V1-04: capability audit, skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass.
+- V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
+- V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
-## Blocked by environment (needs Docker, network or packages)
-V1-05 ADR-001 licences and RAM, V1-06 data-source verification, V1-07 compose, V1-09 real captures and real-feed validation, V1-10 schemas and DLQ, V1-13 API, V1-16 dashboard, V1-18 CI run.
+## Blocked by environment
+Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone; the remaining work is blocked only by
+its own dependencies (see `docs/BACKLOG.md`).
 
 ## Executable next, in order
 1. V1-11 Silver: parse, validate, dedup on deterministic `event_id`, quarantine (stdlib, unit-testable).
