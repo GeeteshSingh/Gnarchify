@@ -78,34 +78,40 @@ invariance (same payload, different ingest time and attempt → same ids) and th
 - No clock synchronisation is assumed between adapter and source. A negative ingestion delay (event_time ahead of
   ingest_time) is recorded as-is, not clamped, so a skew problem stays visible.
 
-## 4. Raw payload retention and its boundary
+## 4. Raw payload retention: a window, not a deletion deadline
 
-Byte-exactness and minimisation are both real requirements and they apply to different things. The contract does not
-claim both for the same bytes at the same time; this is the boundary.
+Bronze is one Kafka topic configured `retention.ms=86400000`, `segment.bytes=67108864`,
+`segment.ms=3600000`, `cleanup.policy=delete`, with the broker's retention check every 60 s
+(`log.retention.check.interval.ms=60000`). Those settings describe when data *becomes eligible*; Kafka deletes
+closed segments on a periodic check, never individual records at their age. Measured on this host
+(`evidence/retention_mechanism_2026-12-06.md`): with `retention.ms=2000`, records were still readable at t+30 s and
+disappeared only at the first check after 60 s, all of them at once.
 
-**What is byte-exact, and for how long.** `payload.data` holds the exact bytes received (`payload.sha256`,
-`payload.bytes` let a reader verify them) for as long as Bronze keeps the record. In V1 that is **at most 24 hours**,
-enforced by the Kafka topic's `retention.ms=86400000`; `retention_class` is `short_24h` on every record. There is no
-longer-lived copy of a raw payload anywhere in the system: no file sink, no log line, no database row. Adapters must
-not parse-then-re-serialise; JSON whitespace, key order, unicode escaping and tolerated-invalid content survive inside
-that window. The 1 MiB cap is enforced before the write (a larger payload is quarantined whole, never truncated).
+**What the system guarantees**
 
-**What survives the boundary.** After the Kafka retention window the raw bytes are gone. What remains is Gold-level
-aggregate state (counts, windows, source health, classification history) which the contract requires to be built
-without editor identifiers. Bronze is not an archive and must not be described as one.
+- No raw payload is written anywhere except the Bronze topic: no file sink, no database row, no log line, no copy.
+- The topic is configured with a 24-hour window, hourly segment rolls and a 60-second check, so in steady state the
+  oldest raw bytes are about a day old and no older data accumulates.
+- `payload.data` is byte-exact as received (verified by `payload.sha256` and `payload.bytes`), and the 1 MiB cap is
+  enforced before the write.
 
-**Personal-data boundary.** For `wikimedia.recentchange`, `user`, `comment` and `parsedcomment` are personal data
-(§7). They exist only inside the raw bytes, therefore only inside the 24-hour window, and are never projected into
-Silver or Gold, never logged, never exported, never rendered.
+**What it does not guarantee, and is not claimed**
 
-**Consequences, stated plainly.**
+- Not a per-record 24-hour deletion deadline. The real lifetime of a record is at least the retention window and can
+  be longer: up to one open segment, up to one check interval, plus any broker downtime. A stopped broker deletes
+  nothing.
+- Not secure erasure. Deleting a log segment frees filesystem blocks; snapshots, backups and any copy outside the
+  topic are outside this mechanism. The contract never describes Bronze payloads as deleted, erased or anonymised
+  within a deadline.
+- Not an archive. After the window the raw bytes are gone and `PIPELINE_REPLAY` cannot rebuild them; a replay fixture
+  is a separate artefact with its own provenance.
 
-| Question | Answer |
-|---|---|
-| Can a replay two days later rebuild an event from Bronze? | No. `PIPELINE_REPLAY` can only replay what Bronze still holds (≤24 h), or a separately recorded fixture captured deliberately. A fixture is a test artefact, not Bronze, and must be redacted at capture time if it contains personal data. |
-| Does a crash risk losing the only copy? | Yes, beyond the window. Bronze is a buffer with a 24-hour replay horizon, not durable storage; durability is V2's ADR-003 problem. |
-| Is the raw payload anonymised? | No. It is unmodified, which is why the window is short. Nobody may claim bronze payloads are anonymised. |
-| Can the window be extended for one source? | Only by a new `retention_class`, a new ADR and a matching topic policy. USGS carries no personal data, but V1 keeps one class so no record can outlive its policy by accident. |
+**Personal-data consequence.** For `wikimedia.recentchange`, `user`, `comment` and `parsedcomment` exist only inside
+the raw payload, so their lifetime is the same window: **expected around a day, not guaranteed within a day**, and
+never projected, logged or exported outside it (§7). If a hard deadline is ever required, the enforceable design is
+shorter segments, a shorter check interval, a dedicated per-source topic with its own `retention_class`, no volume
+snapshots, and a threat model that excludes disk-level recovery — a V2 decision with its own ADR, because none of it
+is secure erasure either.
 
 ## 5. Hints are not authority
 

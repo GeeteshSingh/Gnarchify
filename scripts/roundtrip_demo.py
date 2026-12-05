@@ -1,13 +1,15 @@
-"""V1-07 round-trip proof: Kafka topic -> real produce -> real consume -> commit behaviour.
+"""V1-07 round-trip proof: admission -> Kafka produce -> consume -> measured offset behaviour.
 
-Runs against the compose stack in this repository (docker-compose.yml) and the
-Apicurio Registry it starts. Every step prints what it did; nothing is simulated.
+Runs against the compose stack in this repository (docker-compose.yml) and the Apicurio Registry it
+starts. Every record passes `livelens.contract.validate_record` before it is produced; invalid records
+are counted by reason code and never sent. Every expectation is asserted, and the script exits non-zero
+if an assertion fails.
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
+import copy
 import hashlib
 import json
 import os
@@ -20,7 +22,7 @@ import uuid
 from datetime import datetime, timezone
 
 from confluent_kafka import Consumer, KafkaError, Producer
-from confluent_kafka.admin import AdminClient, NewTopic
+from confluent_kafka.admin import AdminClient, ConfigResource, NewTopic
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from livelens import contract  # noqa: E402
@@ -28,7 +30,12 @@ from livelens import contract  # noqa: E402
 BOOTSTRAP = os.environ.get("LIVELENS_BOOTSTRAP", "localhost:9092")
 REGISTRY = os.environ.get("LIVELENS_REGISTRY", "http://localhost:8081")
 TOPIC = os.environ.get("LIVELENS_TOPIC", "livelens.bronze.raw.v1")
-SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "..", "docs", "contracts", "bronze_envelope.schema.json")
+
+RETENTION_MS = 24 * 3600 * 1000
+SEGMENT_BYTES = 64 * 1024 * 1024
+SEGMENT_MS = 3600 * 1000
+TOPIC_POLICY = {"retention.ms": str(RETENTION_MS), "segment.bytes": str(SEGMENT_BYTES),
+                "segment.ms": str(SEGMENT_MS), "cleanup.policy": "delete"}
 
 
 def now_iso() -> str:
@@ -73,11 +80,11 @@ def envelope(payload: dict, source_id: str, event_id: str, entity_id: str, event
 
 def synthetic_events(count: int):
     for i in range(count):
-        rc_id = 3554000000 + i
         yield {
             "$schema": "/mediawiki/recentchange/1.0.0",
-            "meta": {"dt": now_iso(), "domain": "en.wikipedia.org", "id": str(uuid.uuid4()), "stream": "mediawiki.recentchange"},
-            "id": rc_id,
+            "meta": {"dt": now_iso(), "domain": "en.wikipedia.org", "id": str(uuid.uuid4()),
+                     "stream": "mediawiki.recentchange"},
+            "id": 3554000000 + i,
             "type": "edit",
             "namespace": 0,
             "title": f"LiveLens round trip {i}",
@@ -97,24 +104,51 @@ def file_events(path: str):
 
 
 def ensure_topic() -> str:
+    """Create the topic if needed and verify its retention/segment policy in both cases."""
     admin = AdminClient({"bootstrap.servers": BOOTSTRAP})
     md = admin.list_topics(timeout=10)
     if TOPIC in md.topics and md.topics[TOPIC].error is None:
-        parts = len(md.topics[TOPIC].partitions)
-        return f"{TOPIC} already exists with {parts} partitions"
-    fs = admin.create_topics([NewTopic(TOPIC, num_partitions=3, replication_factor=1,
-                                       config={"retention.ms": str(24 * 3600 * 1000), "cleanup.policy": "delete"})])
-    for _, f in fs.items():
+        # Deterministic run: remove leftovers from any previous attempt and wait for the deletion.
+        admin.delete_topics([TOPIC])[TOPIC].result(timeout=20)
+        for _ in range(60):
+            md = admin.list_topics(timeout=10)
+            if TOPIC not in md.topics or md.topics[TOPIC].error is not None:
+                break
+            time.sleep(0.5)
+        else:
+            raise SystemExit(f"could not delete existing topic {TOPIC}")
+    created = False
+    if TOPIC not in md.topics or md.topics[TOPIC].error is not None:
+        fs = admin.create_topics([NewTopic(TOPIC, num_partitions=3, replication_factor=1, config=TOPIC_POLICY)])
+        for _, f in fs.items():
+            try:
+                f.result(timeout=15)
+                created = True
+            except Exception as exc:  # topic may be created concurrently
+                if "already exists" not in str(exc):
+                    raise
+    res = ConfigResource(ConfigResource.Type.TOPIC, TOPIC)
+    last_error: Exception | None = None
+    for _ in range(40):
         try:
-            f.result(timeout=15)
-        except Exception as exc:  # topic may be created concurrently
-            if "already exists" not in str(exc):
-                raise
-    return f"{TOPIC} created with 3 partitions"
+            cfg = admin.describe_configs([res])[res].result(timeout=15)
+            break
+        except Exception as exc:  # metadata for a just-created topic is not instant
+            last_error = exc
+            time.sleep(0.5)
+    else:
+        raise SystemExit(f"topic {TOPIC} never became describable: {last_error}")
+    actual = {k: cfg[k].value for k in TOPIC_POLICY}
+    if actual != TOPIC_POLICY:
+        raise SystemExit(f"topic policy mismatch on {TOPIC}: expected {TOPIC_POLICY}, found {actual}")
+    md = admin.list_topics(timeout=10)
+    parts = len(md.topics[TOPIC].partitions)
+    return (f"{TOPIC} {'created' if created else 'exists'} with {parts} partitions; "
+            f"policy verified {actual}")
 
 
 def ensure_schema() -> str:
-    with open(SCHEMA_PATH, encoding="utf-8") as fh:
+    with open(contract.SCHEMA_PATH, encoding="utf-8") as fh:
         schema_text = fh.read()
     artifact_id = "bronze-envelope"
     url = f"{REGISTRY}/apis/registry/v3/groups/livelens/artifacts?ifExists=FIND_OR_CREATE_VERSION"
@@ -130,13 +164,47 @@ def ensure_schema() -> str:
             created = json.loads(resp.read())
     except urllib.error.HTTPError as exc:
         raise SystemExit(f"registry rejected schema: {exc.code} {exc.read()[:400]!r}")
-    meta = created.get("version", {})
-    gav = f"livelens/{artifact_id}/{meta.get('version')}"
-    get = f"{REGISTRY}/apis/registry/v3/groups/livelens/artifacts/{artifact_id}/versions/{meta.get('version')}/content"
+    version = created.get("version", {})
+    get = f"{REGISTRY}/apis/registry/v3/groups/livelens/artifacts/{artifact_id}/versions/{version.get('version')}/content"
     with urllib.request.urlopen(get, timeout=20) as resp:
         fetched = resp.read()
-    return (f"schema {gav} registered (globalId={meta.get('globalId')}); "
-            f"read back {len(fetched)} bytes, identical={fetched == schema_text.encode()}")
+    if fetched != schema_text.encode():
+        raise SystemExit("registry returned different schema bytes than the repository file")
+    return (f"schema livelens/{artifact_id}/{version.get('version')} registered "
+            f"(globalId={version.get('globalId')}); read back {len(fetched)} bytes identical")
+
+
+def admit(records: list[dict], inject_invalid: int) -> tuple[list[dict], dict[str, int], int, list[str]]:
+    """Admission gate: validate every record; count rejections by code; never produce a rejected one."""
+    admitted: list[dict] = []
+    rejected: dict[str, int] = {}
+    refused = 0
+    details: list[str] = []
+    for rec in records:
+        findings = contract.validate_record(rec, now=contract.utcnow())
+        if findings:
+            refused += 1
+            for finding in findings:
+                rejected[finding["code"]] = rejected.get(finding["code"], 0) + 1
+            details.append(f"{findings[0]['code']}: {findings[0]['detail']}")
+        else:
+            admitted.append(rec)
+    for i in range(inject_invalid):
+        bad = copy.deepcopy(records[i % len(records)])
+        if i % 3 == 1:
+            bad["payload"]["sha256"] = "0" * 64
+        elif i % 3 == 2:
+            bad["payload"]["bytes"] = 1
+        else:
+            bad["event_time"] = "not-a-date"
+        findings = contract.validate_record(bad, now=contract.utcnow())
+        if not findings:
+            raise SystemExit("injected invalid record was admitted: the admission gate is broken")
+        refused += 1
+        for finding in findings:
+            rejected[finding["code"]] = rejected.get(finding["code"], 0) + 1
+        details.append(f"injected/{i}: {findings[0]['code']}: {findings[0]['detail']}")
+    return admitted, rejected, refused, details
 
 
 def produce(records: list[dict], rate: float | None = None) -> dict:
@@ -149,25 +217,27 @@ def produce(records: list[dict], rate: float | None = None) -> dict:
         else:
             delivered.append((msg.key().decode(), msg.partition(), msg.offset()))
 
-    p = Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "acks": "all", "client.id": "livelens-roundtrip-producer"})
+    p = Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "acks": "all",
+                  "client.id": "livelens-roundtrip-producer"})
     started = time.perf_counter()
     for i, env in enumerate(records):
         if rate:
-            target = started + (i / rate)
-            behind = target - time.perf_counter()
+            behind = started + (i / rate) - time.perf_counter()
             if behind > 0:
                 time.sleep(behind)
         p.produce(TOPIC, key=env["event_id"].encode(), value=json.dumps(env, ensure_ascii=False).encode(),
                   headers={"schema-version": env["schema_version"], "source-id": env["source_id"]},
                   on_delivery=on_delivery)
         p.poll(0)
-    p.flush(30)
+    flush_remaining = p.flush(30)
     elapsed = time.perf_counter() - started
     per_part: dict[int, list[int]] = {}
     for _, part, off in delivered:
         per_part.setdefault(part, []).append(off)
     return {
+        "submitted": len(records),
         "produced": len(delivered),
+        "flush_remaining": flush_remaining,
         "errors": errors,
         "seconds": round(elapsed, 3),
         "events_per_s": round(len(delivered) / elapsed, 1) if elapsed else None,
@@ -176,7 +246,11 @@ def produce(records: list[dict], rate: float | None = None) -> dict:
 
 
 def consume_pass(group: str, limit: int | None, commit: bool, label: str) -> dict:
-    """One consumer session. commit=False + close() simulates a crash before the offset commit."""
+    """One consumer session.
+
+    ``commit=False`` then ``close()`` is the closest in-process equivalent of a process that stops
+    before committing its offsets. It measures offset commitment, not adapter or source loss.
+    """
     c = Consumer({
         "bootstrap.servers": BOOTSTRAP,
         "group.id": group,
@@ -186,7 +260,7 @@ def consume_pass(group: str, limit: int | None, commit: bool, label: str) -> dic
     })
     c.subscribe([TOPIC])
     seen: list[tuple[str, int, int]] = []
-    deadline = time.time() + 20
+    deadline = time.time() + 25
     while (limit is None or len(seen) < limit) and time.time() < deadline:
         msg = c.poll(1.0)
         if msg is None:
@@ -201,8 +275,19 @@ def consume_pass(group: str, limit: int | None, commit: bool, label: str) -> dic
     if commit:
         c.commit(asynchronous=False)
         committed = {str(tp.partition): tp.offset for tp in c.committed(c.assignment(), timeout=10)}
+    end = {}
+    for tp in c.assignment():
+        _, high = c.get_watermark_offsets(tp, timeout=10)
+        end[str(tp.partition)] = high
     c.close()
-    return {"label": label, "group": group, "consumed": len(seen), "committed": committed, "messages": seen}
+    return {"label": label, "group": group, "consumed": len(seen), "committed": committed,
+            "log_end": end, "messages": seen}
+
+
+def check(condition: bool, message: str, failures: list[str]) -> None:
+    print(f"assert {'ok' if condition else 'FAILED'}: {message}")
+    if not condition:
+        failures.append(message)
 
 
 def main() -> int:
@@ -211,6 +296,8 @@ def main() -> int:
     ap.add_argument("--input", help="JSONL file of raw source events (one per line)")
     ap.add_argument("--produce-only", action="store_true", help="measure produce rate only (ADR-001 load probe)")
     ap.add_argument("--rate", type=float, default=None, help="throttle produce to this many events/s")
+    ap.add_argument("--inject-invalid", type=int, default=3,
+                    help="records that must be refused by admission (never produced)")
     args = ap.parse_args()
 
     print(f"bootstrap={BOOTSTRAP} registry={REGISTRY} topic={TOPIC}")
@@ -218,51 +305,64 @@ def main() -> int:
     print("schema:", ensure_schema())
 
     raw_events = list(file_events(args.input)) if args.input else list(synthetic_events(args.count))
-    records = []
-    for seq, ev in enumerate(raw_events):
-        records.append(envelope(ev, contract.WIKIMEDIA,
-                                contract.wikimedia_event_id(ev), contract.wikimedia_entity_id(ev),
-                                ev["meta"]["dt"], seq))
-    import jsonschema
+    records = [envelope(ev, contract.WIKIMEDIA, contract.wikimedia_event_id(ev),
+                        contract.wikimedia_entity_id(ev), ev["meta"]["dt"], seq)
+               for seq, ev in enumerate(raw_events)]
 
-    with open(SCHEMA_PATH, encoding="utf-8") as fh:
-        validator = jsonschema.Draft202012Validator(json.load(fh))
-    for rec in records[:1000]:
-        errors = list(validator.iter_errors(rec))
-        if errors:
-            raise SystemExit(f"envelope failed schema validation: {errors[0].message}")
-    checked = min(len(records), 1000)
-    print(f"prepared {len(records)} envelopes from {'file ' + args.input if args.input else 'synthetic generator'}; "
-          f"first {checked} validate against docs/contracts/bronze_envelope.schema.json")
+    admitted, rejected, refused, details = admit(records, args.inject_invalid)
+    print(f"admission: {len(admitted)} admitted, {refused} refused, codes={json.dumps(rejected)}")
+    for detail in details[:5]:
+        print("  refused:", detail)
 
-    prod = produce(records, args.rate)
+    failures: list[str] = []
+    check(len(admitted) == len(records), "no genuine record was refused", failures)
+    check(refused == args.inject_invalid, "every injected record was refused and nothing else", failures)
+
+    prod = produce(admitted, args.rate)
     print("produce run 1:", json.dumps(prod))
+    check(prod["errors"] == [], "produce run 1 reported no delivery errors", failures)
+    check(prod["flush_remaining"] == 0, "produce run 1 flushed every queued message", failures)
+    check(prod["produced"] == len(admitted), "produce run 1 delivered every admitted record", failures)
     if args.produce_only:
         print(f"produce-only mode: {prod['produced']} records at {prod['events_per_s']} events/s")
-        return 0
-    prod2 = produce(records)
+        return 0 if not failures else 1
+
+    prod2 = produce(admitted)
     print("produce run 2 (same events replayed from the same cursor: duplicate injection):", json.dumps(prod2))
+    check(prod2["errors"] == [] and prod2["flush_remaining"] == 0, "produce run 2 flushed cleanly", failures)
+    check(prod2["produced"] == len(admitted), "produce run 2 delivered every record", failures)
 
     group = f"livelens-roundtrip-{int(time.time())}"
-    p1 = consume_pass(group, limit=100, commit=False, label="pass1-crash-before-commit")
-    print(f"pass 1 ({p1['label']}): consumed={p1['consumed']} committed={p1['committed'] or 'none'}")
+    first_batch = min(100, len(admitted))
+    p1 = consume_pass(group, limit=first_batch, commit=False, label="pass1-stop-before-commit")
+    print(f"pass 1 ({p1['label']}): consumed={p1['consumed']} committed={p1['committed'] or 'none'} "
+          f"log_end={p1['log_end']}")
+    check(p1["consumed"] == first_batch, "pass 1 read the first batch", failures)
+    check(p1["committed"] == {}, "pass 1 committed no offset", failures)
 
     p2 = consume_pass(group, limit=None, commit=False, label="pass2-restart")
     print(f"pass 2 (restart, same group, nothing committed): re-read {p2['consumed']} records "
           f"({len({m[0] for m in p2['messages']})} distinct event_ids)")
+    check(p2["consumed"] == 2 * len(admitted), "pass 2 re-read every retained record", failures)
 
     p3 = consume_pass(group, limit=None, commit=True, label="pass3-commit")
-    print(f"pass 3 (consume all, then commit): consumed={p3['consumed']} committed={p3['committed']}")
+    print(f"pass 3 (consume all, then commit): consumed={p3['consumed']} committed={p3['committed']} "
+          f"log_end={p3['log_end']}")
+    check(p3["consumed"] == 2 * len(admitted), "pass 3 consumed every retained record", failures)
+    check(p3["committed"] == p3["log_end"], "committed offsets equal the log end after the commit", failures)
 
     p4 = consume_pass(group, limit=None, commit=False, label="pass4-after-commit")
     print(f"pass 4 (restart after commit): redelivered={p4['consumed']}")
+    check(p4["consumed"] == 0, "a restart after the commit re-delivers nothing", failures)
 
     uniq = {m[0] for m in p3["messages"]}
     print(f"pass 3 distinct event_ids: {len(uniq)} of {p3['consumed']} records -> "
           f"{p3['consumed'] - len(uniq)} duplicate deliveries that dedup on event_id collapses")
+    check(len(uniq) == len(admitted), "duplicate deliveries collapse to the admitted record count", failures)
     print("pass 1 sample:", p1["messages"][:2])
     print("group:", group)
-    return 0
+    print("ASSERTIONS OK" if not failures else f"ASSERTIONS FAILED: {failures}")
+    return 0 if not failures else 1
 
 
 if __name__ == "__main__":

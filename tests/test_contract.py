@@ -142,10 +142,11 @@ class UsgsIdentityTest(unittest.TestCase):
         self.assertNotEqual(contract.usgs_event_id(USGS_FEATURE), contract.usgs_event_id(revised))
         self.assertEqual(contract.usgs_entity_id(USGS_FEATURE), contract.usgs_entity_id(revised))
 
-    def test_content_change_without_updated_bump_is_a_known_limitation(self):
+    def test_content_change_at_same_updated_gets_a_new_event_id(self):
         same_stamp = copy.deepcopy(USGS_FEATURE)
         same_stamp["properties"]["mag"] = 9.9
-        self.assertEqual(contract.usgs_event_id(USGS_FEATURE), contract.usgs_event_id(same_stamp))
+        self.assertNotEqual(contract.usgs_event_id(USGS_FEATURE), contract.usgs_event_id(same_stamp))
+        self.assertEqual(contract.usgs_entity_id(USGS_FEATURE), contract.usgs_entity_id(same_stamp))
 
     def test_missing_updated_refuses_a_silent_identity(self):
         missing = copy.deepcopy(USGS_FEATURE)
@@ -226,6 +227,140 @@ class SchemaEnforcementTest(unittest.TestCase):
         record["payload"]["encoding"] = "base64"
         record["payload"]["media_type"] = "application/octet-stream"
         self.assertAccepted(record)
+
+
+
+class AdmissionTest(unittest.TestCase):
+    """Admission is enforcement: every finding has a code from the closed vocabulary."""
+
+    def codes(self, record):
+        return sorted({finding["code"] for finding in contract.validate_record(record)})
+
+    def test_canonical_record_is_admitted(self):
+        self.assertEqual([], contract.validate_record(sample_envelope()))
+
+    def test_declared_size_must_match_decoded_bytes(self):
+        record = sample_envelope()
+        record["payload"]["bytes"] = 1
+        self.assertIn("Q_SCHEMA_INVALID", self.codes(record))
+
+    def test_oversized_data_is_rejected_even_if_bytes_lies(self):
+        record = sample_envelope()
+        record["payload"]["data"] = "x" * (contract.MAX_PAYLOAD_BYTES + 1)
+        record["payload"]["bytes"] = 1
+        self.assertIn("Q_PAYLOAD_TOO_LARGE", self.codes(record))
+
+    def test_hash_must_match_the_bytes(self):
+        record = sample_envelope()
+        record["payload"]["sha256"] = "0" * 64
+        self.assertIn("Q_SCHEMA_INVALID", self.codes(record))
+
+    def test_invalid_encoding_is_rejected(self):
+        record = sample_envelope()
+        record["payload"]["encoding"] = "base64"
+        record["payload"]["data"] = "not base64!!"
+        self.assertIn("Q_ENCODING_INVALID", self.codes(record))
+
+    def test_unparseable_or_naive_timestamps_are_rejected(self):
+        for value in ("not-a-date", "2026-12-05T20:05:05"):
+            record = sample_envelope()
+            record["event_time"] = value
+            self.assertIn("Q_EVENT_TIME_INVALID", self.codes(record))
+
+    def test_timestamp_far_outside_the_present_is_rejected(self):
+        record = sample_envelope()
+        record["event_time"] = "1990-01-01T00:00:00Z"
+        codes = sorted({f["code"] for f in contract.validate_record(record, now=contract.utcnow())})
+        self.assertIn("Q_EVENT_TIME_INVALID", codes)
+
+    def test_unknown_source_is_rejected(self):
+        record = sample_envelope()
+        record["source_id"] = "mystery.feed"
+        self.assertIn("Q_SOURCE_SCHEMA_UNKNOWN", self.codes(record))
+
+    def test_declared_event_id_must_match_the_payload(self):
+        record = sample_envelope()
+        other = copy.deepcopy(WIKI_EVENT)
+        other["id"] = 1
+        record["event_id"] = contract.wikimedia_event_id(other)
+        self.assertIn("Q_EVENT_ID_MISMATCH", self.codes(record))
+
+    def test_declared_entity_id_must_match_the_payload(self):
+        record = sample_envelope()
+        other = copy.deepcopy(WIKI_EVENT)
+        other["title"] = "File:Other.jpg"
+        record["entity_id"] = contract.wikimedia_entity_id(other)
+        self.assertIn("Q_EVENT_ID_MISMATCH", self.codes(record))
+
+    def test_workload_hint_is_refused_at_admission(self):
+        record = sample_envelope()
+        record["hints"]["workload"] = "STREAMING"
+        self.assertIn("Q_FIELD_TYPE", self.codes(record))
+
+    def test_usgs_admission_round_trip(self):
+        record = sample_envelope()
+        raw = json.dumps(USGS_FEATURE, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        import hashlib
+
+        record.update(
+            source_id=contract.USGS,
+            event_id=contract.usgs_event_id(USGS_FEATURE),
+            entity_id=contract.usgs_entity_id(USGS_FEATURE),
+            source_schema=None,
+            payload={"encoding": "utf-8", "media_type": "application/json", "bytes": len(raw),
+                     "sha256": hashlib.sha256(raw).hexdigest(), "data": raw.decode("utf-8")},
+        )
+        self.assertEqual([], contract.validate_record(record))
+        revised = copy.deepcopy(USGS_FEATURE)
+        revised["properties"]["updated"] = 1796500999123
+        raw2 = json.dumps(revised, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        record.update(
+            event_id=contract.usgs_event_id(revised),
+            payload={"encoding": "utf-8", "media_type": "application/json", "bytes": len(raw2),
+                     "sha256": hashlib.sha256(raw2).hexdigest(), "data": raw2.decode("utf-8")},
+        )
+        self.assertEqual([], contract.validate_record(record))
+
+
+@unittest.skipUnless(jsonschema is not None, "jsonschema not installed (see requirements-dev.txt)")
+class SchemaAgreementTest(unittest.TestCase):
+    """Which layer rejects what, pinned.
+
+    The JSON Schema is the normative shape but cannot verify declared bytes against the actual
+    payload, nor enforce ``format: date-time`` (validators treat ``format`` as an annotation by
+    default). Admission is therefore strictly stronger, and this battery records exactly where each
+    mutation is caught so neither layer can silently lose a check.
+    """
+
+    MUTATIONS = (
+        ("valid", None, True, True),
+        ("missing_entity_id", lambda r: r.pop("entity_id"), False, False),
+        ("extra_field", lambda r: r.update(classified_as="STREAMING"), False, False),
+        ("workload_set", lambda r: r["hints"].update(workload="BATCH"), False, False),
+        ("bytes_lie", lambda r: r["payload"].update(bytes=1), True, False),
+        ("hash_wrong", lambda r: r["payload"].update(sha256="0" * 64), True, False),
+        ("bad_event_id", lambda r: r.update(event_id="sha256:zz"), False, False),
+        ("bad_source", lambda r: r.update(source_id="Mystery"), False, False),
+        ("bad_retention", lambda r: r.update(retention_class="forever"), False, False),
+        ("bad_time", lambda r: r.update(event_time="nope"), True, False),
+        ("event_id_mismatch", lambda r: r.update(event_id="sha256:" + "1" * 64), True, False),
+    )
+
+    def test_battery(self):
+        with open(os.path.normpath(contract.SCHEMA_PATH), encoding="utf-8") as fh:
+            validator = jsonschema.Draft202012Validator(json.load(fh))
+        for name, mutate, schema_expected, admission_expected in self.MUTATIONS:
+            record = sample_envelope()
+            if mutate:
+                mutate(record)
+            schema_ok = validator.is_valid(record)
+            admission_ok = not contract.validate_record(record, now=contract.utcnow())
+            with self.subTest(mutation=name):
+                self.assertEqual(schema_expected, schema_ok, "schema verdict changed")
+                self.assertEqual(admission_expected, admission_ok, "admission verdict changed")
+                if not schema_ok:
+                    self.assertFalse(admission_ok, "admission must never accept what the schema rejects")
+
 
 
 if __name__ == "__main__":

@@ -63,7 +63,7 @@
       "enum": [
         "short_24h"
       ],
-      "description": "Retention boundary this record was written under. V1 is always short_24h: byte-exact raw bytes survive at most 24 hours."
+      "description": "Retention window configured for this record's topic. It sets the minimum lifetime and eligibility, not a per-record deletion deadline; see docs/contracts/bronze_envelope.md section 4."
     },
     "source_schema": {
       "type": [

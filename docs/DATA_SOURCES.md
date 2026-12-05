@@ -40,8 +40,11 @@ the raw status codes, headers, timings and payload samples are in `evidence/data
   name instead, but the field must be treated as IP-capable). `comment` and `parsedcomment` are free text written by a
   person. `title` can be a person's name.
   Retention-minimisation rule applied: these fields never leave Bronze (no Silver/Gold projection, no log line, no
-  export); raw Bronze retention is 24 h in Kafka and at most 7 days for any materialised copy; this sits inside
-  Wikimedia's own 90-day retention guideline for non-public data. See contract §7.
+  export), and no copy is written outside the Bronze topic. The topic is configured with a 24-hour retention window,
+  hourly segment rolls and a 60-second deletion check, which gives an expected lifetime of about a day — not a
+  guaranteed deadline, because Kafka deletes whole segments on a periodic check and a stopped broker deletes nothing
+  (`evidence/retention_mechanism_2026-12-06.md`). We claim no anonymisation and no erasure deadline. This sits well
+  inside Wikimedia's own 90-day guideline for non-public data. See contract §4 and §7.
 
 ## B. USGS earthquake summary (HTTP poll, GeoJSON)
 
