@@ -15,8 +15,8 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 320, 800
   await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: 'http://localhost:5173' }); await wait(2000);
   const text = await ev('document.body.innerText');
-  const result = { realCount: text.includes('2026-12-05T12:00:00Z') && text.includes('7'), originUnknown: text.includes('Origin and replay status not provided'), overflow: await ev('document.documentElement.scrollWidth > innerWidth') };
-  console.log(name, JSON.stringify(result)); assert(result.realCount && result.originUnknown && !result.overflow);
+  const result = { realCount: text.includes('2026-12-05T12:00:00Z') && text.includes('7'), operatorMode: text.includes('synthetic (operator configured; not verified)'), replayUnknown: text.includes('Replay status unknown'), sourceUnknown: text.includes('Source process liveness: unknown'), degraded: text.includes('Overall probe status: degraded'), overflow: await ev('document.documentElement.scrollWidth > innerWidth') };
+  console.log(name, JSON.stringify(result)); assert(result.realCount && result.operatorMode && result.replayUnknown && result.sourceUnknown && result.degraded && !result.overflow);
   const shot = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${output}/${name}.png`, Buffer.from(shot.data, 'base64'));
 }
 await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Open development fixtures')).click()`); await wait(300);
@@ -24,10 +24,15 @@ const fixture = await ev(`document.body.innerText.includes('DEVELOPMENT FIXTURES
 await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Return to projection')).click()`); await wait(1500);
 await c('Network.setBlockedURLs', { urls: ['*://localhost:5173/api/*'] });
 await wait(31500);
-const stale = await ev(`document.body.innerText.includes('STALE · Refresh failed')`); console.log('stale', stale); assert(stale);
+const stale = await ev(`!!document.querySelector('[role="status"]') && document.body.innerText.includes('STALE · Refresh failed')`); console.log('stale status region', stale); assert(stale);
 await c('Page.reload'); await wait(2000);
-const error = await ev(`document.body.innerText.includes('Could not load the local projection')`); console.log('initial error', error); assert(error);
+const error = await ev(`!!document.querySelector('[role="alert"]') && document.body.innerText.includes('Could not load the local projection')`); console.log('initial error alert', error); assert(error);
 await c('Network.setBlockedURLs', { urls: [] });
 await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Retry').click()`); await wait(1500);
 const recovered = await ev(`document.body.innerText.includes('2026-12-05T12:00:00Z')`); console.log('retry recovered', recovered); assert(recovered);
+await c('Fetch.enable', { patterns: [{ urlPattern: '*://localhost:5173/api/*', requestStage: 'Request' }] });
+await c('Page.reload'); await wait(1500);
+const loading = await ev(`!!document.querySelector('[role="status"]') && document.body.innerText.includes('Loading projection')`);
+console.log('loading status region', loading); assert(loading);
+await c('Fetch.disable');
 socket.close();

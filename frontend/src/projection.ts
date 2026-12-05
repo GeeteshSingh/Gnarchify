@@ -1,15 +1,40 @@
 export type WindowCount = { minute: string; count: number };
-export type Projection = { windows: WindowCount[] };
+type Probe = { status: string; checkedAt: string | null };
+export type Projection = {
+  windows: WindowCount[];
+  overall: 'ok' | 'degraded';
+  projection: Probe;
+  broker: Probe;
+  source: Probe;
+  mode: 'live' | 'synthetic' | 'unspecified';
+  attribution: string;
+};
 const MAX_RESPONSE_BYTES = 200_000;
 
-export function parseProjection(health: unknown, payload: unknown): Projection {
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid API object');
+  return value as Record<string, unknown>;
+}
+function probe(value: unknown, allowed: string[]): Probe {
+  const item = object(value);
+  if (typeof item.status !== 'string' || !allowed.includes(item.status) || !(item.checked_at === null || (typeof item.checked_at === 'string' && item.checked_at.length <= 40 && Number.isFinite(Date.parse(item.checked_at))))) throw new Error('Invalid component probe');
+  return { status: item.status, checkedAt: item.checked_at };
+}
+export function parseProjection(health: unknown, payload: unknown, provenance: unknown): Projection {
   if (!health || typeof health !== 'object' || !('status' in health) || health.status !== 'ok' || !('scope' in health) || health.scope !== 'projection only') throw new Error('Invalid projection health response');
+  const h = object(health);
+  if (h.overall_status !== 'ok' && h.overall_status !== 'degraded') throw new Error('Invalid overall status');
+  const components = object(h.components);
+  const p = object(provenance);
+  if (p.mode !== 'live' && p.mode !== 'synthetic' && p.mode !== 'unspecified') throw new Error('Invalid provenance mode');
+  if (p.mode_basis !== 'operator configured; not verified from records' || object(p.replay).status !== 'unknown') throw new Error('Invalid provenance semantics');
+  if (typeof p.attribution !== 'string' || p.attribution.length > 200) throw new Error('Invalid attribution');
   if (!payload || typeof payload !== 'object' || !('windows' in payload) || !Array.isArray(payload.windows) || payload.windows.length > 1440) throw new Error('Invalid window response');
   const windows = payload.windows.map((entry: unknown) => {
     if (!entry || typeof entry !== 'object' || !('minute' in entry) || typeof entry.minute !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:00Z$/.test(entry.minute) || !Number.isFinite(Date.parse(entry.minute)) || !('count' in entry) || !Number.isSafeInteger(entry.count) || (entry.count as number) < 0) throw new Error('Invalid window entry');
     return { minute: entry.minute, count: entry.count as number };
   });
-  return { windows };
+  return { windows, overall: h.overall_status, projection: probe(components.projection, ['readable']), broker: probe(components.broker, ['reachable', 'unavailable', 'unknown']), source: probe(components.source, ['recent_ack', 'rejected', 'unknown']), mode: p.mode, attribution: p.attribution };
 }
 
 export async function loadProjection(signal: AbortSignal): Promise<Projection> {
@@ -38,6 +63,6 @@ export async function loadProjection(signal: AbortSignal): Promise<Projection> {
       reader.releaseLock();
     }
   };
-  const [health, windows] = await Promise.all([read('/api/health'), read('/api/metrics/windows')]);
-  return parseProjection(health, windows);
+  const [health, windows, provenance] = await Promise.all([read('/api/health'), read('/api/metrics/windows'), read('/api/provenance')]);
+  return parseProjection(health, windows, provenance);
 }
