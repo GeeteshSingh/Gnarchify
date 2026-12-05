@@ -35,6 +35,14 @@ prevents data loss, security, accessibility, Kafka delivery guarantees, idempote
 checks, observability, test coverage, UI quality, the calibration real hardware needs, or anything
 the person asked for.
 
+**Efficient execution.** Prefer harness-provided tools; retrieve only relevant files and bounded
+output, then apply targeted patches rather than rewriting files. Reuse the existing design system
+and decisions. Review the diff independently against the request and surrounding contracts; use
+an independent reviewer when available, and state when one was not used. Run focused checks first,
+then broader tests when the change or risk warrants them; report what was not run. Do not use paid
+services. Record only measured token or credit usage, never inferred savings; see
+`docs/RESOURCE_USAGE.md`.
+
 **Skills.** Three vetted, project-scoped skills at most, pinned in `docs/SKILL_VETTING.md`:
 `ui-ux-pro-max` (generate the design system once, at Phase D, into `design-system/`) and
 `impeccable` (critique one screenshot set per material screen change, never twice unchanged; read
