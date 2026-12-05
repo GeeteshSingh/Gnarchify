@@ -1,0 +1,188 @@
+/* LiveLens design tokens — GENERATED FILE, do not edit.
+ * Source: design-system/tokens.json (sha256 430c81234b0bb8ce1dbb92d430ed5e9b12df12b51ac078f5b7f35122945821db)
+ * Rebuild: python3 scripts/build_tokens.py
+ * Identity: Instrument Slate. One theme (dark). Names match tokens.json exactly. */
+
+:root {
+  /* color */
+  --color-surface-canvas: #0C0F10;
+  --color-surface-panel: #121618;
+  --color-surface-raised: #171C1F;
+  --color-surface-sunken: #090B0C;
+  --color-surface-overlay: #13181A;
+  --color-ink-primary: #E6ECEE;
+  --color-ink-secondary: #AAB6BB;
+  --color-ink-tertiary: #84939A;
+  --color-ink-disabled: #6B787E;
+  --color-ink-inverse: #0C0F10;
+  --color-rule-subtle: #1B2124;
+  --color-rule-hairline: #242B2E;
+  --color-rule-strong: #333C40;
+  --color-rule-control: #5A666C;
+  --color-focus-ring: #E6ECEE;
+  --color-focus-offset: #0C0F10;
+  --color-state-healthy-fg: #5FD08A;
+  --color-state-healthy-bg: #10241C;
+  --color-state-healthy-border: #3E8A5C;
+  --color-state-degraded-fg: #F2B53D;
+  --color-state-degraded-bg: #2A2109;
+  --color-state-degraded-border: #997213;
+  --color-state-stale-fg: #A3B4BC;
+  --color-state-stale-bg: #161C1F;
+  --color-state-stale-border: #57656B;
+  --color-state-replaying-fg: #7FB2FF;
+  --color-state-replaying-bg: #0F1A2B;
+  --color-state-replaying-border: #45709F;
+  --color-state-failed-fg: #FF7A76;
+  --color-state-failed-bg: #2A1213;
+  --color-state-failed-border: #A84345;
+  --color-state-unknown-fg: #C6D0D4;
+  --color-state-unknown-bg: #191D20;
+  --color-state-unknown-border: #5A666C;
+  --color-chart-grid: #202629;
+  --color-chart-axis: #84939A;
+  --color-chart-threshold: var(--color-state-degraded-fg);
+  --color-chart-annotation: var(--color-ink-secondary);
+  --color-chart-cursor: #E6ECEE;
+  --color-chart-series-1: #B7CFE0;
+  --color-chart-series-2: #C28A3C;
+  --color-chart-series-3: #4DAC8D;
+  --color-chart-series-4: #D7C931;
+  --color-chart-series-5: #C4659F;
+  --color-chart-series-6: #9383E1;
+  --color-chart-seq-1: #0F2A26;
+  --color-chart-seq-2: #164740;
+  --color-chart-seq-3: #1F6B5C;
+  --color-chart-seq-4: #2E9781;
+  --color-chart-seq-5: #4FC69B;
+  --color-selection-bg: #171C1F;
+  --color-selection-rule: #E6ECEE;
+
+  /* space */
+  --space-0: 0px;
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 20px;
+  --space-3xl: 24px;
+  --space-4xl: 32px;
+  --space-5xl: 40px;
+  --space-6xl: 48px;
+  --space-7xl: 64px;
+
+  /* radius */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 999px;
+
+  /* border */
+  --border-width-hairline: 1px;
+  --border-width-selected: 2px;
+  --border-width-focus: 2px;
+
+  /* font */
+  --font-family-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: ui-monospace, "SFMono-Regular", "SF Mono", "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  --font-feature-tabular: "tnum" 1, "lnum" 1, "zero" 1;
+  --font-size-micro: 11px;
+  --font-size-caption: 12px;
+  --font-size-ui: 13px;
+  --font-size-body: 14px;
+  --font-size-body-lg: 15px;
+  --font-size-title-sm: 16px;
+  --font-size-title: 20px;
+  --font-size-title-lg: 24px;
+  --font-size-metric: 28px;
+  --font-size-metric-lg: 36px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-line-height-micro: 1.27;
+  --font-line-height-caption: 1.33;
+  --font-line-height-ui: 1.38;
+  --font-line-height-body: 1.43;
+  --font-line-height-body-lg: 1.47;
+  --font-line-height-title-sm: 1.38;
+  --font-line-height-title: 1.3;
+  --font-line-height-title-lg: 1.25;
+  --font-line-height-metric: 1.14;
+  --font-line-height-metric-lg: 1.11;
+  --font-letter-spacing-tight: -0.01em;
+  --font-letter-spacing-normal: 0em;
+  --font-letter-spacing-chip: 0.02em;
+  --font-letter-spacing-code: 0.04em;
+  --font-letter-spacing-label: 0.06em;
+
+  /* duration */
+  --duration-instant: 0ms;
+  --duration-micro: 120ms;
+  --duration-standard: 180ms;
+  --duration-emphasis: 240ms;
+  --duration-pulse: 1600ms;
+
+  /* easing */
+  --easing-standard: [0.2, 0, 0, 1];
+  --easing-enter: [0.16, 1, 0.3, 1];
+  --easing-exit: [0.4, 0, 1, 1];
+  --easing-linear: [0, 0, 1, 1];
+
+  /* elevation */
+  --elevation-flat: none;
+  --elevation-overlay: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  /* opacity */
+  --opacity-stale: 0.55;
+  --opacity-disabled: 0.5;
+  --opacity-fill: 0.14;
+  --opacity-hatch: 0.1;
+
+  /* size */
+  --size-header: 48px;
+  --size-banner: 32px;
+  --size-nav: 216px;
+  --size-nav-rail: 48px;
+  --size-row-sm: 28px;
+  --size-row-md: 32px;
+  --size-row-lg: 40px;
+  --size-cell-pad-x: 12px;
+  --size-cell-pad-y: 6px;
+  --size-panel-pad: 16px;
+  --size-panel-header: 36px;
+  --size-gutter: 24px;
+  --size-chart-sm: 120px;
+  --size-chart-md: 180px;
+  --size-chart-lg: 240px;
+  --size-hit: 24px;
+  --size-hit-comfortable: 32px;
+  --size-hit-touch: 44px;
+  --size-icon-sm: 14px;
+  --size-icon-md: 16px;
+  --size-icon-lg: 20px;
+  --size-content-max: 1680px;
+  --size-focus-offset: 2px;
+
+  /* breakpoint */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1440px;
+
+  /* prefers-reduced-motion collapses every duration to the state-change floor. */
+  --motion-reduced: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 0ms;
+    --duration-standard: 0ms;
+    --duration-emphasis: 0ms;
+    --duration-pulse: 0ms;
+  }
+}
