@@ -4,11 +4,16 @@ Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
 ## Phase B in progress
 
-Offline-only building blocks: Wikimedia envelope construction and a single-process SQLite
-identity projection with transactional minute counts. They are not connected to SSE, Kafka,
-quarantine, a classifier, or an API and are not a vertical slice. The SQLite state has no
-retention policy yet and must not be deployed as-is. Live Wikimedia verification awaits an
-approved public operator-contact URL. See `evidence/phase_b_offline_2026-12-06.log`.
+An experimental bounded Wikimedia SSE → Kafka → SQLite Silver/minute Gold → FastAPI slice
+has passed a three-event live smoke check and a local mock-SSE/broker test. SQLite commits
+Silver and Gold together; consumer offsets are committed only after durable projection or
+sanitized quarantine metadata. See `evidence/phase_b_live_final_2026-12-06.log` and
+`evidence/phase_b_integration_final_2026-12-06.log`; the checkpoint rerun is in
+`evidence/phase_b_checkpoint_tests_2026-12-06.log` and `evidence/phase_b_checkpoint_live_2026-12-06.log`.
+This is not a production-ready service:
+no source reconnect/cursor checkpoint, pre-Bronze quarantine, classifier integration, ongoing
+source/broker health, or state retention; fixed capacity stops ingestion rather than evicting.
+There is no end-to-end at-least-once or effectively-once claim.
 
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.

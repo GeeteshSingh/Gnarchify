@@ -8,7 +8,7 @@ from livelens import contract
 
 
 def envelope(raw: bytes, *, instance_id: str, host: str, sequence: int, cursor: str | None,
-             received_at: datetime) -> dict:
+             received_at: datetime, endpoint: str = "https://stream.wikimedia.org/v2/stream/recentchange") -> dict:
     """Build and validate an envelope from one SSE data payload.
 
     Callers must route failures to quarantine; this function does not persist anything.
@@ -46,7 +46,7 @@ def envelope(raw: bytes, *, instance_id: str, host: str, sequence: int, cursor: 
                 "instance_id": instance_id,
                 "host": host,
                 "sequence": sequence,
-                "endpoint": "https://stream.wikimedia.org/v2/stream/recentchange",
+                "endpoint": endpoint,
                 "cursor": cursor,
                 "attempt": 1,
                 "http_status": 200,

@@ -89,6 +89,14 @@ Allowed today (each tied to a file):
 - `evidence/phase_b_offline_2026-12-06.log`: envelope and SQLite projection tests and full suite,
   96 passed. The existing contract test emits a `ResourceWarning`; the detector freeze refusal
   is expected test output. These are offline tests, not a live-pipeline proof.
+- `evidence/phase_b_integration_2026-12-06.log`, `evidence/phase_b_integration_final_2026-12-06.log`,
+  and `evidence/phase_b_checkpoint_tests_2026-12-06.log`:
+  103 tests passed including mock SSE → local Kafka → SQLite → API and failure cases.
+- `evidence/phase_b_live_2026-12-06.log`, `evidence/phase_b_live_final_2026-12-06.log`,
+  and `evidence/phase_b_checkpoint_live_2026-12-06.log`:
+  three separate live three-event Wikimedia → local Kafka → SQLite → API smoke checks. Output
+  contains aggregate counts only. These do not prove stream completeness, reconnect recovery,
+  sustained operation, full classification, or end-to-end delivery guarantees.
 
 ## Skills
 

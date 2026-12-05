@@ -1,5 +1,17 @@
 # Review of master prompt revision 1: contradictions and unnecessary complexity
 
+## Bronze contract conflict found in Phase B
+
+Contract §4 says raw payload exists only in the Bronze topic, while §10 requires the original
+envelope (including raw personal data) in a separate quarantine topic. This is incompatible.
+Resolved by Captain on 2026-12-06: quarantine stores only bounded diagnostic metadata and a digest,
+durably before the broker offset commit. The contract is amended; raw replay remains limited by
+Bronze retention. Pre-Bronze failures stop the adapter until separately addressed.
+
+The Wikimedia Foundation's current User-Agent policy allows an operator-contact website as
+well as email; `docs/DATA_SOURCES.md` says an email is required. The founder-approved public
+profile was verified accessible with a public contact link; no contact address is reproduced here.
+
 Reviewer stance: principal data architect, staff engineer, hiring manager. Each row is a defect in revision 1 and how revision 2 resolves it. "Found by" says whether the defect was spotted by reading the prompt or by running code.
 
 | # | Defect in revision 1 | Why it matters | Resolution in revision 2 | Found by |

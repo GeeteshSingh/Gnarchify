@@ -186,14 +186,17 @@ source label on every display that shows Wikimedia text.
 
 ## 10. Quarantine and DLQ reason codes
 
-A record that fails validation is written to the quarantine topic (`livelens.bronze.quarantine.v1`) with the original
-envelope embedded and an `error` object; it is never dropped. Duplicates are not errors: Silver drops them and counts
-them separately (`dedup_dropped_total`). The reason-code vocabulary is closed — a new code is a contract change.
+Amendment 2026-12-06: a rejected Bronze record is quarantined as bounded diagnostic metadata:
+reason code, configured source, topic, partition, offset and SHA-256 of the broker value. The raw envelope
+and editor identifiers are never copied outside Bronze. Phase B stores metadata durably in SQLite before
+committing the broker offset; if this fails, the offset is not committed. Metadata cannot provide byte-exact
+replay after Bronze retention. A source frame rejected before Bronze has no broker offset and stops the adapter;
+pre-Bronze quarantine is not yet implemented. The reason-code vocabulary remains closed.
 
 | Code | Stage | Meaning | Operator action |
 |---|---|---|---|
 | `Q_PAYLOAD_TOO_LARGE` | adapter | payload exceeds 1 MiB | inspect source, raise cap only with an ADR |
-| `Q_ENCODING_INVALID` | adapter | bytes are not valid UTF-8 although the source declares text | keep the bytes base64-encoded and quarantine |
+| `Q_ENCODING_INVALID` | adapter | bytes are not valid UTF-8 although the source declares text | stop and investigate; pre-Bronze quarantine is not yet implemented |
 | `Q_SCHEMA_INVALID` | Silver | payload does not parse as its declared `source_schema` | fix parser or source schema mapping |
 | `Q_SOURCE_SCHEMA_UNKNOWN` | Silver | `source_schema` is not one this build knows | add support; do not guess |
 | `Q_UNSUPPORTED_SCHEMA_VERSION` | Silver | envelope `schema_version` is not one this build knows | upgrade consumer |

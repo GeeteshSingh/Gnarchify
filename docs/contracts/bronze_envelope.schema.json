@@ -241,54 +241,24 @@
       ]
     },
     "quarantine_record": {
-      "description": "Shape of a record on livelens.bronze.quarantine.v1: the original envelope, unmodified, plus why it was quarantined.",
+      "description": "Privacy-preserving diagnostic metadata for a rejected Bronze broker value.",
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "envelope",
-        "error"
+        "topic",
+        "partition",
+        "offset",
+        "source",
+        "reason",
+        "digest"
       ],
       "properties": {
-        "envelope": {
-          "$ref": "#"
-        },
-        "error": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "code",
-            "stage",
-            "detail",
-            "first_seen"
-          ],
-          "properties": {
-            "code": {
-              "$ref": "#/$defs/quarantine_reason_code"
-            },
-            "stage": {
-              "enum": [
-                "adapter",
-                "silver",
-                "gold"
-              ]
-            },
-            "detail": {
-              "type": "string",
-              "maxLength": 2048
-            },
-            "field": {
-              "type": [
-                "string",
-                "null"
-              ],
-              "maxLength": 128
-            },
-            "first_seen": {
-              "type": "string",
-              "format": "date-time"
-            }
-          }
-        }
+        "topic": {"type": "string", "minLength": 1, "maxLength": 249},
+        "partition": {"type": "integer", "minimum": 0},
+        "offset": {"type": "integer", "minimum": 0},
+        "source": {"const": "wikimedia.recentchange"},
+        "reason": {"$ref": "#/$defs/quarantine_reason_code"},
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
       }
     }
   }

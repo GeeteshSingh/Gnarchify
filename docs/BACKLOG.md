@@ -16,12 +16,12 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | DONE (awaiting human approval at merge) | `docs/adr/ADR-001-broker-and-registry.md`; Apache Kafka 4.4.0 + Apicurio 3.3.6, both Apache-2.0, 0.61 GiB idle |
 | V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | DONE | `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md` |
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | DONE | `docker-compose.yml`, `scripts/roundtrip_demo.py`, `evidence/compose_roundtrip_2026-12-06.md` |
-| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | TODO | sources verified and broker available; contract in `docs/contracts/bronze_envelope.md` |
+| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL (Wikimedia only; no reconnect/checkpoint) | live three-event smoke recorded; other adapters pending |
 | V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
-| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | TODO (broker ready; needs V1-08 adapters) | contract, JSON Schema, identity module, admission validator and 31 contract tests landed; DLQ topic and producer/consumer wiring pending |
-| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL (offline projection only; no broker or quarantine) | offline-testable |
-| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL (offline minute counts only) | offline-testable |
-| V1-13 | API (REST + SSE) | V1-12 | TODO (needs V1-12; packages installable now) | |
+| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | PARTIAL | producer/consumer and SQLite metadata quarantine; pre-Bronze quarantine and DLQ pending |
+| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL | Wikimedia projection and metadata quarantine; bounded capacity, no retention |
+| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | minute counts only |
+| V1-13 | API (REST + SSE) | V1-12 | PARTIAL | projection health and REST windows only |
 | V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
 | V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | TODO | |
 | V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | TODO (needs V1-13; npm available) | consumes `design-system/`; no dashboard code exists yet |
