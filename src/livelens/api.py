@@ -5,6 +5,7 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Literal
 
 from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
@@ -92,16 +93,25 @@ def health():
 
 
 @app.get("/metrics/windows")
-def windows():
+def windows(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
     try:
         with closing(database()) as db:
-            rows = db.execute("SELECT minute, count FROM minute_counts ORDER BY minute DESC LIMIT 1440").fetchall()
+            if source == "wikimedia.recentchange":
+                rows = db.execute("SELECT minute, count FROM minute_counts ORDER BY minute DESC LIMIT 1440").fetchall()
+            else:
+                rows = db.execute("SELECT minute, count FROM source_counts WHERE source=? ORDER BY minute DESC LIMIT 1440",
+                                  (source,)).fetchall()
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None
+    attribution = {
+        "wikimedia.recentchange": ("Source: Wikimedia projects, CC BY-SA 4.0", "https://www.wikimedia.org/"),
+        "usgs.earthquake.summary": ("Credit: U.S. Geological Survey, Department of the Interior/USGS",
+                                    "https://earthquake.usgs.gov/"),
+        "upload.csv": ("Source: user-provided CSV", None),
+    }[source]
     return {"windows": [{"minute": minute, "count": count} for minute, count in rows],
-            "window": "1 minute", "time_basis": "source event time", "source": "wikimedia.recentchange",
-            "attribution": "Source: Wikimedia projects, CC BY-SA 4.0",
-            "attribution_url": "https://www.wikimedia.org/"}
+            "window": "1 minute", "time_basis": "source event time", "source": source,
+            "attribution": attribution[0], "attribution_url": attribution[1]}
 
 
 @app.get("/provenance")

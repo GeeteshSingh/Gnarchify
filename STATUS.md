@@ -25,6 +25,16 @@ capacity and explicitly unknown liveness/replay, plus operator-asserted (not ver
 Tests include process exit after SQLite projection before broker commit, then idempotent redelivery.
 See `evidence/phase_b_api_checkpoint_2026-12-06.log`; this is not an end-to-end crash proof.
 
+Phase C adds one-shot, 60-second-gated USGS polling and source-separated Silver/Gold counts;
+five real USGS → Kafka → Silver → Gold → API smoke runs are recorded in
+`evidence/phase_c_usgs_live_2026-12-06.log`, `evidence/phase_c_usgs_checkpoint_2026-12-06.log`,
+`evidence/phase_c_verified_usgs_2026-12-06.log`, `evidence/phase_c_final_usgs_2026-12-06.log`,
+and `evidence/phase_c_head_usgs_2026-12-06.log`.
+USGS update-time meaning and the one-minute feed refresh were checked against provider documentation,
+but a real revision was not observed. CSV validation is bounded and local-only; CSV publication and
+upload workflows are not implemented. A failed or partially produced poll can miss a source snapshot.
+See `evidence/phase_c_head_tests_2026-12-06.log` and `docs/PHASE_B_RUN.md`.
+
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).

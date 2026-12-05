@@ -57,11 +57,12 @@ the raw status codes, headers, timings and payload samples are in `evidence/data
   to ~20 min (worldwide), which is a property of the source, not of the pipeline.
 - Payload: `metadata.generated`, `metadata.count`, `features[].id` (`net`+`code`), `properties.{mag,place,time,updated,
   status,tsunami,sig,net,type,url}`, `geometry.coordinates` `[lon, lat, depth_km]`. `time` and `updated` are epoch ms.
-- Identity (two levels): `entity_id = sha256("usgs.earthquake|<feature.id>")` is the earthquake and never changes;
-  `event_id = sha256("usgs.earthquake.summary|<feature.id>|<properties.updated>")` is that revision. USGS republishes
-  the same earthquake as magnitude and location are revised and stamps `properties.updated` on every revision, so a
-  redelivery keeps its id while a real correction gets a new one and both are kept in Bronze. Silver materialises
-  latest state per `entity_id` by greatest `updated`.
+- Identity (two levels): `entity_id = sha256("usgs.earthquake|<feature.id>")` is the earthquake;
+  `event_id = sha256("usgs.earthquake.summary|<feature.id>|<properties.updated>|<observation_digest>")`,
+  where the digest hashes canonical JSON of properties and geometry as specified in the Bronze contract.
+  USGS defines `updated` as the most recent update time in epoch milliseconds; changed content at the same timestamp
+  also gets a different event ID. Silver chooses greatest `updated`, with equal timestamps broken deterministically
+  by lexicographically greatest event ID; this tie-break does not establish which observation is newer.
 - Paging: none. The document is a snapshot; an event that leaves the window disappears from the next poll, which is
   why Bronze is the durable record.
 - Licence: U.S. Public Domain; USGS asks for credit ("Credit: U.S. Geological Survey, Department of the Interior/USGS").

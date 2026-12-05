@@ -1,0 +1,6 @@
+$ python scripts/verify_usgs_policy.py
+source=https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
+Past Hour Updated every minute.
+source=https://earthquake.usgs.gov/data/comcat/data-eventterms.php
+updated Data Type Long Integer Description Time when the event was most recently updated. Times are reported in milliseconds since the epoch
+No numeric hard request-rate limit was established from these pages; 60 seconds is our conservative policy, not a provider guarantee.

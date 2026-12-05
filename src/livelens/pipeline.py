@@ -90,6 +90,9 @@ def frames(stream):
 
 
 def send(producer, topic, record):
+    findings = contract.validate_record(record)
+    if findings:
+        raise ValueError(findings[0]["code"])
     result = []
     producer.produce(
         topic, key=record["event_id"].encode("ascii"),
@@ -166,6 +169,7 @@ def consume_one(client, store, timeout=1.0):
         return None
     if message.error():
         raise RuntimeError("Kafka consumer error")
+    record = None
     try:
         value = message.value()
         record = json.loads(value)
@@ -175,8 +179,11 @@ def consume_one(client, store, timeout=1.0):
         valid_codes = set(contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"])
         if reason not in valid_codes:
             reason = "Q_SCHEMA_INVALID"
+        declared = record.get("source_id") if isinstance(record, dict) else None
+        source_id = declared if declared in contract.SUPPORTED_SOURCES else "unknown"
         store.quarantine(message.topic(), message.partition(), message.offset(), reason,
-                         hashlib.sha256(b"\x00" if message.value() is None else b"\x01" + message.value()).hexdigest())
+                         hashlib.sha256(b"\x00" if message.value() is None else b"\x01" + message.value()).hexdigest(),
+                         source=source_id)
         inserted = False
     offsets = client.commit(message=message, asynchronous=False)
     if any(offset.error for offset in offsets):

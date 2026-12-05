@@ -12,6 +12,13 @@ The Wikimedia Foundation's current User-Agent policy allows an operator-contact 
 well as email; `docs/DATA_SOURCES.md` says an email is required. The founder-approved public
 profile was verified accessible with a public contact link; no contact address is reproduced here.
 
+## USGS identity conflict found in Phase C
+
+The original Bronze contract and DATA_SOURCES described `source|feature.id|updated`, but
+`contract.py` and its tests already used `source|feature.id|updated|observation_digest`.
+Captain resolved this on 2026-12-06 in favor of the existing executable content-aware rule;
+the documents now match it. No existing event IDs were changed.
+
 Reviewer stance: principal data architect, staff engineer, hiring manager. Each row is a defect in revision 1 and how revision 2 resolves it. "Found by" says whether the defect was spotted by reading the prompt or by running code.
 
 | # | Defect in revision 1 | Why it matters | Resolution in revision 2 | Found by |

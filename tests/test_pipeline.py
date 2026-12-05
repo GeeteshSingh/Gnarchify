@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from livelens import api, pipeline, silver, wikimedia
-from test_contract import WIKI_EVENT
+from livelens import api, bounded_sources, pipeline, silver, wikimedia
+from test_contract import USGS_FEATURE, WIKI_EVENT
 
 
 def die_after_projection(path, record):
@@ -53,7 +53,7 @@ class FrameTests(unittest.TestCase):
             self.assertFalse(pipeline.consume_one(client, store))
             self.assertTrue(client.committed)
             rows = store.db.execute("SELECT topic, partition_id, offset_id, source, reason, digest FROM quarantine").fetchall()
-            self.assertEqual(rows[0][:5], ("bronze", 0, 4, "wikimedia.recentchange", "Q_SCHEMA_INVALID"))
+            self.assertEqual(rows[0][:5], ("bronze", 0, 4, "unknown", "Q_SCHEMA_INVALID"))
             self.assertEqual(len(rows[0][5]), 64)
             self.assertNotIn("bad json", repr(rows))
             store.close()
@@ -70,7 +70,7 @@ class FrameTests(unittest.TestCase):
             def poll(self, timeout): return Message()
             def commit(self, **kwargs): self.committed = True; return []
         class Store:
-            def quarantine(self, *args): raise OSError("disk full")
+            def quarantine(self, *args, **kwargs): raise OSError("disk full")
         client = Client()
         with self.assertRaises(OSError):
             pipeline.consume_one(client, Store())
@@ -110,7 +110,7 @@ class FrameTests(unittest.TestCase):
             def poll(self, timeout): return Message()
             def commit(self, **kwargs): self.committed = True; return []
         class Store:
-            def quarantine(self, *args): raise OSError("disk full")
+            def quarantine(self, *args, **kwargs): raise OSError("disk full")
         client = Client()
         with self.assertRaises(OSError):
             pipeline.consume_one(client, Store())
@@ -361,15 +361,45 @@ class KafkaIntegrationTest(unittest.TestCase):
                     if result is not None:
                         break
                 self.assertIs(result, True)
+                usgs = dict(USGS_FEATURE)
+                usgs["properties"] = dict(USGS_FEATURE["properties"],
+                                          time=int(datetime.now(timezone.utc).timestamp() * 1000),
+                                          updated=int(datetime.now(timezone.utc).timestamp() * 1000))
+                body_json = json.dumps({"type": "FeatureCollection", "features": [usgs]}).encode()
+                records = bounded_sources.usgs_records(body_json, received_at=datetime.now(timezone.utc),
+                                                        instance_id=str(uuid.uuid4()), host="test-host",
+                                                        endpoint="https://example.test/feed")
+                pipeline.send(producer, topic, records[0])
+                other = None
+                for _ in range(30):
+                    other = pipeline.consume_one(client, store, timeout=1)
+                    if other is not None:
+                        break
+                self.assertIs(other, True)
+                now = datetime.now(timezone.utc)
+                csv_bytes = ("time,name\n" + now.isoformat() + ",synthetic\n").encode()
+                csv_record = bounded_sources.csv_records(csv_bytes, received_at=now, file_mtime=now,
+                                                         instance_id=str(uuid.uuid4()), host="test-host")[0]
+                pipeline.send(producer, topic, csv_record)
+                csv_result = None
+                for _ in range(30):
+                    csv_result = pipeline.consume_one(client, store, timeout=1)
+                    if csv_result is not None:
+                        break
+                self.assertIs(csv_result, True)
                 with patch.dict(os.environ, {"LIVELENS_DB": path, "LIVELENS_SOURCE_DB": os.path.join(tmp, "source.db"),
                                              "LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092",
                                              "LIVELENS_DATA_MODE": "synthetic"}):
                     test_api = TestClient(api.app)
                     response = test_api.get("/metrics/windows")
+                    usgs_response = test_api.get("/metrics/windows?source=usgs.earthquake.summary")
+                    csv_response = test_api.get("/metrics/windows?source=upload.csv")
                     health = test_api.get("/health").json()
                     provenance = test_api.get("/provenance").json()
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(sum(row["count"] for row in response.json()["windows"]), 1)
+                self.assertEqual(sum(row["count"] for row in usgs_response.json()["windows"]), 1)
+                self.assertEqual(sum(row["count"] for row in csv_response.json()["windows"]), 1)
                 self.assertEqual(health["overall_status"], "ok")
                 self.assertEqual(health["components"]["broker"]["status"], "reachable")
                 self.assertEqual(health["components"]["source"]["status"], "recent_ack")

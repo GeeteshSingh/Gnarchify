@@ -5,7 +5,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 
-from livelens import contract
+from livelens import bounded_sources, contract
 
 
 class Silver:
@@ -27,6 +27,17 @@ class Silver:
                 minute TEXT PRIMARY KEY,
                 count INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS source_counts (
+                source TEXT NOT NULL,
+                minute TEXT NOT NULL,
+                count INTEGER NOT NULL,
+                PRIMARY KEY(source, minute)
+            );
+            CREATE TABLE IF NOT EXISTS usgs_latest (
+                entity_id TEXT PRIMARY KEY,
+                updated INTEGER NOT NULL,
+                event_id TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS quarantine (
                 topic TEXT NOT NULL,
                 partition_id INTEGER NOT NULL,
@@ -41,6 +52,9 @@ class Silver:
         if "semantic_sha256" not in columns:
             self.db.execute("ALTER TABLE events ADD COLUMN semantic_sha256 TEXT")
             self.db.commit()
+        if "source_id" not in columns:
+            self.db.execute("ALTER TABLE events ADD COLUMN source_id TEXT NOT NULL DEFAULT 'wikimedia.recentchange'")
+            self.db.commit()
 
     def close(self):
         self.db.close()
@@ -50,45 +64,71 @@ class Silver:
         findings = contract.validate_record(record)
         if findings:
             raise ValueError(findings[0]["code"])
-        if record["source_id"] != contract.WIKIMEDIA:
+        source = record["source_id"]
+        if source not in contract.SUPPORTED_SOURCES:
             raise ValueError("unsupported source")
-        if record["source_schema"] not in ("/mediawiki/recentchange/1.0.0", "/mediawiki/recentchange/1.0.1"):
+        if source == contract.WIKIMEDIA and record["source_schema"] not in ("/mediawiki/recentchange/1.0.0", "/mediawiki/recentchange/1.0.1"):
             raise ValueError("Q_SOURCE_SCHEMA_UNKNOWN")
-        if record["event_time_basis"] != "source_declared":
+        if source != contract.UPLOAD_CSV and record["event_time_basis"] != "source_declared":
+            raise ValueError("unsupported event time basis")
+        if source == contract.UPLOAD_CSV and record["event_time_basis"] not in ("source_declared", "file_mtime"):
             raise ValueError("unsupported event time basis")
         event_time = datetime.fromisoformat(record["event_time"].replace("Z", "+00:00"))
         minute = event_time.astimezone(timezone.utc).replace(second=0, microsecond=0).isoformat().replace("+00:00", "Z")
-        event = json.loads(contract.decode_payload(record["payload"]))
-        meta = event.get("meta")
-        if isinstance(meta, dict):
-            for field in ("offset", "partition", "topic"):
-                meta.pop(field, None)
-        semantic_sha256 = hashlib.sha256(contract.canonical_json(event)).hexdigest()
+        raw = contract.decode_payload(record["payload"])
+        updated = None
+        if source == contract.UPLOAD_CSV:
+            semantic_sha256 = hashlib.sha256(raw).hexdigest()
+        else:
+            event = bounded_sources.decode_usgs_feature(raw) if source == contract.USGS else json.loads(raw)
+            if source == contract.WIKIMEDIA:
+                meta = event.get("meta")
+                if isinstance(meta, dict):
+                    for field in ("offset", "partition", "topic"):
+                        meta.pop(field, None)
+                semantic_sha256 = hashlib.sha256(contract.canonical_json(event)).hexdigest()
+            else:
+                source_time = datetime.fromisoformat(bounded_sources.usgs_feature_time(event).replace("Z", "+00:00"))
+                if event_time != source_time:
+                    raise ValueError("Q_EVENT_TIME_INVALID")
+                updated = event["properties"]["updated"]
+                if isinstance(updated, bool) or not isinstance(updated, int):
+                    raise ValueError("Q_SOURCE_SCHEMA_UNKNOWN")
+                semantic_sha256 = contract.observation_digest(event)
         with self.db:
             existing = self.db.execute(
-                "SELECT entity_id, event_time, semantic_sha256 FROM events WHERE event_id = ?", (record["event_id"],)
+                "SELECT entity_id, event_time, semantic_sha256, source_id FROM events WHERE event_id = ?", (record["event_id"],)
             ).fetchone()
             if existing:
-                if existing != (record["entity_id"], record["event_time"], semantic_sha256):
+                if existing != (record["entity_id"], record["event_time"], semantic_sha256, source):
                     raise ValueError("Q_EVENT_ID_MISMATCH")
                 return False
             if self.db.execute("SELECT count(*) FROM events").fetchone()[0] >= self.max_events:
                 raise RuntimeError("Silver capacity reached; offset not committed")
             self.db.execute(
-                "INSERT INTO events (event_id, entity_id, event_time, ingest_time, payload_sha256, semantic_sha256) VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO events (event_id, entity_id, event_time, ingest_time, payload_sha256, semantic_sha256, source_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (record["event_id"], record["entity_id"], record["event_time"],
-                 record["ingest_time"], record["payload"]["sha256"], semantic_sha256),
+                 record["ingest_time"], record["payload"]["sha256"], semantic_sha256, source),
             )
-            self.db.execute(
-                "INSERT INTO minute_counts VALUES (?, 1) "
-                "ON CONFLICT(minute) DO UPDATE SET count = count + 1", (minute,)
-            )
+            if record["event_time_basis"] == "source_declared":
+                if source == contract.WIKIMEDIA:
+                    self.db.execute("INSERT INTO minute_counts VALUES (?, 1) "
+                                    "ON CONFLICT(minute) DO UPDATE SET count = count + 1", (minute,))
+                else:
+                    self.db.execute("INSERT INTO source_counts VALUES (?, ?, 1) "
+                                    "ON CONFLICT(source, minute) DO UPDATE SET count = count + 1", (source, minute))
+            if source == contract.USGS:
+                self.db.execute("""INSERT INTO usgs_latest VALUES (?, ?, ?)
+                    ON CONFLICT(entity_id) DO UPDATE SET updated=excluded.updated, event_id=excluded.event_id
+                    WHERE excluded.updated > usgs_latest.updated OR
+                    (excluded.updated = usgs_latest.updated AND excluded.event_id > usgs_latest.event_id)""",
+                    (record["entity_id"], updated, record["event_id"]))
         return True
 
     def counts(self):
         return self.db.execute("SELECT minute, count FROM minute_counts ORDER BY minute").fetchall()
 
-    def quarantine(self, topic, partition, offset, reason, digest):
+    def quarantine(self, topic, partition, offset, reason, digest, source=contract.WIKIMEDIA):
         with self.db:
             exists = self.db.execute(
                 "SELECT 1 FROM quarantine WHERE topic=? AND partition_id=? AND offset_id=?",
@@ -98,5 +138,5 @@ class Silver:
                 raise RuntimeError("quarantine capacity reached; offset not committed")
             self.db.execute(
                 "INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?, ?, ?)",
-                (topic, partition, offset, contract.WIKIMEDIA, reason, digest),
+                (topic, partition, offset, source, reason, digest),
             )

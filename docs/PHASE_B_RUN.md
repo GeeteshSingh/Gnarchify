@@ -69,6 +69,40 @@ silently discarded. Rebuild the projection from retained Bronze if this is unacc
 
 No endpoint returns raw events, editor names, cursor values or comments.
 
+## USGS and CSV incremental support
+
+With the Kafka consumer running, execute a single real USGS poll:
+
+```sh
+PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens usgs --poll-db "$HOME/.capy/work/livelens-data/usgs-poll.sqlite3"
+```
+
+The persisted poll state enforces at least 60 seconds between request attempts, including after
+failure and restart, when processes share that state file. It is a local policy based on USGS's
+one-minute feed refresh, not a published hard rate limit. Do not run independent pollers with
+separate state files for the same endpoint. A failed or partially produced snapshot can lose events
+that disappear before the next poll; no completeness or at-least-once claim is made. Each feature's
+original JSON byte slice is admitted before sending and acknowledged individually. `GET
+/metrics/windows?source=usgs.earthquake.summary` returns source-separated observation counts,
+not distinct earthquakes; updates to one entity count as separate observations. Silver latest-state
+ties at equal USGS update times use lexicographically greatest event ID, a deterministic but
+arbitrary tie-break, not a timestamp ordering claim.
+
+Validate a **public-data-only** CSV locally without publishing it:
+
+```sh
+PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens csv-check --file /path/to/public.csv
+```
+
+The entire UTF-8 CSV is validated before returning byte-exact row envelopes, with a 1 MiB file,
+1,000 row, 64 column and 4,096-character field limit, strict quoting and consistent columns.
+CSV has no universal magic signature; the check rejects NUL, BOM, disallowed control bytes and
+invalid UTF-8 rather than claiming a conclusive file-type signature. CLI output is counts only;
+`csv-check` does not publish or export user content. Programmatic CSV envelopes are supported by
+Silver and source-separated Gold, but an upload/publish workflow is not implemented. Rows using
+file mtime rather than a declared `time` are excluded from event-time windows. No CSV export is
+implemented; a future exporter must address formula injection.
+
 Reproduce the local broker integration suite with `LIVELENS_TEST_KAFKA=1 python -m unittest
 discover -s tests`; it creates a uniquely named test topic with a one-hour retention setting.
 The live smoke script creates a uniquely named Bronze topic with a 24-hour retention setting,

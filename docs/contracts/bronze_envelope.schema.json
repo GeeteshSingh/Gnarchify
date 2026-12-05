@@ -256,7 +256,7 @@
         "topic": {"type": "string", "minLength": 1, "maxLength": 249},
         "partition": {"type": "integer", "minimum": 0},
         "offset": {"type": "integer", "minimum": 0},
-        "source": {"const": "wikimedia.recentchange"},
+        "source": {"enum": ["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv", "unknown"]},
         "reason": {"$ref": "#/$defs/quarantine_reason_code"},
         "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
       }

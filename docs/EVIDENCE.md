@@ -111,6 +111,25 @@ Allowed today (each tied to a file):
 - `evidence/phase_b_api_http_2026-12-06.log`: the initial local Uvicorn HTTP check with synthetic
   state; its inline Python command was later made reproducible as `scripts/verify_api_http.py`.
 
+## Phase C source admission and USGS smoke
+
+- `evidence/phase_c_usgs_policy_2026-12-06.log`: official USGS documentation describes the past-hour
+  feed as updated every minute and `updated` as most-recent update time in epoch milliseconds. No
+  numeric hard rate limit was established from those pages; the local 60-second gate is our policy.
+- `evidence/phase_c_bounded_tests_2026-12-06.log`, `evidence/phase_c_sources_checkpoint_2026-12-06.log`
+  `evidence/phase_c_final_tests_2026-12-06.log`, `evidence/phase_c_verified_tests_2026-12-06.log`,
+  `evidence/phase_c_release_tests_2026-12-06.log`, `evidence/phase_c_final_checkpoint_2026-12-06.log`,
+  and `evidence/phase_c_head_tests_2026-12-06.log`:
+  latest 123 tests passed, including real local
+  Kafka, synthetic USGS and CSV records, bounded malformed CSV, identity and poll restart limits.
+  An earlier run failed due to a test import-order error; it was corrected.
+- `evidence/phase_c_usgs_live_2026-12-06.log`, `evidence/phase_c_usgs_checkpoint_2026-12-06.log`,
+  `evidence/phase_c_verified_usgs_2026-12-06.log`, `evidence/phase_c_final_usgs_2026-12-06.log`,
+  and `evidence/phase_c_head_usgs_2026-12-06.log`: five separate live one-request USGS snapshots,
+  with seven features in each of the first three and six in each of the last two, acknowledged by Kafka,
+  projected into Silver and source-specific Gold, and returned as an API aggregate. No actual
+  live revision, completeness, recovery across a changed snapshot, or long-running polling was proven.
+
 ## Skills
 
 | What | Evidence |
