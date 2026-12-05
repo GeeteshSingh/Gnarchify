@@ -43,6 +43,11 @@ then broader tests when the change or risk warrants them; report what was not ru
 services. Record only measured token or credit usage, never inferred savings; see
 `docs/RESOURCE_USAGE.md`.
 
+**Resource routing.** Use native deterministic tools first, then a verified free model for routine
+work when available. Use Codex low only when needed, and medium only for justified difficult
+problems; no high or paid fallback without authorization. The safeguards and measurement rules
+above apply at every tier.
+
 **Skills.** Three vetted, project-scoped skills at most, pinned in `docs/SKILL_VETTING.md`:
 `ui-ux-pro-max` (generate the design system once, at Phase D, into `design-system/`) and
 `impeccable` (critique one screenshot set per material screen change, never twice unchanged; read
