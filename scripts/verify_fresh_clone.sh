@@ -168,7 +168,7 @@ stack_env .venv/bin/python scripts/local_up.py >"$LOG" 2>&1 &
 SUPERVISOR_PID=$!
 echo "supervisor pid=$SUPERVISOR_PID log=$LOG"
 
-for i in $(seq 1 120); do
+for _ in $(seq 1 120); do
     if grep -q "state: running" "$LOG" 2>/dev/null; then break; fi
     if ! kill -0 "$SUPERVISOR_PID" 2>/dev/null; then
         echo "--- supervisor log"; cat "$LOG"
@@ -183,7 +183,7 @@ stack_env .venv/bin/python scripts/local_up.py --status || true
 
 step "/health from the fresh clone"
 HEALTH=""
-for i in $(seq 1 60); do
+for _ in $(seq 1 60); do
     HEALTH=$(curl -fsS "http://127.0.0.1:$API_PORT/health" 2>/dev/null) && break
     sleep 2
 done

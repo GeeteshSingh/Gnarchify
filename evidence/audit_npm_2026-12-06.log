@@ -1,0 +1,36 @@
+# npm audit — 2026-12-06T03:57:55Z
+
+# Hardware and versions
+
+```
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+Python 3.12.3
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+v22.23.1
+12.0.2
+9aa9ada
+```
+
+## npm audit --audit-level=high (the CI gate)
+```
+found 0 vulnerabilities
+exit=0
+```
+
+## npm audit --json summary
+```
+auditReportVersion: 2
+vulnerabilities: {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}
+total dependencies: 72
+```
+
+## Locked dependency counts
+```
+lockfileVersion: 3 | packages: 73
+direct deps: {"react": "19.2.0", "react-dom": "19.2.0"}
+direct devDeps: {"@types/react": "19.2.2", "@types/react-dom": "19.2.2", "axe-core": "4.11.1", "typescript": "5.9.3", "vite": "7.3.8"}
+```
+
+Verdict: 0 advisories at any severity; no triage file is needed for npm.

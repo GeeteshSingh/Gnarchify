@@ -55,7 +55,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -r requirements.txt -r requirements-dev.txt
-          .venv/bin/pip install --disable-pip-version-check pip-audit==${PIP_AUDIT_VERSION}
+          .venv/bin/pip install --disable-pip-version-check "pip-audit==${PIP_AUDIT_VERSION}"
 
       - name: Python tests
         run: |

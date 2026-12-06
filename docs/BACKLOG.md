@@ -27,12 +27,12 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | PARTIAL | Three screens over the projection contract with fixture and historical-replay modes; e2e and axe green at 1440x900 and 320x800. Missing: override-with-audit-trail UI, loading/error/stale coverage in the current e2e script. `evidence/local_run_rel1_2026-12-06.log`, `evidence/frontend_final_contract_2026-12-06.log` |
 | V1-16a | Design system: identity, semantic + machine-readable tokens, three-screen IA, style tile | V1-20 | DONE | `design-system/MASTER.md`, `tokens.json`, `tokens.css`, `style-tile.html`; `evidence/design_system_2026-12-06.md` |
 | V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | Aggregate-only public-USGS artifacts, allowlisted loopback server with SHA-256 chain, sticky `NOT LIVE` banner in the replay view. Missing: a built `dist/` served against the artifacts — only the dev server is verified. `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
-| V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO (Actions available; no workflow yet) | |
-| V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
+| V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | PARTIAL | `.github/workflows/ci.yml`: one cached `ubuntu-latest` job on push/PR to `main` runs the Python suite, design checks, triaged `pip-audit`, and `npm ci`/`test`/`build`/`audit` with SHA-pinned actions; every step passes locally (`evidence/ci_local_run_2026-12-06.log`, lint in `evidence/actionlint_shellcheck_2026-12-06.log`). Missing: an actual Actions run artifact, and `scripts/verify_pipeline_replay.py`, which needs a real broker at `localhost:9092` — no broker service job yet, so the 5 `LIVELENS_TEST_KAFKA` tests skip in CI |
+| V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | PARTIAL | `scripts/verify_fresh_clone.sh` clones into a temp dir, builds a venv from `requirements.txt`, starts the isolated stack on free ports with `LIVELENS_SOURCE=none`, gets `/health` 200 and tears down without touching other projects: PASS in 338 s on the 2026-12-06 host, checkout left clean (`evidence/fresh_clone_2026-12-06.log`). Missing: the 4 GB machine and the dashboard step of the timed budget, plus the rest of the gate pack |
 | V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |
 
-**Next executable, in order:** V1-14 (label-flip invariant), V1-09 (real-feed captures), V1-18 (CI),
-V1-10 (anomaly evaluation), V1-19 (gate pack). Statuses read at `51ef1cd` (`main` `c77423d`).
+**Next executable, in order:** V1-14 (label-flip invariant), V1-09 (real-feed captures), V1-18 (first
+Actions run + broker-backed replay job), V1-10 (anomaly evaluation), V1-19 (gate pack). Statuses read at `51ef1cd` (`main` `c77423d`).
 
 ## V2: Production engineering
 

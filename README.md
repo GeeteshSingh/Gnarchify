@@ -142,10 +142,20 @@ cd frontend && npm ci && npm test && npm run build       # 13 tests, then tsc + 
 
 The Python suite needs `pip install -r requirements.txt`; tests import from `src/`.
 
-There is no `pytest` and no CI workflow. At `51ef1cd` the Python suite is 184 tests (5 skipped
-without live Kafka) and the frontend is 13; both are stored in
-[`evidence/release_docs_check_2026-12-06_c.log`](evidence/release_docs_check_2026-12-06_c.log). CI that
-runs them on push is V1-18, still open.
+`pytest` is not used. [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs both suites, the
+design checks and both dependency audits on every push and pull request to `main`: one cached
+`ubuntu-latest` job, no broker, no secrets, no paid services, actions pinned to commit SHAs. It is
+honest about its hole — the 5 broker-guarded tests in `tests/test_pipeline.py` are skipped there and
+the job summary says so on every run — and it fails on any `pip-audit` advisory that
+`.github/audit/pip-audit-triage.txt` does not name with a written reason, or on a triage entry that
+no longer applies.
+
+At `51ef1cd` the Python suite is 184 tests (5 skipped without live Kafka) and the frontend is 13;
+both are stored in
+[`evidence/release_docs_check_2026-12-06_c.log`](evidence/release_docs_check_2026-12-06_c.log). The
+workflow has not run on GitHub Actions yet: the same steps were executed in order on the 2026-12-06
+host and the transcript is
+[`evidence/ci_local_run_2026-12-06.log`](evidence/ci_local_run_2026-12-06.log).
 
 ---
 
