@@ -8,6 +8,7 @@ import { Overview } from './routes/Overview';
 import { Pipeline } from './routes/Pipeline';
 import { Inspector } from './routes/Inspector';
 import { Alerts } from './routes/Alerts';
+import { Sources } from './routes/Sources';
 import { applyTheme, readTheme } from './theme';
 import type { Theme } from './theme';
 import type { SourceId } from './observations';
@@ -90,7 +91,7 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
           {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
           {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
           {route === 'pipeline' && <Pipeline />}
-          {data && route === 'sources' && <Inspector source={source} setSource={setSource} />}
+          {data && route === 'sources' && <><Sources /><Inspector source={source} setSource={setSource} /></>}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
         </div>
         <footer className="foot">LiveLens · Local read-only API · {data ? `${data.mode} mode (operator asserted)` : 'no connection'} · Replay status unknown</footer>
