@@ -349,7 +349,10 @@ def status(cfg):
         log(json.dumps({"project": cfg.project, "state": "not_started"}, indent=2))
         return 1
     recorded = data.get("dashboard_url", local_run.dashboard_url(cfg))
-    dashboard_up, dashboard_reason = dashboard_probe(cfg, recorded)
+    if recorded is None:
+        dashboard_up, dashboard_reason = True, "disabled for this run"
+    else:
+        dashboard_up, dashboard_reason = dashboard_probe(cfg, recorded)
     data["probes"] = {"api_reachable": api_ok(cfg),
                       "kafka_reachable": local_run.tcp_reachable("127.0.0.1", cfg.kafka_port),
                       "broker_container_healthy": container_healthy(cfg),
@@ -358,7 +361,7 @@ def status(cfg):
     component = data.setdefault("components", {}).setdefault("dashboard", {})
     if recorded is None:
         component["state"] = "disabled"
-        component["reason"] = f"no dashboard in this run ({dashboard_reason})"
+        component["reason"] = dashboard_reason
     else:
         component["state"] = "healthy" if dashboard_up else "failed"
         component["reason"] = dashboard_reason
