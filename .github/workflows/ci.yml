@@ -75,6 +75,23 @@ jobs:
             echo "Run them locally against a broker (docs/LOCAL_RUN_CONTRACT.md)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Hermetic environment check
+        run: |
+          set -o pipefail
+          # The suite must not depend on a developer home, an ambient LIVELENS_* variable or the
+          # absence of a broker. Run it again with an empty HOME and every LIVELENS_* variable unset;
+          # broker-guarded tests skip, and everything else must pass.
+          empty_home="$(mktemp -d)"
+          env $(env | grep -o '^LIVELENS_[A-Z_]*' | sed 's/^/-u /' | tr '\n' ' ') \
+              HOME="$empty_home" PYTHONPATH=src .venv/bin/python -m unittest discover -s tests 2>&1 | tee hermetic-tests.log
+          {
+            echo "### Hermetic environment"
+            echo '```'
+            grep -E '^(Ran |OK|FAILED)' hermetic-tests.log || true
+            echo '```'
+            echo 'Same suite with an empty HOME and no LIVELENS_* variables; broker tests skip.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Design token and accessibility checks
         run: |
           python scripts/design_check.py

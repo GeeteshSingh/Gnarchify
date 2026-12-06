@@ -396,3 +396,9 @@ These are restated here because a README is the easiest place to let a claim dri
   API budget probe now reads `remaining`/`capacity` from `RequestBudget.snapshot()`: with both tokens
   spent it reports `remaining: 0` and degrades the component, and with no budget attached the metrics
   are absent instead of invented. Full suite: 200 tests OK.
+
+- `evidence/hermetic_suite_2026-12-06.log`: the suite run twice on the same tree — once with an empty
+  `HOME` and every `LIVELENS_*` variable unset and no broker (210 tests OK, 5 broker tests skipped),
+  once with `LIVELENS_TEST_KAFKA=1` against the local broker (210 tests OK). This is the variant CI
+  now runs as a separate step; it was added after two `test_health_snapshot` tests failed on the
+  runner because they shared a default environment whose broker probe hit a broker CI does not have.

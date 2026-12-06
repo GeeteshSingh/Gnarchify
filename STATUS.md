@@ -129,7 +129,10 @@ check; red requires a direct failure of that component; dependency impact marks 
 never red; unknown, stale or unmonitored components are grey; replay mode reports only recorded
 statuses and is grey otherwise. Replay reports statuses exactly as recorded and never recomputes dependency impact, the `api`
 component reports measured budget tokens (`remaining`/`capacity`) and degrades only at zero, and the
-supervisor accepts `LIVELENS_DATA_MODE=replay`. Contract in `docs/HEALTH_CONTRACT.md`, live capture in
+supervisor accepts `LIVELENS_DATA_MODE=replay`. The health snapshot tests own every status they assert by patching the broker and topic probes, and
+CI re-runs the whole suite with an empty `HOME` and no `LIVELENS_*` variables, so a shared default
+environment can no longer hide behind a developer machine (`evidence/hermetic_suite_2026-12-06.log`).
+Contract in `docs/HEALTH_CONTRACT.md`, live capture in
 `evidence/health_snapshot_2026-12-06.log`.
 
 V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the
