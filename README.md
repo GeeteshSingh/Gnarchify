@@ -4,13 +4,20 @@ An adaptive real-time data engineering and observability platform for public eve
 be judged on evidence rather than adjectives: every claim below names the command that produced it
 and the file holding its raw output.
 
-**Status: V1 release candidate, gate not reached — 11 met, 2 partial, 1 not met** at
-`f41747f` (built on CI run [47615996935](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47615996935),
-both jobs, including a secret scan and a replay against a real broker). What still blocks a release: the
-anomaly false-alarm target is measured and missed, the dashboard has no override control, and a release
-start is two commands on a physical 4 GB machine. The
-[acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate) has the per-criterion status and the ordered
-blocker list.
+**Status: V1 release candidate, gate not reached — 13 met, 0 partial, 1 not met** at
+`a5c2a08` (CI run [47644649736](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47644649736),
+both jobs, including a secret scan and a replay against a real broker). One criterion is open: the
+anomaly false-alarm target is measured and missed (AC-V1-10). The
+[acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate) has the per-criterion status and the blocker.
+
+For the consolidated view — the release hash, all fourteen gates with their evidence, a two-hour
+reproduce path and the honest limitations list — read
+[**docs/RELEASE_CANDIDATE_V1.md**](docs/RELEASE_CANDIDATE_V1.md). For the visual pack behind the
+dashboard claims, see `renders/GNAR-18/` in the Captain's Capy Drive
+([`drive://captain-gnarch/renders/GNAR-18`](drive://captain-gnarch/renders/GNAR-18)): 14 PNGs at
+1440x900 and 390x844 — four screens in both appearances plus an amber pipeline-failure state — with
+`capture-facts.json` recording how each was taken. The screenshots are evidence of rendering, not of
+accessibility conformance.
 
 LiveLens is small on purpose: one Kafka broker, one SQLite projection, one read-only API. Nothing on
 the default path costs money, needs an API key, calls an LLM, or sends telemetry.
@@ -329,10 +336,10 @@ production benchmark.
 
 This section is the point of the README. Anything here is a **no**, not a "should work".
 
-- **The V1 gate.** Not reached: 11 criteria met (two only within a synthetic scope, one only as
+- **The V1 gate.** Not reached: 13 criteria met (two only within a synthetic scope, one only as
   conformance, one only within the label-flip harness, one only at API scope, one for a single recorded
-  snapshot), 2 partial, 1 not met. The ordered blocker list is in
-  [ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md#what-blocks-a-v1-release).
+  snapshot, and one on a memory-capped host rather than a physical 4 GB box), 0 partial, 1 not met. The
+  blocker is in [ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md#what-blocks-a-v1-release).
 - **Anomaly detection targets (AC-V1-10).** Measured against a frozen estimator and **missed**: 0.83 /
   1.05 / 0.97 false alarms per 1,000 held-out windows at means 25 / 250 / 2500 (upper 95% bounds 1.30 /
   1.57 / 1.46), +5σ recall 100%, precision 0.84–0.92, delay 0 windows, first 60 windows unscored. The
@@ -344,20 +351,20 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
   than organic arrival inference, and the events are synthetic. There is still **no end-to-end
   at-least-once, effectively-once or no-loss claim** anywhere in this repo; the only measured delivery
   behaviour is offset commit/re-delivery around the broker in `admission_roundtrip_2026-12-06.md`.
-- **The override in the dashboard (AC-V1-11).** The override itself is real: the API enforces
-  actor/reason, keeps the computed label live underneath, verifies an append-only hash chain and
-  refuses a tampered store with 503, with the store enabled by default in the supervisor. What does
-  not exist is a control for it in the Inspector, and the audit head is not anchored outside the
-  writer.
+- **The override control, and what it does not prove (AC-V1-11).** The Source Inspector now carries the
+  override with its audit trail: the POST body is asserted off the wire, `from_label` is derived by the
+  API from its own computed label (a client claim that disagrees is refused 409), a store whose chain
+  does not verify disables the form with 503, and the optimistic row is replaced by the server's own
+  entry. What remains unproven is a screen-reader pass and any independent judgement of the pixels; the
+  audit head is also not anchored outside the writer.
 - **Calibration (AC-V1-05).** Held-out has zero strict errors, so calibration is **not demonstrated**.
   Reported confidence is an uncalibrated heuristic score.
 - **Real-feed accuracy.** The 9-window real-feed result is *conformance*: the labels come from the
   same written rule and the same cut-offs as the detector, over bounded windows on one day. It is not
   accuracy against independent ground truth and says nothing about other days, sources or loads.
-- **A one-command start including the dashboard, on a physical 4 GB machine (AC-V1-01).** The stack
-  is one command (57 s to `/health`), the dashboard is a second (`npm run dev`, 11 s later), and the
-  bounded run caps everything at 4 GiB on an 8 vCPU / 15.4 GiB host. `scripts/local_up.py` supervises
-  broker, consumer, API and an optional source — not the frontend.
+- **A physical 4 GB machine (AC-V1-01).** One command now brings up the stack and the dashboard
+  (`/health/snapshot` at 29 s, dashboard 200 at 33 s; under a hard 4 GiB cgroup cap, 19 s / +5 s and
+  654 MiB peak). The host is 8 vCPU / 15.4 GiB, so this is a memory-bounded run, not a 4 GB laptop.
 - **Secret-scan coverage.** The gate runs gitleaks over the full history and the working tree in both
   CI jobs with one described exemption, and it catches planted credentials in a throwaway clone. It is
   a scanner, not a security review.
