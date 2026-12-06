@@ -78,3 +78,40 @@ false alarms per 1,000, 91.5–97% +5σ recall and 0.28–0.30 precision.
 **Verdict:** the <=1/1,000 target is **not met on the upper confidence bound**
 (point estimates 0.83–1.05; mean 250 is above 1). Per the founder constraint the
 configuration was not tuned again. AC-V1-10 stays not met with these numbers.
+
+## Pre-registered v3 attempt (2026-12-06T06:21:00Z)
+
+This is the one allowed second attempt. **v2 remains the shipped default**; v3 is
+promoted only if the acceptance rule below is met.
+
+Candidate hash: **`a098c344b3000014`**
+
+| Parameter | v2 (shipped) | v3 (candidate) |
+|---|---|---|
+| estimator | sigma_clipped_std | sigma_clipped_std |
+| baseline limit | 120 | **240** |
+| minimum baseline | 60 | 60 |
+| clip | 3.0 | 3.0 |
+| small-sample correction | c4 | c4 |
+| threshold | 3.5 two-sided | 3.5 two-sided |
+
+Direction: the residual false alarms in v2 are small-sample noise in the scale;
+a 240-window maximum reduces that noise without touching the threshold or recall.
+
+Held-out design, fixed before the run and never used to choose v3:
+
+- seed family **20261207**;
+- means **50 / 500 / 1500** events per window;
+- 24,000 clean windows per mean, 200 spike trials per (mean, magnitude) at 5, 6,
+  8 and 10σ, and a warm-up run.
+
+Acceptance rule (hard):
+
+1. false-alarm **upper 95% confidence bound <= 1.0 per 1,000 at every mean**;
+2. **+5σ recall 100%** at every mean;
+3. **detection delay 0** in every detected case.
+
+If any condition fails, v3 is rejected, v2 stays the default, AC-V1-10 remains
+not met, and there is no further tuning.
+
+At this commit the v3 held-out evaluation has **not** been run.
