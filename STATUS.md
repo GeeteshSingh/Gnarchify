@@ -2,6 +2,23 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## V1 criterion runs: label-flip and anomaly (2026-12-06)
+
+**AC-V1-07 met within the harness scope.** 10,000 synthetic Wikimedia-shaped events ran through the
+real SSE adapter (local server), real Kafka broker and one consumer group while 21 label changes were
+forced through the tracker's audited override path. Counters: 10,000 sent = consumed = inserted =
+Bronze watermark = 10,000 distinct Silver `event_id`; 0 duplicates; exactly 1 adapter connection
+(0 reconnects); 1 consumer assignment, 0 revokes. Evidence:
+`evidence/label_flip_invariants_10k_2026-12-06.log`. The flips are forced overrides, not organic
+arrival inference, and the events are synthetic.
+
+**AC-V1-10 not met.** At the frozen threshold 3.5, on a stationary Poisson baseline (24,000 clean
+windows per mean), false alarms are 9.4–11.9 per 1,000 windows (criterion ≤1) and +5σ detection is
+94.5–97.5% (criterion: every spike), with delay 0 windows when detected. The threshold was not
+tuned. Evidence: `evidence/anomaly_evaluation_2026-12-06.md`. Closing the criterion needs a decision
+— a threshold/scale change with a new config hash and evidence, or a criterion revision — not an
+in-place edit.
+
 ## Real-feed validation (V1-09, 2026-12-06)
 
 The synthetic-ground-truth gap is closed for arrival timing, and only that far. Real captures are in
@@ -197,11 +214,15 @@ blocker is an open task or an unmerged branch, not a missing capability.
 1. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
    (the steps pass on this host; see `evidence/ci_local_run_2026-12-06.log`), then add a broker-backed
    job for `scripts/verify_pipeline_replay.py` (AC-V1-02, AC-V1-08).
-2. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
+2. V1-12 anomaly decision: AC-V1-10 fails at threshold 3.5 (9.4–11.9 false alarms per 1,000 windows;
+   94.5–97.5% +5σ detection). Any threshold change needs a new config hash, a dev-run log entry and
+   its own evidence; decide with an ADR instead of tuning in place.
 3. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
+- Anomaly criterion: AC-V1-10 is not met at the frozen threshold 3.5 (see the criterion-run section).
+  Choose between a threshold/scale change (new config hash + evidence) and a criterion revision.
 - Detector: the adversarial fixtures are in (V1-04a) and needed no config change; the open question they raise is the next round's design: labelling rule v2 with labels from producer semantics, plus boundary fixtures at duty 0.25, CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (see `docs/DETECTOR_EVAL.md` section 9).
 
 ## Config freeze
