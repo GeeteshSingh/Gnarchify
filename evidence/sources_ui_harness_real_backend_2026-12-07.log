@@ -1,0 +1,80 @@
+ok empty-state: {"text":"No sources configured. Nothing is being ingested."}
+ok add: {"id":"7fe8af5de59b442d82eed42e8a5ecc77","rendered":"inactive","server":"inactive"}
+ok validate: {"text":"● Valid event stream reachable; first frame parsed"}
+ok preview: {"rows":5}
+ok start-double-click: {"requests":1,"rendered":"running","server":"running"}
+ok pause-resume: {"rendered":"running","server":"running"}
+ok disconnect: {"rendered":"inactive","server":"inactive"}
+ok validate-failure: {"text":"✕ Invalid upstream unreachable (URLError)"}
+ok stale-source-refusal: {"text":"The control route or source was not found (source 2a888f709dbb4ba883990cccc1e9e7ba not found). Refresh and retry. Retry","reason":"real backend has no auth surface"}
+ok upload-type-rejection: {"text":"Only .csv files are accepted. Convert the file to CSV and try again."}
+ok csv-upload: {"id":"04df8d3e553e428780de60738eb782fa"}
+ok removal-dialog: {"checked":false}
+ok remove: {"deleteRequests":1,"purge":false}
+{
+ "ok": true,
+ "steps": [
+  "empty-state",
+  "add",
+  "validate",
+  "preview",
+  "start-double-click",
+  "pause-resume",
+  "disconnect",
+  "validate-failure",
+  "stale-source-refusal",
+  "upload-type-rejection",
+  "csv-upload",
+  "removal-dialog",
+  "remove"
+ ],
+ "results": {
+  "empty-state": {
+   "text": "No sources configured. Nothing is being ingested."
+  },
+  "add": {
+   "id": "7fe8af5de59b442d82eed42e8a5ecc77",
+   "rendered": "inactive",
+   "server": "inactive"
+  },
+  "validate": {
+   "text": "● Valid event stream reachable; first frame parsed"
+  },
+  "preview": {
+   "rows": 5
+  },
+  "start-double-click": {
+   "requests": 1,
+   "rendered": "running",
+   "server": "running"
+  },
+  "pause-resume": {
+   "rendered": "running",
+   "server": "running"
+  },
+  "disconnect": {
+   "rendered": "inactive",
+   "server": "inactive"
+  },
+  "validate-failure": {
+   "text": "✕ Invalid upstream unreachable (URLError)"
+  },
+  "stale-source-refusal": {
+   "text": "The control route or source was not found (source 2a888f709dbb4ba883990cccc1e9e7ba not found). Refresh and retry. Retry",
+   "reason": "real backend has no auth surface"
+  },
+  "upload-type-rejection": {
+   "text": "Only .csv files are accepted. Convert the file to CSV and try again."
+  },
+  "csv-upload": {
+   "id": "04df8d3e553e428780de60738eb782fa"
+  },
+  "removal-dialog": {
+   "checked": false
+  },
+  "remove": {
+   "deleteRequests": 1,
+   "purge": false
+  }
+ }
+}

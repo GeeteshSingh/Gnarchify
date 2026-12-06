@@ -326,7 +326,7 @@ export function errorView(status: number, detail: string): { kind: 'unavailable'
   const text = bounded(detail) ?? 'The request failed without a detail.';
   if (status === 0) return { kind: 'unavailable', message: text, retry: true };
   if (status === 401 || status === 403) return { kind: 'permission', message: `Not permitted: ${text}`, retry: true };
-  if (status === 404 || status === 405) return { kind: 'unavailable', message: `This backend does not expose the ingestion-control endpoint (${text}). Retry when the backend is updated.`, retry: true };
+  if (status === 404 || status === 405) return { kind: 'unavailable', message: `The control route or source was not found (${text}). Refresh and retry.`, retry: true };
   if (status === 400 || status === 409 || status === 413 || status === 415 || status === 422) return { kind: 'validation', message: `Rejected: ${text}`, retry: true };
   return { kind: 'other', message: text, retry: true };
 }

@@ -34,9 +34,9 @@ checked.
 
 ## Verification
 
-`frontend/scripts/sources-harness.mjs` drives a real browser against the reference contract server
-(`frontend/scripts/sources_contract_server.py`, mirroring `GNAR-25-control` until that backend lands on
-`main`) and asserts the
+`frontend/scripts/sources-harness.mjs` drives a real browser against the real FastAPI control plane
+(and against `frontend/scripts/sources_contract_server.py`, a reference server mirroring the same
+contract used for the permission branch the real API does not expose) and asserts the
 rendered `data-state` equals the server's state at each step. `sources-a11y.mjs` runs axe 4.11.1 and
 a painted-text contrast probe in both themes at 1440x900 and 390x844. Evidence:
 `evidence/sources_ui_harness_2026-12-07.log`, `evidence/sources_ui_a11y_2026-12-07.json`,
