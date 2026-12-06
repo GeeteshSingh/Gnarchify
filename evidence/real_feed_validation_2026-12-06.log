@@ -1,0 +1,30 @@
+# V1-09 real-feed validation checks — 2026-12-06T05:11:52Z
+host: opstree-Latitude-3410  python: Python 3.12.3  venv: gnar15-fastapi
+
+## $ PYTHONPATH=src /home/geeteshsingh/.capy/work/venvs/gnar15-fastapi/bin/python -m unittest tests.test_real_feed_validation -v
+test_accepts_url_contact (tests.test_real_feed_validation.CaptureAgentPolicyTest.test_accepts_url_contact) ... ok
+test_refuses_placeholder_contact (tests.test_real_feed_validation.CaptureAgentPolicyTest.test_refuses_placeholder_contact) ... ok
+test_refuses_without_agent (tests.test_real_feed_validation.CaptureAgentPolicyTest.test_refuses_without_agent) ... ok
+test_sees_a_poll_schedule (tests.test_real_feed_validation.DescribeCaptureTest.test_sees_a_poll_schedule) ... ok
+test_frozen_config_hash_unchanged (tests.test_real_feed_validation.FrozenDetectorTest.test_frozen_config_hash_unchanged) ... ok
+test_captures_exist_and_digests_match (tests.test_real_feed_validation.RealLabelsTest.test_captures_exist_and_digests_match) ... ok
+test_each_source_has_at_least_three_windows (tests.test_real_feed_validation.RealLabelsTest.test_each_source_has_at_least_three_windows) ... ok
+test_rule_digest_matches_labelled_rule (tests.test_real_feed_validation.RealLabelsTest.test_rule_digest_matches_labelled_rule) ... ok
+test_window_labels_and_spans (tests.test_real_feed_validation.RealLabelsTest.test_window_labels_and_spans) ... ok
+test_build_traces_rebases_without_inventing_arrivals (tests.test_real_feed_validation.WindowSlicingTest.test_build_traces_rebases_without_inventing_arrivals) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.467s
+
+OK
+
+## $ PYTHONPATH=src ... -m unittest discover -s tests
+.................................................................................................................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
+.........sssss.....................
+----------------------------------------------------------------------
+Ran 198 tests in 18.968s
+
+OK (skipped=5)
+
+## evaluator determinism: two runs, JSON minus generated_utc
+identical: True

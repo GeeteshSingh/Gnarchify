@@ -18,7 +18,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | DONE | `docker-compose.yml`, `scripts/roundtrip_demo.py`, `evidence/compose_roundtrip_2026-12-06.md` |
 | V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL | Wikimedia SSE with a durable cursor, one-shot USGS with poll state, CSV via an immutable digest-named spool behind `--confirm-publish`, consumer health counters; pre-Bronze DLQ quarantine (V1-08a). Missing: CSV egress isolation. `evidence/csv_spool_2026-12-06.log`, `evidence/consumer_health_2026-12-06.log` |
 | V1-08a | Pre-Bronze quarantine | V1-08 | DONE | bounded DLQ `livelens.quarantine.raw.v1` carrying reason code, source and payload digest only (cap 1,000 per source process; no payload bytes); Silver keeps its own metadata quarantine. `evidence/pre_bronze_quarantine_2026-12-06.log` |
-| V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
+| V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | DONE (2026-12-06) | Nine labelled windows on real captures (Wikimedia SSE 420 s / 33,922 arrivals; USGS GeoJSON 24 polls at 60 s, one reset recorded; three bounded CSV bodies), labels committed before scoring, frozen config `b8fb072880a5cc1c` agrees 9/9. Conformance to the labeler's rule, not independent accuracy; no calibration. `evidence/real_feed_classification_2026-12-06.md`, `evidence/captures/`, `docs/REAL_FEED_VALIDATION.md` |
 | V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | PARTIAL | Frozen schema enforced on every record at the producing boundary, consumer commits after the SQLite transaction, bounded quarantine metadata, plus a bounded pre-Bronze DLQ topic (`livelens.quarantine.raw.v1`) carrying reason code and digest only. Missing: nothing from the original scope; DLQ mirroring is best-effort with no delivery confirmation. `evidence/admission_schema_coverage_2026-12-06.md` |
 | V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL | Three-source SQLite projection with two-level identity, USGS deterministic latest state, metadata quarantine. Missing: capacity is 100,000 events with no expiry and a single consumer. `tests/test_silver.py`, `evidence/phase_c_usgs_live_2026-12-06.log` |
 | V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | Source-separated minute windows plus an uncalibrated rolling-MAD score over observed windows. Missing: EWMA, persisted alerts, source liveness, spike and false-alarm evaluation. `evidence/api_rate_tests_2026-12-06.log` |
@@ -32,8 +32,8 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
 | V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |
 
-**Next executable, in order:** V1-14 (label-flip invariant), V1-09 (real-feed captures), V1-18 (CI),
-V1-10 (anomaly evaluation), V1-19 (gate pack). Statuses read at `51ef1cd` (`main` `c77423d`).
+**Next executable, in order:** V1-18 (CI), V1-10 (anomaly evaluation), V1-19 (gate pack).
+V1-14 and V1-09 are now done; statuses updated against `main` 31b1868 plus this branch.
 
 ## V2: Production engineering
 

@@ -16,12 +16,14 @@ Everything below was produced by a command run in this repository. Two hosts are
 | "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
 | "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
 | "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
+| "Recorded real Wikimedia SSE and USGS GeoJSON/CSV arrivals with per-file manifests, sizes and SHA-256, labelled nine windows with the written rule committed before scoring, and scored them with the frozen detector (`b8fb072880a5cc1c`): 3 STREAMING, 3 MICRO_BATCH, 3 BATCH, 9/9 agreeing, with no calibrator and no independent ground truth claimed" | `evidence/real_feed_classification_2026-12-06.md`, `docs/REAL_FEED_VALIDATION.md`, `evidence/captures/` |
 | "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
 python3 scripts/evaluate_detector.py --split dev
 python3 scripts/evaluate_detector.py --split heldout   # logged in evidence/heldout_runs.log
 python3 scripts/stress_detector.py
 python3 scripts/bench_detector.py
 python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if the config hash moved
+python3 scripts/evaluate_real_feeds.py --date 2026-12-06    # real captures, frozen config, labels committed first
 ```
 
 ## Evidence files
@@ -57,6 +59,7 @@ python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if 
 | `evidence/skill_pin_2026-12-06.md` | Skill vetting: remote-head pins, licence files as read, offline run of ui-ux-pro-max `search.py` and its pytest suite, impeccable launcher audit | real |
 | `evidence/skill_pin_2026-12-06.json` | sha256 of every installed skill file plus a tree hash per skill | real |
 | `evidence/detector_adversarial_2026-12-06.md` / `.json` | Adversarial round: 27 independently authored fixtures, 8 categories, frozen config, per-category UNKNOWN rates, confusion matrix, perturbation stability, boundary margin audit | real, synthetic |
+| `evidence/real_feed_classification_2026-12-06.md` / `.json`, `evidence/captures/` | V1-09: nine labelled windows on real Wikimedia/USGS captures, with capture manifests and digests, frozen-config labels, features and uncalibrated scores; no calibrator fitted | real |
 | `evidence/design_system_2026-12-06.md` | Design system verification: token parity both ways, measured WCAG 2.2 AA contrast for every pair the design uses, CIEDE2000 separation of the chart ramp under protan/deutan/tritanopia, rendered DOM geometry read back from headless Chrome at 1440/1024/768/500 px, horizontal-overflow measurement, sha256 of every deliverable | real |
 | `evidence/design_system_skill_raw_2026-12-06.md` | Raw `ui-ux-pro-max` output for both generator runs (prescribed command, then corrected query with density dials), showing the landing-page pattern and what replaced it | real |
 | `evidence/design_system_review_2026-12-06.md` | Self-review of PR #1 head `f2b4c73`: brief coverage (37/37 items present), quoted numbers versus recomputed numbers (0 mismatches), token-reference audit (20 shorthand references, finding F1), external-request audit (0), structural accessibility audit of the style tile, and findings F1–F5 with limitations. **Single-agent review, not independent** | real |
@@ -331,7 +334,7 @@ These are restated here because a README is the easiest place to let a claim dri
   throughput, and it is not a fresh-clone timed run on a 4 GB machine (AC-V1-01 stays partial).
 - The replay banner and hash chain prove file integrity and a visible historical framing, not source
   authenticity, and cover one recorded USGS snapshot.
-- No label-flip, determinism, anomaly false-alarm or real-feed validation run exists. Delivery
+- No label-flip, determinism, anomaly false-alarm or real-feed validation run existed at this pass. Label-flip and real-feed runs now exist in `evidence/label_flip_invariants_2026-12-06.log` (V1-14) and `evidence/real_feed_classification_2026-12-06.md` (V1-09); no anomaly false-alarm run exists yet. Delivery
   semantics are therefore limited to the measured offset behaviour in
   `evidence/admission_roundtrip_2026-12-06.md`: no end-to-end at-least-once, effectively-once or
   no-loss claim is supported.

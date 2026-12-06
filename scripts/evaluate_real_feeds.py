@@ -179,6 +179,12 @@ def markdown(doc, rows, prov, integrity, res, h) -> str:
                  f"{p['size_bytes']} | `{p['sha256'][:16]}…` |")
     L += ["", "Digest check against both the label file and the capture manifest: "
           + ("all match." if all(i["ok"] for i in integrity) else "MISMATCH."), ""]
+    notes = [c for c in doc["captures"] if c.get("notes")]
+    if notes:
+        L += ["Capture notes:", ""]
+        for c in notes:
+            L.append(f"- `{c['capture']}`: {c['notes']}")
+        L.append("")
     L += ["## Per-window result", "",
           "| window | source | window s | arrivals | human label | detector (committed) | decision | raw score | reason | agree |",
           "|---|---|---|---|---|---|---|---|---|---|"]
@@ -225,7 +231,12 @@ def markdown(doc, rows, prov, integrity, res, h) -> str:
           "- No claim about a source's producer from a polled capture: the observed cadence is a joint product of "
           "the provider's update cadence and our poll interval.",
           "- No claim about other days, geographies, load levels or feed versions; these are bounded windows on "
-          "one day.", ""]
+          "one day.", "",
+          "## Reproduce", "",
+          "```",
+          "python3 scripts/evaluate_real_feeds.py --date 2026-12-06",
+          "python3 -m unittest tests.test_real_feed_validation -v",
+          "```", ""]
     return "\n".join(L)
 
 
