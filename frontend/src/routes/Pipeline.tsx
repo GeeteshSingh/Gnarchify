@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { loadSnapshot } from '../health';
+import { kindLabel, loadSnapshot } from '../health';
 import type { Component, HealthStatus, Snapshot } from '../health';
+import { edgeEndpoints } from '../chart.ts';
 import { useObservation } from '../useObservation';
 import { Kv, Panel, State } from '../components';
 import { sourceName } from '../observations';
@@ -52,8 +53,11 @@ function layout(snapshot: Snapshot) {
   };
 }
 
-function displayName(component: Component): string {
-  return component.id.startsWith('source:') ? sourceName(component.id.slice('source:'.length)) : component.id;
+const ID_LABELS: Record<string, string> = { schema_registry: 'Schema registry', api: 'API' };
+
+function componentLabel(component: Component): string {
+  if (component.id.startsWith('source:')) return sourceName(component.id.slice('source:'.length));
+  return ID_LABELS[component.id] ?? component.id.replaceAll('_', ' ');
 }
 
 function wrapLabel(name: string, maxChars = 24, maxLines = 2): string[] {
@@ -99,15 +103,7 @@ export function Pipeline() {
               {snapshot.edges.map((edge, index) => {
                 const a = geometry.positions.get(edge.from), b = geometry.positions.get(edge.to);
                 if (!a || !b) return null;
-                const dx = b.x - a.x, dy = b.y - a.y;
-                let x1: number, y1: number, x2: number, y2: number;
-                if (Math.abs(dx) >= Math.abs(dy)) {
-                  const dir = dx >= 0 ? 1 : -1;
-                  x1 = a.x + dir * (NODE_W / 2); y1 = a.y; x2 = b.x - dir * (NODE_W / 2); y2 = b.y;
-                } else {
-                  const dir = dy >= 0 ? 1 : -1;
-                  x1 = a.x; y1 = a.y + dir * (NODE_H / 2); x2 = b.x; y2 = b.y - dir * (NODE_H / 2);
-                }
+                const { x1, y1, x2, y2 } = edgeEndpoints(a, b, NODE_W, NODE_H);
                 return <line key={`${edge.from}-${edge.to}-${index}`} className={`edge ${edge.kind}`} x1={x1} y1={y1} x2={x2} y2={y2}
                   markerEnd={edge.kind === 'data' ? 'url(#data-arrow)' : 'url(#control-arrow)'}>
                   <title>{`${edge.kind === 'data' ? 'Data flow' : 'Control dependency'}: ${edge.from} → ${edge.to}${edge.label ? ` (${edge.label})` : ''}`}</title>
@@ -116,7 +112,7 @@ export function Pipeline() {
               {snapshot.components.map(component => {
                 const p = geometry.positions.get(component.id)!;
                 const isSelected = detail?.id === component.id;
-                const name = displayName(component);
+                const name = componentLabel(component);
                 const lines = wrapLabel(name);
                 const statusY = lines.length > 1 ? 49 : 45;
                 return <g key={component.id} role="button" tabIndex={0} aria-pressed={isSelected}
@@ -147,7 +143,7 @@ export function Pipeline() {
           <Panel title={detail.id}>
             <div className="dense">
               <Kv label="Status"><HealthTag status={detail.status} /></Kv>
-              <Kv label="Kind">{detail.kind}</Kv>
+              <Kv label="Kind">{kindLabel(detail.kind)} <span className="muted small">({detail.kind})</span></Kv>
               <Kv label="Basis">{`${detail.basis === 'probe' ? 'Probe executed for this snapshot' : 'Replayed from a recording'}`}</Kv>
               <Kv label="Check">{`${detail.check.result}${detail.check.reason ? ` · ${detail.check.reason}` : ''}`}</Kv>
               <Kv label="Observed at">{detail.observedAt ?? 'Not observed'}</Kv>

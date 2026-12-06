@@ -59,6 +59,8 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
+  useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [route]);
   const go = (id: Route) => { location.hash = id; setRoute(id); };
   const data: Projection | null = result.status === 'ready' ? result.data : null;
 

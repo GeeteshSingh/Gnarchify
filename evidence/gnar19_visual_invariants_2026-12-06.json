@@ -1,0 +1,466 @@
+{
+  "shell": [
+    {
+      "viewport": "1440x900",
+      "route": "overview",
+      "top": 64,
+      "bottom": 900,
+      "left": 0,
+      "right": 216,
+      "width": 216,
+      "height": 836,
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollY": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "overview",
+      "top": 64,
+      "bottom": 121,
+      "left": 0,
+      "right": 390,
+      "width": 390,
+      "height": 57,
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollY": 0
+    }
+  ],
+  "text": [
+    {
+      "viewport": "1440x900",
+      "theme": "light",
+      "charts": []
+    },
+    {
+      "viewport": "390x844",
+      "theme": "light",
+      "charts": []
+    }
+  ],
+  "edges": [
+    {
+      "theme": "light",
+      "panel": "#ffffff",
+      "nodes": 9,
+      "edges": [
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 190,
+          "y1": 55,
+          "x2": 230,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 170.93617021276594,
+          "y1": 84,
+          "x2": 249.06382978723406,
+          "y2": 120
+        },
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 394,
+          "y1": 55,
+          "x2": 434,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 598,
+          "y1": 55,
+          "x2": 638,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 598,
+          "y1": 55,
+          "x2": 842,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 802,
+          "y1": 55,
+          "x2": 842,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#68686e",
+          "contrast": 5.54,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 1006,
+          "y1": 55,
+          "x2": 1046,
+          "y2": 55
+        },
+        {
+          "kind": "control",
+          "stroke": "#7d7d84",
+          "contrast": 4.09,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 170.93617021276594,
+          "y1": 120,
+          "x2": 249.06382978723406,
+          "y2": 84
+        },
+        {
+          "kind": "control",
+          "stroke": "#7d7d84",
+          "contrast": 4.09,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 190,
+          "y1": 149,
+          "x2": 230,
+          "y2": 149
+        },
+        {
+          "kind": "control",
+          "stroke": "#7d7d84",
+          "contrast": 4.09,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 434,
+          "y1": 73.8921568627451,
+          "x2": 190,
+          "y2": 130.1078431372549
+        }
+      ],
+      "x": [
+        108,
+        312,
+        516,
+        720,
+        924,
+        1128
+      ],
+      "y": [
+        55,
+        149,
+        243
+      ],
+      "xGaps": [
+        204,
+        204,
+        204,
+        204,
+        204
+      ],
+      "yGaps": [
+        94,
+        94
+      ]
+    },
+    {
+      "theme": "dark",
+      "panel": "#232325",
+      "nodes": 9,
+      "edges": [
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 190,
+          "y1": 55,
+          "x2": 230,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 170.93617021276594,
+          "y1": 84,
+          "x2": 249.06382978723406,
+          "y2": 120
+        },
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 394,
+          "y1": 55,
+          "x2": 434,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 598,
+          "y1": 55,
+          "x2": 638,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 598,
+          "y1": 55,
+          "x2": 842,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 802,
+          "y1": 55,
+          "x2": 842,
+          "y2": 55
+        },
+        {
+          "kind": "data",
+          "stroke": "#a5a5ac",
+          "contrast": 6.41,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 1006,
+          "y1": 55,
+          "x2": 1046,
+          "y2": 55
+        },
+        {
+          "kind": "control",
+          "stroke": "#8a8a92",
+          "contrast": 4.58,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 170.93617021276594,
+          "y1": 120,
+          "x2": 249.06382978723406,
+          "y2": 84
+        },
+        {
+          "kind": "control",
+          "stroke": "#8a8a92",
+          "contrast": 4.58,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 190,
+          "y1": 149,
+          "x2": 230,
+          "y2": 149
+        },
+        {
+          "kind": "control",
+          "stroke": "#8a8a92",
+          "contrast": 4.58,
+          "attach": [
+            true,
+            true
+          ],
+          "x1": 434,
+          "y1": 73.8921568627451,
+          "x2": 190,
+          "y2": 130.1078431372549
+        }
+      ],
+      "x": [
+        108,
+        312,
+        516,
+        720,
+        924,
+        1128
+      ],
+      "y": [
+        55,
+        149,
+        243
+      ],
+      "xGaps": [
+        204,
+        204,
+        204,
+        204,
+        204
+      ],
+      "yGaps": [
+        94,
+        94
+      ]
+    }
+  ],
+  "scroll": [
+    {
+      "viewport": "1440x900",
+      "sequence": [
+        {
+          "route": "pipeline",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "sources",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "alerts",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "overview",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "alerts",
+          "scrollY": 0,
+          "scrollTop": 0
+        }
+      ],
+      "back": {
+        "route": "#overview",
+        "scrollY": 0
+      },
+      "forward": {
+        "route": "#alerts",
+        "scrollY": 0
+      }
+    },
+    {
+      "viewport": "390x844",
+      "sequence": [
+        {
+          "route": "pipeline",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "sources",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "alerts",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "overview",
+          "scrollY": 0,
+          "scrollTop": 0
+        },
+        {
+          "route": "alerts",
+          "scrollY": 0,
+          "scrollTop": 0
+        }
+      ],
+      "back": {
+        "route": "#overview",
+        "scrollY": 0
+      },
+      "forward": {
+        "route": "#alerts",
+        "scrollY": 0
+      }
+    }
+  ],
+  "heights": [
+    {
+      "viewport": "1440x900",
+      "route": "overview",
+      "charts": [
+        {
+          "viewBoxH": 160,
+          "displayH": 211
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "route": "overview",
+      "charts": [
+        {
+          "viewBoxH": 220,
+          "displayH": 166
+        }
+      ]
+    }
+  ]
+}

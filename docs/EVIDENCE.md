@@ -486,7 +486,7 @@ skipped in the `verify` job; the broker path in CI is the `replay` job, not thos
   the document blindly.
 | `evidence/frontend_override_ui_2026-12-06_b.{log,json}`, `evidence/frontend_override_broken_chain_2026-12-06.json`, `evidence/frontend_override_readonly_2026-12-06_b.json`, `evidence/override2-{light,dark}-{1440x900,390x844}.png`, `evidence/override2-{readonly,broken-chain}.png` | V1-16b / AC-V1-11, second run after review: three modes against a real local API. **Writable** — one POST isolated with the Fetch domain, body `{source, actor, reason, from_label, to_label}` with `from_label` equal to the computed label and no timestamp, `pending` optimistic row observed mid-flight and replaced by the API entry (matching id, stamp, digest), `override_applied: true` with `computed_label` kept; a client post claiming `from_label: BATCH` while the computed label was `UNKNOWN` is refused `409` and appends nothing. **Broken** — the store is tampered on disk (append-only trigger dropped, entry rewritten): GET reports `chain_valid: false`, POST answers `503 override history integrity check failed` and appends nothing, and the form is present but every control is disabled with the cause named. **Read-only** — with `LIVELENS_OVERRIDE_DB` unset there is no form and no submit control. axe 0 violations and painted-surface contrast 0 failures (lowest pair 5.54:1 light, 6.41:1 dark) at 1440x900 and 390x844 | real, local stack |
 
-## V1 visual refinement (GNAR-18, 2026-12-06)
+## V1 visual refinement (GNAR-18, 2026-12-06) — superseded by GNAR-19
 
 Supersedes the GNAR-17 visual-review pack (branch `GNAR-17-visual-review`, never merged):
 same routes and themes, but with populated Overview ranges, status-coloured topology,
@@ -499,3 +499,17 @@ a corrected chart scale and the anomaly evidence chart. Raw GNAR-17 evidence is 
 | `evidence/gnar18_a11y_2026-12-06.json` | 32 populated axe 4.11.1 cases, 0 violations, 0 painted-surface contrast failures (lowest 5.29:1 light, 7.52:1 dark); probe self-test repaints node boxes and detects the break. Flagged path exercised with a deterministic 80-window fixture because the live flagged window aged out of the rolling baseline | real |
 | `evidence/gnar18_frontend_tests_2026-12-06.log` | `npm test` 38/38, `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
 | `evidence/impeccable_critique_gnar18_2026-12-06.md` | One batched critique of the final set; one P1 mobile chart-readability finding applied once, re-verified by the axe run above | real |
+
+## V1 finishing corrections (GNAR-19, 2026-12-06)
+
+Supersedes the GNAR-18 visual-refinement pack as the current V1 screenshot set. The GNAR-18
+images and files stay untouched below as history; only the "current set" marker moves.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar19_visual_2026-12-06.md` | Method, host, live run, failure simulation and the Alerts fixture caveat for the whole pack | real |
+| `evidence/gnar19-01..12-*.png`, `evidence/gnar19-alerts-fixture-{light,dark}-1440x900.png`, `evidence/gnar19_capture_verify_2026-12-06.json`, `evidence/gnar19_capture_facts_2026-12-06.json` | 14 fresh captures: Overview, Source Inspector and Pipeline healthy at 1440x900 light/dark; Overview and Pipeline also at 390x844; Pipeline failure (1 red source, amber bronze/silver/gold/api with recorded reasons) light/dark. Alerts light/dark from a 70-window fixture (real counts + one spike) because the live run did not reach the estimator's 60-window baseline. Decode, exact size, non-blank, one h1, heading/theme, no overflow: 14/14 | real, live data except the Alerts fixture |
+| `evidence/gnar19_visual_invariants_2026-12-06.json` | Rail rect `top 64 / bottom 900 / width 216` at 1440x900 and full width at 390x844; scrollY and scrollTop 0 after every nav click and after back/forward; 10 connectors with endpoints on node borders, 204x94 grid, min contrast 4.09:1 light / 4.58:1 dark; chart viewBox 160 desktop vs 220 mobile; zero chart-text collisions | real |
+| `evidence/gnar19_alerts_labels_2026-12-06.json` | Threshold label present with zero text intersections at 1440x900 and 390x844 in both themes; desktop chart viewBox 150 | real (fixture) |
+| `evidence/gnar19_a11y_2026-12-06.json` | 16 populated cases (4 routes x 2 viewports x 2 themes), axe 0 violations, 0 painted-surface contrast failures; lowest pair 5.29:1 light, 6.41:1 dark | real |
+| `evidence/gnar19_frontend_tests_2026-12-06.log` | `npm test` 41/41 (`edgeEndpoints`, `thresholdLabel`, `kindLabel` added), `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
