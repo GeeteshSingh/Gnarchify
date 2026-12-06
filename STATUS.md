@@ -105,3 +105,10 @@ estimator change needs a new hash, a new dev-run log entry and a regenerated hel
   measured is offset commit/re-delivery around the broker.
 - Single node, replication factor 1, no failover. The API's request budget is per process.
 - No SSE endpoint on the API; no distributed rate limits; no Azure/Databricks mapping (V2).
+
+## V3 MCP layer (GNAR-22, 2026-12-07)
+
+The read-only MCP server, deterministic investigator, prompt-injection proof and no-LLM check are
+built and proven in the `GNAR-22-mcp` worktree. AC-V3-01..04 are met with stored output indexed in
+`docs/EVIDENCE.md`; `docs/MCP_SERVER.md` documents the eight tools and their guarantees. The V1
+status above is untouched. V3-04..V3-08 (UI polish, demo, resume ledger) are owned by other threads.
