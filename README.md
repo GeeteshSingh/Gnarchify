@@ -4,11 +4,13 @@ An adaptive real-time data engineering and observability platform for public eve
 be judged on evidence rather than adjectives: every claim below names the command that produced it
 and the file holding its raw output.
 
-**Status: V1 in progress. The V1 gate has not been reached.** Ingest, admission, the Bronze/Silver/Gold
-projection, the read-only API, a three-screen dashboard and a verified replay artifact exist and are
-exercised by tests. CI, real-feed classification validation, the label-flip invariant and the
-determinism proof do not exist yet. The [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate)
-records the gap per criterion.
+**Status: V1 in progress. The V1 gate has not been reached.** CI is green on `main`
+([run 47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291), both jobs,
+including a replay against a real broker), the real-feed captures are scored as conformance, and the
+replay digests match across three runs. What still blocks a release: the anomaly evaluation, the
+label-flip invariant at full scale, the override wiring and UI, a secret scan, and a timed fresh clone
+on a 4 GB machine. The [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate) has the per-criterion
+status and the ordered blocker list.
 
 LiveLens is small on purpose: one Kafka broker, one SQLite projection, one read-only API. Nothing on
 the default path costs money, needs an API key, calls an LLM, or sends telemetry.
@@ -34,9 +36,12 @@ dashboard and a machine can query.
   digest-pinned and resource-limited in `docker-compose.yml`.
 - **Projection.** One consumer commits its offset only after the SQLite transaction persists either
   the accepted observation and its minute count, or bounded quarantine metadata.
-- **API.** FastAPI, read-only, never returns raw events, editor names or cursor values.
-- **Dashboard.** React/Vite, three screens (Overview, Source Inspector, Alerts), a development-fixture
-  mode and a hash-verified historical replay mode.
+- **API.** FastAPI, read-only, never returns raw events, editor names or cursor values. `/health/snapshot`
+  (`livelens.health/1`) is a typed component status where every value comes from a probe taken for that
+  snapshot — no timers, uptime or process-name inference.
+- **Dashboard.** React/Vite, four screens (Overview, Pipeline Health, Source Inspector, Alerts),
+  light/dark/system appearances from one semantic token set, a development-fixture mode and a
+  hash-verified historical replay mode.
 - **Classification.** A workload classifier (`STREAMING`/`MICRO_BATCH`/`BATCH`/`UNKNOWN`) that sees
   arrival timestamps only. It never opens, closes or reconfigures a source connection; the API exposes
   it as an instantaneous sample, not a source-health signal.
@@ -96,14 +101,17 @@ The Vite dev server proxies `/api` to the API and `/demo.json`, `/manifest.json`
 (`PYTHONPATH=src python3 scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8001`).
 Full flag and environment reference: [`docs/LOCAL_RUN_CONTRACT.md`](docs/LOCAL_RUN_CONTRACT.md).
 
-Verified at `51ef1cd` (`main` `c77423d` plus the docs commits): the supervisor reported
-`state: running` with API and broker healthy, `/health` answered `overall_status: degraded` (correct —
-no source was started), and the e2e script asserted all three screens plus the sticky replay banner
-at 1440x900 and 320x800 with zero axe violations. Transcript:
-[`evidence/local_run_rel1_2026-12-06.log`](evidence/local_run_rel1_2026-12-06.log); screenshots
-[desktop](evidence/local_run_rel1_desktop_2026-12-06.png) and
-[mobile](evidence/local_run_rel1_mobile_2026-12-06.png). No source connection ran, so this proves the
-stack starts and the API answers — not feed completeness or delivery.
+Verified end to end: at `51ef1cd` the supervisor reported `state: running` with API and broker
+healthy, `/health` answered `overall_status: degraded` (correct — no source was started), and the e2e
+script asserted the screens plus the sticky replay banner at 1440x900 and 320x800 with zero axe
+violations ([transcript](evidence/local_run_rel1_2026-12-06.log),
+[desktop](evidence/local_run_rel1_desktop_2026-12-06.png),
+[mobile](evidence/local_run_rel1_mobile_2026-12-06.png)). At `2a671db` the four screens and both
+appearances are captured at 1440x900 and 375x812 with per-state matrices
+([`frontend_hig_states_2026-12-06.log`](evidence/frontend_hig_states_2026-12-06.log),
+[`hig-dark-1440x900-pipeline.png`](evidence/hig-dark-1440x900-pipeline.png)). No source connection ran
+in either, so this proves the stack starts, the API answers and the UI renders — not feed completeness
+or delivery.
 
 ### Or start the pieces by hand
 
@@ -136,8 +144,8 @@ publish (`python -m livelens csv-ingest --file public.csv --confirm-publish`).
 ### Tests
 
 ```sh
-PYTHONPATH=src python3 -m unittest discover -s tests      # 184 tests at 51ef1cd
-cd frontend && npm ci && npm test && npm run build       # 13 tests, then tsc + vite build
+PYTHONPATH=src python3 -m unittest discover -s tests      # 210 tests at 2a671db
+cd frontend && npm ci && npm test && npm run build       # 15 tests, then tsc + vite build
 ```
 
 The Python suite needs `pip install -r requirements.txt`; tests import from `src/`.
@@ -152,12 +160,12 @@ on every run — and it fails on any `pip-audit` advisory that `.github/audit/pi
 does not name with a written reason, or on a triage entry that no longer applies. The suite itself is
 host-independent: it passes with `HOME` pointing at an empty directory (`evidence/ci_hermeticity_2026-12-06.log`).
 
-At `51ef1cd` the Python suite is 184 tests (5 skipped without live Kafka) and the frontend is 13;
-both are stored in
-[`evidence/release_docs_check_2026-12-06_c.log`](evidence/release_docs_check_2026-12-06_c.log). The
-workflow has not run on GitHub Actions yet: the same steps were executed in order on the 2026-12-06
-host and the transcript is
-[`evidence/ci_local_run_2026-12-06.log`](evidence/ci_local_run_2026-12-06.log).
+At `2a671db` the Python suite is 210 tests (5 skipped without a broker) and the frontend is 15
+([`evidence/release_docs_check_2026-12-06_d.log`](evidence/release_docs_check_2026-12-06_d.log)).
+The workflow is green on `main`: Actions run
+[47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291), both jobs, head
+`2a671db`, with the per-step transcript in
+[`evidence/ci_github_run_2026-12-06.log`](evidence/ci_github_run_2026-12-06.log).
 
 ---
 
@@ -186,9 +194,9 @@ flowchart TB
     SIL["Silver.apply()<br/>SQLite: events, minute_counts,<br/>source_counts, usgs_latest, quarantine"]
   end
 
-  API["FastAPI, read-only<br/>/health /metrics/windows /metrics/anomalies<br/>/classification /provenance /sources/* /limits"]
+  API["FastAPI, read-only<br/>/health /health/snapshot /metrics/windows /metrics/anomalies<br/>/classification /provenance /sources/* /limits"]
 
-  FE["React + Vite dashboard<br/>Overview · Source Inspector · Alerts<br/>projection, fixture and replay modes"]
+  FE["React + Vite dashboard<br/>Overview · Pipeline Health · Source Inspector · Alerts<br/>light / dark / system, projection, fixture and replay modes"]
 
   subgraph replay["Replay"]
     EXP["scripts/export_demo_replay.py"]
@@ -248,7 +256,8 @@ sequenceDiagram
   P->>D: BEGIN; apply observation + minute count, or quarantine metadata; COMMIT
   P->>K: commit offset (only after the transaction)
   X->>D: read-only query (events, counts, quarantine)
-  X-->>B: JSON: counts, anomaly scores, instantaneous label, provenance
+  X->>D: /health/snapshot probes (COUNTs, broker metadata)
+  X-->>B: JSON: counts, anomaly scores, instantaneous label, provenance, component status
   B->>B: render; mark a failed refresh stale
 ```
 
@@ -290,7 +299,15 @@ Every row is a command that ran in this repository; the file holds its raw outpu
 | API answers bounded queries and enforces a request budget | `scripts/verify_api_http.py`, `scripts/measure_classification_query.py` | [`api_rate_tests_2026-12-06.log`](evidence/api_rate_tests_2026-12-06.log), [`api_query_2026-12-06.log`](evidence/api_query_2026-12-06.log) |
 | Replay artifacts verify byte-for-byte and reject tampering | `python3 scripts/verify_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06` | [`demo_replay_verified_capture_2026-12-06.log`](evidence/demo_replay_verified_capture_2026-12-06.log) |
 | One command starts broker + consumer + API and the dashboard e2e passes | `scripts/local_up.py`, then `node scripts/e2e-check.mjs` | [`local_run_rel1_2026-12-06.log`](evidence/local_run_rel1_2026-12-06.log), [desktop](evidence/local_run_rel1_desktop_2026-12-06.png), [mobile](evidence/local_run_rel1_mobile_2026-12-06.png) |
-| Dashboard builds, passes 13 unit tests and axe with no violations | `npm test && npm run build`, `scripts/e2e-check.mjs` | [`frontend_final_contract_2026-12-06.log`](evidence/frontend_final_contract_2026-12-06.log), [`frontend_accessibility_2026-12-06.log`](evidence/frontend_accessibility_2026-12-06.log) |
+| Dashboard builds, passes unit tests and axe with no violations | `npm test && npm run build`, `scripts/e2e-check.mjs` | [`frontend_final_contract_2026-12-06.log`](evidence/frontend_final_contract_2026-12-06.log), [`frontend_accessibility_2026-12-06.log`](evidence/frontend_accessibility_2026-12-06.log) |
+| Four screens render probe-derived states in both appearances | `evidence/hig-*.png` screenshots at 1440x900 and 375x812, per-state matrices | [`frontend_hig_states_2026-12-06.log`](evidence/frontend_hig_states_2026-12-06.log), [`frontend_hig_matrix_2026-12-06.log`](evidence/frontend_hig_matrix_2026-12-06.log), [`HEALTH_CONTRACT.md`](docs/HEALTH_CONTRACT.md) |
+| CI is green on `main`, with a real-broker replay job | `gh run view 47612879291` | [`ci_github_run_2026-12-06.log`](evidence/ci_github_run_2026-12-06.log) |
+| A fresh clone reaches a live API in 57 s with one command | `bash scripts/verify_fresh_clone.sh` | [`fresh_clone_2026-12-06_b.log`](evidence/fresh_clone_2026-12-06_b.log) |
+| The frozen detector agrees with the pre-committed labels on 9 real windows | `python3 scripts/evaluate_real_feeds.py --date 2026-12-06` | [`real_feed_classification_2026-12-06.md`](evidence/real_feed_classification_2026-12-06.md), [`REAL_FEED_VALIDATION.md`](docs/REAL_FEED_VALIDATION.md) |
+| Three replay runs produce one digest | `scripts/verify_pipeline_replay.py --runs 3` | [`replay_determinism_2026-12-06.log`](evidence/replay_determinism_2026-12-06.log), [`pipeline_replay_determinism_2026-12-06.log`](evidence/pipeline_replay_determinism_2026-12-06.log) |
+| Label flips during live ingest cause no loss, duplicate or rebalance | `scripts/verify_label_flip_invariants.py` | [`label_flip_invariants_2026-12-06.log`](evidence/label_flip_invariants_2026-12-06.log) |
+| Pre-Bronze rejects land in a bounded DLQ with a reason code, not raw bytes | `scripts/verify_pre_bronze_quarantine.py` | [`pre_bronze_quarantine_2026-12-06.log`](evidence/pre_bronze_quarantine_2026-12-06.log) |
+| The API emits a typed, probe-derived health snapshot | `scripts/verify_health_snapshot.py` | [`health_snapshot_2026-12-06.log`](evidence/health_snapshot_2026-12-06.log) |
 
 `docs/EVIDENCE.md` is the full index; it also lists what each number does **not** mean.
 The detector config hash `b8fb072880a5cc1c` is frozen; no threshold moved during any of these runs.
@@ -317,7 +334,9 @@ production benchmark.
 | USGS poll policy | ≥60 s between attempts | local policy from the 1-minute refresh, not a provider guarantee |
 | CSV bounds | 1 MiB file, 1,000 rows, 64 columns, 4,096 chars/field | validation plus operator-confirmed spool publish; no egress isolation |
 | Replay artifact | 10 observations, 10 unique, 10 windows, 2 matching replays | one snapshot; not live-stream completeness |
-| Dashboard bundle | 225.46 kB JS (68.93 kB gzip), 13.64 kB CSS | production build at `0e066c9`, 33 modules |
+| Fresh clone to a live API | 57 s from `git clone` to `/health` 200 (venv 33 s, stack reachable at +52 s) | 8 vCPU / 15.4 GiB, one command, no source; not a 4 GB machine and not the dashboard |
+| Dashboard bundle | 236.63 kB JS (72.98 kB gzip), 22.55 kB CSS | production build at `2a671db`, light+dark tokens, four screens |
+| Replay determinism | 3 independent projections, one digest `d10db6c6…` | synthetic USGS input; pinned event time, not a live feed |
 
 ---
 
@@ -325,40 +344,41 @@ production benchmark.
 
 This section is the point of the README. Anything here is a **no**, not a "should work".
 
-- **The V1 gate.** Not reached. No evidence pack, no fresh-clone run on a clean 4 GB machine, no
-  timed under-10-minute start.
-- **CI.** No workflow exists. Nothing runs on push. `pip-audit` output is not stored; a secret scan
-  is not stored. `npm audit` reports zero vulnerabilities in the frontend logs, at those commits.
-- **Real-feed classification.** V1-09 is open. Every accuracy figure above is on synthetic data whose
-  ground truth is true by construction. No confusion matrix against hand-labelled real traces exists.
-- **The label-flip invariant (AC-V1-07).** No 10,000-event replay with forced flips. Consequently
-  there is **no end-to-end at-least-once, effectively-once or no-loss claim** anywhere in this repo.
-  The only delivery behaviour measured is offset commit/re-delivery around the broker in
-  `admission_roundtrip_2026-12-06.md`.
-- **PIPELINE_REPLAY determinism (AC-V1-08).** Three runs with a fixed clock and seed are not compared
-  by hash. The replay *artifact* hashes verify integrity of files that were produced, not the
-  determinism of the pipeline that produced them.
-- **Manual overrides in the pipeline (AC-V1-09).** Actor/reason requirements, precedence, shadowed
-  transitions and the hash-chained audit log are unit-tested. They are not wired into a running
-  pipeline, and the audit head is not anchored outside the writer, so tamper-evidence is limited.
-- **Anomaly detection targets (AC-V1-10).** No injected ≥5σ spike sweep and no false-alarm rate over
-  1,000 clean windows. The API's rolling-MAD score is explicitly an uncalibrated heuristic; alerts are
-  not persisted.
+- **The V1 gate.** Not reached: 8 criteria met (two only within a synthetic scope, one only as
+  conformance), 5 partial, 1 not met. The ordered blocker list is in
+  [ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md#what-blocks-a-v1-release).
+- **Anomaly detection targets (AC-V1-10).** No injected ≥5σ spike sweep, no false-alarm rate over
+  1,000 clean windows, no detection delay. The rolling-MAD score is an uncalibrated heuristic; alerts
+  are neither persisted nor delivered.
+- **The label-flip invariant at the criterion's scale (AC-V1-07).** It holds for 85 events across
+  three label changes with zero duplicates and one assignment, not the required 20 forced flips over
+  10,000 events, and no SSE adapter was live during it. Consequently there is **no end-to-end
+  at-least-once, effectively-once or no-loss claim** anywhere in this repo; the only measured delivery
+  behaviour is offset commit/re-delivery around the broker in `admission_roundtrip_2026-12-06.md`.
+- **Manual override in a running pipeline and in the UI (AC-V1-09, AC-V1-11).** Actor/reason,
+  precedence, shadowed transitions, hash-chain verification and the tamper test are unit-tested. The
+  override is not wired into a running pipeline, the audit head is not anchored outside the writer,
+  and the dashboard has no override control.
 - **Calibration (AC-V1-05).** Held-out has zero strict errors, so calibration is **not demonstrated**.
   Reported confidence is an uncalibrated heuristic score.
-- **Dashboard states beyond the e2e script.** Projection, Inspector, Alerts and replay pass the
-  script at two viewports, including a sticky `NOT LIVE` banner. Loading, error, stale-refresh and
-  fixture states are only covered by the earlier frontend logs, and no screen-reader pass exists.
-- **No override UI.** The audit-trailed manual override exists in the detector and its tests, not in
-  the dashboard; the Inspector shows the instantaneous sample and its caveats.
+- **Real-feed accuracy.** The 9-window real-feed result is *conformance*: the labels come from the
+  same written rule and the same cut-offs as the detector, over bounded windows on one day. It is not
+  accuracy against independent ground truth and says nothing about other days, sources or loads.
+- **A 4 GB machine and the dashboard in the fresh-clone budget (AC-V1-01).** The 57 s run used an
+  8 vCPU / 15.4 GiB host, started no source, and left the dashboard out; the criterion's 4 GB
+  machine and under-10-minute dashboard budget are unmeasured.
+- **Secret scanning (AC-V1-13).** No scanner runs in CI or locally. `pip-audit` (triaged) and
+  `npm audit --audit-level=high` are green and stored.
 - **CSV egress isolation.** None. Publishing is opt-in and gated by a validated spool, but a
   host-gateway listener was reachable from an internal Docker network, so nothing stops a run from
   reaching a broker the operator did not intend. Publish only to a broker you control.
-- **Accessibility beyond the audited screens.** axe reports no violations on the fixture, projection
-  and replay screens at two viewport sizes. A full WCAG 2.2 AA audit of every state, with a screen
+- **Accessibility beyond the audited screens.** axe reports no violations on the audited states at
+  two viewport sizes in both appearances. A full WCAG 2.2 AA audit of every state, with a screen
   reader, has not been done.
 - **Security review.** No independent security assessment, no fuzzing, no threat model beyond the
-  trust-boundary rules in `docs/MASTER_SPEC.md` §9.
+  trust-boundary rules in `docs/MASTER_SPEC.md` §9 and the CSV boundary above.
+- **Full-source replay and crash proofs.** Replay determinism is proven on a synthetic input; no
+  live-feed completeness, no `kill -9` equivalence and no exactly-once claim exists.
 
 ---
 
@@ -368,8 +388,12 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
   accepts one consumer. There is no failover.
 - **State is capped and never expires.** At 100,000 events the consumer stops rather than evicting.
   Dedup state is permanent because expiry without a replay bound would re-admit old redeliveries.
-- **No pre-Bronze quarantine.** A frame that fails admission after the cursor advances leaves no raw
-  payload for replay; the source stops at its last acknowledged cursor and needs an operator.
+- **Pre-Bronze quarantine is metadata-only.** A rejected frame lands in a bounded DLQ
+  (`livelens.quarantine.raw.v1`) carrying the reason code, source and payload digest — never payload
+  bytes — so it cannot be replayed from there. A malformed frame still stops the source at its last
+  acknowledged cursor and needs an operator.
+- **Anomaly detection is a heuristic, not an alarm.** The rolling-MAD score is uncalibrated, has no
+  persistence, no hysteresis and no evaluation against injected spikes; treat a flag as a question.
 - **Replay depends on upstream.** Wikimedia must still serve the cursor; USGS exposes one rolling hour.
   Neither completeness nor gap-freedom is proven.
 - **USGS accounting is local.** `unknown_loss_batches` counts uncertain batches, not lost events, and
@@ -381,15 +405,16 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
   label, and a decaying schedule can flap before settling.
 - **Truthfulness constraints are deliberate.** Bronze retention is an eligibility window, hashes prove
   integrity rather than authenticity, and `/health`'s `degraded` means "recent acknowledgement and
-  broker metadata only", not health.
+  broker metadata only", not health. `/health/snapshot` is the typed view that separates
+  probe-derived component states from that summary.
 
 ---
 
 ## Repository map
 
 ```
-src/livelens/        contract, adapters, pipeline, silver, anomaly, api, replay, detector
-tests/               184 stdlib unittest tests (+ adversarial fixtures)
+src/livelens/        contract, adapters, pipeline, silver, health, anomaly, api, replay, detector
+tests/               210 stdlib unittest tests (+ adversarial and real-capture fixtures)
 frontend/            React/Vite dashboard, 13 node tests, build + a11y scripts
 scripts/             evaluation, verification and local-run entry points
 docs/                spec, ADRs, contracts, runbook, evidence index, backlog
