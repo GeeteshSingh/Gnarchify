@@ -54,6 +54,13 @@ paths, paths inside the working directory and paths inside a git work tree are r
 anything is written, so a default run leaves no CSV bytes in the checkout. Directories are `0700`;
 the spool file and state database are `0600`.
 
+Classification overrides work out of the box: the supervisor exports
+`LIVELENS_OVERRIDE_DB=<state root>/overrides.sqlite3`, so `POST /classification/override` and
+`GET /classification/override` are available without extra configuration. The store is created `0600`
+inside the project's `0700` state directory on first write, is append-only at the storage layer and is
+bounded; the contract is `docs/OVERRIDE_CONTRACT.md`. Unsetting the variable in a hand-started API
+makes both endpoints answer 503 instead of silently reporting no override.
+
 `/health` reports a `consumer` component from counters the consumer writes into the projection
 database: `last_heartbeat_at` on every poll, `last_message_at` on every consumed and committed
 message, and `consecutive_retriable_errors` for retriable broker errors. `overall_status` becomes

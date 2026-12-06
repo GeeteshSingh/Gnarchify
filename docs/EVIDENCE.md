@@ -412,3 +412,9 @@ These are restated here because a README is the easiest place to let a claim dri
   `chain_valid: true`; both `UPDATE` and `DELETE` on the store were refused by the append-only
   triggers; the write counted against the request budget; an unconfigured store answered 503 and
   left the computed label in place. Contract: `docs/OVERRIDE_CONTRACT.md`.
+
+- `evidence/override_supervisor_default_2026-12-06.log`: the supervisor run itself, with `curl` output
+  verbatim. `POST /classification/override` returned `201` with entry `id: 1`, a zero `prev_sha256`
+  and a 64-hex `entry_sha256`; `GET /classification/override` returned that entry as `current` with
+  `history_entries: 1`, `append_only: true` and `chain_valid: true`; the store is
+  `<state root>/overrides.sqlite3` mode `0600`. No configuration beyond the supervisor defaults.

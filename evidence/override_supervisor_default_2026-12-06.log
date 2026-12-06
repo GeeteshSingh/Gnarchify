@@ -1,0 +1,18 @@
+$ date -u
+Sun Dec  6 05:29:51 UTC 2026
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=none LIVELENS_PYTHON=<project venv> python scripts/local_up.py   # supervisor exports LIVELENS_OVERRIDE_DB
+$ curl -s -i -X POST http://127.0.0.1:8000/classification/override -H "Content-Type: application/json" -d @- <<EOF
+{"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH"}
+EOF
+HTTP/1.1 201 Created
+date: Sun, 06 Dec 2026 05:29:50 GMT
+server: uvicorn
+content-length: 576
+content-type: application/json
+
+{"entry":{"id":1,"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH","recorded_at":"2026-12-06T05:29:51.326Z","prev_sha256":"0000000000000000000000000000000000000000000000000000000000000000","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"},"current":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:29:51.326Z","from_label":"UNKNOWN","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"}}
+$ curl -s "http://127.0.0.1:8000/classification/override?source=upload.csv"
+{"source":"upload.csv","current":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:29:51.326Z","from_label":"UNKNOWN","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"},"cleared_at":null,"history":[{"id":1,"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH","recorded_at":"2026-12-06T05:29:51.326Z","prev_sha256":"0000000000000000000000000000000000000000000000000000000000000000","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"}],"history_entries":1,"capacity_per_source":200,"append_only":true,"chain_valid":true,"scope":"reported label only; overrides never touch source connections, broker offsets or records"}
+$ ls -l <state root>/overrides.sqlite3
+-rw------- 1 geeteshsingh geeteshsingh 16384 Dec  6 10:59 /home/geeteshsingh/.capy/work/livelens-local/livelens-verify/overrides.sqlite3
+$ # supervisor stopped with SIGINT (existing livelens services untouched)
