@@ -530,6 +530,20 @@ images and files stay untouched below as history; only the "current set" marker 
 | `evidence/gnar19_a11y_2026-12-06.json` | 16 populated cases (4 routes x 2 viewports x 2 themes), axe 0 violations, 0 painted-surface contrast failures; lowest pair 5.29:1 light, 6.41:1 dark | real |
 | `evidence/gnar19_frontend_tests_2026-12-06.log` | `npm test` 41/41 (`edgeEndpoints`, `thresholdLabel`, `kindLabel` added), `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
 
+## Data Sources workspace (GNAR-26, 2026-12-07)
+
+Source management inside the Source Inspector screen: add (Wikimedia SSE, USGS, CSV), validate, preview, connect/start, pause, resume, edit, disconnect and remove
+configuration. See `docs/SOURCES_UI.md` for the control-to-request table.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/sources_ui_tests_2026-12-07.log` | 52 frontend tests pass (13 new): every control's request URL/method/body, state word/tone/reason, action enablement per state, removal keeps data by default, bounded error mapping, upload type/size/empty rejection | real (2026-12-07 host) |
+| `evidence/sources_ui_build_2026-12-07.log` | `tsc --noEmit` + `vite build` exit 0 | real |
+| `evidence/sources_ui_harness_real_backend_2026-12-07.log` | Same 13-step browser harness against the real FastAPI control plane (`LIVELENS_PROJECT=gnar26check`, isolated loopback API 8026 + Kafka 9126, real Wikimedia SSE): all 13 steps pass, rendered state = server state at each step, double click = 1 request, removal sends `purge_data=false` | real backend, real network (2026-12-07 host) |
+| `evidence/sources_ui_harness_2026-12-07.log` | Browser harness against the reference ingestion-control server: empty state, add, validate, preview 5 records, double-click start issued 1 request with rendered state = server state, pause, resume, disconnect, failed validation shows HTTP 503, permission refusal stays idle, non-CSV rejected by type, CSV upload, removal confirmation unchecked with `purge_data=false` | real, isolated local stack (GNAR-25 backend not yet on `main`) |
+| `evidence/sources_ui_a11y_2026-12-07.json` | 12 cases (2 themes x 2 viewports x workspace/add form/removal dialog): axe 4.11.1 0 violations, painted contrast 0 failures, lowest pair 5.10:1 | real |
+| `evidence/sources-ui/{light,dark}-{1440x900,390x844}-{running,failed,empty,removal}.png` | Live running source, failed source with reason, empty state and removal confirmation, light and dark, 1440x900 and 390x844 | real |
+| `evidence/sources_ui_2026-12-07.md` | Method, commands, host and the reference-server caveat | — |
 ## Data Explorer (2026-12-07)
 
 All commands ran in this worktree on `opstree-Latitude-3410`; the projection was seeded from the real

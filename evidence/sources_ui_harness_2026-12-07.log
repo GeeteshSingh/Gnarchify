@@ -1,0 +1,80 @@
+ok empty-state: {"text":"No sources configured. Nothing is being ingested."}
+ok add: {"id":"wikimedia-e95749cd","rendered":"inactive","server":"inactive"}
+ok validate: {"text":"● Valid Endpoint reachable; the adapter accepted the configuration."}
+ok preview: {"rows":5}
+ok start-double-click: {"requests":1,"rendered":"running","server":"running"}
+ok pause-resume: {"rendered":"running","server":"running"}
+ok disconnect: {"rendered":"inactive","server":"inactive"}
+ok validate-failure: {"text":"✕ Invalid Connection failed: HTTP 503 from the upstream feed."}
+ok permission-refusal: {"text":"Not permitted: this session may not control that source Retry","server":"inactive"}
+ok upload-type-rejection: {"text":"Only .csv files are accepted. Convert the file to CSV and try again."}
+ok csv-upload: {"id":"upload-0c94b504"}
+ok removal-dialog: {"checked":false}
+ok remove: {"deleteRequests":1,"purge":false}
+{
+ "ok": true,
+ "steps": [
+  "empty-state",
+  "add",
+  "validate",
+  "preview",
+  "start-double-click",
+  "pause-resume",
+  "disconnect",
+  "validate-failure",
+  "permission-refusal",
+  "upload-type-rejection",
+  "csv-upload",
+  "removal-dialog",
+  "remove"
+ ],
+ "results": {
+  "empty-state": {
+   "text": "No sources configured. Nothing is being ingested."
+  },
+  "add": {
+   "id": "wikimedia-e95749cd",
+   "rendered": "inactive",
+   "server": "inactive"
+  },
+  "validate": {
+   "text": "● Valid Endpoint reachable; the adapter accepted the configuration."
+  },
+  "preview": {
+   "rows": 5
+  },
+  "start-double-click": {
+   "requests": 1,
+   "rendered": "running",
+   "server": "running"
+  },
+  "pause-resume": {
+   "rendered": "running",
+   "server": "running"
+  },
+  "disconnect": {
+   "rendered": "inactive",
+   "server": "inactive"
+  },
+  "validate-failure": {
+   "text": "✕ Invalid Connection failed: HTTP 503 from the upstream feed."
+  },
+  "permission-refusal": {
+   "text": "Not permitted: this session may not control that source Retry",
+   "server": "inactive"
+  },
+  "upload-type-rejection": {
+   "text": "Only .csv files are accepted. Convert the file to CSV and try again."
+  },
+  "csv-upload": {
+   "id": "upload-0c94b504"
+  },
+  "removal-dialog": {
+   "checked": false
+  },
+  "remove": {
+   "deleteRequests": 1,
+   "purge": false
+  }
+ }
+}
