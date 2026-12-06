@@ -544,6 +544,20 @@ configuration. See `docs/SOURCES_UI.md` for the control-to-request table.
 | `evidence/sources_ui_a11y_2026-12-07.json` | 12 cases (2 themes x 2 viewports x workspace/add form/removal dialog): axe 4.11.1 0 violations, painted contrast 0 failures, lowest pair 5.10:1 | real |
 | `evidence/sources-ui/{light,dark}-{1440x900,390x844}-{running,failed,empty,removal}.png` | Live running source, failed source with reason, empty state and removal confirmation, light and dark, 1440x900 and 390x844 | real |
 | `evidence/sources_ui_2026-12-07.md` | Method, commands, host and the reference-server caveat | — |
+## Data Explorer (2026-12-07)
+
+All commands ran in this worktree on `opstree-Latitude-3410`; the projection was seeded from the real
+USGS captures in `evidence/captures/` through the product's own CSV adapter and Silver projection
+(`scripts/seed_explorer_demo.py`), producing 270 ingested rows from `upload.csv`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/explorer_backend_tests_2026-12-07.log` | 11 backend tests: tier counts, schema, 404 unknown tier, 422 oversized limits/cursors/ranges, source and time filters, free-text filter, stable pagination (250 rows, no duplicates or gaps), injection-safe CSV with truncation flag, export count == reported total, bounded default window | real |
+| `evidence/explorer_frontend_tests_2026-12-07.log` | `npm test` 49/49 including 8 new Data Explorer tests for tier, source, time range, search, cursor, limit, shown-range and parser validation | real |
+| `evidence/explorer_harness_2026-12-07.log` | Real Chrome over CDP against the live Vite app and live API: 270 rows match the server, 6 pages with 270 distinct ids (no duplicate or skipped rows), exported CSV 270 rows equals the reported total (`truncated=false`); layout assertions: date inputs 36 px at both viewports (design range 30–48), filter controls share one row at 1440 and stack at 390, zero horizontal document overflow at 390; measured HTTP 4.7–5.8 ms per page, 8.0–11.4 ms per full export | real, one source (`upload.csv`) |
+| `evidence/explorer_bronze_light_1440.png`, `explorer_bronze_dark_1440.png`, `explorer_silver_light_1440.png`, `explorer_gold_light_1440.png`, `explorer_gold_dark_1440.png`, `explorer_schema_light_1440.png`, `explorer_bronze_light_390.png`, `explorer_bronze_dark_390.png` | Populated Bronze, Silver and Gold views, the schema panel, light and dark, 1440x900 and 390x844 | real |
+| `evidence/explorer_gold_export.csv` | The bounded gold CSV export (18 aggregate rows) | real |
+
 ## V2 Spark profile (GNAR-21)
 
 The Spark job is a second, local-only runtime beside the Python consumer; it needs Java 17+ and
