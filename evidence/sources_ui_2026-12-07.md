@@ -3,8 +3,10 @@
 Host: opstree-Latitude-3410, Linux x86_64, Node 22.23.1, Python 3.12.3, Chrome 154.0.8037.57.
 Isolated stack: reference contract server `127.0.0.1:8031` (Python stdlib, in-memory),
 Vite `127.0.0.1:5197` proxying `/api` to it, Chrome headless with `--remote-debugging-port=9227`.
-The GNAR-25 FastAPI backend was not on `main` at the time; the reference server implements exactly
-the documented surface so the workspace was exercised end to end.
+The GNAR-25 FastAPI backend was not on `main` at the time; the reference server mirrors the contract on
+`GNAR-25-control` (`kind` names, `inactive` state, `config_summary`, nested error bodies, five-record
+preview shape) so the workspace was exercised end to end. Reconciled with that branch after the first
+run; the logs and screenshots here are from the reconciled build.
 
 ## Commands actually run
 

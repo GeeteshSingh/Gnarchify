@@ -8,19 +8,20 @@ what the classifier reports.
 
 | Control | Request | UI result |
 |---|---|---|
-| Add source (Wikimedia SSE, USGS polling, CSV upload, generic URL when advertised) | `POST /sources` | Source list refreshes from the server |
+| Add source (Wikimedia SSE `wikimedia.recentchange`, USGS polling `usgs.earthquake.summary`, CSV upload `upload.csv`) | `POST /sources` with `{kind, config, enabled}` | Source list refreshes from the server |
 | CSV upload | `POST /uploads/csv` (multipart, progress from `xhr.upload`) | Rejects wrong type / empty / over 5 MiB before sending |
 | Validate | `POST /sources/{id}/validate` | Shows the server verdict and its detail, including failure text |
 | Preview | `POST /sources/{id}/preview` | Up to 5 real records in a table |
 | Connect | `POST /sources/{id}/start` (the contract exposes no separate connect route) | Idle → running only after the server confirms |
 | Start / Pause / Resume | `POST /sources/{id}/{start,pause,resume}` | Row shows "Connecting…" while pending, then the server state |
 | Disconnect | `POST /sources/{id}/disconnect` | Server state, usually idle |
-| Edit | `PATCH /sources/{id}` | Name and endpoint fields |
+| Edit | `PATCH /sources/{id}` with `config` | Endpoint, User-Agent (Wikimedia) and poll interval (USGS) |
 | Remove configuration | `DELETE /sources/{id}?purge_data=false` | Confirmation; ingested data kept unless the opt-in checkbox is set |
 | Refresh | `GET /sources` | Authoritative list (also polled every 15 s while idle) |
 
-States are rendered as a word, a semantic tone and the server's reason: idle (unknown tone),
+States are rendered as a word, a semantic tone and the server's reason: inactive (unknown tone),
 connecting (degraded), running (healthy), paused (unknown), failed (failed), unknown (unknown).
+The contract has no generic-URL kind, so none is offered: adding one is an ADR-level change.
 The workspace never claims running from a local guess; after every action it re-reads `GET /sources`
 and keeps the last server state if the refresh fails. A request guard plus disabled controls make a
 double click issue one request.
@@ -34,7 +35,8 @@ checked.
 ## Verification
 
 `frontend/scripts/sources-harness.mjs` drives a real browser against the reference contract server
-(`frontend/scripts/sources_contract_server.py`, used until the GNAR-25 backend lands) and asserts the
+(`frontend/scripts/sources_contract_server.py`, mirroring `GNAR-25-control` until that backend lands on
+`main`) and asserts the
 rendered `data-state` equals the server's state at each step. `sources-a11y.mjs` runs axe 4.11.1 and
 a painted-text contrast probe in both themes at 1440x900 and 390x844. Evidence:
 `evidence/sources_ui_harness_2026-12-07.log`, `evidence/sources_ui_a11y_2026-12-07.json`,

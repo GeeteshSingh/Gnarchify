@@ -16,7 +16,7 @@
    "theme": "light",
    "viewport": "1440x900",
    "state": "add-form",
-   "measured": 138,
+   "measured": 137,
    "min": 5.28,
    "axeIncomplete": [
     "color-contrast"
@@ -46,7 +46,7 @@
    "theme": "light",
    "viewport": "390x844",
    "state": "add-form",
-   "measured": 135,
+   "measured": 134,
    "min": 5.28,
    "axeIncomplete": [
     "color-contrast"
@@ -76,7 +76,7 @@
    "theme": "dark",
    "viewport": "1440x900",
    "state": "add-form",
-   "measured": 138,
+   "measured": 137,
    "min": 5.59,
    "axeIncomplete": [
     "color-contrast"
@@ -106,7 +106,7 @@
    "theme": "dark",
    "viewport": "390x844",
    "state": "add-form",
-   "measured": 135,
+   "measured": 134,
    "min": 5.59,
    "axeIncomplete": [
     "color-contrast"

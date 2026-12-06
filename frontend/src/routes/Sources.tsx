@@ -105,7 +105,7 @@ export function Sources() {
   }
 
   const sources = data?.sources ?? [];
-  const adapters = data?.adapters ?? ADAPTERS.filter(a => a.kind !== 'url').map(a => a.kind);
+  const adapters = data?.adapters ?? ADAPTERS.map(a => a.kind);
 
   return <div className="stack sources-workspace">
     <Panel
@@ -143,7 +143,7 @@ export function Sources() {
             ? { word: 'Connecting', tone: 'degraded' as const, reason: `Requesting ${pendingAction}; waiting for the server to confirm.` }
             : state;
           const result = results[source.id];
-          return <article className="source-row" key={source.id} data-source-id={source.id} data-state={source.state} aria-label={sourceRowSummary(source)}>
+          return <article className="source-row" key={source.id} data-source-id={source.id} data-adapter={source.adapter} data-state={source.state} aria-label={sourceRowSummary(source)}>
             <div className="source-ident">
               <div className="src-name">{source.name}</div>
               <div className="small muted">{adapterLabel(source.adapter)} · <span className="num">{source.id}</span></div>
@@ -174,11 +174,13 @@ export function Sources() {
               <StatusTag status={result.ok ? 'healthy' : 'failed'} word={result.ok ? 'Valid' : 'Invalid'} />
               <span className="small">{result.text}</span>
             </div>}
-            {result?.kind === 'preview' && <PreviewTable records={result.preview.records} name={source.name} />}
+            {result?.kind === 'preview' && (result.preview.ok
+              ? <PreviewTable records={result.preview.records} name={source.name} />
+              : <div className="source-result bad" role="status" data-testid="preview-error"><StatusTag status="failed" word="Preview failed" /><span className="small">{result.preview.detail}</span></div>)}
 
-            {editing === source.id && <EditSource source={source} onCancel={() => setEditing(null)} onSave={async patch => {
+            {editing === source.id && <EditSource source={source} onCancel={() => setEditing(null)} onSave={async config => {
               try {
-                await api.update(source.id, patch);
+                await api.update(source.id, config);
                 setEditing(null);
                 await load();
               } catch (error) {
@@ -223,13 +225,14 @@ function PreviewTable({ records, name }: { records: Record<string, string | numb
 
 function AddSource({ adapters, onCreate, onUpload }: {
   adapters: AdapterKind[];
-  onCreate: (input: { adapter: AdapterKind; name: string; config: Record<string, string> }) => Promise<void>;
+  onCreate: (input: { adapter: AdapterKind; config: Record<string, string | number> }) => Promise<void>;
   onUpload: (file: File, progress: (loaded: number, total: number) => void) => Promise<void>;
 }) {
   const available = ADAPTERS.filter(a => adapters.includes(a.kind));
-  const [adapter, setAdapter] = useState<AdapterKind>(available[0]?.kind ?? 'wikimedia');
-  const [name, setName] = useState('');
-  const [url, setUrl] = useState('');
+  const [adapter, setAdapter] = useState<AdapterKind>(available[0]?.kind ?? 'wikimedia.recentchange');
+  const [endpoint, setEndpoint] = useState('');
+  const [userAgent, setUserAgent] = useState('');
+  const [pollInterval, setPollInterval] = useState('60');
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -241,8 +244,7 @@ function AddSource({ adapters, onCreate, onUpload }: {
     event.preventDefault();
     if (busyRef.current) return;
     setError(null);
-    const chosen = name.trim() || ADAPTERS.find(a => a.kind === adapter)?.label || 'Source';
-    if (adapter === 'csv') {
+    if (adapter === 'upload.csv') {
       if (!file) { setError('Choose a CSV file before adding the source.'); return; }
       const problem = validateUpload(file);
       if (problem) { setError(problem); return; }
@@ -258,13 +260,26 @@ function AddSource({ adapters, onCreate, onUpload }: {
       }
       return;
     }
-    if ((adapter === 'url' || adapter === 'usgs') && url.trim() && !/^https?:\/\//i.test(url.trim())) {
-      setError('The URL must start with http:// or https://.');
+    if (endpoint.trim() && !/^https?:\/\//i.test(endpoint.trim())) {
+      setError('The endpoint must start with http:// or https://.');
       return;
     }
+    if (adapter === 'wikimedia.recentchange' && !userAgent.trim()) {
+      setError('A single-line User-Agent is required by the Wikimedia stream.');
+      return;
+    }
+    const interval = Number(pollInterval);
+    if (adapter === 'usgs.earthquake.summary' && (!Number.isInteger(interval) || interval < 60)) {
+      setError('The poll interval must be a whole number of seconds, at least 60.');
+      return;
+    }
+    const config: Record<string, string | number> = {};
+    if (endpoint.trim()) config.endpoint = endpoint.trim();
+    if (adapter === 'wikimedia.recentchange') config.user_agent = userAgent.trim();
+    if (adapter === 'usgs.earthquake.summary') config.poll_interval_seconds = interval;
     busyRef.current = true; setBusy(true);
     try {
-      await onCreate({ adapter, name: chosen, config: url.trim() ? { url: url.trim() } : {} });
+      await onCreate({ adapter, config });
     } catch (caught) {
       const detail = caught instanceof SourceApiError ? caught.detail : 'The source could not be added.';
       const status = caught instanceof SourceApiError ? caught.status : 0;
@@ -284,13 +299,16 @@ function AddSource({ adapters, onCreate, onUpload }: {
     </fieldset>
 
     <div className="add-fields">
-      <label className="field-label" htmlFor="source-name">Name
-        <input id="source-name" className="field" value={name} onChange={e => setName(e.target.value)} placeholder={ADAPTERS.find(a => a.kind === adapter)?.label} maxLength={120} />
-      </label>
-      {adapter !== 'csv' && <label className="field-label" htmlFor="source-url">{adapter === 'url' ? 'Feed URL' : 'Endpoint (optional)'}
-        <input id="source-url" className="field" value={url} onChange={e => setUrl(e.target.value)} placeholder={adapter === 'usgs' ? 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson' : adapter === 'wikimedia' ? 'https://stream.wikimedia.org/v2/stream/recentchange' : 'https://example.com/feed.json'} inputMode="url" />
+      {adapter !== 'upload.csv' && <label className="field-label" htmlFor="source-endpoint">Endpoint (optional)
+        <input id="source-endpoint" className="field" value={endpoint} onChange={e => setEndpoint(e.target.value)} placeholder={adapter === 'usgs.earthquake.summary' ? 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson' : 'https://stream.wikimedia.org/v2/stream/recentchange'} inputMode="url" />
       </label>}
-      {adapter === 'csv' && <div
+      {adapter === 'wikimedia.recentchange' && <label className="field-label" htmlFor="source-agent">User-Agent
+        <input id="source-agent" className="field" value={userAgent} onChange={e => setUserAgent(e.target.value)} placeholder="LiveLens dashboard (operator contact)" maxLength={256} required />
+      </label>}
+      {adapter === 'usgs.earthquake.summary' && <label className="field-label" htmlFor="source-interval">Poll interval (seconds)
+        <input id="source-interval" className="field" type="number" min={60} step={1} value={pollInterval} onChange={e => setPollInterval(e.target.value)} />
+      </label>}
+      {adapter === 'upload.csv' && <div
         className={`dropzone ${dragging ? 'dragging' : ''}`}
         data-testid="csv-dropzone"
         onDragOver={event => { event.preventDefault(); setDragging(true); }}
@@ -308,29 +326,45 @@ function AddSource({ adapters, onCreate, onUpload }: {
 
     {error && <p className="state-note error" role="alert" data-testid="add-error">{error}</p>}
     <div className="row">
-      <button className="action primary" type="submit" disabled={busy}>{busy ? 'Adding…' : adapter === 'csv' ? 'Upload CSV source' : 'Add source'}</button>
+      <button className="action primary" type="submit" disabled={busy}>{busy ? 'Adding…' : adapter === 'upload.csv' ? 'Upload CSV source' : 'Add source'}</button>
     </div>
   </form>;
 }
 
-function EditSource({ source, onSave, onCancel }: { source: Source; onSave: (patch: { name?: string; config?: Record<string, string> }) => Promise<void>; onCancel: () => void }) {
-  const [name, setName] = useState(source.name);
-  const [url, setUrl] = useState(typeof source.config.url === 'string' ? source.config.url : '');
+function EditSource({ source, onSave, onCancel }: { source: Source; onSave: (config: Record<string, string | number>) => Promise<void>; onCancel: () => void }) {
+  const [endpoint, setEndpoint] = useState(typeof source.config.endpoint === 'string' ? source.config.endpoint : '');
+  const [userAgent, setUserAgent] = useState('');
+  const [pollInterval, setPollInterval] = useState(String(typeof source.config.poll_interval_seconds === 'number' ? source.config.poll_interval_seconds : 60));
   const [busy, setBusy] = useState(false);
-  const supportsUrl = source.adapter === 'url' || source.adapter === 'usgs' || source.adapter === 'wikimedia';
+  const [error, setError] = useState<string | null>(null);
+  const wikimedia = source.adapter === 'wikimedia.recentchange';
+  const usgs = source.adapter === 'usgs.earthquake.summary';
   return <form className="add-source edit-source" aria-label={`Edit ${source.name}`} onSubmit={async event => {
     event.preventDefault();
     if (busy) return;
+    const config: Record<string, string | number> = {};
+    if (endpoint.trim()) config.endpoint = endpoint.trim();
+    if (wikimedia && userAgent.trim()) config.user_agent = userAgent.trim();
+    if (usgs) {
+      const interval = Number(pollInterval);
+      if (!Number.isInteger(interval) || interval < 60) { setError('The poll interval must be a whole number of seconds, at least 60.'); return; }
+      config.poll_interval_seconds = interval;
+    }
+    setError(null);
     setBusy(true);
-    await onSave({ name: name.trim() || source.name, ...(supportsUrl && url.trim() ? { config: { url: url.trim() } } : {}) });
+    await onSave(config);
     setBusy(false);
   }}>
-    <label className="field-label" htmlFor={`edit-name-${source.id}`}>Name
-      <input id={`edit-name-${source.id}`} className="field" value={name} onChange={e => setName(e.target.value)} maxLength={120} />
-    </label>
-    {supportsUrl && <label className="field-label" htmlFor={`edit-url-${source.id}`}>Endpoint
-      <input id={`edit-url-${source.id}`} className="field" value={url} onChange={e => setUrl(e.target.value)} inputMode="url" />
+    {source.adapter !== 'upload.csv' && <label className="field-label" htmlFor={`edit-endpoint-${source.id}`}>Endpoint
+      <input id={`edit-endpoint-${source.id}`} className="field" value={endpoint} onChange={e => setEndpoint(e.target.value)} inputMode="url" />
     </label>}
+    {wikimedia && <label className="field-label" htmlFor={`edit-agent-${source.id}`}>User-Agent {source.config.user_agent_set ? '(set; enter a new value to replace)' : ''}
+      <input id={`edit-agent-${source.id}`} className="field" value={userAgent} onChange={e => setUserAgent(e.target.value)} maxLength={256} />
+    </label>}
+    {usgs && <label className="field-label" htmlFor={`edit-interval-${source.id}`}>Poll interval (seconds)
+      <input id={`edit-interval-${source.id}`} className="field" type="number" min={60} step={1} value={pollInterval} onChange={e => setPollInterval(e.target.value)} />
+    </label>}
+    {error && <p className="state-note error" role="alert">{error}</p>}
     <div className="row">
       <button className="action primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
       <button className="action" type="button" onClick={onCancel}>Cancel</button>

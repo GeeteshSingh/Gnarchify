@@ -54,9 +54,9 @@ const CONTRAST_PROBE = `(() => {
 
 await c('Page.enable'); await c('Runtime.enable');
 await api('/_reset', { method: 'POST' });
-const running = (await api('/sources', { method: 'POST', body: JSON.stringify({ adapter: 'wikimedia', name: 'Wikimedia recent changes', config: {} }) })).source;
+const running = (await api('/sources', { method: 'POST', body: JSON.stringify({ kind: 'wikimedia.recentchange', config: { user_agent: 'LiveLens a11y (operator@example.test)' } }) })).source;
 await api(`/sources/${running.id}/start`, { method: 'POST' });
-await api('/sources', { method: 'POST', body: JSON.stringify({ adapter: 'url', name: 'USGS backup feed', config: { url: 'https://fail.example/feed' } }) }).then(r => api(`/sources/${r.source.id}/validate`, { method: 'POST' }));
+await api('/sources', { method: 'POST', body: JSON.stringify({ kind: 'usgs.earthquake.summary', config: { endpoint: 'https://fail.example/feed', poll_interval_seconds: 60 } }) }).then(r => api(`/sources/${r.source.id}/validate`, { method: 'POST' }));
 
 const cases = [];
 for (const theme of ['light', 'dark']) {

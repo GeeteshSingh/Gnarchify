@@ -39,7 +39,7 @@ await c('Page.enable'); await c('Runtime.enable');
 await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await api('/_reset', { method: 'POST' });
 await c('Page.navigate', { url: `${ui}/#sources` }); await wait(1800);
-await ev(`(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Retry'); if(b) b.click(); return !!b;})()`); await wait(800);
+for (let i = 0; i < 4; i++) { if (!(await ev(`document.body.innerText.includes('The API did not answer')`))) break; await ev(`(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Retry'); if(b) b.click(); return !!b;})()`); await wait(700); }
 
 const results = {};
 const step = (name, detail) => { results[name] = detail; console.log(`ok ${name}: ${JSON.stringify(detail)}`); };
@@ -55,14 +55,14 @@ step('empty-state', { text: emptyText.split('\n')[0] });
 // 2. Add a Wikimedia source through the form.
 await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Add source' || b.textContent.trim()==='Add the first source').click()`);
 await until(`!!document.querySelector('[data-testid="add-source"]')`, 'add form');
-await setValue('#source-name', 'Wikimedia live');
+await setValue('#source-agent', 'LiveLens harness (operator@example.test)');
 await ev(`Array.from(document.querySelectorAll('[data-testid="add-source"] button[type="submit"]'))[0].click()`);
 await until(`!!document.querySelector('[data-source-id]')`, 'new source row');
 const [first] = (await api('/sources')).body.sources;
 assert.ok(first, 'server created the source');
 let rendered = await ev(`(()=>{const r=${row(first.id)};return r?{state:r.dataset.state,text:r.innerText}:null})()`);
-assert.equal(rendered.state, 'idle');
-assert.match(rendered.text, /Idle/);
+assert.equal(rendered.state, 'inactive');
+assert.match(rendered.text, /Inactive/);
 step('add', { id: first.id, rendered: rendered.state, server: (await serverSource(first.id)).state });
 
 // 3. Validate shows the real result.
@@ -102,12 +102,12 @@ step('pause-resume', { rendered: 'running', server: 'running' });
 
 // 7. Disconnect returns the server's state.
 await click(`${row(first.id)}.querySelector('[data-action="disconnect"]')`);
-await until(`(${row(first.id)}.dataset.state === 'idle')`, 'disconnected state');
-assert.equal((await serverSource(first.id)).state, 'idle');
-step('disconnect', { rendered: 'idle', server: 'idle' });
+await until(`(${row(first.id)}.dataset.state === 'inactive')`, 'disconnected state');
+assert.equal((await serverSource(first.id)).state, 'inactive');
+step('disconnect', { rendered: 'inactive', server: 'inactive' });
 
 // 8. A failed validation surfaces the server's failure detail.
-const broken = (await api('/sources', { method: 'POST', body: JSON.stringify({ adapter: 'url', name: 'Broken feed', config: { url: 'https://fail.example/feed' } }) })).body.source;
+const broken = (await api('/sources', { method: 'POST', body: JSON.stringify({ kind: 'usgs.earthquake.summary', config: { endpoint: 'https://fail.example/feed', poll_interval_seconds: 60 } }) })).body.source;
 await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Refresh').click()`);
 await until(`!!${row(broken.id)}`, 'broken row');
 await click(`${row(broken.id)}.querySelector('[data-action="validate"]')`);
@@ -117,7 +117,7 @@ assert.match(brokenText, /HTTP 503/);
 step('validate-failure', { text: brokenText.replaceAll('\n', ' ') });
 
 // 9. A permission refusal names the refusal and offers a retry.
-const forbidden = (await api('/sources', { method: 'POST', body: JSON.stringify({ adapter: 'usgs', name: 'Forbidden feed', config: {} }) })).body.source;
+const forbidden = (await api('/sources', { method: 'POST', body: JSON.stringify({ kind: 'usgs.earthquake.summary', config: { endpoint: 'https://forbidden.example/feed', poll_interval_seconds: 60 } }) })).body.source;
 await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Refresh').click()`);
 await until(`!!${row(forbidden.id)}`, 'forbidden row');
 await click(`${row(forbidden.id)}.querySelector('[data-action="start"]')`);
@@ -125,7 +125,7 @@ await until(`!!document.querySelector('[data-testid="sources-notice"]')`, 'permi
 const notice = await ev(`document.querySelector('[data-testid="sources-notice"]').innerText`);
 assert.match(notice, /Not permitted/);
 assert.match(notice, /Retry/);
-assert.equal((await serverSource(forbidden.id)).state, 'idle', 'a refusal must not change the server state');
+assert.equal((await serverSource(forbidden.id)).state, 'inactive', 'a refusal must not change the server state');
 step('permission-refusal', { text: notice.replaceAll('\n', ' '), server: (await serverSource(forbidden.id)).state });
 
 // 10. Upload rejects a non-CSV file by type before it is sent.
@@ -145,9 +145,10 @@ step('upload-type-rejection', { text: typeError });
 await ev(`(()=>{const dt=new DataTransfer();dt.items.add(new File(['id,title\\n1,one\\n2,two'],'sample.csv',{type:'text/csv'}));const el=document.querySelector('#csv-file');el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
 await wait(200);
 await ev(`Array.from(document.querySelectorAll('[data-testid="add-source"] button[type="submit"]'))[0].click()`);
-await until(`Array.from(document.querySelectorAll('[data-source-id]')).some(r=>r.innerText.includes('sample.csv'))`, 'csv source row');
-const csvSource = (await api('/sources')).body.sources.find(s => s.name === 'sample.csv');
+await until(`!!document.querySelector('[data-source-id][data-adapter="upload.csv"]')`, 'csv source row');
+const csvSource = (await api('/sources')).body.sources.find(s => s.kind === 'upload.csv');
 assert.ok(csvSource, 'server recorded the CSV source');
+assert.equal(csvSource.config_summary.filename, 'sample.csv');
 step('csv-upload', { id: csvSource.id, adapter: csvSource.adapter });
 
 // 12. Removal requires confirmation, keeps data by default, and is distinct from deleting data.

@@ -4,313 +4,313 @@ TAP version 13
 # Subtest: column scale keeps every bar inside the plot for max 0
 ok 1 - column scale keeps every bar inside the plot for max 0
   ---
-  duration_ms: 2.278514
+  duration_ms: 2.023375
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 1
 ok 2 - column scale keeps every bar inside the plot for max 1
   ---
-  duration_ms: 0.192359
+  duration_ms: 0.394852
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 2
 ok 3 - column scale keeps every bar inside the plot for max 2
   ---
-  duration_ms: 0.204734
+  duration_ms: 0.378699
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 3
 ok 4 - column scale keeps every bar inside the plot for max 3
   ---
-  duration_ms: 0.182595
+  duration_ms: 0.223995
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 5
 ok 5 - column scale keeps every bar inside the plot for max 5
   ---
-  duration_ms: 0.235503
+  duration_ms: 0.261312
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 7
 ok 6 - column scale keeps every bar inside the plot for max 7
   ---
-  duration_ms: 0.220629
+  duration_ms: 0.180974
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 9
 ok 7 - column scale keeps every bar inside the plot for max 9
   ---
-  duration_ms: 0.225871
+  duration_ms: 0.178581
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 17
 ok 8 - column scale keeps every bar inside the plot for max 17
   ---
-  duration_ms: 0.210981
+  duration_ms: 0.149907
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 100
 ok 9 - column scale keeps every bar inside the plot for max 100
   ---
-  duration_ms: 0.635512
+  duration_ms: 0.47257
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 999
 ok 10 - column scale keeps every bar inside the plot for max 999
   ---
-  duration_ms: 0.723105
+  duration_ms: 0.534164
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 1000
 ok 11 - column scale keeps every bar inside the plot for max 1000
   ---
-  duration_ms: 1.395554
+  duration_ms: 1.468001
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 1234
 ok 12 - column scale keeps every bar inside the plot for max 1234
   ---
-  duration_ms: 0.226206
+  duration_ms: 0.159681
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 98765
 ok 13 - column scale keeps every bar inside the plot for max 98765
   ---
-  duration_ms: 0.206687
+  duration_ms: 0.143412
   type: 'test'
   ...
 # Subtest: column scale keeps every bar inside the plot for max 100000
 ok 14 - column scale keeps every bar inside the plot for max 100000
   ---
-  duration_ms: 0.198858
+  duration_ms: 0.150295
   type: 'test'
   ...
 # Subtest: a single tiny window still produces a readable axis
 ok 15 - a single tiny window still produces a readable axis
   ---
-  duration_ms: 1.099617
+  duration_ms: 1.016962
   type: 'test'
   ...
 # Subtest: barHeight clamps non-finite and negative values
 ok 16 - barHeight clamps non-finite and negative values
   ---
-  duration_ms: 0.150933
+  duration_ms: 0.197095
   type: 'test'
   ...
 # Subtest: source and reason humanisation keeps the raw value available
 ok 17 - source and reason humanisation keeps the raw value available
   ---
-  duration_ms: 6.844081
+  duration_ms: 10.732335
   type: 'test'
   ...
 # Subtest: edgeEndpoints attach exactly on each node border
 ok 18 - edgeEndpoints attach exactly on each node border
   ---
-  duration_ms: 0.645502
+  duration_ms: 0.762442
   type: 'test'
   ...
 # Subtest: threshold label never leaves the plot
 ok 19 - threshold label never leaves the plot
   ---
-  duration_ms: 0.51071
+  duration_ms: 0.657208
   type: 'test'
   ...
 # Subtest: component kind and id labels are humanised but keep a raw fallback
 ok 20 - component kind and id labels are humanised but keep a raw fallback
   ---
-  duration_ms: 3.661015
+  duration_ms: 4.01127
   type: 'test'
   ...
 # Subtest: accepts empty and populated Phase B windows
 ok 21 - accepts empty and populated Phase B windows
   ---
-  duration_ms: 2.420918
+  duration_ms: 4.685583
   type: 'test'
   ...
 # Subtest: rejects invalid health, shape and counts
 ok 22 - rejects invalid health, shape and counts
   ---
-  duration_ms: 0.594296
+  duration_ms: 0.943843
   type: 'test'
   ...
 # Subtest: propagates failed requests
 ok 23 - propagates failed requests
   ---
-  duration_ms: 29.325186
+  duration_ms: 34.099986
   type: 'test'
   ...
 # Subtest: decodes normal split UTF-8 responses
 ok 24 - decodes normal split UTF-8 responses
   ---
-  duration_ms: 7.019311
+  duration_ms: 8.818342
   type: 'test'
   ...
 # Subtest: cancels oversized response in 1 chunk(s)
 ok 25 - cancels oversized response in 1 chunk(s)
   ---
-  duration_ms: 3.492383
+  duration_ms: 3.954235
   type: 'test'
   ...
 # Subtest: cancels oversized response in 2 chunk(s)
 ok 26 - cancels oversized response in 2 chunk(s)
   ---
-  duration_ms: 0.892832
+  duration_ms: 1.151837
   type: 'test'
   ...
 # Subtest: maps probe words to tones and keeps unrecognised words unknown
 ok 27 - maps probe words to tones and keeps unrecognised words unknown
   ---
-  duration_ms: 0.225534
+  duration_ms: 0.271288
   type: 'test'
   ...
 # Subtest: reads consumer counters and keeps missing counters unknown
 ok 28 - reads consumer counters and keeps missing counters unknown
   ---
-  duration_ms: 0.318592
+  duration_ms: 0.46886
   type: 'test'
   ...
 # Subtest: rejects malformed UTF-8
 ok 29 - rejects malformed UTF-8
   ---
-  duration_ms: 1.344777
+  duration_ms: 1.611853
   type: 'test'
   ...
 # Subtest: propagates abort without accepting a partial response
 ok 30 - propagates abort without accepting a partial response
   ---
-  duration_ms: 0.991394
+  duration_ms: 1.30683
   type: 'test'
   ...
 # Subtest: validates instantaneous classification and source identity
 ok 31 - validates instantaneous classification and source identity
   ---
-  duration_ms: 0.401642
+  duration_ms: 0.452065
   type: 'test'
   ...
 # Subtest: validates scored and unscored anomalies and bounded rows
 ok 32 - validates scored and unscored anomalies and bounded rows
   ---
-  duration_ms: 0.441445
+  duration_ms: 0.492298
   type: 'test'
   ...
 # Subtest: preserves unknown USGS state and uncertain loss counters
 ok 33 - preserves unknown USGS state and uncertain loss counters
   ---
-  duration_ms: 0.327263
+  duration_ms: 0.371342
   type: 'test'
   ...
 # Subtest: checks replay byte hashes, metadata and tampering
 ok 34 - checks replay byte hashes, metadata and tampering
   ---
-  duration_ms: 16.374641
+  duration_ms: 20.349828
   type: 'test'
   ...
 # Subtest: caps replay artifact bytes while streaming
 ok 35 - caps replay artifact bytes while streaming
   ---
-  duration_ms: 0.947222
+  duration_ms: 1.172926
   type: 'test'
   ...
 # Subtest: reads the override state, its history and its verdicts
 ok 36 - reads the override state, its history and its verdicts
   ---
-  duration_ms: 0.476724
+  duration_ms: 0.627816
   type: 'test'
   ...
 # Subtest: refuses an override document that cannot be trusted
 ok 37 - refuses an override document that cannot be trusted
   ---
-  duration_ms: 0.320288
+  duration_ms: 0.417932
   type: 'test'
   ...
 # Subtest: keeps the computed label visible when an override is in force
 ok 38 - keeps the computed label visible when an override is in force
   ---
-  duration_ms: 0.256301
+  duration_ms: 0.347076
   type: 'test'
   ...
 # Subtest: builds the documented POST body and never sends a timestamp
 ok 39 - builds the documented POST body and never sends a timestamp
   ---
-  duration_ms: 0.165578
+  duration_ms: 0.1993
   type: 'test'
   ...
 # Subtest: requires an author and a reason before anything is written
 ok 40 - requires an author and a reason before anything is written
   ---
-  duration_ms: 0.243621
+  duration_ms: 0.296557
   type: 'test'
   ...
 # Subtest: maps each refusal to a message that says nothing was written
 ok 41 - maps each refusal to a message that says nothing was written
   ---
-  duration_ms: 0.303369
+  duration_ms: 0.39695
   type: 'test'
   ...
 # Subtest: every control issues exactly the contract request
 ok 42 - every control issues exactly the contract request
   ---
-  duration_ms: 38.315564
+  duration_ms: 43.912914
   type: 'test'
   ...
 # Subtest: remove keeps data by default and purges only when asked
 ok 43 - remove keeps data by default and purges only when asked
   ---
-  duration_ms: 2.242419
+  duration_ms: 2.859189
   type: 'test'
   ...
 # Subtest: list accepts a bare array or a wrapper and honours advertised adapters
 ok 44 - list accepts a bare array or a wrapper and honours advertised adapters
   ---
-  duration_ms: 0.909411
+  duration_ms: 1.068081
   type: 'test'
   ...
 # Subtest: source parsing bounds text and keeps unknown states unknown
 ok 45 - source parsing bounds text and keeps unknown states unknown
   ---
-  duration_ms: 0.321165
+  duration_ms: 0.568945
   type: 'test'
   ...
 # Subtest: validate and preview parse the server result, including failure detail
 ok 46 - validate and preview parse the server result, including failure detail
   ---
-  duration_ms: 0.49732
+  duration_ms: 0.442076
   type: 'test'
   ...
 # Subtest: each state renders a distinct word and tone with the server reason
 ok 47 - each state renders a distinct word and tone with the server reason
   ---
-  duration_ms: 0.436838
+  duration_ms: 0.561485
   type: 'test'
   ...
 # Subtest: actions enable only what the server state allows
 ok 48 - actions enable only what the server state allows
   ---
-  duration_ms: 0.400371
+  duration_ms: 0.448471
   type: 'test'
   ...
 # Subtest: removal copy never deletes data by default and reads differently when purging
 ok 49 - removal copy never deletes data by default and reads differently when purging
   ---
-  duration_ms: 0.242539
+  duration_ms: 0.283078
   type: 'test'
   ...
 # Subtest: row summary names state, reason, records and last event
 ok 50 - row summary names state, reason, records and last event
   ---
-  duration_ms: 0.480106
+  duration_ms: 0.579617
   type: 'test'
   ...
 # Subtest: errors map to a bounded message with a retry path
 ok 51 - errors map to a bounded message with a retry path
   ---
-  duration_ms: 0.618502
+  duration_ms: 0.691789
   type: 'test'
   ...
 # Subtest: upload validation rejects type, size and empty files with bounded copy
 ok 52 - upload validation rejects type, size and empty files with bounded copy
   ---
-  duration_ms: 0.911725
+  duration_ms: 0.965419
   type: 'test'
   ...
 1..52
@@ -321,5 +321,5 @@ ok 52 - upload validation rejects type, size and empty files with bounded copy
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 197.17512
+# duration_ms 242.381123
 exit 0

@@ -20,7 +20,7 @@ const c = (method, params = {}) => new Promise((resolve, reject) => { const n = 
 const ev = async (expression) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? 'eval failed'); return r.result.value; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const api = async (path, init) => { const res = await fetch(`${apiBase}${path}`, { ...init, headers: { 'Content-Type': 'application/json' } }); return res.json(); };
-const create = (adapter, name, config = {}) => api('/sources', { method: 'POST', body: JSON.stringify({ adapter, name, config }) }).then(r => r.source);
+const create = (kind, config = {}) => api('/sources', { method: 'POST', body: JSON.stringify({ kind, config, enabled: true }) }).then(r => r.source);
 const control = (sourceId, action) => api(`/sources/${sourceId}/${action}`, { method: 'POST' });
 
 async function shot(name) {
@@ -33,8 +33,7 @@ async function open(theme) {
   await wait(100);
   await c('Page.navigate', { url: `${ui}/#sources` });
   await wait(1600);
-  await ev(`(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Retry'); if(b) b.click(); return !!b;})()`);
-  await wait(800);
+  for (let i = 0; i < 4; i++) { if (!(await ev(`document.body.innerText.includes('The API did not answer')`))) break; await ev(`(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Retry'); if(b) b.click(); return !!b;})()`); await wait(700); }
   await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
   await wait(300);
   await ev(`(()=>{const el=document.querySelector('.sources-workspace'); if(el) el.scrollIntoView({block:'start'}); return true;})()`);
@@ -52,13 +51,13 @@ for (const [vp, width, height] of [['1440x900', 1440, 900], ['390x844', 390, 844
     await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
 
     await api('/_reset', { method: 'POST' });
-    const running = await create('wikimedia', 'Wikimedia recent changes');
+    const running = await create('wikimedia.recentchange', { user_agent: 'LiveLens evidence (operator@example.test)' });
     await control(running.id, 'start');
     await open(theme);
     await shot(`${theme}-${vp}-running.png`);
 
     await api('/_reset', { method: 'POST' });
-    const broken = await create('url', 'USGS backup feed', { url: 'https://fail.example/feed' });
+    const broken = await create('usgs.earthquake.summary', { endpoint: 'https://fail.example/feed', poll_interval_seconds: 60 });
     await api(`/sources/${broken.id}/validate`, { method: 'POST' });
     await open(theme);
     await shot(`${theme}-${vp}-failed.png`);
@@ -69,9 +68,10 @@ for (const [vp, width, height] of [['1440x900', 1440, 900], ['390x844', 390, 844
     await shot(`${theme}-${vp}-empty.png`);
 
     await api('/_reset', { method: 'POST' });
-    await create('usgs', 'USGS earthquakes');
+    await create('usgs.earthquake.summary', { poll_interval_seconds: 60 });
     await open(theme);
-    await ev(`(()=>{const b=document.querySelector('[data-source-id] [data-action="remove"]'); if(!b) throw new Error('no remove control'); b.click(); return true;})()`);
+    await until(`!!document.querySelector('[data-source-id] [data-action="remove"]')`, 'remove control');
+    await ev(`(()=>{document.querySelector('[data-source-id] [data-action="remove"]').click(); return true;})()`);
     await until(`!!document.querySelector('[data-testid="remove-dialog"]')`, 'remove dialog');
     await shot(`${theme}-${vp}-removal.png`);
   }

@@ -1,7 +1,8 @@
 /**
- * Data-source workspace: the ingestion-control contract, bounded parsers, request
- * builders and the view model the workspace renders. No DOM here, so the unit
- * tests can exercise every control's request and every rendered state.
+ * Data-source workspace: the ingestion-control contract (livelens.ingest-control/1),
+ * bounded parsers, request builders and the view model the workspace renders.
+ * No DOM here, so the unit tests can exercise every control's request and every
+ * rendered state.
  *
  * Endpoints (docs/INGESTION_CONTROL_CONTRACT.md, GNAR-25):
  *   GET /sources, POST /sources, PATCH /sources/{id}
@@ -9,8 +10,8 @@
  *   DELETE /sources/{id}?purge_data=false, POST /uploads/csv, GET /ingest/state
  */
 
-export type SourceState = 'idle' | 'connecting' | 'running' | 'paused' | 'failed' | 'unknown';
-export type AdapterKind = 'wikimedia' | 'usgs' | 'csv' | 'url';
+export type SourceState = 'inactive' | 'connecting' | 'running' | 'paused' | 'failed' | 'unknown';
+export type AdapterKind = 'wikimedia.recentchange' | 'usgs.earthquake.summary' | 'upload.csv';
 export type SourceConfig = Record<string, string | number | boolean | null>;
 export type Source = {
   id: string;
@@ -24,22 +25,23 @@ export type Source = {
 };
 export type SourcesData = { sources: Source[]; adapters: AdapterKind[] };
 export type ValidateResult = { ok: boolean; detail: string; samples: SourceConfig[] };
-export type PreviewResult = { records: SourceConfig[] };
+export type PreviewResult = { ok: boolean; detail: string; records: SourceConfig[] };
 export type ControlAction = 'start' | 'pause' | 'resume' | 'disconnect';
 
 export const DEFAULT_BASE = '/api';
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_DETAIL = 240;
 
-const STATES: SourceState[] = ['idle', 'connecting', 'running', 'paused', 'failed', 'unknown'];
-const ADAPTER_KINDS: AdapterKind[] = ['wikimedia', 'usgs', 'csv', 'url'];
+const STATES: SourceState[] = ['inactive', 'connecting', 'running', 'paused', 'failed', 'unknown'];
+const ADAPTER_KINDS: AdapterKind[] = ['wikimedia.recentchange', 'usgs.earthquake.summary', 'upload.csv'];
 
 export const ADAPTERS: { kind: AdapterKind; label: string; help: string }[] = [
-  { kind: 'wikimedia', label: 'Wikimedia SSE', help: 'Server-sent events from a Wikimedia recent-changes stream.' },
-  { kind: 'usgs', label: 'USGS polling', help: 'Polls the USGS earthquake GeoJSON feed on an interval.' },
-  { kind: 'csv', label: 'CSV upload', help: 'Upload a bounded CSV file; each row becomes one event.' },
-  { kind: 'url', label: 'Generic URL', help: 'Poll or stream any feed URL this backend supports.' },
+  { kind: 'wikimedia.recentchange', label: 'Wikimedia SSE', help: 'Server-sent events from a Wikimedia recent-changes stream. A single-line User-Agent is required.' },
+  { kind: 'usgs.earthquake.summary', label: 'USGS polling', help: 'Polls the USGS earthquake GeoJSON feed; one upstream request per interval, at least 60 s.' },
+  { kind: 'upload.csv', label: 'CSV upload', help: 'Upload a bounded CSV file; the server spools it and creates an upload.csv source.' },
 ];
+
+export const adapterLabel = (kind: AdapterKind) => ADAPTERS.find(a => a.kind === kind)?.label ?? kind;
 
 function bounded(value: unknown, max = MAX_DETAIL): string | null {
   if (typeof value !== 'string') return null;
@@ -67,19 +69,22 @@ export function parseSource(raw: unknown): Source {
   const item = raw as Record<string, unknown>;
   const id = bounded(item.id, 120);
   if (!id) throw new Error('Source record has no id');
-  const adapter = ADAPTER_KINDS.includes(item.adapter as AdapterKind) ? (item.adapter as AdapterKind) : 'url';
-  const state = STATES.includes(item.state as SourceState) ? (item.state as SourceState) : 'unknown';
+  const adapter = ADAPTER_KINDS.includes(item.kind as AdapterKind) ? (item.kind as AdapterKind) : 'upload.csv';
+  const rawState = item.state === 'idle' ? 'inactive' : item.state;
+  const state = STATES.includes(rawState as SourceState) ? (rawState as SourceState) : 'unknown';
   const records = item.records_ingested ?? item.recordsIngested;
   const lastEvent = bounded(item.last_event_at ?? item.lastEventAt, 40);
+  const cfg = config(item.config_summary ?? item.config ?? item.settings);
+  const label = bounded(item.name, 120) ?? adapterLabel(adapter);
   return {
     id,
     adapter,
-    name: bounded(item.name, 120) ?? id,
+    name: typeof cfg.endpoint === 'string' && cfg.endpoint.length <= 120 ? `${label} · ${cfg.endpoint.replace(/^https?:\/\//, '').split('/')[0]}` : label,
     state,
     lastError: bounded(item.last_error ?? item.lastError),
     recordsIngested: typeof records === 'number' && Number.isSafeInteger(records) && records >= 0 ? records : null,
     lastEventAt: lastEvent && Number.isFinite(Date.parse(lastEvent)) ? lastEvent : null,
-    config: config(item.config ?? item.settings),
+    config: cfg,
   };
 }
 
@@ -93,13 +98,11 @@ function list(value: unknown): unknown[] {
 }
 
 export function parseSources(value: unknown): SourcesData {
-  if (Array.isArray(value)) return { sources: value.map(parseSource), adapters: ADAPTER_KINDS.filter(a => a !== 'url') };
+  if (Array.isArray(value)) return { sources: value.map(parseSource), adapters: ADAPTER_KINDS };
   if (!value || typeof value !== 'object') throw new Error('Invalid /sources response');
   const root = value as Record<string, unknown>;
   const rawAdapters = Array.isArray(root.adapters) ? root.adapters : Array.isArray(root.supported_adapters) ? root.supported_adapters : null;
-  const adapters = rawAdapters
-    ? rawAdapters.filter((a): a is AdapterKind => ADAPTER_KINDS.includes(a as AdapterKind))
-    : ADAPTER_KINDS.filter(a => a !== 'url');
+  const adapters = rawAdapters ? rawAdapters.filter((a): a is AdapterKind => ADAPTER_KINDS.includes(a as AdapterKind)) : ADAPTER_KINDS;
   return { sources: list(value).map(parseSource), adapters };
 }
 
@@ -115,9 +118,9 @@ export function parseValidate(value: unknown): ValidateResult {
 export function parsePreview(value: unknown): PreviewResult {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid preview response');
   const root = value as Record<string, unknown>;
-  const raw = Array.isArray(root.records) ? root.records : Array.isArray(root.samples) ? root.samples : Array.isArray(root.preview) ? root.preview : null;
-  if (!raw) throw new Error('Preview response carries no records');
-  return { records: raw.slice(0, 5).map(config) };
+  const raw = Array.isArray(root.records) ? root.records : Array.isArray(root.samples) ? root.samples : Array.isArray(root.preview) ? root.preview : [];
+  const ok = root.ok !== false;
+  return { ok, detail: bounded(root.detail ?? root.message) ?? (ok ? '' : 'Preview failed.'), records: raw.slice(0, 5).map(config) };
 }
 
 export function parseControl(value: unknown): Source | null {
@@ -128,19 +131,11 @@ export function parseControl(value: unknown): Source | null {
 }
 
 export function parseIngestState(value: unknown): Source[] {
-  if (!value || typeof value !== 'object') throw new Error('Invalid /ingest/state response');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid /ingest/state response');
   const root = value as Record<string, unknown>;
   if (Array.isArray(root.sources)) return root.sources.map(parseSource);
-  if (root.states && typeof root.states === 'object' && !Array.isArray(root.states)) {
-    return Object.entries(root.states as Record<string, unknown>).map(([id, raw]) => {
-      const patch = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-      return parseSource({ id, ...patch });
-    });
-  }
   throw new Error('Invalid /ingest/state response');
 }
-
-export type ApiError = { status: number; detail: string };
 
 export class SourceApiError extends Error {
   status: number;
@@ -184,7 +179,8 @@ async function readDetail(response: Response): Promise<string> {
   try { body = (await response.text()).slice(0, 2000); } catch { /* empty */ }
   try {
     const parsed = JSON.parse(body) as Record<string, unknown>;
-    return bounded(parsed.detail ?? parsed.message ?? parsed.error) ?? `HTTP ${response.status}`;
+    const error = parsed.error && typeof parsed.error === 'object' ? parsed.error as Record<string, unknown> : null;
+    return bounded(error?.detail ?? parsed.detail ?? parsed.message ?? parsed.error) ?? `HTTP ${response.status}`;
   } catch {
     return bounded(body) ?? `HTTP ${response.status}`;
   }
@@ -215,14 +211,14 @@ export function createSourcesApi(fetchImpl: FetchLike = fetch, base = DEFAULT_BA
 
   return {
     list: () => json('/sources', { method: 'GET' }, parseSources),
-    create: (input: { adapter: AdapterKind; name: string; config: SourceConfig }) =>
-      json('/sources', { method: 'POST', body: JSON.stringify(input) }, value => {
+    create: (input: { adapter: AdapterKind; config: SourceConfig }) =>
+      json('/sources', { method: 'POST', body: JSON.stringify({ kind: input.adapter, config: input.config, enabled: true }) }, value => {
         const source = parseCreated(value);
         if (!source) throw new SourceApiError(201, 'The API accepted the request but returned no source record.');
         return source;
       }),
-    update: (id: string, patch: { name?: string; config?: SourceConfig }) =>
-      json(sourcePath(id), { method: 'PATCH', body: JSON.stringify(patch) }, value => parseCreated(value) ?? null),
+    update: (id: string, config: SourceConfig) =>
+      json(sourcePath(id), { method: 'PATCH', body: JSON.stringify({ config }) }, value => parseCreated(value) ?? null),
     validate: (id: string) => json(`${sourcePath(id)}/validate`, { method: 'POST', body: '{}' }, parseValidate),
     preview: (id: string) => json(`${sourcePath(id)}/preview`, { method: 'POST', body: '{}' }, parsePreview),
     control: (id: string, action: ControlAction) => json(`${sourcePath(id)}/${action}`, { method: 'POST', body: '{}' }, parseControl),
@@ -232,17 +228,20 @@ export function createSourcesApi(fetchImpl: FetchLike = fetch, base = DEFAULT_BA
     uploadCsv: (file: File, onProgress?: Progress) => new Promise<Source>(async (resolve, reject) => {
       const problem = validateUpload(file);
       if (problem) { reject(new SourceApiError(0, problem)); return; }
-      let responseText = '';
       const xhr = new XMLHttpRequest();
       xhr.open('POST', `${base}/uploads/csv`);
       xhr.setRequestHeader('Accept', 'application/json');
       xhr.upload.onprogress = event => { if (onProgress && event.lengthComputable) onProgress(event.loaded, event.total); };
       xhr.onerror = () => reject(new SourceApiError(0, 'The upload failed because the API is unreachable. Retry when the API is up.'));
       xhr.onload = () => {
-        responseText = xhr.responseText.slice(0, 4000);
+        const responseText = xhr.responseText.slice(0, 4000);
         if (xhr.status < 200 || xhr.status >= 300) {
           let detail = responseText;
-          try { const parsed = JSON.parse(responseText) as Record<string, unknown>; detail = bounded(parsed.detail ?? parsed.message ?? parsed.error) ?? ''; } catch { /* empty */ }
+          try {
+            const parsed = JSON.parse(responseText) as Record<string, unknown>;
+            const error = parsed.error && typeof parsed.error === 'object' ? parsed.error as Record<string, unknown> : null;
+            detail = bounded(error?.detail ?? parsed.detail ?? parsed.message ?? parsed.error) ?? '';
+          } catch { /* empty */ }
           reject(new SourceApiError(xhr.status, bounded(detail) ?? `Upload rejected with HTTP ${xhr.status}.`));
           return;
         }
@@ -266,7 +265,7 @@ export type ActionKey = 'validate' | 'preview' | 'connect' | 'start' | 'pause' |
 export type Action = { key: ActionKey; label: string; enabled: boolean };
 
 const STATE_WORDS: Record<SourceState, { word: string; tone: Tone }> = {
-  idle: { word: 'Idle', tone: 'unknown' },
+  inactive: { word: 'Inactive', tone: 'unknown' },
   connecting: { word: 'Connecting', tone: 'degraded' },
   running: { word: 'Running', tone: 'healthy' },
   paused: { word: 'Paused', tone: 'unknown' },
@@ -277,7 +276,11 @@ const STATE_WORDS: Record<SourceState, { word: string; tone: Tone }> = {
 export function stateView(source: Source): { word: string; tone: Tone; reason: string } {
   const base = STATE_WORDS[source.state] ?? STATE_WORDS.unknown;
   const reason = source.lastError
-    ?? (source.state === 'running' ? 'Streaming confirmed by the API.' : source.state === 'paused' ? 'Paused by the API; no records are being accepted.' : base.word === 'Idle' ? 'Not connected. Nothing is being ingested.' : 'The API has not reported a reason.');
+    ?? (source.state === 'running' ? 'Streaming confirmed by the API.'
+      : source.state === 'paused' ? 'Paused by the API; no records are being accepted.'
+      : source.state === 'inactive' ? 'Configured; the adapter process is not running.'
+      : source.state === 'connecting' ? 'Adapter started; no successful upstream cycle reported yet.'
+      : 'The API has not reported a reason.');
   return { word: base.word, tone: base.tone, reason };
 }
 
@@ -286,8 +289,8 @@ export function sourceActions(source: Source): Action[] {
   return [
     { key: 'validate', label: 'Validate', enabled: true },
     { key: 'preview', label: 'Preview', enabled: true },
-    { key: 'connect', label: 'Connect', enabled: s === 'idle' || s === 'unknown' || s === 'failed' },
-    { key: 'start', label: 'Start', enabled: s === 'idle' || s === 'failed' || s === 'unknown' },
+    { key: 'connect', label: 'Connect', enabled: s === 'inactive' || s === 'unknown' || s === 'failed' },
+    { key: 'start', label: 'Start', enabled: s === 'inactive' || s === 'failed' || s === 'unknown' },
     { key: 'pause', label: 'Pause', enabled: s === 'running' },
     { key: 'resume', label: 'Resume', enabled: s === 'paused' },
     { key: 'edit', label: 'Edit', enabled: true },
@@ -308,7 +311,7 @@ export function removalCopy(purgeData: boolean): { title: string; body: string; 
   if (purgeData) {
     return {
       title: 'Remove configuration and delete data',
-      body: 'This removes the source configuration and permanently deletes the records this source ingested. This cannot be undone.',
+      body: 'This removes the source configuration and permanently deletes the adapter\'s own spool/scratch data. Stored Bronze and projection records are out of scope and are not purged. This cannot be undone.',
       confirm: 'Remove and delete data',
     };
   }
@@ -324,7 +327,7 @@ export function errorView(status: number, detail: string): { kind: 'unavailable'
   if (status === 0) return { kind: 'unavailable', message: text, retry: true };
   if (status === 401 || status === 403) return { kind: 'permission', message: `Not permitted: ${text}`, retry: true };
   if (status === 404 || status === 405) return { kind: 'unavailable', message: `This backend does not expose the ingestion-control endpoint (${text}). Retry when the backend is updated.`, retry: true };
-  if (status === 400 || status === 409 || status === 422) return { kind: 'validation', message: `Rejected: ${text}`, retry: true };
+  if (status === 400 || status === 409 || status === 413 || status === 415 || status === 422) return { kind: 'validation', message: `Rejected: ${text}`, retry: true };
   return { kind: 'other', message: text, retry: true };
 }
 

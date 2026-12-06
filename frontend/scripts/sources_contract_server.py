@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Reference server for the ingestion-control contract, used only by the frontend
-browser harness while the GNAR-25 backend is in review.
+"""Reference server for livelens.ingest-control/1, used only by the frontend browser
+harness while the GNAR-25 backend is still on its own branch.
 
-Implements exactly the surface docs/INGESTION_CONTROL_CONTRACT.md specifies:
-GET /sources, POST /sources, PATCH /sources/{id}, POST /sources/{id}/validate,
-POST /sources/{id}/preview, POST /sources/{id}/(start|pause|resume|disconnect),
-DELETE /sources/{id}?purge_data=false, POST /uploads/csv, GET /ingest/state.
-It also serves the projection endpoints the shell reads so the workspace renders
-inside the real app. In-memory only; every run starts empty.
+It mirrors the documented surface (docs/INGESTION_CONTROL_CONTRACT.md) including
+kind names, `inactive` state, `config_summary`, nested error bodies and the preview
+sample shape. It also serves the projection endpoints the shell reads so the
+workspace renders inside the real app. In-memory only; every run starts empty.
 """
 import json
 import os
@@ -20,29 +18,40 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 MAX_UPLOAD = 5 * 1024 * 1024
-ADAPTERS = ["wikimedia", "usgs", "csv", "url"]
+KINDS = ["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"]
 LOCK = threading.Lock()
 STATE = {"sources": {}, "requests": [], "purged": False}
-POLICY = {"fail_validate": False, "forbidden": False}
 
 
 def now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
 def source_json(source):
+    summary = {}
+    for key in ("endpoint", "poll_interval_seconds", "filename", "digest", "rows"):
+        if key in source["config"]:
+            summary[key] = source["config"][key]
+    if source["config"].get("user_agent"):
+        summary["user_agent_set"] = True
     return {
-        "id": source["id"], "adapter": source["adapter"], "name": source["name"],
-        "state": source["state"], "last_error": source["last_error"],
-        "records_ingested": source["records_ingested"], "last_event_at": source["last_event_at"],
-        "config": source["config"],
+        "id": source["id"], "kind": source["kind"], "enabled": True,
+        "state": source["state"], "config_summary": summary,
+        "last_error": source["last_error"], "records_ingested": source["records_ingested"],
+        "last_event_at": source["last_event_at"], "created_at": source["created_at"],
+        "updated_at": source["updated_at"],
     }
 
 
-def new_source(adapter, name, config):
-    ident = f"{adapter}-{uuid.uuid4().hex[:8]}"
-    return {"id": ident, "adapter": adapter, "name": name, "state": "idle", "last_error": None,
-            "records_ingested": 0, "last_event_at": None, "config": config or {}}
+def new_source(kind, config):
+    stamp = now()
+    return {"id": f"{kind.split('.')[0]}-{uuid.uuid4().hex[:8]}", "kind": kind, "config": config or {},
+            "state": "inactive", "last_error": None, "records_ingested": 0,
+            "last_event_at": None, "created_at": stamp, "updated_at": stamp}
+
+
+def error_body(code, detail):
+    return {"error": {"code": code, "detail": detail}}
 
 
 def projection_endpoints(path, query):
@@ -91,6 +100,7 @@ class Handler(BaseHTTPRequestHandler):
         body = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -99,13 +109,10 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(length) if length else b""
 
-    def record(self, method, path):
-        STATE["requests"].append({"method": method, "path": path})
-
     def route(self, method):
         parsed = urlparse(self.path)
         path, query = parsed.path, parse_qs(parsed.query)
-        self.record(method, self.path)
+        STATE["requests"].append({"method": method, "path": self.path})
         raw = self.body()
 
         if path == "/_reset":
@@ -114,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/_requests":
             return self.send_json(200, {"requests": STATE["requests"], "purged": STATE["purged"]})
         if path.startswith("/_"):
-            return self.send_json(404, {"detail": "unknown control route"})
+            return self.send_json(404, error_body("E_NOT_FOUND", "unknown control route"))
 
         built_in = projection_endpoints(path, query)
         if built_in is not None and method == "GET":
@@ -122,81 +129,101 @@ class Handler(BaseHTTPRequestHandler):
 
         with LOCK:
             if method == "GET" and path == "/sources":
-                return self.send_json(200, {"sources": [source_json(s) for s in STATE["sources"].values()], "adapters": ADAPTERS})
+                return self.send_json(200, {"schema": "livelens.ingest-control/1",
+                                            "sources": [source_json(s) for s in STATE["sources"].values()]})
             if method == "GET" and path == "/ingest/state":
-                return self.send_json(200, {"sources": [source_json(s) for s in STATE["sources"].values()]})
+                return self.send_json(200, {"schema": "livelens.ingest-control/1", "data_mode": "live",
+                                            "data_mode_source": "derived", "sources": [
+                                                {"id": s["id"], "kind": s["kind"], "state": s["state"],
+                                                 "records_ingested": s["records_ingested"], "lag": None}
+                                                for s in STATE["sources"].values()]})
             if method == "POST" and path == "/sources":
                 try:
                     data = json.loads(raw or b"{}")
                 except json.JSONDecodeError:
-                    return self.send_json(400, {"detail": "body is not JSON"})
-                if data.get("adapter") not in ADAPTERS:
-                    return self.send_json(422, {"detail": "unsupported adapter"})
-                source = new_source(data["adapter"], str(data.get("name") or data["adapter"])[:120], data.get("config") or {})
+                    return self.send_json(422, error_body("E_INVALID_CONFIG", "body is not JSON"))
+                kind = data.get("kind")
+                if kind not in KINDS:
+                    return self.send_json(422, error_body("E_INVALID_CONFIG", f"unsupported kind {kind}"))
+                config = data.get("config") or {}
+                if kind == "wikimedia.recentchange" and not str(config.get("user_agent", "")).strip():
+                    return self.send_json(422, error_body("E_INVALID_CONFIG", "config.user_agent is required"))
+                source = new_source(kind, config)
                 STATE["sources"][source["id"]] = source
-                return self.send_json(201, {"source": source_json(source)})
+                return self.send_json(201, {"id": source["id"], "source": source_json(source)})
             if method == "POST" and path == "/uploads/csv":
                 text = raw[:4096].decode("latin-1", "replace")
                 match = re.search(r'filename="([^"]+)"', text)
                 filename = match.group(1) if match else ""
                 if not filename.lower().endswith(".csv"):
-                    return self.send_json(415, {"detail": "only .csv uploads are accepted"})
+                    return self.send_json(422, error_body("E_UPLOAD_REJECTED", "only .csv uploads are accepted"))
                 if len(raw) > MAX_UPLOAD:
-                    return self.send_json(413, {"detail": "upload exceeds the 5 MiB limit"})
-                source = new_source("csv", filename[:120], {"filename": filename})
+                    return self.send_json(422, error_body("E_UPLOAD_REJECTED", "upload exceeds the 5 MiB limit"))
+                source = new_source("upload.csv", {"filename": filename, "digest": uuid.uuid4().hex, "rows": 2})
                 STATE["sources"][source["id"]] = source
-                return self.send_json(201, {"source": source_json(source), "records": 2})
+                return self.send_json(201, {"id": source["id"], "source": source_json(source)})
 
             match = re.match(r"^/sources/([^/]+)(?:/(validate|preview|start|pause|resume|disconnect))?$", path)
             if not match:
-                return self.send_json(404, {"detail": "not found"})
+                return self.send_json(404, error_body("E_NOT_FOUND", "not found"))
             ident, action = match.group(1), match.group(2)
             source = STATE["sources"].get(ident)
             if source is None:
-                return self.send_json(404, {"detail": "unknown source"})
+                return self.send_json(404, error_body("E_NOT_FOUND", f"source {ident} was not found"))
+
+            endpoint = str(source["config"].get("endpoint", ""))
+            failing = "fail" in endpoint.lower()
 
             if method == "PATCH" and action is None:
                 data = json.loads(raw or b"{}")
-                if "name" in data:
-                    source["name"] = str(data["name"])[:120]
                 if isinstance(data.get("config"), dict):
                     source["config"].update(data["config"])
+                source["updated_at"] = now()
                 return self.send_json(200, {"source": source_json(source)})
             if method == "DELETE" and action is None:
                 purge = (query.get("purge_data") or ["false"])[0].lower() == "true"
+                if purge and source["state"] in ("running", "connecting"):
+                    return self.send_json(409, error_body("E_SOURCE_RUNNING", "disconnect the source before purging data"))
                 del STATE["sources"][ident]
                 STATE["purged"] = purge
-                return self.send_json(200, {"removed": True, "purged": purge, "source_id": ident})
+                return self.send_json(200, {"removed": True, "id": ident, "purged": purge, "data_retained": not purge})
             if method == "POST" and action:
-                if "forbidden" in source["name"].lower():
-                    return self.send_json(403, {"detail": "this session may not control that source"})
+                if "forbidden" in endpoint.lower():
+                    return self.send_json(403, error_body("E_FORBIDDEN", "this session may not control that source"))
                 if action == "validate":
-                    if POLICY["fail_validate"] or "broken" in source["name"].lower() or "fail" in str(source["config"].get("url", "")):
+                    if failing:
                         source["state"] = "failed"
                         source["last_error"] = "Connection failed: HTTP 503 from the upstream feed."
-                        return self.send_json(200, {"ok": False, "detail": source["last_error"]})
-                    return self.send_json(200, {"ok": True, "detail": "Endpoint reachable; the adapter accepted the configuration."})
+                        return self.send_json(200, {"ok": False, "detail": source["last_error"], "checked_at": now()})
+                    return self.send_json(200, {"ok": True, "detail": "Endpoint reachable; the adapter accepted the configuration.", "checked_at": now()})
                 if action == "preview":
-                    samples = [{"id": f"evt-{i}", "type": "edit", "title": f"Sample record {i}", "timestamp": now()} for i in range(1, 6)]
-                    return self.send_json(200, {"records": samples})
+                    if failing:
+                        return self.send_json(200, {"ok": False, "records": [], "count": 0, "truncated": False, "detail": "Upstream answered HTTP 503."})
+                    samples = [{"event_time": now(), "entity_id_digest": f"{i:064x}", "bytes": 120 + i} for i in range(1, 6)]
+                    return self.send_json(200, {"ok": True, "records": samples, "count": 5, "truncated": True, "detail": "Five real records sampled."})
                 if action == "start":
-                    source["state"] = "running"
-                    source["last_error"] = None
-                    source["records_ingested"] += 3
-                    source["last_event_at"] = now()
+                    if source["state"] not in ("running", "connecting"):
+                        source["state"] = "running"
+                        source["last_error"] = None
+                        source["records_ingested"] += 3
+                        source["last_event_at"] = now()
+                        source["updated_at"] = now()
                     return self.send_json(200, {"source": source_json(source)})
                 if action == "pause":
                     source["state"] = "paused"
+                    source["updated_at"] = now()
                     return self.send_json(200, {"source": source_json(source)})
                 if action == "resume":
                     source["state"] = "running"
                     source["records_ingested"] += 2
                     source["last_event_at"] = now()
+                    source["updated_at"] = now()
                     return self.send_json(200, {"source": source_json(source)})
                 if action == "disconnect":
-                    source["state"] = "idle"
+                    source["state"] = "inactive"
+                    source["updated_at"] = now()
                     return self.send_json(200, {"source": source_json(source)})
-            return self.send_json(405, {"detail": "method not allowed"})
+            return self.send_json(405, error_body("E_METHOD", "method not allowed"))
 
     def do_GET(self):
         self.route("GET")

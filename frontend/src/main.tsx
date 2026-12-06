@@ -87,11 +87,11 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
         <h1>{TITLES[route].title}</h1>
         <p className="lead muted">{TITLES[route].lead}</p>
         <div className="content">
-          {result.status === 'loading' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
-          {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+          {result.status === 'loading' && route !== 'sources' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
+          {result.status === 'error' && route !== 'sources' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
           {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
           {route === 'pipeline' && <Pipeline />}
-          {data && route === 'sources' && <><Sources /><Inspector source={source} setSource={setSource} /></>}
+          {route === 'sources' && <><Sources />{data && <Inspector source={source} setSource={setSource} />}</>}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
         </div>
         <footer className="foot">LiveLens · Local read-only API · {data ? `${data.mode} mode (operator asserted)` : 'no connection'} · Replay status unknown</footer>
