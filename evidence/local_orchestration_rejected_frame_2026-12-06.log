@@ -1,0 +1,75 @@
+$ date -u
+Sun Dec  6 03:18:20 UTC 2026
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=wikimedia LIVELENS_PYTHON=<project venv> bash scripts/verify_local_up.sh
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=wikimedia python scripts/local_up.py
+api_ready=1
+--- GET /health
+{"status":"ok","scope":"projection only","overall_status":"ok","overall_status_basis":"recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":366,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":"2026-12-06T03:09:54.533Z","checked_at":"2026-12-06T03:18:49.217Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T03:18:49.149Z"},"source":{"status":"recent_ack","last_acknowledged_at":"2026-12-06T03:18:49.208Z","rejected_total":2,"last_rejection_reason":"Q_SOURCE_SCHEMA_UNKNOWN","last_rejected_at":"2026-12-06T03:18:38.410Z","process_liveness":"unknown","checked_at":"2026-12-06T03:18:49.215Z"},"consumer":{"status":"quiet","reason":"polling, no message yet","scope":"consumer loop only; no end-to-end delivery claim","consecutive_retriable_errors":0,"total_retriable_errors":0,"last_retriable_code":null,"last_retriable_at":null,"last_message_at":null,"last_heartbeat_at":"2026-12-06T03:18:48.812Z","heartbeat_age_seconds":0.4,"degrade_threshold":5,"stale_after_seconds":30,"checked_at":"2026-12-06T03:18:49.217Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery","consumer counters are written by the consumer process and are only as fresh as its last write","a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
+--- GET /metrics/windows
+{"windows":[{"minute":"2026-12-06T03:09:00Z","count":366}],"window":"1 minute","time_basis":"source event time","source":"wikimedia.recentchange","attribution":"Source: Wikimedia projects, CC BY-SA 4.0","attribution_url":"https://www.wikimedia.org/"}
+--- GET /provenance
+{"source":"wikimedia.recentchange","mode":"live","mode_basis":"operator configured; not verified from records","replay":{"status":"unknown","reason":"upstream replay coverage and completeness not verified"},"delivery":"no end-to-end delivery guarantee established","attribution":"Source: Wikimedia projects, CC BY-SA 4.0","attribution_url":"https://www.wikimedia.org/"}
+--- supervisor contract
+starting isolated project livelens-verify (state: /home/geeteshsingh/.capy/work/livelens-local/livelens-verify)
+{
+  "api_url": "http://127.0.0.1:8000",
+  "data_mode": "live",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8000",
+    "/demo.json": "http://127.0.0.1:8001"
+  },
+  "kafka_bootstrap": "127.0.0.1:9192",
+  "project": "livelens-verify",
+  "replay_url": "http://127.0.0.1:8001",
+  "secrets_included": false,
+  "source": "wikimedia",
+  "state_dir": "/home/geeteshsingh/.capy/work/livelens-local/livelens-verify",
+  "topic": "livelens.bronze.raw.v1"
+}
+--- SIGINT
+supervisor_exit=0
+--- status after stop (expected exit 1)
+{
+  "api_port": 8000,
+  "bootstrap": "127.0.0.1:9192",
+  "components": {
+    "api": {
+      "pid": 2713771,
+      "state": "stopped"
+    },
+    "broker": {
+      "pid": null,
+      "state": "stopped"
+    },
+    "consumer": {
+      "pid": 2713747,
+      "state": "stopped"
+    },
+    "source": {
+      "pid": 2713758,
+      "state": "stopped"
+    }
+  },
+  "data_mode": "live",
+  "kafka_port": 9192,
+  "last_error": null,
+  "probes": {
+    "api_reachable": false,
+    "broker_container_healthy": false,
+    "kafka_reachable": false
+  },
+  "project": "livelens-verify",
+  "replay_port": 8001,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "wikimedia",
+  "started_at": "2026-12-06T03:18:21.654Z",
+  "state": "stopped",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T03:18:51.488Z"
+}
+status_exit=1
+--- down (volumes preserved)
+stopped project livelens-verify (volumes preserved)
+--- volume present
+volume=livelens-verify-kafka-data

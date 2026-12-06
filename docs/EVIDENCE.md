@@ -257,3 +257,45 @@ exit 0; the second prints the measured report stored in `evidence/design_system_
 ## Not run in this session
 
 Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
+
+## Local orchestration and CSV spool
+
+- `evidence/local_orchestration_2026-12-06.log`: one command started a new isolated project
+  (`livelens-verify`, Kafka on 9192, API on 8000) with the live Wikimedia source. `/health` reported
+  `overall_status=ok` with 355 projected events and a recent source acknowledgement, one-minute
+  windows were returned, SIGINT produced `supervisor_exit=0`, `--status` then failed its liveness
+  probe as designed, and `--down` preserved the `livelens-verify-kafka-data` volume. Existing
+  `livelens` services and volumes were untouched. No delivery guarantee is implied.
+- `evidence/test_isolation_2026-12-06.log`: three consecutive full-suite runs (173 tests) passed
+  with ambient `LIVELENS_*` variables deliberately set to stale or nonexistent paths. The earlier
+  gate failure was traced to tests reading ambient environment and to tight subprocess/process
+  waits; both are now isolated or widened. This does not prove the absence of every timing race.
+- `evidence/csv_spool_2026-12-06.log`: full suite plus an end-to-end CSV spool run against the local
+  broker: two rows acknowledged, re-run deduplicated (2 inserts, 2 duplicates), one immutable spool
+  file, one completed batch, no row content in output. The broker is operator-configured; no egress
+  isolation is claimed.
+
+## Follow-up hardening
+
+- `evidence/csv_default_paths_2026-12-06.log`: the CLI ran with no path arguments inside the
+  repository and wrote its state database and spool under `LIVELENS_LOCAL_ROOT`, leaving the
+  checkout file list unchanged (`checkout_files_created: []`). The same command with the repository
+  as root exited 2 with "must not be inside the working directory" and created nothing. Spool
+  directory `0o700`, spool file and state database `0o600`.
+- `evidence/consumer_health_2026-12-06.log`: a real consumer process polling an unreachable broker
+  kept a fresh heartbeat (`quiet`), then `/health` turned `degraded` with reason "consumer loop has
+  not polled recently" 32 seconds after it stopped, and five consecutive retriable errors on the
+  same database turned the component `degraded` at the configured threshold. Transport failures
+  surface through the broker probe, not as message errors; no delivery guarantee is implied.
+
+- `evidence/local_orchestration_followup_2026-12-06.log`: a re-run after the follow-up commit failed
+  honestly — the supervisor reported `state: failed` and `last_error: source exited with code 1; see
+  logs/source.log` after the Wikimedia source rejected one upstream frame (`Q_SOURCE_SCHEMA_UNKNOWN`).
+  The failure is kept as evidence rather than discarded: one bad upstream frame used to kill the
+  source process, and therefore the whole run.
+- `evidence/local_orchestration_rejected_frame_2026-12-06.log`: the same live scenario after the fix.
+  Rejected frames are counted and skipped instead of aborting, so the run reached
+  `overall_status=ok` with 366 projected events, `rejected_total: 2`,
+  `last_rejection_reason: Q_SOURCE_SCHEMA_UNKNOWN`, a `quiet` consumer component with a 0.4 s
+  heartbeat, `supervisor_exit=0` after SIGINT and a preserved Kafka volume. A skipped frame is
+  visible only in the rejection counters; the cursor continues at the next successfully sent frame.

@@ -38,6 +38,15 @@ class Silver:
                 updated INTEGER NOT NULL,
                 event_id TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS consumer_health (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                consecutive_retriable INTEGER NOT NULL,
+                total_retriable INTEGER NOT NULL,
+                last_retriable_code INTEGER,
+                last_retriable_at TEXT,
+                last_message_at TEXT,
+                last_heartbeat_at TEXT
+            );
             CREATE TABLE IF NOT EXISTS quarantine (
                 topic TEXT NOT NULL,
                 partition_id INTEGER NOT NULL,
@@ -61,6 +70,41 @@ class Silver:
 
     def close(self):
         self.db.close()
+
+    def consumer_heartbeat(self):
+        """Liveness of the consumer loop itself: written on every poll, message or not."""
+        now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        with self.db:
+            self.db.execute("""INSERT INTO consumer_health VALUES (1, 0, 0, NULL, NULL, NULL, ?)
+                ON CONFLICT(id) DO UPDATE SET last_heartbeat_at=excluded.last_heartbeat_at""", (now,))
+
+    def consumer_retriable_error(self, code):
+        """Count a retriable broker error so a stuck consumer cannot keep reporting ok."""
+        now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        with self.db:
+            self.db.execute("""INSERT INTO consumer_health VALUES (1, 1, 1, ?, ?, NULL, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    consecutive_retriable=consecutive_retriable+1, total_retriable=total_retriable+1,
+                    last_retriable_code=excluded.last_retriable_code,
+                    last_retriable_at=excluded.last_retriable_at""",
+                            (int(code), now, now))
+
+    def consumer_progress(self):
+        """Record that a message was consumed and committed, clearing the consecutive count."""
+        now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        with self.db:
+            self.db.execute("""INSERT INTO consumer_health VALUES (1, 0, 0, NULL, NULL, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET consecutive_retriable=0, last_message_at=excluded.last_message_at,
+                    last_heartbeat_at=excluded.last_heartbeat_at""",
+                            (now, now))
+
+    def consumer_health(self):
+        row = self.db.execute("""SELECT consecutive_retriable, total_retriable, last_retriable_code,
+            last_retriable_at, last_message_at, last_heartbeat_at FROM consumer_health WHERE id=1""").fetchone()
+        if row is None:
+            return None
+        return dict(zip(("consecutive_retriable", "total_retriable", "last_retriable_code",
+                         "last_retriable_at", "last_message_at", "last_heartbeat_at"), row))
 
     def apply(self, record: dict) -> bool:
         """Persist a valid observation and its aggregate atomically; return false for a duplicate."""
