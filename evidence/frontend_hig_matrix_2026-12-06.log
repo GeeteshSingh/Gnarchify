@@ -1,0 +1,29 @@
+$ uname -a
+Linux opstree-Latitude-3410 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+$ node --version
+v22.23.1
+$ google-chrome --version
+Google Chrome 154.0.8037.57 
+$ backend head
+6849aee Report replayed health verbatim and measure the API budget honestly
+
+projection seeded: 60 synthetic minute windows with one spike at 03:45 (count 43), 200 synthetic event rows
+$ LIVELENS_PROJECT=gnar12-hig3 LIVELENS_API_PORT=8025 LIVELENS_KAFKA_PORT=9196 python scripts/local_up.py
+$ LIVELENS_FRONTEND_PORT=5190 LIVELENS_API_PORT=8025 LIVELENS_REPLAY_PORT=8006 npm run dev
+$ LIVELENS_FRONTEND_PORT=5190 node scripts/hig-check.mjs   # 2 appearances x 4 viewports x 4 routes
+guard: fails if the API is in an error state, if Overview has fewer than 3 metric tiles, if the topology has fewer than 5 nodes, if Alerts renders no flagged row, or if the inspector has no classification
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: dark 768x1024: classification or an explicit unavailable state missing
+    at file:///home/geeteshsingh/.capy/work/wt-GNAR-12/frontend/scripts/hig-check.mjs:48:32 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.1
