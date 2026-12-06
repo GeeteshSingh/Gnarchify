@@ -1,0 +1,62 @@
+# Final-state verification of the branch head — 2026-12-06T05:55:06Z
+
+Everything in `.github/workflows/ci.yml` plus the two linters, run against the commit this
+branch ends on, so the transcript names the exact tree a merge would land.
+
+```
+f9cface fix: make the 4 GiB script's refusals fatal and close the apicurio teardown gap
+f9cfaceeda4bcad1a69030daab0883e7f93cfce3
+ M docs/ACCEPTANCE_CRITERIA.md
+ M docs/BACKLOG.md
+ M docs/EVIDENCE.md
+ M evidence/4gb_start_2026-12-06.log
+?? evidence/ci_final_state_2026-12-06_e.log
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+Python 3.12.3
+v22.23.1
+```
+
+## Python tests
+```
+.........sssss...........
+----------------------------------------------------------------------
+Ran 205 tests in 44.574s
+
+OK (skipped=5)
+```
+5 tests skip without `LIVELENS_TEST_KAFKA`; CI runs no broker.
+
+## Design checks
+```
+
+PASS: tokens are in parity, every asserted pair meets its WCAG 2.2 AA threshold,
+the categorical ramp keeps a DE00 floor of 8 under protan/deutan/tritanopia, and the
+scales are monotone.
+tokens.css and style-tile.html match tokens.json (430c81234b0b)
+```
+
+## Python audit (triaged)
+```
+pip-audit: 0 advisory ID(s) in 20 packages
+PASS: every reported advisory is triaged with a reason
+```
+
+## Frontend
+```
+# tests 15
+# pass 15
+# fail 0
+dist/index.html                   0.36 kB │ gzip:  0.26 kB
+dist/assets/index-6aRCc0OV.css   14.94 kB │ gzip:  3.66 kB
+dist/assets/index-C65jCpn1.js   228.12 kB │ gzip: 69.65 kB
+✓ built in 4.94s
+found 0 vulnerabilities
+```
+
+## Linters
+```
+actionlint exit=0
+shellcheck exit=0
+py_compile exit=0
+```
