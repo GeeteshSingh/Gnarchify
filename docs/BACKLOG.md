@@ -129,3 +129,10 @@ flowchart LR
 V3 status (GNAR-22, 2026-12-07): V3-01, V3-02 and V3-03 are done in the `GNAR-22-mcp` worktree with
 evidence in `docs/EVIDENCE.md` (`evidence/mcp_*_2026-12-07.*`) and docs in `docs/MCP_SERVER.md`.
 V3-04 onward remain with the Lighthouse/demo threads. No merge was performed.
+
+## Ingestion control plane (GNAR-25, 2026-12-07)
+
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| V2-25a | Persisted source registry + lifecycle HTTP API + startup provisioning (`docs/INGESTION_CONTROL_CONTRACT.md`) | V1 | DONE | `src/livelens/sources.py`, `src/livelens/ingest_control.py`, `src/livelens/ingest_worker.py`, `src/livelens/api.py`; screenshot-free HTTP transcript `evidence/ingest_control_http_cycle_2026-12-07.md`; tests `tests/test_{source_registry,ingest_control,ingest_worker}.py` |
+| V2-25b | `generic.url` source kind | V2-25a | NOT STARTED | Deferred: needs a new Bronze `source_id` in the envelope schema, Silver `derived_ids`, detector and UI filters (ADR-level). |

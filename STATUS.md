@@ -163,3 +163,15 @@ The read-only MCP server, deterministic investigator, prompt-injection proof and
 built and proven in the `GNAR-22-mcp` worktree. AC-V3-01..04 are met with stored output indexed in
 `docs/EVIDENCE.md`; `docs/MCP_SERVER.md` documents the eight tools and their guarantees. The V1
 status above is untouched. V3-04..V3-08 (UI polish, demo, resume ledger) are owned by other threads.
+
+## Ingestion control plane (GNAR-25, 2026-12-07, branch `GNAR-25-control`)
+
+Additive control plane so a default run is operable from the browser instead of producing a dead
+pipeline: persisted source registry (`sources.sqlite3`), lifecycle HTTP API
+(`/sources`, `/sources/{id}/{validate,preview,start,pause,resume,disconnect}`, `/uploads/csv`,
+`/ingest/state`), real adapter subprocesses per running source, and startup provisioning that
+creates the registry and Bronze topic and sets `data_mode` explicitly (never `unspecified`).
+Contract: `docs/INGESTION_CONTROL_CONTRACT.md`. Full-cycle evidence (records increase on the
+broker, pause freezes them, resume/ disconnect/remove-with-data-retained) is
+`evidence/ingest_control_http_cycle_2026-12-07.md`. `generic.url` is not implemented (ADR-level
+envelope/source change documented in the contract).
