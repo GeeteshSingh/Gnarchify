@@ -5,7 +5,7 @@
   "stale_wording_truthful": {
    "pass": true,
    "detail": {
-    "banner": "STALE · This view has not refreshed since 2026-12-06T20:41:32.808Z; the numbers below are from that response. The API itself may still be answering other panels. Refresh now"
+    "banner": "STALE · This view has not refreshed since 2026-12-06T20:44:15.550Z; the numbers below are from that response. The API itself may still be answering other panels. Refresh now"
    }
   },
   "computed_label_matches_api": {
@@ -103,10 +103,10 @@
      "measured": true,
      "messages": 0,
      "group": "preview-consumer",
-     "observed_at": "2026-12-06T20:41:37.652Z",
+     "observed_at": "2026-12-06T20:44:20.219Z",
      "reason": null
     },
-    "ui": "Ingested, awaiting projection0consumer-group lag · measured 2026-12-06 20:41:36Z"
+    "ui": "Ingested, awaiting projection0consumer-group lag · measured 2026-12-06 20:44:18Z"
    }
   },
   "back_forward_six_screens": {
@@ -216,7 +216,7 @@
    "contrastFailures": 0,
    "contrastSamples": [],
    "axeViolations": [],
-   "axeIncompleteColorContrast": true
+   "axeIncompleteColorContrast": false
   },
   {
    "theme": "light",
@@ -293,7 +293,7 @@
   {
    "theme": "dark",
    "route": "sources",
-   "paintMin": 6.41,
+   "paintMin": 5.59,
    "contrastFailures": 0,
    "contrastSamples": [],
    "axeViolations": [],
