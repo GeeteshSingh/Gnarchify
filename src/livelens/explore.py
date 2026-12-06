@@ -13,7 +13,7 @@ import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 
-from livelens import contract
+from livelens import contract, fields
 
 MAX_PAGE = 100
 MAX_EXPORT = 5000
@@ -22,6 +22,28 @@ MAX_CURSOR = 512
 DEFAULT_LIMIT = 50
 DEFAULT_WINDOW_DAYS = 30
 CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+_DISPLAY_COLUMNS = tuple(
+    (name, label, kind)
+    for source in (contract.WIKIMEDIA, contract.USGS, contract.UPLOAD_CSV)
+    for name, label, kind in fields.DISPLAY_FIELDS[source]
+)
+_DISPLAY_LABELS = {name: label for name, label, _ in _DISPLAY_COLUMNS}
+_DISPLAY_DESCRIPTIONS = {
+    "page_title": "Title of the page the change is about (Wikimedia).",
+    "namespace": "Namespace number of the changed page (Wikimedia).",
+    "change_type": "Recent-change type, for example edit or new (Wikimedia).",
+    "bot": "Whether the change was made by a bot: true or false (Wikimedia).",
+    "minor": "Whether the change is a minor edit: true or false (Wikimedia).",
+    "comment": "Edit summary, truncated to 200 characters (Wikimedia).",
+    "place": "Named place of the earthquake, truncated to 200 characters (USGS).",
+    "magnitude": "Reported magnitude (USGS).",
+    "magnitude_type": "Magnitude scale used by the source (USGS).",
+    "depth_km": "Hypocentre depth in kilometres (USGS).",
+    "alert": "PAGER alert level when the source publishes one (USGS).",
+    "csv_columns": "The uploader's own header columns with cells, capped at 8 columns and 200 characters.",
+}
+_DISPLAY_KEYS = tuple(name for name, _, _ in _DISPLAY_COLUMNS)
 
 TIERS = {
     "bronze": {
@@ -51,6 +73,7 @@ TIERS = {
             ("first_event_time", "text", "Earliest event time seen for the entity."),
             ("latest_event_time", "text", "Most recent event time seen for the entity."),
             ("latest_ingest_time", "text", "Most recent receipt time for the entity."),
+            *[(name, kind, _DISPLAY_DESCRIPTIONS[name]) for name, _, kind in _DISPLAY_COLUMNS],
         ],
         "searchable": ["entity_id"],
     },
@@ -131,6 +154,73 @@ def _gold_source():
         "SELECT 'wikimedia.recentchange' AS source, minute, count FROM minute_counts "
         "UNION ALL SELECT source, minute, count FROM source_counts"
     )
+
+
+def _decode_display(raw):
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _display_values(source, data):
+    values = []
+    for key in _DISPLAY_KEYS:
+        if key == "csv_columns":
+            values.append(fields.summary(source, data))
+        else:
+            value = data.get(key)
+            if isinstance(value, str) and len(value) > fields.MAX_TEXT:
+                value = value[:fields.MAX_TEXT]
+            values.append(value)
+    return values
+
+
+def _silver_row(row):
+    """Expand the grouped identity tuple plus the latest record's display fields."""
+    data = _decode_display(row[6])
+    return tuple(row[:6]) + tuple(_display_values(row[0], data))
+
+
+def detail(db, tier, key):
+    _check_tier(tier)
+    if tier == "gold":
+        raise ExploreError(422, "gold has no record detail")
+    if not isinstance(key, str) or not key.startswith("sha256:") or len(key) != 71:
+        raise ExploreError(422, "record key must be a sha256 identity")
+    if any(char not in "0123456789abcdef" for char in key[7:]):
+        raise ExploreError(422, "record key must be a sha256 identity")
+    if tier == "bronze":
+        row = db.execute(
+            "SELECT source_id, event_id, entity_id, event_time, ingest_time FROM events "
+            "WHERE event_id = ?", (key,)).fetchone()
+        event_id, entity_id = (key, row[2]) if row else (key, None)
+    else:
+        row = db.execute(
+            "SELECT source_id, event_id, entity_id, event_time, ingest_time FROM events "
+            "WHERE entity_id = ? ORDER BY julianday(ingest_time) DESC, event_id DESC LIMIT 1",
+            (key,)).fetchone()
+        event_id, entity_id = (row[1], key) if row else (None, key)
+    if row is None:
+        raise ExploreError(404, "record not found")
+    source = row[0]
+    stored = db.execute("SELECT display_json FROM event_display WHERE event_id = ?",
+                        (event_id,)).fetchone() if event_id else None
+    data = _decode_display(stored[0] if stored else None)
+    supplied = fields.DISPLAY_FIELDS.get(source, ())
+    rendered = []
+    for name, label, kind in supplied:
+        if name == "csv_columns":
+            value = fields.summary(source, data)
+        else:
+            value = data.get(name)
+        rendered.append({"name": name, "label": label, "type": kind, "value": value})
+    return {"tier": tier, "source": source, "event_id": event_id, "entity_id": entity_id,
+            "event_time": row[3], "ingest_time": row[4],
+            "fields": rendered, "measured_ms": 0}
 
 
 def _window(db, tier, start, end):
@@ -240,7 +330,11 @@ def page(db, tier, source=None, start=None, end=None, q=None, cursor=None, limit
     elif tier == "silver":
         where, params, having = _where(tier, source, start, end, term, decoded)
         sql = ("SELECT source_id, entity_id, count(*) AS event_count, min(event_time) AS first_event_time, "
-               "max(event_time) AS latest_event_time, max(ingest_time) AS latest_ingest_time "
+               "max(event_time) AS latest_event_time, max(ingest_time) AS latest_ingest_time, "
+               "(SELECT ed.display_json FROM event_display ed WHERE ed.event_id = "
+               "(SELECT e2.event_id FROM events e2 WHERE e2.entity_id = events.entity_id "
+               "AND e2.source_id = events.source_id ORDER BY julianday(e2.ingest_time) DESC, "
+               "e2.event_id DESC LIMIT 1)) AS display_json "
                f"FROM events WHERE {where} GROUP BY source_id, entity_id{having} "
                "ORDER BY julianday(max(ingest_time)) DESC, entity_id DESC LIMIT :take")
         count_sql = ("SELECT count(*) FROM (SELECT source_id, entity_id FROM events "
@@ -255,6 +349,8 @@ def page(db, tier, source=None, start=None, end=None, q=None, cursor=None, limit
 
     has_more = len(rows) > limit
     rows = rows[:limit]
+    if tier == "silver":
+        rows = [_silver_row(row) for row in rows]
     total = db.execute(count_sql, dict(params)).fetchone()[0]
     elapsed = round((time.perf_counter() - began) * 1000, 2)
 
@@ -338,7 +434,11 @@ def export_csv(db, tier, source=None, start=None, end=None, q=None, limit=None):
     elif tier == "silver":
         where, params, _ = _where("silver", source, start, end, term, None)
         sql = ("SELECT source_id, entity_id, count(*) AS event_count, min(event_time) AS first_event_time, "
-               "max(event_time) AS latest_event_time, max(ingest_time) AS latest_ingest_time "
+               "max(event_time) AS latest_event_time, max(ingest_time) AS latest_ingest_time, "
+               "(SELECT ed.display_json FROM event_display ed WHERE ed.event_id = "
+               "(SELECT e2.event_id FROM events e2 WHERE e2.entity_id = events.entity_id "
+               "AND e2.source_id = events.source_id ORDER BY julianday(e2.ingest_time) DESC, "
+               "e2.event_id DESC LIMIT 1)) AS display_json "
                f"FROM events WHERE {where} GROUP BY source_id, entity_id "
                "ORDER BY julianday(max(ingest_time)) DESC, entity_id DESC LIMIT :take")
     else:
@@ -349,10 +449,14 @@ def export_csv(db, tier, source=None, start=None, end=None, q=None, limit=None):
     rows = db.execute(sql, dict(params, take=limit + 1)).fetchall()
     truncated = len(rows) > limit
     rows = rows[:limit]
+    if tier == "silver":
+        rows = [_silver_row(row) for row in rows]
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow(columns)
     for row in rows:
-        writer.writerow([_cell(value) for value in row])
+        rendered = ["not provided" if value is None and name in _DISPLAY_KEYS else value
+                    for name, value in zip(columns, row)]
+        writer.writerow([_cell(value) for value in rendered])
     return buffer.getvalue(), {"rows": len(rows), "truncated": truncated, "limit": limit,
                                "from": start, "to": end}

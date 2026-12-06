@@ -14,12 +14,40 @@ the projection; the API opens the projection in SQLite `mode=ro`.
 
 Honest limits:
 
-- The read-only projection persists **envelope metadata only** (`event_id`, `entity_id`, `source_id`,
-  `event_time`, `ingest_time`, `payload_sha256`, `semantic_sha256`). Payload bytes live in Bronze on the
-  broker, not in this database, so the Bronze tier cannot show raw payload text.
+- Bronze remains **identity and timing only** (`event_id`, `entity_id`, `source_id`, `event_time`,
+  `ingest_time`, `payload_sha256`, `semantic_sha256`). Payload bytes live in Bronze on the broker, not in
+  this database, so the Bronze tier cannot show raw payload text and does not show display fields.
 - Gold has no free-text column, so `q` on `gold` is refused with `422` rather than silently ignored.
-- Silver/Gold fields that do not exist in the projection are not invented. There is no per-field payload
-  projection (for example a USGS `place` or magnitude column); those would require a new persisted column.
+- Silver carries a bounded, sanitised display projection (below), not raw payloads and not an arbitrary
+  per-field projection. A field outside the allow-list is not available in any tier.
+
+## Sanitised display fields (Silver)
+
+The Silver tier keeps one row per entity and adds the latest record's display fields. They live in a
+separate `event_display` table in the same SQLite file, so the `events` table keeps its existing shape
+and older databases remain readable without migration writes.
+
+| Source | Persisted fields | Bound |
+|---|---|---|
+| `wikimedia.recentchange` | `page_title`, `namespace`, `change_type`, `bot`, `minor`, `comment` | each text field 200 chars; flags as `true`/`false` |
+| `usgs.earthquake.summary` | `place`, `magnitude`, `magnitude_type`, `depth_km`, `alert` | `place` 200 chars; magnitude and depth rounded to three decimals |
+| `upload.csv` | `csv_columns`: the uploader's own header names with row cells | first 8 columns; names 48 chars, cells 200 chars |
+
+Every stored string is stripped of control characters and collapsed whitespace before truncation.
+CSV cells whose first character is `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'`
+at extraction time, exactly as the CSV export does, so a stored value can never execute as a formula.
+A missing field is stored as absent (not as `""`); the API returns `null` and the UI renders
+`not provided`. A record whose display extraction fails is still ingested; it simply has no display
+row.
+
+The CSV adapter adds a bounded, URL-safe base64 header token to the row's `producer.cursor`
+(`...;header=<token>`), because a CSV row payload contains the row bytes only. Bronze still stores
+no display projection; this token is adapter metadata within the existing 1,024-character cursor
+field.
+
+Re-deriving display fields for rows ingested before this change is not attempted: it would require
+re-reading the broker and re-parsing every payload. Older rows therefore list and export normally
+with the display columns set to `null` (`not provided`) instead of an empty string.
 
 ## Routes
 
@@ -53,6 +81,14 @@ never duplicate or skip a row while the underlying data is unchanged.
 
 Column `name`, `type` and a one-line `description`, plus the tier semantics and searchability.
 
+### `GET /explore/{tier}/record/{key}`
+
+One bounded record. `key` is a `sha256:…` identity: `event_id` for `bronze`, `entity_id` for
+`silver` (the latest observation). `gold` has no record identity and returns `422`; a malformed key
+returns `422`; a key that matches no record returns `404`. The response carries identity and timing
+plus `fields`: only that source's allow-listed display fields, each as `{name,label,type,value}`.
+Raw payload bytes are never returned.
+
 ### `GET /explore/{tier}/export.csv`
 
 Same filters, no cursor. `limit` is 1–5000 (default 50); larger values are `422`. Responses include
@@ -81,3 +117,8 @@ Measured on 2026-12-07, `opstree-Latitude-3410`, Python 3.12.3, 270 ingested row
 | Unknown tier | `404` |
 | Unknown source, bad timestamp, `from > to`, invalid cursor, limit out of range, `q` on `gold` | `422` |
 | Projection missing or unreadable | `503` |
+
+After adding the display subset (2026-12-07), the same harness was rerun against 16 rows ingested
+live from all three sources (`evidence/explorer_fields_harness_2026-12-07.log`): each source shows
+at least one populated allow-listed field, the detail route returns sanitised fields only, the
+Silver export carries all 12 display columns, and no horizontal document overflow appears at 390 px.

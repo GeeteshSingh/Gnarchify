@@ -432,6 +432,12 @@ def explore_export(request: Request, tier: str, source: str | None = None):
     })
 
 
+@app.get("/explore/{tier}/record/{record_key}")
+def explore_record(tier: str, record_key: str):
+    with closing(database()) as db:
+        return _explore_call(explore.detail, db, tier, record_key)
+
+
 @app.get("/explore/{tier}")
 def explore_page(request: Request, tier: str, source: str | None = None):
     query = request.query_params

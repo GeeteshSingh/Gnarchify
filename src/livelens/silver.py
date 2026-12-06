@@ -5,7 +5,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 
-from livelens import bounded_sources, contract
+from livelens import bounded_sources, contract, fields
 
 
 class Silver:
@@ -46,6 +46,11 @@ class Silver:
                 last_retriable_at TEXT,
                 last_message_at TEXT,
                 last_heartbeat_at TEXT
+            );
+            CREATE TABLE IF NOT EXISTS event_display (
+                event_id TEXT PRIMARY KEY,
+                source_id TEXT NOT NULL,
+                display_json TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS quarantine (
                 topic TEXT NOT NULL,
@@ -124,10 +129,14 @@ class Silver:
         minute = event_time.astimezone(timezone.utc).replace(second=0, microsecond=0).isoformat().replace("+00:00", "Z")
         raw = contract.decode_payload(record["payload"])
         updated = None
+        display = {}
         if source == contract.UPLOAD_CSV:
             semantic_sha256 = hashlib.sha256(raw).hexdigest()
+            display = fields.extract(source, raw=raw,
+                                     cursor=(record.get("producer") or {}).get("cursor"))
         else:
             event = bounded_sources.decode_usgs_feature(raw) if source == contract.USGS else json.loads(raw)
+            display = fields.extract(source, event=event)
             if source == contract.WIKIMEDIA:
                 meta = event.get("meta")
                 if isinstance(meta, dict):
@@ -157,6 +166,11 @@ class Silver:
                 (record["event_id"], record["entity_id"], record["event_time"],
                  record["ingest_time"], record["payload"]["sha256"], semantic_sha256, source),
             )
+            if display:
+                self.db.execute(
+                    "INSERT OR REPLACE INTO event_display (event_id, source_id, display_json) VALUES (?, ?, ?)",
+                    (record["event_id"], source,
+                     json.dumps(display, ensure_ascii=False, separators=(",", ":"))))
             if record["event_time_basis"] == "source_declared":
                 if source == contract.WIKIMEDIA:
                     self.db.execute("INSERT INTO minute_counts VALUES (?, 1) "
