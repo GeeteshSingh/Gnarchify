@@ -1,0 +1,110 @@
+{
+ "base": "http://127.0.0.1:8020",
+ "lighthouse": "tool unavailable",
+ "cases": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "height": 900,
+   "perf": {
+    "fcp": 440,
+    "lcp": 440,
+    "cls": 0.001,
+    "tbt": 43,
+    "domContentLoaded": 307,
+    "load": 307,
+    "scriptRequests": [
+     {
+      "name": "index-Byy3JnqX.js",
+      "transferSize": 257265,
+      "duration": 8
+     }
+    ],
+    "navMs": 2544
+   },
+   "clicked": true,
+   "replay": {
+    "notLive": true,
+    "rows": 10,
+    "integrity": true
+   },
+   "axeProjection": {
+    "violations": [],
+    "passes": 20,
+    "incomplete": [
+     "color-contrast"
+    ]
+   },
+   "axeReplayLight": {
+    "violations": [],
+    "passes": 19,
+    "incomplete": [
+     "color-contrast"
+    ]
+   },
+   "axeReplayDark": {
+    "violations": [],
+    "passes": 19,
+    "incomplete": [
+     "color-contrast"
+    ]
+   }
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "height": 844,
+   "perf": {
+    "fcp": 28,
+    "lcp": 28,
+    "cls": 0,
+    "tbt": 0,
+    "domContentLoaded": 9,
+    "load": 9,
+    "scriptRequests": [
+     {
+      "name": "index-Byy3JnqX.js",
+      "transferSize": 0,
+      "duration": 0
+     }
+    ],
+    "navMs": 2508
+   },
+   "clicked": true,
+   "replay": {
+    "notLive": true,
+    "rows": 10,
+    "integrity": true
+   },
+   "axeProjection": {
+    "violations": [],
+    "passes": 21,
+    "incomplete": []
+   },
+   "axeReplayLight": {
+    "violations": [],
+    "passes": 19,
+    "incomplete": [
+     "color-contrast"
+    ]
+   },
+   "axeReplayDark": {
+    "violations": [],
+    "passes": 19,
+    "incomplete": [
+     "color-contrast"
+    ]
+   }
+  }
+ ],
+ "_meta": {
+  "host": "opstree-Latitude-3410 (8 vCPU, 15.7 GiB)",
+  "chrome": "154.0.8037.57 headless=new",
+  "node": "v22.23.1",
+  "vite": "7.3.8",
+  "axe": "4.11.1",
+  "date": "2026-12-07",
+  "base": "http://127.0.0.1:8020 (built dist/ + verified replay json)",
+  "note": "Lighthouse is not installed; installing it would add a dependency the brief forbids. Numbers are measured by this probe, not a Lighthouse score."
+ }
+}

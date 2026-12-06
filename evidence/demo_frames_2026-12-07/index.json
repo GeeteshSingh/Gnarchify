@@ -1,0 +1,470 @@
+{
+  "captured_at": "2026-12-06T19:41:35.693Z",
+  "base": "http://127.0.0.1:8020",
+  "duration_ms": 120224,
+  "frame_count": 115,
+  "kind": "timed frame sequence (real screenshots, one per second)",
+  "note": "This is a frame sequence, not a video, unless demo-assemble.mjs also produced a .webm.",
+  "frames": [
+    {
+      "t_ms": 1541,
+      "file": "frame_0000.jpg"
+    },
+    {
+      "t_ms": 2570,
+      "file": "frame_0001.jpg"
+    },
+    {
+      "t_ms": 3625,
+      "file": "frame_0002.jpg"
+    },
+    {
+      "t_ms": 4663,
+      "file": "frame_0003.jpg"
+    },
+    {
+      "t_ms": 5687,
+      "file": "frame_0004.jpg"
+    },
+    {
+      "t_ms": 6720,
+      "file": "frame_0005.jpg"
+    },
+    {
+      "t_ms": 7754,
+      "file": "frame_0006.jpg"
+    },
+    {
+      "t_ms": 8788,
+      "file": "frame_0007.jpg"
+    },
+    {
+      "t_ms": 9820,
+      "file": "frame_0008.jpg"
+    },
+    {
+      "t_ms": 10873,
+      "file": "frame_0009.jpg"
+    },
+    {
+      "t_ms": 11913,
+      "file": "frame_0010.jpg"
+    },
+    {
+      "t_ms": 12950,
+      "file": "frame_0011.jpg"
+    },
+    {
+      "t_ms": 13973,
+      "file": "frame_0012.jpg"
+    },
+    {
+      "t_ms": 15004,
+      "file": "frame_0013.jpg"
+    },
+    {
+      "t_ms": 16057,
+      "file": "frame_0014.jpg"
+    },
+    {
+      "t_ms": 17095,
+      "file": "frame_0015.jpg"
+    },
+    {
+      "t_ms": 18121,
+      "file": "frame_0016.jpg"
+    },
+    {
+      "t_ms": 19154,
+      "file": "frame_0017.jpg"
+    },
+    {
+      "t_ms": 20187,
+      "file": "frame_0018.jpg"
+    },
+    {
+      "t_ms": 21220,
+      "file": "frame_0019.jpg"
+    },
+    {
+      "t_ms": 22254,
+      "file": "frame_0020.jpg"
+    },
+    {
+      "t_ms": 23287,
+      "file": "frame_0021.jpg"
+    },
+    {
+      "t_ms": 24329,
+      "file": "frame_0022.jpg"
+    },
+    {
+      "t_ms": 25368,
+      "file": "frame_0023.jpg"
+    },
+    {
+      "t_ms": 26403,
+      "file": "frame_0024.jpg"
+    },
+    {
+      "t_ms": 27444,
+      "file": "frame_0025.jpg"
+    },
+    {
+      "t_ms": 28481,
+      "file": "frame_0026.jpg"
+    },
+    {
+      "t_ms": 29508,
+      "file": "frame_0027.jpg"
+    },
+    {
+      "t_ms": 30536,
+      "file": "frame_0028.jpg"
+    },
+    {
+      "t_ms": 31569,
+      "file": "frame_0029.jpg"
+    },
+    {
+      "t_ms": 32603,
+      "file": "frame_0030.jpg"
+    },
+    {
+      "t_ms": 33665,
+      "file": "frame_0031.jpg"
+    },
+    {
+      "t_ms": 34690,
+      "file": "frame_0032.jpg"
+    },
+    {
+      "t_ms": 35721,
+      "file": "frame_0033.jpg"
+    },
+    {
+      "t_ms": 36766,
+      "file": "frame_0034.jpg"
+    },
+    {
+      "t_ms": 37791,
+      "file": "frame_0035.jpg"
+    },
+    {
+      "t_ms": 38820,
+      "file": "frame_0036.jpg"
+    },
+    {
+      "t_ms": 39860,
+      "file": "frame_0037.jpg"
+    },
+    {
+      "t_ms": 40896,
+      "file": "frame_0038.jpg"
+    },
+    {
+      "t_ms": 41920,
+      "file": "frame_0039.jpg"
+    },
+    {
+      "t_ms": 42953,
+      "file": "frame_0040.jpg"
+    },
+    {
+      "t_ms": 43986,
+      "file": "frame_0041.jpg"
+    },
+    {
+      "t_ms": 45024,
+      "file": "frame_0042.jpg"
+    },
+    {
+      "t_ms": 46090,
+      "file": "frame_0043.jpg"
+    },
+    {
+      "t_ms": 47119,
+      "file": "frame_0044.jpg"
+    },
+    {
+      "t_ms": 48158,
+      "file": "frame_0045.jpg"
+    },
+    {
+      "t_ms": 49193,
+      "file": "frame_0046.jpg"
+    },
+    {
+      "t_ms": 50224,
+      "file": "frame_0047.jpg"
+    },
+    {
+      "t_ms": 51252,
+      "file": "frame_0048.jpg"
+    },
+    {
+      "t_ms": 52296,
+      "file": "frame_0049.jpg"
+    },
+    {
+      "t_ms": 53324,
+      "file": "frame_0050.jpg"
+    },
+    {
+      "t_ms": 54355,
+      "file": "frame_0051.jpg"
+    },
+    {
+      "t_ms": 55385,
+      "file": "frame_0052.jpg"
+    },
+    {
+      "t_ms": 56418,
+      "file": "frame_0053.jpg"
+    },
+    {
+      "t_ms": 57452,
+      "file": "frame_0054.jpg"
+    },
+    {
+      "t_ms": 58485,
+      "file": "frame_0055.jpg"
+    },
+    {
+      "t_ms": 59520,
+      "file": "frame_0056.jpg"
+    },
+    {
+      "t_ms": 60558,
+      "file": "frame_0057.jpg"
+    },
+    {
+      "t_ms": 61602,
+      "file": "frame_0058.jpg"
+    },
+    {
+      "t_ms": 62644,
+      "file": "frame_0059.jpg"
+    },
+    {
+      "t_ms": 63674,
+      "file": "frame_0060.jpg"
+    },
+    {
+      "t_ms": 64723,
+      "file": "frame_0061.jpg"
+    },
+    {
+      "t_ms": 65760,
+      "file": "frame_0062.jpg"
+    },
+    {
+      "t_ms": 66788,
+      "file": "frame_0063.jpg"
+    },
+    {
+      "t_ms": 67821,
+      "file": "frame_0064.jpg"
+    },
+    {
+      "t_ms": 68853,
+      "file": "frame_0065.jpg"
+    },
+    {
+      "t_ms": 69887,
+      "file": "frame_0066.jpg"
+    },
+    {
+      "t_ms": 70919,
+      "file": "frame_0067.jpg"
+    },
+    {
+      "t_ms": 71954,
+      "file": "frame_0068.jpg"
+    },
+    {
+      "t_ms": 72995,
+      "file": "frame_0069.jpg"
+    },
+    {
+      "t_ms": 74040,
+      "file": "frame_0070.jpg"
+    },
+    {
+      "t_ms": 75080,
+      "file": "frame_0071.jpg"
+    },
+    {
+      "t_ms": 76127,
+      "file": "frame_0072.jpg"
+    },
+    {
+      "t_ms": 77151,
+      "file": "frame_0073.jpg"
+    },
+    {
+      "t_ms": 78179,
+      "file": "frame_0074.jpg"
+    },
+    {
+      "t_ms": 79192,
+      "file": "frame_0075.jpg"
+    },
+    {
+      "t_ms": 80208,
+      "file": "frame_0076.jpg"
+    },
+    {
+      "t_ms": 81225,
+      "file": "frame_0077.jpg"
+    },
+    {
+      "t_ms": 82242,
+      "file": "frame_0078.jpg"
+    },
+    {
+      "t_ms": 83258,
+      "file": "frame_0079.jpg"
+    },
+    {
+      "t_ms": 84275,
+      "file": "frame_0080.jpg"
+    },
+    {
+      "t_ms": 85295,
+      "file": "frame_0081.jpg"
+    },
+    {
+      "t_ms": 86313,
+      "file": "frame_0082.jpg"
+    },
+    {
+      "t_ms": 87325,
+      "file": "frame_0083.jpg"
+    },
+    {
+      "t_ms": 88341,
+      "file": "frame_0084.jpg"
+    },
+    {
+      "t_ms": 89363,
+      "file": "frame_0085.jpg"
+    },
+    {
+      "t_ms": 90424,
+      "file": "frame_0086.jpg"
+    },
+    {
+      "t_ms": 91442,
+      "file": "frame_0087.jpg"
+    },
+    {
+      "t_ms": 92457,
+      "file": "frame_0088.jpg"
+    },
+    {
+      "t_ms": 93475,
+      "file": "frame_0089.jpg"
+    },
+    {
+      "t_ms": 94491,
+      "file": "frame_0090.jpg"
+    },
+    {
+      "t_ms": 95507,
+      "file": "frame_0091.jpg"
+    },
+    {
+      "t_ms": 96524,
+      "file": "frame_0092.jpg"
+    },
+    {
+      "t_ms": 97546,
+      "file": "frame_0093.jpg"
+    },
+    {
+      "t_ms": 98563,
+      "file": "frame_0094.jpg"
+    },
+    {
+      "t_ms": 99576,
+      "file": "frame_0095.jpg"
+    },
+    {
+      "t_ms": 100593,
+      "file": "frame_0096.jpg"
+    },
+    {
+      "t_ms": 101613,
+      "file": "frame_0097.jpg"
+    },
+    {
+      "t_ms": 102631,
+      "file": "frame_0098.jpg"
+    },
+    {
+      "t_ms": 103641,
+      "file": "frame_0099.jpg"
+    },
+    {
+      "t_ms": 104706,
+      "file": "frame_0100.jpg"
+    },
+    {
+      "t_ms": 105741,
+      "file": "frame_0101.jpg"
+    },
+    {
+      "t_ms": 106777,
+      "file": "frame_0102.jpg"
+    },
+    {
+      "t_ms": 107800,
+      "file": "frame_0103.jpg"
+    },
+    {
+      "t_ms": 108834,
+      "file": "frame_0104.jpg"
+    },
+    {
+      "t_ms": 109886,
+      "file": "frame_0105.jpg"
+    },
+    {
+      "t_ms": 110936,
+      "file": "frame_0106.jpg"
+    },
+    {
+      "t_ms": 111967,
+      "file": "frame_0107.jpg"
+    },
+    {
+      "t_ms": 113000,
+      "file": "frame_0108.jpg"
+    },
+    {
+      "t_ms": 114041,
+      "file": "frame_0109.jpg"
+    },
+    {
+      "t_ms": 115086,
+      "file": "frame_0110.jpg"
+    },
+    {
+      "t_ms": 116122,
+      "file": "frame_0111.jpg"
+    },
+    {
+      "t_ms": 117151,
+      "file": "frame_0112.jpg"
+    },
+    {
+      "t_ms": 118189,
+      "file": "frame_0113.jpg"
+    },
+    {
+      "t_ms": 119222,
+      "file": "frame_0114.jpg"
+    }
+  ]
+}
