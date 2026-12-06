@@ -1,0 +1,19 @@
+LiveLens 2-minute walkthrough — DEMO_REPLAY (no Docker)
+host: Linux x86_64  python: Python 3.12.3  node: v22.23.1
+
+[1/6] Verify the recorded artifacts and their SHA-256 chain
+      $ PYTHONPATH=src python3 scripts/verify_demo_replay.py --directory /home/geeteshsingh/.capy/work/wt-GNAR-20/evidence/demo_replay_usgs_verified_2026-12-06
+      mode=DEMO_REPLAY recorded_at=2026-12-06T01:59:53.065Z integrity=valid source_authentication=not_provided static_http_checked=false
+[2/6] Serve the three verified files on loopback only
+      $ PYTHONPATH=src python3 scripts/serve_demo_replay.py --directory /home/geeteshsingh/.capy/work/wt-GNAR-20/evidence/demo_replay_usgs_verified_2026-12-06 --port 8010
+[3/6] Start the dashboard; Vite proxies /demo.json, /manifest.json, /pipeline_run.json to the replay server
+      $ cd frontend && LIVELENS_FRONTEND_PORT=5180 LIVELENS_REPLAY_PORT=8010 npm run dev
+[4/6] Open http://127.0.0.1:5180 and click "Historical replay" in the top bar
+      viewer sees: sticky banner 'HISTORICAL REPLAY · NOT LIVE', recorded 2026-12-06T01:59:53.065Z,
+                   'Hash links match', and 10 recorded windows in the anomaly table
+[5/6] Screenshots written to /home/geeteshsingh/.capy/work/wt-GNAR-20/evidence/demo_captures_2026-12-06
+      replay-light-1440x900.png, replay-dark-1440x900.png, replay-dark-390x844.png
+      assertions: NOT LIVE banner + recording time + hash match + 10 rows + no horizontal overflow
+[6/6] Walkthrough complete
+
+measured wall time: artifacts 627ms | replay server 462ms | dashboard 2474ms | browser walkthrough 6406ms (navigate 1354ms, replay load 1636ms, 10 rows) | total 9969ms

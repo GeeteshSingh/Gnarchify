@@ -171,7 +171,7 @@ docker info --format '{{.ServerVersion}} ({{.MemTotal}} bytes)' || { fail "docke
 
 step "start the isolated stack (LIVELENS_SOURCE=none)"
 LOG="$WORK/supervisor.log"
-.venv/bin/python scripts/local_up.py >"$LOG" 2>&1 &
+.venv/bin/python scripts/local_up.py --no-dashboard >"$LOG" 2>&1 &   # stack only; the one-command dashboard check is its own evidence
 SUPERVISOR_PID=$!
 echo "supervisor pid=$SUPERVISOR_PID log=$LOG"
 

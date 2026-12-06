@@ -1,0 +1,53 @@
+{
+  "fixtureWindows": 70,
+  "results": [
+    {
+      "viewport": "1440x900",
+      "theme": "light",
+      "facts": [
+        {
+          "threshold": true,
+          "bars": 70,
+          "collisions": [],
+          "viewBoxH": 150
+        }
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "theme": "dark",
+      "facts": [
+        {
+          "threshold": true,
+          "bars": 70,
+          "collisions": [],
+          "viewBoxH": 150
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "theme": "light",
+      "facts": [
+        {
+          "threshold": true,
+          "bars": 70,
+          "collisions": [],
+          "viewBoxH": 200
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "theme": "dark",
+      "facts": [
+        {
+          "threshold": true,
+          "bars": 70,
+          "collisions": [],
+          "viewBoxH": 200
+        }
+      ]
+    }
+  ]
+}

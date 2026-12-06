@@ -502,10 +502,12 @@ class FrameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "db")
             store = silver.Silver(path)
+            from livelens import anomaly
+            values = [2 + (i % 2) for i in range(anomaly.MIN_BASELINE)] + [100]
             with store.db:
                 store.db.executemany("INSERT INTO minute_counts VALUES (?, ?)",
                                      [(f"2026-12-05T20:{i:02d}:00Z", count)
-                                      for i, count in enumerate([1, 2, 3, 2, 3, 100])])
+                                      for i, count in enumerate(values)])
             with clean_env({"LIVELENS_DB": path}):
                 result = TestClient(api.app).get("/metrics/anomalies").json()
             self.assertTrue(result["windows"][-1]["is_anomaly"])

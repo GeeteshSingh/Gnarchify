@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-command isolated local run: broker, consumer, optional source, read-only API.
+"""One-command isolated local run: broker, consumer, optional source, read-only API, dashboard.
 
 Design rules: never touch another project's containers, volumes or ports; no secrets in
 status output; a failed component is reported and the run fails visibly instead of
@@ -16,6 +16,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from dataclasses import replace
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
@@ -54,16 +55,54 @@ def api_ok(cfg):
         return False
 
 
+def dashboard_probe(cfg, url=None):
+    """(healthy, reason) for the dashboard port, so a failure can say what it saw.
+
+    `url` overrides the address to probe; None means the run had no dashboard (recorded
+    state or configuration), which is healthy-by-decision rather than a failure.
+    """
+    if url is None:
+        url = local_run.dashboard_url(cfg)
+    if url is None:
+        return True, "disabled by configuration"
+    url = url.rstrip("/") + "/"
+    try:
+        with urllib.request.urlopen(url, timeout=2) as response:
+            if response.status == 200:
+                return True, "HTTP 200"
+            return False, f"HTTP {response.status}"
+    except urllib.error.URLError as error:
+        return False, f"no HTTP answer on {url} ({error.reason})"
+    except OSError as error:
+        return False, f"no HTTP answer on {url} ({error})"
+
+
+def log_tail(logs, name, lines=20):
+    """The child's own last words, so a startup failure is diagnosable without hunting for a file."""
+    path = logs / f"{name}.log"
+    try:
+        content = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as error:
+        log(f"--- {path} unavailable ({error})")
+        return
+    if not content:
+        log(f"--- {path} is empty: the child printed nothing before it stopped")
+        return
+    log(f"--- last {min(lines, len(content))} line(s) of {path} ---")
+    for line in content[-lines:]:
+        log(f"    {line}")
+
+
 def container_healthy(cfg):
     result = subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}",
                              f"{cfg.project}-kafka"], capture_output=True, text=True, timeout=20)
     return result.returncode == 0 and result.stdout.strip() == "healthy"
 
 
-def start(cfg, name, argv, logs, status):
+def start(cfg, name, argv, logs, status, cwd=None):
     log_path = logs / f"{name}.log"
     handle = open(log_path, "ab", buffering=0)
-    process = subprocess.Popen(argv, cwd=BASE, env=dict(os.environ, **cfg.child_env()),
+    process = subprocess.Popen(argv, cwd=cwd or BASE, env=dict(os.environ, **cfg.child_env()),
                                stdout=handle, stderr=subprocess.STDOUT, start_new_session=True)
     status["components"][name] = {"state": "running", "pid": process.pid}
     local_run.write_status(cfg.runtime_file, status)
@@ -92,31 +131,49 @@ def pid_is_ours(pid, cfg):
         cmdline = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
     except OSError:
         return False
-    return ("livelens" in cmdline or "uvicorn" in cmdline) and str(cfg.root) in cmdline
+    ours = "livelens" in cmdline or "uvicorn" in cmdline or "vite" in cmdline
+    return ours and (str(cfg.root) in cmdline or str(BASE) in cmdline)
 
 
-def preflight():
+def preflight(cfg):
     missing = []
     for module in ("confluent_kafka", "fastapi", "uvicorn", "jsonschema"):
         try:
             __import__(module)
         except ImportError:
             missing.append(module)
+    if cfg.dashboard and shutil.which("npm") is None:
+        missing.append("npm (needed for the dashboard; pass --no-dashboard for a headless run)")
     return missing
 
 
+def install_dashboard(logs):
+    """npm ci on a fresh checkout, so the one command also covers first-run setup."""
+    log("installing dashboard dependencies (npm ci in frontend/)")
+    result = subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=BASE / "frontend",
+                            capture_output=True, text=True, timeout=600)
+    (logs / "npm-ci.log").write_text((result.stdout or "") + (result.stderr or ""), encoding="utf-8")
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip().splitlines()
+        return detail[-1] if detail else "no output"
+    return None
+
+
 def up(cfg, keep_broker):
-    missing = preflight()
+    missing = preflight(cfg)
     if missing:
         log(f"refusing to start: interpreter {sys.executable} is missing {', '.join(missing)}; "
-            "run this script with the project virtualenv python")
+            "run this script with the project virtualenv python (or pass --no-dashboard)")
         return 2
     root, logs = cfg.root, cfg.logs_dir
     previous = local_run.read_status(cfg.runtime_file)
     if previous and previous.get("state") == "running" and api_ok(cfg):
         log(f"already running: project={cfg.project} api=http://127.0.0.1:{cfg.api_port}")
         return 0
-    for label, port in (("LIVELENS_API_PORT", cfg.api_port), ("LIVELENS_KAFKA_PORT", cfg.kafka_port)):
+    probes = [("LIVELENS_API_PORT", cfg.api_port), ("LIVELENS_KAFKA_PORT", cfg.kafka_port)]
+    if cfg.dashboard:
+        probes.append(("LIVELENS_FRONTEND_PORT", cfg.frontend_port))
+    for label, port in probes:
         if not local_run.port_available(port):
             log(f"refusing to start: {label}={port} is already in use by another process")
             return 2
@@ -136,7 +193,9 @@ def up(cfg, keep_broker):
         for process, _ in children.values():
             terminate(process)
         for name in children:
-            status["components"][name]["state"] = "stopped"
+            component = status["components"][name]
+            if component.get("state") != "failed":
+                component["state"] = "stopped"
         if broker_started:
             compose(cfg, "stop", "kafka", timeout=90)
             status["components"]["broker"]["state"] = "stopped"
@@ -145,6 +204,11 @@ def up(cfg, keep_broker):
         return 1
 
     log(f"starting isolated project {cfg.project} (state: {root})")
+    log(json.dumps(local_run.describe(cfg), indent=2, sort_keys=True))
+    if cfg.dashboard:
+        log(f"dashboard: http://127.0.0.1:{cfg.frontend_port} (supervised child of this command)")
+    else:
+        log("dashboard: disabled by configuration; the API alone is being started")
     result = compose(cfg, "up", "-d", "kafka")
     status["components"]["broker"] = {"state": "starting", "pid": None}
     local_run.write_status(cfg.runtime_file, status)
@@ -180,9 +244,50 @@ def up(cfg, keep_broker):
     if not wait_for(lambda: api_ok(cfg), 60):
         return fail("API did not become readable")
     status["components"]["api"]["state"] = "healthy"
+    if cfg.dashboard:
+        if not (BASE / "frontend" / "node_modules" / ".bin" / "vite").exists():
+            problem = install_dashboard(logs)
+            if problem:
+                log_tail(logs, "npm-ci")
+                status["components"]["dashboard"] = {"state": "failed", "pid": None,
+                                                     "reason": "npm ci failed"}
+                return fail(f"npm ci failed: {problem}; the run stops here")
+        dashboard_args = [str(BASE / "frontend" / "node_modules" / ".bin" / "vite"),
+                          "--host", "127.0.0.1"]
+        children["dashboard"] = start(cfg, "dashboard", dashboard_args, logs, status,
+                                      cwd=BASE / "frontend")
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline:
+            healthy, reason = dashboard_probe(cfg)
+            if healthy:
+                break
+            code = children["dashboard"][0].poll()
+            if code is not None:
+                status["components"]["dashboard"] = {"state": "failed", "pid": None,
+                                                     "reason": f"exited with code {code}"}
+                log_tail(logs, "dashboard")
+                return fail(f"dashboard child exited with code {code} before answering on "
+                            f"127.0.0.1:{cfg.frontend_port}; the run stops here")
+            if STOP:
+                return fail("interrupted while waiting for the dashboard")
+            time.sleep(0.5)
+        else:
+            healthy, reason = dashboard_probe(cfg)
+        if not healthy:
+            status["components"]["dashboard"] = {"state": "failed", "pid": None,
+                                                 "reason": f"no answer within 90 s: {reason}"}
+            log_tail(logs, "dashboard")
+            return fail(f"dashboard did not answer on http://127.0.0.1:{cfg.frontend_port}/ "
+                        f"within 90 s ({reason}); the run stops here")
+        status["components"]["dashboard"] = {"state": "healthy", "pid": children["dashboard"][0].pid,
+                                             "reason": f"HTTP 200 on {cfg.frontend_port}"}
+    else:
+        status["components"]["dashboard"] = {"state": "disabled", "pid": None}
     status["state"] = "running"
     local_run.write_status(cfg.runtime_file, status)
-    log(json.dumps(local_run.describe(cfg), indent=2, sort_keys=True))
+    log(f"running: api http://127.0.0.1:{cfg.api_port}"
+        + (f", dashboard http://127.0.0.1:{cfg.frontend_port}" if cfg.dashboard
+           else ", dashboard disabled"))
 
     while not STOP:
         time.sleep(1)
@@ -196,6 +301,15 @@ def up(cfg, keep_broker):
                 status["components"]["source"] = {"state": "completed", "pid": None}
                 local_run.write_status(cfg.runtime_file, status)
                 continue
+            recorded = local_run.read_status(cfg.runtime_file) or {}
+            if recorded.get("state") in {"stopped", "failed"}:
+                log(f"{name} stopped because another process ended this run "
+                    f"({recorded.get('state')}); exiting quietly")
+                status["components"][name]["state"] = "stopped"
+                return 0
+            status["components"][name] = {"state": "failed", "pid": None,
+                                          "reason": f"exited with code {code}"}
+            log_tail(logs, name)
             return fail(f"{name} exited with code {code}; see {logs.name}/{name}.log")
 
     for name, (process, _) in children.items():
@@ -214,6 +328,12 @@ def up(cfg, keep_broker):
 
 def down(cfg, remove_volumes):
     previous = local_run.read_status(cfg.runtime_file) or {}
+    # Record the stop before signalling anyone: a supervisor still attached to these children
+    # reads this file to tell "someone ended the run" from "a child crashed".
+    previous["state"] = "stopped"
+    for component in (previous.get("components") or {}).values():
+        component["state"] = "stopped"
+    local_run.write_status(cfg.runtime_file, previous or local_run.blank_status(cfg))
     for name, component in (previous.get("components") or {}).items():
         pid = component.get("pid")
         if isinstance(pid, int) and pid_is_ours(pid, cfg):
@@ -240,11 +360,29 @@ def status(cfg):
     if data is None:
         log(json.dumps({"project": cfg.project, "state": "not_started"}, indent=2))
         return 1
+    recorded = data.get("dashboard_url", local_run.dashboard_url(cfg))
+    if recorded is None:
+        dashboard_up, dashboard_reason = True, "disabled for this run"
+    else:
+        dashboard_up, dashboard_reason = dashboard_probe(cfg, recorded)
     data["probes"] = {"api_reachable": api_ok(cfg),
                       "kafka_reachable": local_run.tcp_reachable("127.0.0.1", cfg.kafka_port),
-                      "broker_container_healthy": container_healthy(cfg)}
+                      "broker_container_healthy": container_healthy(cfg),
+                      "dashboard_reachable": dashboard_up,
+                      "dashboard_reason": dashboard_reason}
+    component = data.setdefault("components", {}).setdefault("dashboard", {})
+    if recorded is None:
+        component["state"] = "disabled"
+        component["reason"] = dashboard_reason
+    else:
+        component["state"] = "healthy" if dashboard_up else "failed"
+        component["reason"] = dashboard_reason
+    data["dashboard_url"] = recorded
     log(json.dumps(data, indent=2, sort_keys=True))
-    return 0 if data.get("state") == "running" and data["probes"]["api_reachable"] else 1
+    healthy = data.get("state") == "running" and data["probes"]["api_reachable"] and dashboard_up
+    if not healthy:
+        log(f"status: degraded or failed — dashboard: {dashboard_reason}")
+    return 0 if healthy else 1
 
 
 def main():
@@ -253,9 +391,13 @@ def main():
     parser.add_argument("--remove-volumes", action="store_true", help="with --down, delete the Kafka volume")
     parser.add_argument("--status", action="store_true", help="print recorded state plus live probes")
     parser.add_argument("--keep-broker", action="store_true", help="leave the broker running on Ctrl-C")
+    parser.add_argument("--no-dashboard", action="store_true",
+                        help="start broker, consumer and API only (headless or CI; no node toolchain needed)")
     args = parser.parse_args()
     try:
         cfg = local_run.config_from_env(os.environ)
+        if args.no_dashboard:
+            cfg = replace(cfg, dashboard=False)
     except local_run.ConfigError as exc:
         log(f"invalid configuration: {exc}")
         return 2

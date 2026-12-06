@@ -16,8 +16,9 @@ PROJECT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,30}$")
 TOPIC_RE = re.compile(r"^[A-Za-z0-9._-]{1,249}$")
 LOOPBACK_RE = re.compile(r"^(127\.0\.0\.1|localhost):(\d{1,5})$")
 SOURCES = ("none", "wikimedia", "usgs")
+DASHBOARD_MODES = ("on", "off")
 DATA_MODES = ("live", "replay", "unspecified")
-COMPONENTS = ("broker", "consumer", "source", "api")
+COMPONENTS = ("broker", "consumer", "source", "api", "dashboard")
 MAX_ERROR = 500
 
 
@@ -48,6 +49,8 @@ class Config:
     source: str
     user_agent: str | None
     data_mode: str
+    frontend_port: int
+    dashboard: bool
 
     @property
     def runtime_file(self):
@@ -68,6 +71,10 @@ class Config:
             "LIVELENS_OVERRIDE_DB": str(self.root / "overrides.sqlite3"),
             "LIVELENS_KAFKA_BOOTSTRAP": self.bootstrap,
             "LIVELENS_DATA_MODE": self.data_mode,
+            # Read by frontend/vite.config.ts; the dashboard proxies /api and the replay files.
+            "LIVELENS_FRONTEND_PORT": str(self.frontend_port),
+            "LIVELENS_API_PORT": str(self.api_port),
+            "LIVELENS_REPLAY_PORT": str(self.replay_port),
         }
         if self.user_agent:
             env["LIVELENS_USER_AGENT"] = self.user_agent
@@ -88,8 +95,9 @@ def config_from_env(env):
     kafka_port = _port(env, "LIVELENS_KAFKA_PORT", 9092)
     replay_port = _port(env, "LIVELENS_REPLAY_PORT", 8001)
     apicurio_port = _port(env, "LIVELENS_APICURIO_PORT", 8081)
-    if len({api_port, kafka_port, replay_port, apicurio_port}) != 4:
-        raise ConfigError("API, Kafka, replay and registry ports must be distinct")
+    frontend_port = _port(env, "LIVELENS_FRONTEND_PORT", 5173)
+    if len({api_port, kafka_port, replay_port, apicurio_port, frontend_port}) != 5:
+        raise ConfigError("API, Kafka, replay, registry and dashboard ports must be distinct")
     bootstrap = env.get("LIVELENS_BOOTSTRAP", f"127.0.0.1:{kafka_port}")
     if not LOOPBACK_RE.fullmatch(bootstrap):
         raise ConfigError("LIVELENS_BOOTSTRAP must be loopback host:port")
@@ -109,8 +117,12 @@ def config_from_env(env):
     data_mode = env.get("LIVELENS_DATA_MODE", "unspecified")
     if data_mode not in DATA_MODES:
         raise ConfigError(f"LIVELENS_DATA_MODE must be one of {', '.join(DATA_MODES)}")
+    dashboard_mode = env.get("LIVELENS_DASHBOARD", "on")
+    if dashboard_mode not in DASHBOARD_MODES:
+        raise ConfigError(f"LIVELENS_DASHBOARD must be one of {', '.join(DASHBOARD_MODES)}")
     return Config(project, root, api_port, kafka_port, replay_port, apicurio_port,
-                  bootstrap, topic, source, user_agent, data_mode)
+                  bootstrap, topic, source, user_agent, data_mode, frontend_port,
+                  dashboard_mode == "on")
 
 
 def compose_env(cfg):
@@ -152,6 +164,15 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def dashboard_url(cfg):
+    """The dashboard URL the run will answer on, or None when the dashboard is disabled.
+
+    Always present in the status contract, so a headless run is a stated decision rather than
+    an absence a reader has to interpret as a failure.
+    """
+    return f"http://127.0.0.1:{cfg.frontend_port}" if cfg.dashboard else None
+
+
 def blank_status(cfg):
     return {
         "schema": "livelens.local-run/1",
@@ -162,6 +183,8 @@ def blank_status(cfg):
         "api_port": cfg.api_port,
         "kafka_port": cfg.kafka_port,
         "replay_port": cfg.replay_port,
+        "frontend_port": cfg.frontend_port,
+        "dashboard_url": dashboard_url(cfg),
         "bootstrap": cfg.bootstrap,
         "topic": cfg.topic,
         "source": cfg.source,
@@ -205,6 +228,7 @@ def describe(cfg):
         "api_url": f"http://127.0.0.1:{cfg.api_port}",
         "kafka_bootstrap": cfg.bootstrap,
         "replay_url": f"http://127.0.0.1:{cfg.replay_port}",
+        "dashboard_url": dashboard_url(cfg),
         "topic": cfg.topic,
         "source": cfg.source,
         "data_mode": cfg.data_mode,

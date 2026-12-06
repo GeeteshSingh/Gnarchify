@@ -1,0 +1,20 @@
+{
+ "base": "http://127.0.0.1:5195",
+ "mode": "broken-chain",
+ "store": "tampered on disk",
+ "brokenChain": {
+  "chainValid": false,
+  "post": {
+   "status": 503,
+   "detail": "override history integrity check failed"
+  },
+  "historyUnchanged": true,
+  "dom": {
+   "help": "Writing is disabled: the stored history failed its integrity check, so the API refuses new entries until the store is repaired.",
+   "form": true,
+   "submit": true,
+   "author": true,
+   "chainTag": true
+  }
+ }
+}

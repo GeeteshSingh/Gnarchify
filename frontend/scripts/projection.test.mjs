@@ -4,6 +4,7 @@ import { parseProjection, loadProjection } from '../src/projection.ts';
 import { parseClassification, parseAnomalies, parseUsgs } from '../src/observations.ts';
 import { verifyReplay, loadReplay } from '../src/replay.ts';
 import { probeTone } from '../src/tones.ts';
+import { parseOverrideState, parseReported, overrideBody, validateOverride, overrideErrorText } from '../src/overrides.ts';
 import { createHash } from 'node:crypto';
 
 const health = { status: 'ok', scope: 'projection only', overall_status: 'degraded', components: { projection: { status: 'readable', checked_at: '2026-12-05T12:00:00Z' }, broker: { status: 'unknown', checked_at: null }, source: { status: 'unknown', checked_at: '2026-12-05T12:00:00Z', rejected_total: 3 } } };
@@ -138,4 +139,62 @@ test('caps replay artifact bytes while streaming', async () => {
   let cancelled = false;
   globalThis.fetch = async () => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(1024 * 1024 + 1)); }, cancel() { cancelled = true; } }));
   try { await assert.rejects(loadReplay(new AbortController().signal), /too large/); assert(cancelled); } finally { globalThis.fetch = original; }
+});
+
+// ---- classification override with its audit trail (AC-V1-11) ----
+const entry = { id: 1, source: 'usgs.earthquake.summary', actor: 'ops', reason: 'known fault', from_label: 'UNKNOWN', to_label: 'BATCH', recorded_at: '2026-12-06T06:00:00.000Z', prev_sha256: '0'.repeat(64), entry_sha256: 'a'.repeat(64) };
+const overrideDoc = { source: 'usgs.earthquake.summary', current: { label: 'BATCH', actor: 'ops', reason: 'known fault', recorded_at: '2026-12-06T06:00:00.000Z', from_label: 'UNKNOWN', entry_sha256: 'a'.repeat(64) }, cleared_at: null, history: [entry], history_entries: 1, capacity_per_source: 200, append_only: true, chain_valid: true, scope: 'reported label only' };
+
+test('reads the override state, its history and its verdicts', () => {
+  const parsed = parseOverrideState(overrideDoc, 'usgs.earthquake.summary');
+  assert.equal(parsed.current.label, 'BATCH');
+  assert.equal(parsed.current.recordedAt, '2026-12-06T06:00:00.000Z');
+  assert.equal(parsed.history.length, 1);
+  assert.equal(parsed.history[0].toLabel, 'BATCH');
+  assert.equal(parsed.chainValid, true);
+  assert.equal(parsed.capacityPerSource, 200);
+});
+
+test('refuses an override document that cannot be trusted', () => {
+  assert.throws(() => parseOverrideState({ ...overrideDoc, append_only: false }, 'usgs.earthquake.summary'), /not append-only/);
+  assert.throws(() => parseOverrideState({ ...overrideDoc, chain_valid: 'yes' }, 'usgs.earthquake.summary'), /chain verdict/);
+  assert.throws(() => parseOverrideState(overrideDoc, 'upload.csv'), /another source/);
+  assert.throws(() => parseOverrideState({ ...overrideDoc, current: { ...overrideDoc.current, entry_sha256: 'b'.repeat(64) } }, 'usgs.earthquake.summary'), /not the newest/);
+  assert.throws(() => parseOverrideState({ ...overrideDoc, history: [{ ...entry, entry_sha256: 'zz' }] }, 'usgs.earthquake.summary'), /digest/);
+});
+
+test('keeps the computed label visible when an override is in force', () => {
+  const doc = { source: 'usgs.earthquake.summary', label: 'BATCH', computed_label: 'UNKNOWN', override_applied: true, override: overrideDoc.current };
+  const reported = parseReported(doc, 'usgs.earthquake.summary');
+  assert.equal(reported.label, 'BATCH');
+  assert.equal(reported.computedLabel, 'UNKNOWN');
+  assert.equal(reported.override.actor, 'ops');
+  assert.throws(() => parseReported({ ...doc, computed_label: 'BATCH' }, 'usgs.earthquake.summary'), /must differ/);
+  const plain = parseReported({ source: 'upload.csv', label: 'UNKNOWN', computed_label: 'UNKNOWN', override_applied: false }, 'upload.csv');
+  assert.equal(plain.override, null);
+});
+
+test('builds the documented POST body and never sends a timestamp', () => {
+  const body = overrideBody({ source: 'usgs.earthquake.summary', actor: '  ops  ', reason: ' known fault ', fromLabel: 'UNKNOWN', toLabel: 'BATCH' });
+  assert.deepEqual(Object.keys(body).sort(), ['actor', 'from_label', 'reason', 'source', 'to_label']);
+  assert.deepEqual(body, { source: 'usgs.earthquake.summary', actor: 'ops', reason: 'known fault', from_label: 'UNKNOWN', to_label: 'BATCH' });
+  assert.equal('recorded_at' in body, false);
+});
+
+test('requires an author and a reason before anything is written', () => {
+  const base = { source: 'upload.csv', actor: 'ops', reason: 'why', fromLabel: null, toLabel: 'BATCH' };
+  assert.equal(validateOverride(base), null);
+  assert.match(validateOverride({ ...base, actor: '   ' }), /author is required/);
+  assert.match(validateOverride({ ...base, reason: '' }), /reason is required/);
+  assert.match(validateOverride({ ...base, actor: 'x'.repeat(65) }), /64 characters/);
+  assert.match(validateOverride({ ...base, reason: 'x'.repeat(501) }), /500 characters/);
+});
+
+test('maps each refusal to a message that says nothing was written', () => {
+  assert.match(overrideErrorText(503, 'override history integrity check failed'), /integrity check/);
+  assert.match(overrideErrorText(503, 'override history integrity check failed'), /Nothing was written/);
+  assert.match(overrideErrorText(409, 'override log is full for this source'), /200-entry log/);
+  assert.match(overrideErrorText(422, 'actor must not be blank'), /Nothing was written/);
+  assert.match(overrideErrorText(503, 'override store not configured'), /not writable/);
+  assert.match(overrideErrorText(500, 'boom'), /HTTP 500/);
 });

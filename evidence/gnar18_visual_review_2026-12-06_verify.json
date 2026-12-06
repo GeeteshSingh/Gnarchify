@@ -1,0 +1,310 @@
+{
+  "checked": 14,
+  "failures": [],
+  "images": [
+    {
+      "file": "gnar18-01-overview-light-1440x900.png",
+      "colors": 7049,
+      "mean": [
+        226.0,
+        229.9,
+        241.2
+      ],
+      "stddev": [
+        68.1,
+        56.9,
+        28.9
+      ],
+      "bytes": 90531,
+      "heading": "Activity overview",
+      "textBytes": 1087
+    },
+    {
+      "file": "gnar18-02-overview-dark-1440x900.png",
+      "colors": 6576,
+      "mean": [
+        45.9,
+        48.1,
+        51.7
+      ],
+      "stddev": [
+        46.2,
+        52.5,
+        56.8
+      ],
+      "bytes": 89687,
+      "heading": "Activity overview",
+      "textBytes": 1087
+    },
+    {
+      "file": "gnar18-03-pipeline-healthy-light-1440x900.png",
+      "colors": 9702,
+      "mean": [
+        244.8,
+        245.7,
+        246.3
+      ],
+      "stddev": [
+        26.9,
+        24.4,
+        24.6
+      ],
+      "bytes": 107152,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "Wikimedia recent changes": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1542
+    },
+    {
+      "file": "gnar18-04-pipeline-healthy-dark-1440x900.png",
+      "colors": 9468,
+      "mean": [
+        32.2,
+        33.2,
+        34.6
+      ],
+      "stddev": [
+        21.3,
+        22.4,
+        22.6
+      ],
+      "bytes": 107345,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "Wikimedia recent changes": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1542
+    },
+    {
+      "file": "gnar18-05-pipeline-failure-amber-light-1440x900.png",
+      "colors": 9710,
+      "mean": [
+        247.7,
+        247.8,
+        248.1
+      ],
+      "stddev": [
+        23.5,
+        22.6,
+        22.6
+      ],
+      "bytes": 109189,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "Wikimedia recent changes": "red",
+        "kafka": "green",
+        "bronze": "amber",
+        "dlq": "green",
+        "silver": "amber",
+        "gold": "grey",
+        "schema_registry": "grey",
+        "api": "amber",
+        "dashboard": "grey"
+      },
+      "textBytes": 1520
+    },
+    {
+      "file": "gnar18-06-pipeline-failure-amber-dark-1440x900.png",
+      "colors": 9533,
+      "mean": [
+        34.6,
+        34.6,
+        36.3
+      ],
+      "stddev": [
+        19.5,
+        19.4,
+        20.4
+      ],
+      "bytes": 110474,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "Wikimedia recent changes": "red",
+        "kafka": "green",
+        "bronze": "amber",
+        "dlq": "green",
+        "silver": "amber",
+        "gold": "grey",
+        "schema_registry": "grey",
+        "api": "amber",
+        "dashboard": "grey"
+      },
+      "textBytes": 1520
+    },
+    {
+      "file": "gnar18-07-source-inspector-light-1440x900.png",
+      "colors": 7025,
+      "mean": [
+        246.8,
+        247.0,
+        248.0
+      ],
+      "stddev": [
+        25.2,
+        24.4,
+        23.5
+      ],
+      "bytes": 101081,
+      "heading": "Source inspector",
+      "textBytes": 2269
+    },
+    {
+      "file": "gnar18-08-source-inspector-dark-1440x900.png",
+      "colors": 7003,
+      "mean": [
+        34.2,
+        34.3,
+        36.5
+      ],
+      "stddev": [
+        23.2,
+        23.6,
+        24.4
+      ],
+      "bytes": 102446,
+      "heading": "Source inspector",
+      "textBytes": 2269
+    },
+    {
+      "file": "gnar18-09-alerts-light-1440x900.png",
+      "colors": 7839,
+      "mean": [
+        246.4,
+        246.0,
+        247.3
+      ],
+      "stddev": [
+        23.2,
+        25.3,
+        23.8
+      ],
+      "bytes": 89125,
+      "heading": "Alerts",
+      "textBytes": 1089
+    },
+    {
+      "file": "gnar18-10-alerts-dark-1440x900.png",
+      "colors": 7366,
+      "mean": [
+        33.5,
+        33.0,
+        35.1
+      ],
+      "stddev": [
+        24.6,
+        20.9,
+        21.8
+      ],
+      "bytes": 89364,
+      "heading": "Alerts",
+      "textBytes": 1089
+    },
+    {
+      "file": "gnar18-11-overview-light-390x844.png",
+      "colors": 2468,
+      "mean": [
+        228.3,
+        231.1,
+        239.2
+      ],
+      "stddev": [
+        58.7,
+        50.1,
+        32.2
+      ],
+      "bytes": 47316,
+      "heading": "Activity overview",
+      "textBytes": 1030
+    },
+    {
+      "file": "gnar18-12-overview-dark-390x844.png",
+      "colors": 2200,
+      "mean": [
+        41.4,
+        43.0,
+        46.3
+      ],
+      "stddev": [
+        43.2,
+        47.8,
+        51.5
+      ],
+      "bytes": 46557,
+      "heading": "Activity overview",
+      "textBytes": 1030
+    },
+    {
+      "file": "gnar18-13-pipeline-health-light-390x844.png",
+      "colors": 2917,
+      "mean": [
+        239.1,
+        240.5,
+        242.0
+      ],
+      "stddev": [
+        34.8,
+        30.7,
+        29.8
+      ],
+      "bytes": 52842,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "Wikimedia recent changes": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1559
+    },
+    {
+      "file": "gnar18-14-pipeline-health-dark-390x844.png",
+      "colors": 2836,
+      "mean": [
+        32.6,
+        34.2,
+        35.8
+      ],
+      "stddev": [
+        28.1,
+        30.3,
+        31.9
+      ],
+      "bytes": 53337,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "Wikimedia recent changes": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1559
+    }
+  ]
+}

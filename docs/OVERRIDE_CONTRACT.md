@@ -50,15 +50,26 @@ detectable even though the API itself cannot modify history.
 | `source` | required; exactly one of `wikimedia.recentchange`, `usgs.earthquake.summary`, `upload.csv` — an unknown value is refused before a per-source slot is created |
 | `actor` | required, non-blank, ≤64 characters, no control characters |
 | `reason` | required, non-blank, ≤500 characters, no control characters |
-| `from_label` | optional; one of `STREAMING`, `MICRO_BATCH`, `BATCH`, `UNKNOWN`, or `null` |
+| `from_label` | optional; one of `STREAMING`, `MICRO_BATCH`, `BATCH`, `UNKNOWN`, or `null`. It is **not trusted**: when present it must equal the label `/classification` computes at write time, and a mismatch is refused with `409` naming the computed label so the operator can re-read and retry. When absent the server derives it |
 | `to_label` | one of the four labels to set, or `null` to **clear** |
 
 `recorded_at` is always the server clock; a client-supplied timestamp is not accepted, because an
 audit trail that lets the writer choose its own time is not an audit trail.
 
+The entry records the **computed** label as `from_label`, not whatever the client claimed, so the
+chain never carries an assertion the server could not verify. A chained override therefore reads
+`from_label = <computed label>` even while an earlier override is still the reported label; the
+reported label is visible in the history, which is why the history is append-only.
+
+A write is refused outright when the stored chain does not verify: the read returns `chain_valid:
+false`, the write returns `503 override history integrity check failed`, and nothing is appended. An
+override added to a broken chain could never be verified, so the store must be repaired first.
+
 Responses: `201` with `{"entry": {...}, "current": {...}|null}`, `422` with a bounded reason for a
-validation failure, `409` when the log is full for that source, `503` when the store is not
-configured. Error text repeats the rule, never the rejected value.
+validation failure, `409` when the log is full for that source or when `from_label` disagrees with
+the computed label, `503` when the store is not configured or its history does not verify. Error
+text repeats the rule and, for a `from_label` mismatch, the authoritative computed label; it never
+repeats the rejected value.
 
 ## Read
 

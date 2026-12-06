@@ -25,6 +25,16 @@ export type Snapshot = {
   limits: Record<string, string>;
 };
 
+const KIND_LABELS: Record<string, string> = {
+  broker: 'Message broker', topic: 'Kafka topic', projection: 'Stored projection',
+  dependency: 'Shared dependency', service: 'Service', client: 'Client', source: 'Data source',
+};
+
+/** Human wording for a technical component kind; the raw kind stays available in diagnostics. */
+export function kindLabel(kind: string): string {
+  return KIND_LABELS[kind] ?? kind.replaceAll('_', ' ');
+}
+
 const STATUSES: HealthStatus[] = ['green', 'amber', 'red', 'grey'];
 const MAX_COMPONENTS = 64;
 

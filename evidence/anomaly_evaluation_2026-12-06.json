@@ -1,0 +1,206 @@
+{
+ "generated_utc": "2026-12-06T05:30:22+00:00",
+ "host": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "threshold": 3.5,
+ "baseline_limit": 20,
+ "min_baseline": 5,
+ "model": "clean Poisson window counts; spike = mean + m*sqrt(mean)",
+ "clean_series_per_baseline": 20,
+ "clean_windows_per_series": 1200,
+ "spike_trials_per_cell": 200,
+ "false_alarms": [
+  {
+   "baseline_mean": 12,
+   "windows": 24000,
+   "scored": 23898,
+   "false_alarms": 285,
+   "per_1000": 11.925684157670098,
+   "wilson95_per_1000": [
+    10.625710384848732,
+    13.38254845994254
+   ]
+  },
+  {
+   "baseline_mean": 120,
+   "windows": 24000,
+   "scored": 23899,
+   "false_alarms": 236,
+   "per_1000": 9.874890162768317,
+   "wilson95_per_1000": [
+    8.697636871268061,
+    11.209686616161985
+   ]
+  },
+  {
+   "baseline_mean": 1000,
+   "windows": 24000,
+   "scored": 23900,
+   "false_alarms": 224,
+   "per_1000": 9.372384937238493,
+   "wilson95_per_1000": [
+    8.227166408954117,
+    10.675301552513636
+   ]
+  }
+ ],
+ "spikes": [
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 5,
+   "spike_value": 29,
+   "trials": 200,
+   "detected": 189,
+   "detection_rate": 0.945,
+   "delay_windows": {
+    "0": 189,
+    "1": 0
+   },
+   "median_delay": 0
+  },
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 6,
+   "spike_value": 33,
+   "trials": 200,
+   "detected": 199,
+   "detection_rate": 0.995,
+   "delay_windows": {
+    "0": 199,
+    "1": 0
+   },
+   "median_delay": 0
+  },
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 8,
+   "spike_value": 40,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 10,
+   "spike_value": 47,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 5,
+   "spike_value": 175,
+   "trials": 200,
+   "detected": 191,
+   "detection_rate": 0.955,
+   "delay_windows": {
+    "0": 191,
+    "1": 0
+   },
+   "median_delay": 0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 6,
+   "spike_value": 186,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 8,
+   "spike_value": 208,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 10,
+   "spike_value": 230,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 5,
+   "spike_value": 1158,
+   "trials": 200,
+   "detected": 195,
+   "detection_rate": 0.975,
+   "delay_windows": {
+    "0": 195,
+    "1": 0
+   },
+   "median_delay": 0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 6,
+   "spike_value": 1190,
+   "trials": 200,
+   "detected": 199,
+   "detection_rate": 0.995,
+   "delay_windows": {
+    "0": 199,
+    "1": 0
+   },
+   "median_delay": 0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 8,
+   "spike_value": 1253,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 10,
+   "spike_value": 1316,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  }
+ ],
+ "calibrator": "none; this is a measurement at the current threshold"
+}

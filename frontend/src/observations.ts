@@ -2,6 +2,30 @@ import { readBounded } from './projection.ts';
 
 export const sources = ['wikimedia.recentchange', 'usgs.earthquake.summary', 'upload.csv'] as const;
 export type SourceId = typeof sources[number];
+
+const SOURCE_NAMES: Record<SourceId, string> = {
+  'wikimedia.recentchange': 'Wikimedia recent changes',
+  'usgs.earthquake.summary': 'USGS earthquakes',
+  'upload.csv': 'CSV upload',
+};
+export function sourceName(id: string): string {
+  return SOURCE_NAMES[id as SourceId] ?? id;
+}
+
+const REASON_LABELS: Record<string, string> = {
+  bounded_complete: 'Bounded payload arrived complete',
+  insufficient_events: 'Too few events to classify',
+  idle: 'No recent arrivals',
+  periodic_bursts: 'Periodic bursts',
+  scheduled_bursts: 'Scheduled bursts',
+  irregular_bursts: 'Irregular bursts',
+  burst_structure_unconfirmed: 'Burst structure unconfirmed',
+  continuous_arrivals: 'Continuous arrivals',
+  sparse_or_slow: 'Sparse or slow arrivals',
+};
+export function reasonLabel(reason: string): string {
+  return REASON_LABELS[reason] ?? reason.replaceAll('_', ' ');
+}
 type Classification = { label: string; score: number; reason: string; evaluatedAt: string; sampleSize: number };
 type AnomalyWindow = { minute: string; count: number; status: string; score: number | null; isAnomaly: boolean | null };
 type Usgs = { status: 'unknown'; checkedAt: string } | { status: 'observed'; checkedAt: string; attempts: number; completed: number; uncertain: number; potential: number; inFlight: boolean; countersSince: string | null };

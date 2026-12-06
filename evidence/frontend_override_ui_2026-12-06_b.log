@@ -1,0 +1,181 @@
+# V1-16b / AC-V1-11 — classification override UI, run 2026-12-06 (b)
+
+Supersedes the earlier run in frontend_override_ui_2026-12-06.log/json after review. Three
+modes, all against a real local API on 127.0.0.1 (no synthesised responses):
+
+  writable  - LIVELENS_OVERRIDE_DB set, fresh store
+  broken    - the same store tampered on disk (append-only trigger dropped, an entry rewritten)
+  read-only - LIVELENS_OVERRIDE_DB unset
+
+Host: opstree-Latitude-3410, Node 22.23.1, Chrome 154.0.8037.57 headless, Python 3.12.3
+(venv ~/.capy/work/venvs/gnar4). Loopback only, no Docker, no external data.
+
+## Commands
+
+$ PYTHONPATH=src LIVELENS_DB=<seeded projection> LIVELENS_OVERRIDE_DB=<state>/overrides.sqlite3 \
+    python -m uvicorn livelens.api:app --host 127.0.0.1 --port 8031
+$ LIVELENS_FRONTEND_PORT=5195 LIVELENS_API_PORT=8031 npm run dev
+$ google-chrome --headless=new --remote-debugging-port=9228 --user-data-dir=<scratch> about:blank
+$ LIVELENS_FRONTEND_PORT=5195 LIVELENS_API_PORT=8031 CDP_PORT=9228 node scripts/override-check.mjs
+$ python3 -c "sqlite3: DROP TRIGGER overrides_append_only_update; UPDATE ... to_label=STREAMING WHERE id=1"
+$ OVERRIDE_STORE=broken ... node scripts/override-check.mjs
+(restart the API without LIVELENS_OVERRIDE_DB)
+$ OVERRIDE_STORE=absent ... node scripts/override-check.mjs
+
+$ python -m unittest discover -s tests   ->  Ran 234 tests, OK (skipped=5)
+$ npm test                                ->  # tests 21 / # pass 21 / # fail 0
+$ npm run build                           ->  tsc --noEmit clean, vite build ok
+
+## Run 1 — writable store
+
+{
+ "base": "http://127.0.0.1:5195",
+ "source": "usgs.earthquake.summary",
+ "computedLabelShown": "UNKNOWN",
+ "post": {
+  "fields": [
+   "actor",
+   "from_label",
+   "reason",
+   "source",
+   "to_label"
+  ],
+  "body": {
+   "source": "usgs.earthquake.summary",
+   "actor": "ops-supervisor",
+   "reason": "known upstream fault in the USGS poller",
+   "from_label": "UNKNOWN",
+   "to_label": "BATCH"
+  },
+  "optimisticRow": {
+   "busy": "true",
+   "text": "pending\tops-supervisor\tUNKNOWN → BATCH\tknown upstream fault in the USGS poller\tsaving…"
+  }
+ },
+ "serverEntry": {
+  "id": 1,
+  "actor": "ops-supervisor",
+  "to_label": "BATCH",
+  "recorded_at": "2026-12-06T06:42:54.012Z",
+  "entry_sha256": "0fa549c19d86"
+ },
+ "renderedRow": "2026-12-06T06:42:54.012Z\tops-supervisor\tUNKNOWN → BATCH\tknown upstream fault in the USGS poller\t0fa549c19d86",
+ "reportedAfterOverride": {
+  "label": "BATCH",
+  "computed_label": "UNKNOWN",
+  "override_applied": true
+ },
+ "fromLabelMismatch": {
+  "status": 409,
+  "detail": "from_label does not match the computed label; the computed label is UNKNOWN — re-read the classification and retry",
+  "historyUnchanged": true
+ },
+ "axe": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 212,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": []
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 212,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": []
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 209,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": []
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 209,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": []
+  }
+ ]
+}
+
+## Run 2 — store tampered on disk
+
+{
+ "base": "http://127.0.0.1:5195",
+ "mode": "broken-chain",
+ "store": "tampered on disk",
+ "brokenChain": {
+  "chainValid": false,
+  "post": {
+   "status": 503,
+   "detail": "override history integrity check failed"
+  },
+  "historyUnchanged": true,
+  "dom": {
+   "help": "Writing is disabled: the stored history failed its integrity check, so the API refuses new entries until the store is repaired.",
+   "form": true,
+   "submit": true,
+   "author": true,
+   "chainTag": true
+  }
+ }
+}
+
+## Run 3 — store not configured (read-only)
+
+{
+ "base": "http://127.0.0.1:5195",
+ "mode": "read-only",
+ "store": "unconfigured",
+ "readOnlyFallback": {
+  "note": "Overrides are read-only here: override store not configured (LIVELENS_OVERRIDE_DB). No override can be written or verified from this screen.",
+  "form": false,
+  "submit": false
+ }
+}
+
+## What each run proves
+
+- the POST body carries the computed label the API reported before the write, and no timestamp;
+  the server derives from_label itself and refuses a mismatched claim with 409, appending nothing
+- the optimistic row says "pending" (it does not invent a time) and is replaced by the API entry
+- a genuinely tampered store makes GET report chain_valid:false; POST answers 503 and appends
+  nothing; the form stays visible but every control is disabled and the panel names the cause
+- with the store unconfigured, no form and no submit control exist
+- axe 0 violations and painted-surface contrast 0 failures in light and dark at 1440x900 and
+  390x844 (minimum painted pair 5.54:1 light, 6.41:1 dark)
+
+Limits: no screen reader was driven; axe reports color-contrast as incomplete here, so contrast
+is measured by a separate painted-surface probe; neither is a WCAG conformance claim.

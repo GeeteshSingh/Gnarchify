@@ -1,0 +1,55 @@
+# AC-V1-07 label-flip invariant, 10,000 events — 2026-12-06T05:36:37Z
+head: 6b3c82d51e2b7c364adaf2500b579482cbd24b9a
+host: opstree-Latitude-3410  python: Python 3.12.3
+
+$ PYTHONPATH=src /home/geeteshsingh/.capy/work/venvs/gnar15-fastapi/bin/python scripts/verify_label_flip_invariants_10k.py --events 10000
+source started; topic=livelens.test.labels10k.ed75e89ccc1847a08bf420fe5d530ee8 group=labels10k-743946a2c0e34580be7769a07207924d port=40573
+seen=500 inserted=500 duplicates=0 flips=1
+seen=1000 inserted=1000 duplicates=0 flips=2
+seen=1500 inserted=1500 duplicates=0 flips=3
+seen=2000 inserted=2000 duplicates=0 flips=4
+seen=2500 inserted=2500 duplicates=0 flips=6
+seen=3000 inserted=3000 duplicates=0 flips=7
+seen=3500 inserted=3500 duplicates=0 flips=8
+seen=4000 inserted=4000 duplicates=0 flips=9
+seen=4500 inserted=4500 duplicates=0 flips=11
+seen=5000 inserted=5000 duplicates=0 flips=12
+seen=5500 inserted=5500 duplicates=0 flips=13
+seen=6000 inserted=6000 duplicates=0 flips=14
+seen=6500 inserted=6500 duplicates=0 flips=16
+seen=7000 inserted=7000 duplicates=0 flips=17
+seen=7500 inserted=7500 duplicates=0 flips=18
+seen=8000 inserted=8000 duplicates=0 flips=19
+seen=8500 inserted=8500 duplicates=0 flips=21
+seen=9000 inserted=9000 duplicates=0 flips=21
+seen=9500 inserted=9500 duplicates=0 flips=21
+seen=10000 inserted=10000 duplicates=0 flips=21
+ingest loop ended: seen=10000 source_alive=False source_result={'count': 10000, 'cursor': '["eqiad",9999]'} error=[]
+{
+  "events_requested": 10000,
+  "adapter_returned": 10000,
+  "adapter_errors": [],
+  "events_consumed": 10000,
+  "inserted": 10000,
+  "duplicates": 0,
+  "projection_rows": 10000,
+  "distinct_event_ids": 10000,
+  "bronze_watermark": 10000,
+  "adapter_connections": 1,
+  "source_rejections": 0,
+  "forced_label_changes_requested": 21,
+  "forced_label_changes_audited": 21,
+  "effective_labels_seen": [
+    "MICRO_BATCH",
+    "STREAMING"
+  ],
+  "consumer_rebalances": {
+    "assigned": 1,
+    "revoked": 0
+  },
+  "consumer_member_stable": true,
+  "elapsed_s": 826.66,
+  "scope": "local broker, real source adapter + consumer group, synthetic Wikimedia-shaped events; label changes are forced through the tracker's audited override path, not inferred from live feed semantics; no claim about live-feed completeness",
+  "invariant_holds": true
+}
+exit=0

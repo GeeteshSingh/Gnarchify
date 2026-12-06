@@ -1,0 +1,275 @@
+# GNAR-19 frontend verification — 2026-12-06T17:43:24Z
+# host: opstree-Latitude-3410 node: v22.23.1 npm: 12.0.2
+## npm test
+npm notice run livelens-frontend@0.1.0 test
+npm notice run node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs
+TAP version 13
+# Subtest: column scale keeps every bar inside the plot for max 0
+ok 1 - column scale keeps every bar inside the plot for max 0
+  ---
+  duration_ms: 2.594899
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1
+ok 2 - column scale keeps every bar inside the plot for max 1
+  ---
+  duration_ms: 0.305439
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 2
+ok 3 - column scale keeps every bar inside the plot for max 2
+  ---
+  duration_ms: 0.369366
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 3
+ok 4 - column scale keeps every bar inside the plot for max 3
+  ---
+  duration_ms: 0.262915
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 5
+ok 5 - column scale keeps every bar inside the plot for max 5
+  ---
+  duration_ms: 0.262866
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 7
+ok 6 - column scale keeps every bar inside the plot for max 7
+  ---
+  duration_ms: 0.254853
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 9
+ok 7 - column scale keeps every bar inside the plot for max 9
+  ---
+  duration_ms: 0.250055
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 17
+ok 8 - column scale keeps every bar inside the plot for max 17
+  ---
+  duration_ms: 0.237805
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 100
+ok 9 - column scale keeps every bar inside the plot for max 100
+  ---
+  duration_ms: 0.795842
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 999
+ok 10 - column scale keeps every bar inside the plot for max 999
+  ---
+  duration_ms: 0.907115
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1000
+ok 11 - column scale keeps every bar inside the plot for max 1000
+  ---
+  duration_ms: 1.477871
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1234
+ok 12 - column scale keeps every bar inside the plot for max 1234
+  ---
+  duration_ms: 0.171718
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 98765
+ok 13 - column scale keeps every bar inside the plot for max 98765
+  ---
+  duration_ms: 0.152911
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 100000
+ok 14 - column scale keeps every bar inside the plot for max 100000
+  ---
+  duration_ms: 0.140271
+  type: 'test'
+  ...
+# Subtest: a single tiny window still produces a readable axis
+ok 15 - a single tiny window still produces a readable axis
+  ---
+  duration_ms: 1.1009
+  type: 'test'
+  ...
+# Subtest: barHeight clamps non-finite and negative values
+ok 16 - barHeight clamps non-finite and negative values
+  ---
+  duration_ms: 0.115209
+  type: 'test'
+  ...
+# Subtest: source and reason humanisation keeps the raw value available
+ok 17 - source and reason humanisation keeps the raw value available
+  ---
+  duration_ms: 6.239452
+  type: 'test'
+  ...
+# Subtest: edgeEndpoints attach exactly on each node border
+ok 18 - edgeEndpoints attach exactly on each node border
+  ---
+  duration_ms: 0.500212
+  type: 'test'
+  ...
+# Subtest: threshold label never leaves the plot
+ok 19 - threshold label never leaves the plot
+  ---
+  duration_ms: 0.389568
+  type: 'test'
+  ...
+# Subtest: component kind and id labels are humanised but keep a raw fallback
+ok 20 - component kind and id labels are humanised but keep a raw fallback
+  ---
+  duration_ms: 2.644353
+  type: 'test'
+  ...
+# Subtest: accepts empty and populated Phase B windows
+ok 21 - accepts empty and populated Phase B windows
+  ---
+  duration_ms: 2.773665
+  type: 'test'
+  ...
+# Subtest: rejects invalid health, shape and counts
+ok 22 - rejects invalid health, shape and counts
+  ---
+  duration_ms: 0.565464
+  type: 'test'
+  ...
+# Subtest: propagates failed requests
+ok 23 - propagates failed requests
+  ---
+  duration_ms: 35.076481
+  type: 'test'
+  ...
+# Subtest: decodes normal split UTF-8 responses
+ok 24 - decodes normal split UTF-8 responses
+  ---
+  duration_ms: 8.244206
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 1 chunk(s)
+ok 25 - cancels oversized response in 1 chunk(s)
+  ---
+  duration_ms: 4.407347
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 2 chunk(s)
+ok 26 - cancels oversized response in 2 chunk(s)
+  ---
+  duration_ms: 1.070429
+  type: 'test'
+  ...
+# Subtest: maps probe words to tones and keeps unrecognised words unknown
+ok 27 - maps probe words to tones and keeps unrecognised words unknown
+  ---
+  duration_ms: 0.30263
+  type: 'test'
+  ...
+# Subtest: reads consumer counters and keeps missing counters unknown
+ok 28 - reads consumer counters and keeps missing counters unknown
+  ---
+  duration_ms: 0.387248
+  type: 'test'
+  ...
+# Subtest: rejects malformed UTF-8
+ok 29 - rejects malformed UTF-8
+  ---
+  duration_ms: 1.585757
+  type: 'test'
+  ...
+# Subtest: propagates abort without accepting a partial response
+ok 30 - propagates abort without accepting a partial response
+  ---
+  duration_ms: 1.077872
+  type: 'test'
+  ...
+# Subtest: validates instantaneous classification and source identity
+ok 31 - validates instantaneous classification and source identity
+  ---
+  duration_ms: 0.624732
+  type: 'test'
+  ...
+# Subtest: validates scored and unscored anomalies and bounded rows
+ok 32 - validates scored and unscored anomalies and bounded rows
+  ---
+  duration_ms: 0.549434
+  type: 'test'
+  ...
+# Subtest: preserves unknown USGS state and uncertain loss counters
+ok 33 - preserves unknown USGS state and uncertain loss counters
+  ---
+  duration_ms: 0.454067
+  type: 'test'
+  ...
+# Subtest: checks replay byte hashes, metadata and tampering
+ok 34 - checks replay byte hashes, metadata and tampering
+  ---
+  duration_ms: 17.395919
+  type: 'test'
+  ...
+# Subtest: caps replay artifact bytes while streaming
+ok 35 - caps replay artifact bytes while streaming
+  ---
+  duration_ms: 1.137335
+  type: 'test'
+  ...
+# Subtest: reads the override state, its history and its verdicts
+ok 36 - reads the override state, its history and its verdicts
+  ---
+  duration_ms: 0.636579
+  type: 'test'
+  ...
+# Subtest: refuses an override document that cannot be trusted
+ok 37 - refuses an override document that cannot be trusted
+  ---
+  duration_ms: 0.412981
+  type: 'test'
+  ...
+# Subtest: keeps the computed label visible when an override is in force
+ok 38 - keeps the computed label visible when an override is in force
+  ---
+  duration_ms: 0.384729
+  type: 'test'
+  ...
+# Subtest: builds the documented POST body and never sends a timestamp
+ok 39 - builds the documented POST body and never sends a timestamp
+  ---
+  duration_ms: 0.196785
+  type: 'test'
+  ...
+# Subtest: requires an author and a reason before anything is written
+ok 40 - requires an author and a reason before anything is written
+  ---
+  duration_ms: 0.296608
+  type: 'test'
+  ...
+# Subtest: maps each refusal to a message that says nothing was written
+ok 41 - maps each refusal to a message that says nothing was written
+  ---
+  duration_ms: 0.496792
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.705999
+## npm run build
+npm notice run livelens-frontend@0.1.0 build
+npm notice run tsc --noEmit && vite build
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.36 kB │ gzip:  0.26 kB
+dist/assets/index-CXGVtD6Y.css   25.20 kB │ gzip:  5.03 kB
+dist/assets/index-Byy3JnqX.js   256.97 kB │ gzip: 78.54 kB
+✓ built in 1.51s
+## npm audit --audit-level=high
+found 0 vulnerabilities

@@ -13,6 +13,12 @@ LIVELENS_SOURCE=none \
 ~/.capy/work/venvs/livelens-b/bin/python scripts/local_up.py
 ```
 
+That single command brings up the broker, the consumer, the read-only API **and the dashboard**: the
+supervisor starts `frontend/node_modules/.bin/vite` as one more child, waits for the dashboard port to
+answer, prints its URL, and stops it with everything else. On a checkout without `frontend/node_modules`
+it runs `npm ci` first (logged to `logs/npm-ci.log`). Pass `--no-dashboard` (or `LIVELENS_DASHBOARD=off`)
+for a headless run, which is what CI and the fresh-clone check use.
+
 The supervisor runs every child with its own interpreter, so it must be started with the virtualenv
 python that has `requirements.txt` installed; otherwise it refuses to start and names the missing
 modules.
@@ -22,11 +28,35 @@ inspect with `--status`, remove with `--down`. `scripts/local_up.py --help` list
 
 | Flag | Effect |
 |---|---|
-| *(none)* | start broker, consumer, optional source, API; run until Ctrl-C |
+| *(none)* | start broker, consumer, optional source, API and the dashboard; run until Ctrl-C |
+| `--no-dashboard` | headless: broker, consumer, optional source and API only (no node toolchain needed) |
 | `--keep-broker` | leave Kafka running when the supervisor exits |
-| `--status` | print recorded state plus live API/Kafka probes; exit 0 only when running and reachable |
+| `--status` | print recorded state plus live API/Kafka/dashboard probes; exit 0 only when every component the run was configured with is reachable |
 | `--down` | stop recorded child PIDs and `docker compose down`; volumes are preserved |
 | `--remove-volumes` | with `--down`, also delete this project's Kafka volume |
+
+## A dashboard failure is never silent
+
+Field defect GEE-40 (GNAR-15 round 5): a run whose dashboard child died kept going headless,
+printed no dashboard address, and left nothing in the state file that named the problem, so the
+reporter could not tell a broken frontend from a frontend that was switched off on purpose. The
+supervisor now states the dashboard in three places, always:
+
+- the startup banner prints the run contract from `livelens.local_run.describe()`, including
+  `dashboard_url`, then one line — `dashboard: http://127.0.0.1:5173 (supervised child of this
+  command)` or `dashboard: disabled by configuration; the API alone is being started`;
+- `runtime.json` always carries `dashboard_url` (a URL, or `null` when the run has no dashboard)
+  and `components.dashboard` carries `state` (`healthy`/`failed`/`disabled`) with a `reason`;
+- `--status` probes the address the run recorded, not the flags you happen to pass it, and exits
+  non-zero when a configured dashboard is not answering, naming what it saw
+  (`no HTTP answer on http://127.0.0.1:5173/ ([Errno 111] Connection refused)`).
+
+When the child exits before the port answers, or the port is still silent after 90 s, the command
+prints the last 20 lines of `logs/dashboard.log`, then `FAILED: …`, then exits `1` — it never keeps
+running as a headless stack by accident. A failing `npm ci` prints `logs/npm-ci.log` and stops the
+run the same way, and any supervised child that dies later prints its own log tail. Evidence:
+`evidence/dashboard_failure_loud_2026-12-07.log` and
+`evidence/dashboard_disabled_state_2026-12-07.log`.
 
 ## Environment variables
 
@@ -40,6 +70,8 @@ Every variable is optional except `LIVELENS_USER_AGENT` when `LIVELENS_SOURCE=wi
 | `LIVELENS_KAFKA_PORT` | `9092` | Host port for the broker; also the advertised listener port, so clients must use the same value. |
 | `LIVELENS_REPLAY_PORT` | `8001` | Reserved for the verified static replay server; the supervisor does not start it. |
 | `LIVELENS_APICURIO_PORT` | `8081` | Schema registry port if started with the `registry` profile. |
+| `LIVELENS_FRONTEND_PORT` | `5173` | Dashboard (Vite dev server) port, loopback only; must differ from the four above. |
+| `LIVELENS_DASHBOARD` | `on` | `on` starts the dashboard as a supervised child, `off` is the same as `--no-dashboard`. |
 | `LIVELENS_BOOTSTRAP` | `127.0.0.1:<kafka port>` | Must be loopback and must agree with `LIVELENS_KAFKA_PORT`. |
 | `LIVELENS_TOPIC` | `livelens.bronze.raw.v1` | Bronze topic. |
 | `LIVELENS_SOURCE` | `none` | `none`, `wikimedia` (long-running SSE) or `usgs` (one poll, then reported `completed`). |
