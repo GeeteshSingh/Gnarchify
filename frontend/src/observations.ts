@@ -4,7 +4,7 @@ export const sources = ['wikimedia.recentchange', 'usgs.earthquake.summary', 'up
 export type SourceId = typeof sources[number];
 type Classification = { label: string; score: number; reason: string; evaluatedAt: string; sampleSize: number };
 type AnomalyWindow = { minute: string; count: number; status: string; score: number | null; isAnomaly: boolean | null };
-type Usgs = { status: 'unknown' | 'observed'; checkedAt: string; attempts?: number; completed?: number; uncertain?: number; potential?: number };
+type Usgs = { status: 'unknown'; checkedAt: string } | { status: 'observed'; checkedAt: string; attempts: number; completed: number; uncertain: number; potential: number; inFlight: boolean };
 function obj(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid response');
   return value as Record<string, unknown>;
@@ -36,8 +36,8 @@ export function parseUsgs(value: unknown): Usgs {
   const x = obj(value);
   const checkedAt = time(x.checked_at);
   if (x.status === 'unknown') return { status: 'unknown', checkedAt };
-  if (x.status !== 'observed' || x.historical_loss !== 'unknown') throw new Error('Invalid USGS poll status');
-  return { status: 'observed', checkedAt, attempts: integer(x.attempts), completed: integer(x.completed), uncertain: integer(x.unknown_loss_batches), potential: integer(x.potential_unacknowledged_observations) };
+  if (x.status !== 'observed' || x.historical_loss !== 'unknown' || typeof x.inflight_unresolved !== 'boolean') throw new Error('Invalid USGS poll status');
+  return { status: 'observed', checkedAt, attempts: integer(x.attempts), completed: integer(x.completed), uncertain: integer(x.unknown_loss_batches), potential: integer(x.potential_unacknowledged_observations), inFlight: x.inflight_unresolved };
 }
 export async function loadClassification(source: SourceId, signal: AbortSignal) {
   return parseClassification(await readBounded(`/api/classification?source=${encodeURIComponent(source)}`, signal), source);
