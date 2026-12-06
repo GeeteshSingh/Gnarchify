@@ -42,8 +42,9 @@ the proof is CI, otherwise the commit or date the file names.
 
 ## Open blockers
 
-1. **AC-V1-10** — the anomaly false-alarm target is not met (0.83–1.05 per 1,000 with upper bounds
-   above 1). Either accept it as not met or revise the criterion; no more tuning without a new freeze.
+1. **AC-V1-10** — the anomaly false-alarm target is not met (v2 0.83–1.05, v3 0.70–0.88 per 1,000,
+   both with upper bounds above 1). Either accept it as not met or revise the criterion; no more
+   tuning without a new freeze.
 2. **AC-V1-01** — met in scope: a release start is one command (`scripts/local_up.py`, dashboard
    included). Still open: no physical 4 GB machine has run it; the 4 GiB figure is a cgroup cap on an
    8 vCPU / 15.4 GiB host.
@@ -65,7 +66,9 @@ the proof is CI, otherwise the commit or date the file names.
   decision.
 - Anomaly criterion: AC-V1-10 remains not met after frozen estimator v2 (`1c6a8834334bf7e0`):
   0.83–1.05 false alarms per 1,000 held-out windows with upper confidence bounds above 1, but 100%
-  +5σ recall and 0.84–0.92 precision. Accept it as not met or revise the criterion; no further tuning
+  +5σ recall and 0.84–0.92 precision. A pre-registered v3 (`a098c344b3000014`, 240-window max) on
+  unseen seeds and means gave 0.70–0.88 per 1,000 with upper bounds 1.14–1.36, so it too is rejected;
+  v2 stays the default. Accept it as not met or revise the criterion; no further tuning
   without a new freeze and held-out run.
 - Detector labelling rule v2: labels from producer semantics plus boundary fixtures at duty 0.25,
   CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (`docs/DETECTOR_EVAL.md` §9). No
