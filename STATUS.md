@@ -2,6 +2,27 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## Release docs refreshed (2026-12-06, `51ef1cd` = main `c77423d` + docs)
+
+`README.md` is now the portfolio view: what LiveLens is, the one-command synthetic preview, the
+one-command full stack, the manual fallback, three Mermaid diagrams drawn from the actual modules, a
+verification table (claim → command → evidence file), measured limits with their scopes, and explicit
+**not verified** and known-limitations sections. `docs/ACCEPTANCE_CRITERIA.md` gained a per-criterion
+V1 status: **3 met, 2 met within a synthetic scope, 4 partial, 5 not met** at this commit.
+
+After the GNAR-11 merge the full stack is one command again, and that is verified rather than
+inherited: `scripts/local_up.py` started an isolated project (broker 9193, API 8030) with
+`state: running` and healthy probes, `/health` answered `overall_status: degraded` because no source
+was started, and the dashboard e2e passed at 1440x900 and 320x800 — three screens, a sticky
+`DEMO REPLAY · HISTORICAL · NOT LIVE` banner, zero axe violations. `--down` stopped the run and
+preserved the volume; the pre-existing `livelens` stack was untouched. Evidence:
+`evidence/local_run_rel1_2026-12-06.log` plus desktop/mobile screenshots; post-merge suite is 184
+tests OK in `evidence/release_docs_check_2026-12-06_c.log`.
+
+Still open, and stated in the README: no fresh-clone run on a 4 GB machine with a timed budget
+(AC-V1-01 partial), and no override-with-audit-trail UI (AC-V1-11 partial). No historical evidence
+file was edited or re-run.
+
 ## Phase B in progress
 
 An experimental bounded Wikimedia SSE → Kafka → SQLite Silver/minute Gold → FastAPI slice
@@ -41,14 +62,16 @@ death remains unresolved until restart accounting, and upstream/historical loss 
 See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
 `evidence/phase_c_review_head_2026-12-06.log`.
 
-CSV publication is disabled pending enforceable local-only transport; loopback metadata preflight
-was insufficient and network namespace creation was refused. Local validation remains available.
+CSV publication needs an enforceable local-only transport; loopback metadata preflight was
+insufficient and network namespace creation was refused. It is therefore opt-in behind a validated
+spool and an operator-configured broker (see below), with local validation always available.
 Cooperating CSV batch-state owners are serialized by a crash-released host-local advisory lock.
 Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent projections, not a live
 completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
 
 An internal-Docker-network canary reached a host-gateway listener; this does not establish a
-safe CSV egress boundary, so publication remains disabled. The API now exposes an explicitly
+safe CSV egress boundary, so publication stays opt-in, spool-gated and limited to a broker the
+operator controls (see the CSV spool note below). The API now exposes an explicitly
 instantaneous frozen-detector sample and an uncalibrated rolling-MAD heuristic over observed
 windows. There is no classifier hysteresis/history or anomaly alerting; results are not source
 health, calibrated confidence or real-world accuracy claims. See
@@ -57,7 +80,8 @@ health, calibrated confidence or real-world accuracy claims. See
 
 The API now has a constant-memory, per-process request/concurrency budget and an indexed
 classification query. A one-command synthetic-only API preview is explicitly **not live** and
-is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disabled. See
+is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing requires `--confirm-publish`,
+a validated spool and an operator-controlled broker. See
 `docs/PHASE_B_RUN.md`, `evidence/api_rate_tests_2026-12-06.log`,
 `evidence/api_query_2026-12-06.log` and `evidence/synthetic_preview_2026-12-06.log`;
 current rate limits are not distributed and the synthetic query measurement does not establish
@@ -116,15 +140,17 @@ The replay UI and persistent banner are not implemented. See
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
 ## Blocked by environment
-Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone, so the only remaining blockers are
-dependency chains between tasks (see `docs/BACKLOG.md`): V1-09 needs V1-08, V1-10 wiring needs V1-08, V1-13 needs
-V1-12, V1-16 implementation needs V1-13 (its design input V1-16a is done), V1-18 needs V1-15.
+Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. Every remaining
+blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. V1-11 Silver: parse, validate, dedup on deterministic `event_id`, quarantine (stdlib, unit-testable).
-2. V1-12 Gold: windows, anomaly detection (EWMA/MAD) with injected-spike tests.
-3. V1-08 adapters (offline parts) against stdlib mock servers, writing Bronze before classification.
-4. V1-15 PIPELINE_REPLAY harness with a determinism hash test.
+1. V1-14 label-flip invariant: 20 forced flips over a 10,000-event replay, Bronze in = Bronze out,
+   zero duplicate `event_id`, one adapter connection per source. This is the proof the control/data
+   plane split is claimed on.
+2. V1-09 real-feed captures and a rule committed before scoring; closes the synthetic ground-truth gap.
+3. V1-18 CI workflow running the Python and frontend suites plus PIPELINE_REPLAY (AC-V1-02, AC-V1-08).
+4. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
+5. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
@@ -138,4 +164,7 @@ Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, 
 - The adversarial round's labelling rule states the same cut-offs as the detector, so it could not test the rule itself; boundary fixtures and semantics-based labels are the next round (`docs/DETECTOR_EVAL.md` section 9).
 - `periodic-flush-empty-cycles` flaps `UNKNOWN <-> MICRO_BATCH` 8 times before settling correctly; flap policy for decaying schedules needs an ADR, not a threshold edit.
 - `ModeTracker` has an unused import (`BATCH`).
+- The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
+  only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
+- No stored `pip-audit` run and no stored secret scan (AC-V1-13 partial).
 - No pytest, no CI; tests run with `python3 -m unittest`.

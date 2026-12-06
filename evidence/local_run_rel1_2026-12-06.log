@@ -1,0 +1,162 @@
+One-command local run, re-verified on main c77423d after the GNAR-11 merge.
+
+$ date -u
+Sun Dec  6 03:24:17 UTC 2026
+$ uname -sm
+Linux x86_64
+$ python3 --version
+Python 3.12.3
+$ node --version
+v22.23.1
+$ google-chrome --version
+Google Chrome 154.0.8037.57 
+$ git rev-parse HEAD
+51ef1cd184c945a2bb445ab4615f4e9b65714de2
+$ git rev-parse origin/main
+c77423da6d691c2f272a0d89a70dfbfcbb42175d
+
+# 1. One command: broker + consumer + API, own project name and loopback ports.
+$ LIVELENS_PROJECT=rel1-e2e LIVELENS_API_PORT=8030 LIVELENS_KAFKA_PORT=9193 LIVELENS_SOURCE=none /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py
+(supervisor left running; its detached log is not part of this file)
+
+$ LIVELENS_PROJECT=rel1-e2e LIVELENS_API_PORT=8030 LIVELENS_KAFKA_PORT=9193 /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py --status
+{
+  "api_port": 8030,
+  "bootstrap": "127.0.0.1:9193",
+  "components": {
+    "api": {
+      "pid": 2730903,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 2730902,
+      "state": "running"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "data_mode": "unspecified",
+  "kafka_port": 9193,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "kafka_reachable": true
+  },
+  "project": "rel1-e2e",
+  "replay_port": 8001,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T03:23:00.709Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T03:23:15.566Z"
+}
+exit=0
+
+# 2. Read-only API on the fresh projection.
+$ curl -s http://127.0.0.1:8030/health
+{"status":"ok","scope":"projection only","overall_status":"degraded","overall_status_basis":"recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":0,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":null,"checked_at":"2026-12-06T03:24:18.134Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T03:24:18.074Z"},"source":{"status":"unknown","reason":"source state unavailable","checked_at":"2026-12-06T03:24:18.134Z"},"consumer":{"status":"retrying","reason":"retriable consume errors below threshold","scope":"consumer loop only; no end-to-end delivery claim","consecutive_retriable_errors":1,"total_retriable_errors":1,"last_retriable_code":3,"last_retriable_at":"2026-12-06T03:23:15.603Z","last_message_at":null,"last_heartbeat_at":"2026-12-06T03:24:17.552Z","heartbeat_age_seconds":0.6,"degrade_threshold":5,"stale_after_seconds":30,"checked_at":"2026-12-06T03:24:18.134Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery","consumer counters are written by the consumer process and are only as fresh as its last write","a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
+$ curl -s http://127.0.0.1:8030/limits
+{"capacity":120,"refill_per_second":2.0,"max_inflight":8,"inflight":1,"accepted":29,"rate_rejected":0,"concurrency_rejected":0,"scope":"one process; all HTTP clients share this budget"}
+$ curl -s http://127.0.0.1:8030/metrics/windows
+{"windows":[],"window":"1 minute","time_basis":"source event time","source":"wikimedia.recentchange","attribution":"Source: Wikimedia projects, CC BY-SA 4.0","attribution_url":"https://www.wikimedia.org/"}
+$ curl -s http://127.0.0.1:8030/provenance
+{"source":"wikimedia.recentchange","mode":"unspecified","mode_basis":"operator configured; not verified from records","replay":{"status":"unknown","reason":"upstream replay coverage and completeness not verified"},"delivery":"no end-to-end delivery guarantee established","attribution":"Source: Wikimedia projects, CC BY-SA 4.0","attribution_url":"https://www.wikimedia.org/"}
+
+# 3. Dashboard: verified replay artifacts on 8031, Vite on 5190 proxying /api to 8030.
+$ PYTHONPATH=src /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8031   # separate terminal
+$ cd frontend && LIVELENS_FRONTEND_PORT=5190 LIVELENS_API_PORT=8030 LIVELENS_REPLAY_PORT=8031 npm run dev   # separate terminal
+$ google-chrome --headless=new --remote-debugging-port=9227 --user-data-dir=/tmp/rel1-chrome about:blank   # separate terminal
+$ SCREENSHOT_DIR=~/.capy/work/rel1-shots LIVELENS_FRONTEND_PORT=5190 node scripts/e2e-check.mjs
+{
+ "base": "http://127.0.0.1:5190",
+ "checks": {
+  "desktop": {
+   "projection": {
+    "degraded": true,
+    "broker": true,
+    "sourceUnknown": true,
+    "overflow": false
+   },
+   "inspector": true,
+   "alerts": true,
+   "replay": {
+    "historical": true,
+    "recorded": true,
+    "integrity": true,
+    "sticky": true,
+    "overflow": false
+   },
+   "audit": {
+    "violations": [],
+    "incomplete": [
+     "color-contrast"
+    ]
+   }
+  },
+  "mobile": {
+   "projection": {
+    "degraded": true,
+    "broker": true,
+    "sourceUnknown": true,
+    "overflow": false
+   },
+   "inspector": true,
+   "alerts": true,
+   "replay": {
+    "historical": true,
+    "recorded": true,
+    "integrity": true,
+    "sticky": true,
+    "overflow": false
+   },
+   "audit": {
+    "violations": [],
+    "incomplete": []
+   }
+  }
+ },
+ "requests": {
+  "health": 4,
+  "windows": 4,
+  "provenance": 4,
+  "classification": 4,
+  "anomalies": 4,
+  "demo": 4,
+  "manifest": 4
+ }
+}
+exit=0
+
+# 4. Stop: children and the broker stop, volumes preserved. Pre-existing stacks untouched.
+$ docker ps --format '{{.Names}}'
+livelens-apicurio
+livelens-kafka
+rel1-e2e-kafka
+threadwise-integration-threadwise-1
+threadwise-mattermost
+threadwise-postgres
+threadwise117-runtime-mattermost
+threadwise117-runtime-postgres
+note: the detached supervisor exits 1 when --down terminates it; that is the documented stop path.
+$ LIVELENS_PROJECT=rel1-e2e /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py --down
+stopped project rel1-e2e (volumes preserved)
+exit=0
+$ docker ps --format '{{.Names}}'
+livelens-apicurio
+livelens-kafka
+threadwise-integration-threadwise-1
+threadwise-mattermost
+threadwise-postgres
+threadwise117-runtime-mattermost
+threadwise117-runtime-postgres
+
+Scope: proves the supervisor starts an isolated stack and the read-only API answers at this commit; the dashboard assertions cover projection, Inspector, Alerts and the sticky historical replay banner at 1440x900 and 320x800. No source connection was started (LIVELENS_SOURCE=none), so this says nothing about feed completeness, delivery or throughput.
