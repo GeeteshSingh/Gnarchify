@@ -2,26 +2,26 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
-## Release docs refreshed (2026-12-06, `0e066c9`)
+## Release docs refreshed (2026-12-06, `51ef1cd` = main `c77423d` + docs)
 
 `README.md` is now the portfolio view: what LiveLens is, the one-command synthetic preview, the
-four-step full-stack start, two Mermaid diagrams drawn from the actual modules, a verification table
-(claim → command → evidence file), measured limits with their scopes, and explicit **not verified**
-and known-limitations sections. `docs/ACCEPTANCE_CRITERIA.md` gained a per-criterion V1 status:
-**2 met, 2 met within a synthetic scope, 4 partial, 6 not met** at this commit.
-`docs/EVIDENCE.md` records the pass and adds one new file,
-`evidence/release_docs_check_2026-12-06.log` (160 Python tests OK with 5 skipped, 13 frontend tests
-OK, production build 225.46 kB JS / 68.93 kB gzip). No behaviour changed; no historical evidence file
-was edited or re-run.
+one-command full stack, the manual fallback, three Mermaid diagrams drawn from the actual modules, a
+verification table (claim → command → evidence file), measured limits with their scopes, and explicit
+**not verified** and known-limitations sections. `docs/ACCEPTANCE_CRITERIA.md` gained a per-criterion
+V1 status: **3 met, 2 met within a synthetic scope, 4 partial, 5 not met** at this commit.
 
-**Gap found during the pass.** The brief named `docs/LOCAL_RUN_CONTRACT.md`, `scripts/local_up.py` and
-`docker-compose.local.yml`; none of the three is on `main`. They are on `origin/GNAR-11-phase-b` at
-`56bc95f`, two commits ahead of `main` (review follow-ups on the `1963314` orchestrator), and is
-under review for merge. `main` is unchanged, so the gap is still open. The verified single-command
-full-stack transcript
-(`evidence/frontend_local_run_e2e_2026-12-06.log`, backend head `1963314`) therefore cannot be
-reproduced from `main`, and AC-V1-01 remains not met until that branch merges. The only verified
-one-command path at `0e066c9` is `scripts/run_synthetic_demo.sh`, which has no broker and no dashboard.
+After the GNAR-11 merge the full stack is one command again, and that is verified rather than
+inherited: `scripts/local_up.py` started an isolated project (broker 9193, API 8030) with
+`state: running` and healthy probes, `/health` answered `overall_status: degraded` because no source
+was started, and the dashboard e2e passed at 1440x900 and 320x800 — three screens, a sticky
+`DEMO REPLAY · HISTORICAL · NOT LIVE` banner, zero axe violations. `--down` stopped the run and
+preserved the volume; the pre-existing `livelens` stack was untouched. Evidence:
+`evidence/local_run_rel1_2026-12-06.log` plus desktop/mobile screenshots; post-merge suite is 184
+tests OK in `evidence/release_docs_check_2026-12-06_c.log`.
+
+Still open, and stated in the README: no fresh-clone run on a 4 GB machine with a timed budget
+(AC-V1-01 partial), and no override-with-audit-trail UI (AC-V1-11 partial). No historical evidence
+file was edited or re-run.
 
 ## Phase B in progress
 
@@ -141,16 +141,13 @@ Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. 
 blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. Land the full-stack orchestrator on `main`: `GNAR-11-phase-b` (`56bc95f`, two commits ahead) is
-   under review for merge. Until the merge lands, AC-V1-01 and the dashboard e2e are not reproducible
-   from `main` and the README keeps its gap call-out.
-2. V1-14 label-flip invariant: 20 forced flips over a 10,000-event replay, Bronze in = Bronze out,
+1. V1-14 label-flip invariant: 20 forced flips over a 10,000-event replay, Bronze in = Bronze out,
    zero duplicate `event_id`, one adapter connection per source. This is the proof the control/data
    plane split is claimed on.
-3. V1-09 real-feed captures and a rule committed before scoring; closes the synthetic ground-truth gap.
-4. V1-18 CI workflow running the Python and frontend suites plus PIPELINE_REPLAY (AC-V1-02, AC-V1-08).
-5. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
-6. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
+2. V1-09 real-feed captures and a rule committed before scoring; closes the synthetic ground-truth gap.
+3. V1-18 CI workflow running the Python and frontend suites plus PIPELINE_REPLAY (AC-V1-02, AC-V1-08).
+4. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
+5. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
@@ -160,12 +157,11 @@ blocker is an open task or an unmerged branch, not a missing capability.
 Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, a new dev run log entry, and a regenerated held-out suite.
 
 ## Known open issues
-- `main` has no single-command full-stack start: `scripts/local_up.py`, `docker-compose.local.yml` and
-  `docs/LOCAL_RUN_CONTRACT.md` live only on `GNAR-11-phase-b`.
 - Held-out suite is too easy; calibration not demonstrated.
 - The adversarial round's labelling rule states the same cut-offs as the detector, so it could not test the rule itself; boundary fixtures and semantics-based labels are the next round (`docs/DETECTOR_EVAL.md` section 9).
 - `periodic-flush-empty-cycles` flaps `UNKNOWN <-> MICRO_BATCH` 8 times before settling correctly; flap policy for decaying schedules needs an ADR, not a threshold edit.
 - `ModeTracker` has an unused import (`BATCH`).
-- The dashboard has no persistent replay banner and no override-with-audit-trail UI (AC-V1-11 partial).
+- The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
+  only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
 - No stored `pip-audit` run and no stored secret scan (AC-V1-13 partial).
 - No pytest, no CI; tests run with `python3 -m unittest`.

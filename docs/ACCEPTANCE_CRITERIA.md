@@ -4,12 +4,13 @@ A criterion passes only with a stored command, its real output, and the commit h
 
 ## V1 gate
 
-Status values are **met**, **partial** and **not met**; every one is read at `0e066c9`, and "met"
-always means "met within the stated scope", never "proven in production".
+Status values are **met**, **partial** and **not met**; every one is read at `51ef1cd` (main
+`c77423d` plus the release-docs commits), and "met" always means "met within the stated scope", never
+"proven in production".
 
 | ID | Criterion | Status (2026-12-06) | Evidence |
 |---|---|---|---|
-| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **not met** — no timed fresh-clone run on a 4 GB machine, and `main` has no single full-stack command; the orchestrator is unmerged on `GNAR-11-phase-b` | one-command preview only: `evidence/synthetic_preview_2026-12-06.log`; branch transcript `evidence/frontend_local_run_e2e_2026-12-06.log` |
+| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **partial** — one command (`scripts/local_up.py`) starts broker, consumer and API in an isolated project and the read-only API answered; the dashboard is a second command, and no fresh-clone run on a 4 GB machine with a timed budget exists | `evidence/local_run_rel1_2026-12-06.log`, `evidence/local_run_rel1_desktop_2026-12-06.png` |
 | AC-V1-02 | All unit and integration tests pass in CI, output stored | **not met** — no CI workflow exists; tests pass locally (153 stored, 160 at `0e066c9`) | `evidence/api_rate_tests_2026-12-06.log` |
 | AC-V1-03 | Detector, held-out synthetic suite: strict accuracy at least 0.95, macro-F1 at least 0.90, no class recall below 0.85; confusion matrix, per-class precision and recall, classification latency, flap count and change-detection delay published | **met**, synthetic only — 1.000 strict/lenient, all recalls 1.000, latency, flaps and change detection published; the suite is easy by its own admission | `evidence/detector_eval_heldout.md`, `docs/DETECTOR_EVAL.md` |
 | AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions now listed in the README's known limitations | `evidence/stress_sweep.md` |
@@ -19,15 +20,14 @@ always means "met within the stated scope", never "proven in production".
 | AC-V1-08 | PIPELINE_REPLAY determinism: three consecutive runs with fixed clock and seed produce identical content hashes for Gold output | **not met** — no three-hash determinism run; artifact hashes verify produced files, not pipeline determinism | `evidence/demo_replay_verified_capture_2026-12-06.log` (integrity only) |
 | AC-V1-09 | Manual override requires actor and reason, wins over automatic labels, automatic transitions continue in shadow, audit chain verifies, tamper test fails verification | **partial** — every unit behaviour passes; not wired into a running pipeline and the audit head is not externally anchored | `tests/test_detect.py` |
 | AC-V1-10 | Anomaly detection: every injected spike of at least 5 sigma detected within 2 windows; at most 1 false alarm per 1,000 windows on clean synthetic data; detection delay reported | **not met** — rolling-MAD heuristic is implemented and unit-tested; no spike sweep and no false-alarm rate measured | `tests/test_anomaly.py` |
-| AC-V1-11 | Dashboard: Overview, Source Inspector (label, evidence, confidence, override with audit trail), Alerts; persistent replay banner when not live; end-to-end test passes, or "browser automation unavailable" with the manual script and screenshots | **partial** — three screens render live projection, fixture and replay data; e2e and axe pass; no persistent replay banner, no override-with-audit-trail UI, e2e used the unmerged orchestrator | `evidence/frontend_final_contract_2026-12-06.log`, `evidence/frontend_local_run_e2e_2026-12-06.log` |
-| AC-V1-12 | DEMO_REPLAY: static build works with no backend, banner present, embedded hash equals the PIPELINE_REPLAY hash it came from | **partial** — static artifacts serve and verify with no backend and carry the pipeline-run hash; the UI banner is not implemented | `evidence/demo_replay_verified_capture_2026-12-06.log` |
+| AC-V1-11 | Dashboard: Overview, Source Inspector (label, evidence, confidence, override with audit trail), Alerts; persistent replay banner when not live; end-to-end test passes, or "browser automation unavailable" with the manual script and screenshots | **partial** — all three screens and a sticky `DEMO REPLAY · HISTORICAL · NOT LIVE` banner pass the e2e script at 1440x900 and 320x800 with zero axe violations; the override-with-audit-trail UI is not implemented | `evidence/local_run_rel1_2026-12-06.log`, `evidence/local_run_rel1_mobile_2026-12-06.png` |
+| AC-V1-12 | DEMO_REPLAY: static build works with no backend, banner present, embedded hash equals the PIPELINE_REPLAY hash it came from | **met**, one snapshot — the three artifacts serve with no backend, the manifest/demo/pipeline-run SHA-256 chain verifies, and the dashboard shows a sticky NOT LIVE banner while the same bytes are loaded; this is file integrity, not source authenticity | `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
 | AC-V1-13 | Security basics: secret scan clean, `pip-audit` and `npm audit` stored, upload tests (oversize, malformed, wrong type, CSV-injection payload) pass | **partial** — `npm audit` clean, upload/CSV bounds tested; no stored `pip-audit`, no stored secret scan | `evidence/frontend_final_contract_2026-12-06.log`, `tests/test_bounded_sources.py` |
-| AC-V1-14 | Docs: README quickstart, architecture and data-flow diagrams, ADR-001 to ADR-003 (Proposed is acceptable for 003), `STATUS.md`, `CAPABILITIES.md` re-run on the real platform | **met** — README quickstart and both Mermaid diagrams added in this pass; ADR-001/002/003 present; `CAPABILITIES.md` re-run on the real host | `README.md`, `docs/adr/`, `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md` |
+| AC-V1-14 | Docs: README quickstart, architecture and data-flow diagrams, ADR-001 to ADR-003 (Proposed is acceptable for 003), `STATUS.md`, `CAPABILITIES.md` re-run on the real platform | **met** — README quickstart and the Mermaid architecture and data-flow diagrams; ADR-001/002/003 present; `CAPABILITIES.md` re-run on the real host | `README.md`, `docs/adr/`, `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md` |
 
-Gate summary at `0e066c9`: **2 met, 2 met within a synthetic scope, 4 partial, 6 not met.** The gate is
+Gate summary at `51ef1cd`: **3 met, 2 met within a synthetic scope, 4 partial, 5 not met.** The gate is
 blocked on CI (V1-18), real-feed validation (V1-09), the label-flip invariant (V1-14), the determinism
-run (V1-08), the anomaly evaluation (V1-10) and a fresh-clone timed start (V1-19). The unmerged
-`GNAR-11-phase-b` orchestrator is the shortest path to the last one.
+run (V1-08), the anomaly evaluation (V1-10) and a fresh-clone timed start on a 4 GB machine (V1-19).
 
 ## V2 gate
 

@@ -303,29 +303,32 @@ Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed reco
 ## V1 release documentation pass — 2026-12-06
 
 `README.md`, the architecture and data-flow diagrams, the V1 acceptance status and `STATUS.md` were
-refreshed at `0e066c9`. No application behaviour changed and **no historical evidence file was edited
-or re-run**. Every number in the README points at one of the files already listed above; this pass
-added exactly one new file and edited none.
+refreshed at `0e066c9` and then re-run against `51ef1cd` (`main` `c77423d` with the GNAR-11 local
+orchestration merged). No application behaviour changed by this pass, and **no historical evidence
+file was edited or re-run**; the four files below are new runs. Every number in the README points at
+one of the files in this index.
 
 | File | What it shows | Status |
 |---|---|---|
-| `evidence/release_docs_check_2026-12-06.log` | The commands this pass ran, verbatim: HEAD hash; that `scripts/local_up.py`, `docker-compose.local.yml` and `docs/LOCAL_RUN_CONTRACT.md` exist on `origin/GNAR-11-phase-b` and **not** on `main`; 160 Python tests OK (5 skipped without live Kafka); 13 frontend tests OK; production build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS | real (2026-12-06 host) |
-| `evidence/release_docs_check_2026-12-06_b.log` | Re-check after the Captain corrected the branch head: `origin/main` still `0e066c9`; `origin/GNAR-11-phase-b` is `56bc95f` (review follow-ups over `1963314`), two commits ahead, carrying the three files, `NOT-merged` into `main` | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06.log` | Docs-only pass at `0e066c9`: 160 Python tests OK (5 skipped without live Kafka), 13 frontend tests OK, build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS. Also recorded that the orchestrator files were then absent from `main` and present on `origin/GNAR-11-phase-b` | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06_b.log` | Re-check before the merge: `origin/main` `0e066c9`, `origin/GNAR-11-phase-b` `56bc95f` two commits ahead, `NOT-merged` | real (2026-12-06 host) |
+| `evidence/local_run_rel1_2026-12-06.log` | One command (`scripts/local_up.py`, project `rel1-e2e`, broker 9193, API 8030, `LIVELENS_SOURCE=none`) started broker, consumer and API with healthy probes; `/health`, `/limits`, `/metrics/windows` and `/provenance` answered on the fresh projection; the dashboard e2e asserted projection, Inspector, Alerts and a sticky `DEMO REPLAY · HISTORICAL · NOT LIVE` banner at 1440x900 and 320x800 with zero axe violations; `--down` stopped the run, preserved the volume and left the pre-existing `livelens` stack running | real (2026-12-06 host) |
+| `evidence/local_run_rel1_{desktop,mobile}_2026-12-06.png` | Screenshots the e2e script captured of the replay banner view at both viewports | real |
+| `evidence/release_docs_check_2026-12-06_c.log` | Post-merge tree `51ef1cd`: 184 Python tests OK (5 skipped), 13 frontend tests OK, same production bundle | real (2026-12-06 host) |
 
 ### What the release documents must not claim
 
 These are restated here because a README is the easiest place to let a claim drift:
 
-- The one-command full-stack start does not exist on `main`. The only verified one-command path at
-  `0e066c9` is `scripts/run_synthetic_demo.sh`, which serves a labelled synthetic API with no broker
-  and no dashboard. The full-stack transcript (`evidence/frontend_local_run_e2e_2026-12-06.log`, backend
-  head `1963314`) was produced with the unmerged `GNAR-11-phase-b` orchestrator and cannot be reproduced
-  from `main` today. The branch has since moved to `56bc95f` (review follow-ups) and is under review
-  for merge; the affected README and acceptance rows get updated only after the merge SHA is known.
-- There is no CI log, so no test result in this repository is a CI result. AC-V1-02 is not met.
+- No CI log exists, so no test result in this repository is a CI result. AC-V1-02 is not met.
 - Held-out 1.000 is a synthetic conformance result on a suite described as too easy. It is not
   real-world accuracy, and calibration remains "not demonstrated" because the suite has zero strict
   errors.
+- The one-command run proves the supervisor starts an isolated stack and the read-only API answers.
+  No source connection was started in it, so it says nothing about feed completeness, delivery or
+  throughput, and it is not a fresh-clone timed run on a 4 GB machine (AC-V1-01 stays partial).
+- The replay banner and hash chain prove file integrity and a visible historical framing, not source
+  authenticity, and cover one recorded USGS snapshot.
 - No label-flip, determinism, anomaly false-alarm or real-feed validation run exists. Delivery
   semantics are therefore limited to the measured offset behaviour in
   `evidence/admission_roundtrip_2026-12-06.md`: no end-to-end at-least-once, effectively-once or
