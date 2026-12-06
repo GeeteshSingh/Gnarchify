@@ -161,8 +161,31 @@ def create_override(payload: dict):
     log = _override_log()
     try:
         try:
+            overrides.validate(payload.get("source"), "actor", "reason", None, None)
+        except overrides.OverrideError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        try:
+            # A broken chain must not be extended: an override appended onto it could never be
+            # verified, so the write is refused with the same reason the read route gives.
+            state = log.read(payload.get("source"))
+        except overrides.OverrideError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="override store unavailable") from None
+        if not state["chain_valid"]:
+            raise HTTPException(status_code=503, detail="override history integrity check failed")
+        # `from_label` is an audit fact, not a client assertion: derive it from the label the
+        # detector reports right now, and refuse rather than record a claim we cannot verify.
+        computed = _detect(payload.get("source"))[0].label
+        claimed = payload.get("from_label")
+        if claimed is not None and claimed != computed:
+            raise HTTPException(
+                status_code=409,
+                detail="from_label does not match the computed label; the computed label is "
+                       f"{computed} — re-read the classification and retry")
+        try:
             entry = log.append(payload.get("source"), payload.get("actor"), payload.get("reason"),
-                               payload.get("from_label"), payload.get("to_label"))
+                               computed, payload.get("to_label"))
         except overrides.OverrideError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
         except overrides.OverrideCapacityError as exc:
@@ -224,8 +247,8 @@ def anomalies(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary
     }
 
 
-@app.get("/classification")
-def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+def _detect(source):
+    """The detector's own instantaneous answer for one source, shared by every route that needs it."""
     try:
         with closing(database()) as db:
             rows = db.execute("""SELECT ingest_time FROM events WHERE source_id=?
@@ -242,7 +265,12 @@ def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.su
     except (TypeError, ValueError, OverflowError):
         raise HTTPException(status_code=503, detail="projection time invalid") from None
     now = datetime.now(timezone.utc)
-    decision = detector.evaluate(now.timestamp())
+    return detector.evaluate(now.timestamp()), len(rows), now
+
+
+@app.get("/classification")
+def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    decision, sample_size, now = _detect(source)
     override = None
     if os.environ.get("LIVELENS_OVERRIDE_DB"):
         # A configured store that cannot be read or verified must not look like "no override".
@@ -266,7 +294,7 @@ def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.su
             "raw_confidence": decision.raw_confidence,
             "confidence_basis": "uncalibrated heuristic; not a probability",
             "evaluated_at": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-            "sample_size": len(rows), "sample_limit": 1000,
+            "sample_size": sample_size, "sample_limit": 1000,
             "observation_basis": "deduplicated Silver ingest timestamps",
             "override_applied": True,
             "computed_label": decision.label,
@@ -281,7 +309,7 @@ def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.su
         "raw_confidence": decision.raw_confidence,
         "confidence_basis": "uncalibrated heuristic; not a probability",
         "evaluated_at": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-        "sample_size": len(rows), "sample_limit": 1000,
+        "sample_size": sample_size, "sample_limit": 1000,
         "observation_basis": "deduplicated Silver ingest timestamps",
         "override_applied": False,
         "computed_label": decision.label,

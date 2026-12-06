@@ -103,7 +103,7 @@ class OverrideTests(unittest.TestCase):
 
     def test_clear_restores_the_computed_label_and_keeps_history(self):
         self.assertEqual(self.post().status_code, 201)
-        cleared = self.post(reason="fault cleared", from_label="STREAMING", to_label=None)
+        cleared = self.post(reason="fault cleared", from_label="MICRO_BATCH", to_label=None)
         self.assertEqual(cleared.status_code, 201)
         self.assertIsNone(cleared.json()["current"])
         state = self.client.get(f"/classification/override?source={SOURCE}").json()
@@ -118,7 +118,7 @@ class OverrideTests(unittest.TestCase):
 
     def test_audit_history_is_immutable(self):
         self.post()
-        self.post(reason="second entry", from_label="STREAMING", to_label="UNKNOWN")
+        self.post(reason="second entry", from_label="MICRO_BATCH", to_label="UNKNOWN")
         with self.assertRaises(sqlite3.DatabaseError) as update:
             with sqlite3.connect(self.log) as db:
                 db.execute("UPDATE classification_overrides SET to_label='BATCH' WHERE id=1")
@@ -134,7 +134,7 @@ class OverrideTests(unittest.TestCase):
 
     def test_a_rewritten_entry_breaks_the_chain(self):
         self.post()
-        self.post(reason="second entry", from_label="STREAMING", to_label="UNKNOWN")
+        self.post(reason="second entry", from_label="MICRO_BATCH", to_label="UNKNOWN")
         with sqlite3.connect(self.log) as db:
             db.execute("DROP TRIGGER overrides_append_only_update")
             db.execute("UPDATE classification_overrides SET reason='rewritten' WHERE id=1")
@@ -144,8 +144,8 @@ class OverrideTests(unittest.TestCase):
     def test_the_log_is_bounded(self):
         with patch.object(overrides, "MAX_ENTRIES_PER_SOURCE", 2):
             self.assertEqual(self.post().status_code, 201)
-            self.assertEqual(self.post(reason="second", from_label="STREAMING", to_label="UNKNOWN").status_code, 201)
-            full = self.post(reason="third", from_label="UNKNOWN", to_label="BATCH")
+            self.assertEqual(self.post(reason="second", from_label="MICRO_BATCH", to_label="UNKNOWN").status_code, 201)
+            full = self.post(reason="third", from_label="MICRO_BATCH", to_label="BATCH")
             state = self.client.get(f"/classification/override?source={SOURCE}").json()
         self.assertEqual(full.status_code, 409)
         self.assertIn("full", full.json()["detail"])
@@ -189,6 +189,33 @@ class OverrideTests(unittest.TestCase):
         state = self.client.get(f"/classification/override?source={SOURCE}").json()
         self.assertFalse(state["chain_valid"])
 
+    def test_a_claimed_from_label_must_match_the_computed_label(self):
+        # `from_label` is an audit fact. A client that names a label the detector never reported
+        # must be refused, not recorded: the chain would otherwise carry an unverified claim.
+        response = self.post(from_label="BATCH")
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("from_label", response.json()["detail"])
+        self.assertIn("MICRO_BATCH", response.json()["detail"])
+        with sqlite3.connect(self.log) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM classification_overrides").fetchone()[0], 0)
+
+    def test_the_server_derives_the_from_label_when_the_body_omits_it(self):
+        response = self.post(from_label=None)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["entry"]["from_label"], "MICRO_BATCH")
+        self.assertEqual(response.json()["entry"]["to_label"], "STREAMING")
+
+    def test_a_broken_chain_refuses_new_writes(self):
+        self.assertEqual(self.post().status_code, 201)
+        with sqlite3.connect(self.log) as db:
+            db.execute("DROP TRIGGER overrides_append_only_update")
+            db.execute("UPDATE classification_overrides SET to_label='BATCH' WHERE id=1")
+        refused = self.post(reason="appended onto a broken chain")
+        self.assertEqual(refused.status_code, 503)
+        self.assertIn("integrity", refused.json()["detail"])
+        with sqlite3.connect(self.log) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM classification_overrides").fetchone()[0], 1)
+
     def test_unknown_source_is_rejected_before_any_slot_is_used(self):
         response = self.post(source="usgs.earthquakes.summary")
         self.assertEqual(response.status_code, 422)
@@ -217,7 +244,7 @@ class OverrideTests(unittest.TestCase):
         self.assertTrue(overridden["override_applied"])
         self.assertEqual(overridden["sample_size"], 85)
 
-        self.post(reason="cleared", from_label="STREAMING", to_label=None)
+        self.post(reason="cleared", from_label="MICRO_BATCH", to_label=None)
         cleared = self.client.get(f"/classification?source={SOURCE}").json()
         for field in ("sample_size", "sample_limit", "override_applied", "computed_label", "label"):
             self.assertIn(field, cleared)

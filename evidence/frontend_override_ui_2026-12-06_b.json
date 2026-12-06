@@ -1,0 +1,101 @@
+{
+ "base": "http://127.0.0.1:5195",
+ "source": "usgs.earthquake.summary",
+ "computedLabelShown": "UNKNOWN",
+ "post": {
+  "fields": [
+   "actor",
+   "from_label",
+   "reason",
+   "source",
+   "to_label"
+  ],
+  "body": {
+   "source": "usgs.earthquake.summary",
+   "actor": "ops-supervisor",
+   "reason": "known upstream fault in the USGS poller",
+   "from_label": "UNKNOWN",
+   "to_label": "BATCH"
+  },
+  "optimisticRow": {
+   "busy": "true",
+   "text": "pending\tops-supervisor\tUNKNOWN → BATCH\tknown upstream fault in the USGS poller\tsaving…"
+  }
+ },
+ "serverEntry": {
+  "id": 1,
+  "actor": "ops-supervisor",
+  "to_label": "BATCH",
+  "recorded_at": "2026-12-06T06:42:54.012Z",
+  "entry_sha256": "0fa549c19d86"
+ },
+ "renderedRow": "2026-12-06T06:42:54.012Z\tops-supervisor\tUNKNOWN → BATCH\tknown upstream fault in the USGS poller\t0fa549c19d86",
+ "reportedAfterOverride": {
+  "label": "BATCH",
+  "computed_label": "UNKNOWN",
+  "override_applied": true
+ },
+ "fromLabelMismatch": {
+  "status": 409,
+  "detail": "from_label does not match the computed label; the computed label is UNKNOWN — re-read the classification and retry",
+  "historyUnchanged": true
+ },
+ "axe": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 212,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": []
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 212,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": []
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 209,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": []
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 209,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": []
+  }
+ ]
+}

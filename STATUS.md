@@ -1,6 +1,6 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 11 met, 2 partial,
+Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 12 met, 1 partial,
 1 not met.
 
 Read at `main` `f41747f` plus this branch's documentation commits. CI on the merged tree: see the
@@ -11,8 +11,8 @@ branch's latest run. History lives in `CHANGELOG.md`; per-criterion detail in
 
 | | Criteria |
 |---|---|
-| **Met (11)** | 02 CI · 03 detector (synthetic) · 04 stress map (synthetic) · 05 calibration "not demonstrated" · 06 real-feed conformance · 07 label-flip invariant (harness scope) · 08 replay determinism · 09 override with audit chain (API) · 12 DEMO_REPLAY (one snapshot) · 13 security basics · 14 docs |
-| **Partial (2)** | 01 one-command start on a 4 GB machine · 11 override-with-audit-trail UI |
+| **Met (12)** | 02 CI · 03 detector (synthetic) · 04 stress map (synthetic) · 05 calibration "not demonstrated" · 06 real-feed conformance · 07 label-flip invariant (harness scope) · 08 replay determinism · 09 override with audit chain (API) · 11 override-with-audit-trail UI · 12 DEMO_REPLAY (one snapshot) · 13 security basics · 14 docs |
+| **Partial (1)** | 01 one-command start on a 4 GB machine |
 | **Not met (1)** | 10 anomaly false-alarm target, after a frozen estimator fix |
 
 ## Verified results
@@ -36,6 +36,7 @@ the proof is CI, otherwise the commit or date the file names.
 | Dependency audits: `pip-audit` 0 open advisories (triaged, fails on untriaged/stale), `npm audit --audit-level=high` 0 | 2026-12-06 | `evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log` |
 | Pipeline Health snapshot: probe-derived statuses, dependency impact, replay from a recording, no secrets or paths | 2026-12-06 | `evidence/health_snapshot_2026-12-06.log`, `docs/HEALTH_CONTRACT.md` |
 | DEMO_REPLAY: 10 observations through two matching projections, hash chain verifies, sticky NOT LIVE banner | 2026-12-06 | `evidence/demo_replay_verified_capture_2026-12-06.log` |
+| Override UI: POST captured off the wire with no client timestamp and `from_label` equal to the computed label; the API derives `from_label` itself and refuses a mismatched claim `409` without appending; a store tampered on disk gives `chain_valid: false`, refuses writes `503` and disables the form; `pending` optimistic row replaced by the API entry (same id, stamp, digest); read-only with the store unset; axe 0 and painted contrast 0 at 1440x900 and 390x844 in both appearances | `GNAR-12-override` | `evidence/frontend_override_ui_2026-12-06_b.{log,json}`, `evidence/frontend_override_broken_chain_2026-12-06.json`, `evidence/frontend_override_readonly_2026-12-06_b.json` |
 | CSV spool: 2 rows acknowledged, re-run deduplicated, immutable `0600` spool, no row content in output | 2026-12-06 | `evidence/csv_spool_2026-12-06.log` |
 | Kafka + registry footprint: ≈0.61 GiB idle, 0.75 GiB at 500 events/s, digest-pinned, licence-verified | 2026-12-06 | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
 
@@ -43,21 +44,19 @@ the proof is CI, otherwise the commit or date the file names.
 
 1. **AC-V1-10** — the anomaly false-alarm target is not met (0.83–1.05 per 1,000 with upper bounds
    above 1). Either accept it as not met or revise the criterion; no more tuning without a new freeze.
-2. **AC-V1-11** — the dashboard has no override-with-audit-trail control.
-3. **AC-V1-01** — met in scope: a release start is one command (`scripts/local_up.py`, dashboard
+2. **AC-V1-01** — met in scope: a release start is one command (`scripts/local_up.py`, dashboard
    included). Still open: no physical 4 GB machine has run it; the 4 GiB figure is a cgroup cap on an
    8 vCPU / 15.4 GiB host.
-4. **V1-19** — the gate pack: those runs, then one final reconciliation of this file,
+3. **V1-19** — the gate pack: those runs, then one final reconciliation of this file,
    `docs/BACKLOG.md` and `docs/ACCEPTANCE_CRITERIA.md` against the release head.
 
 ## Next actions
 
 1. Decide the anomaly criterion (`AC-V1-10`): accept the measured result as not met, or revise the
    target, with a new freeze and held-out run if the estimator changes.
-2. Add the override control to the Inspector (`AC-V1-11`).
-3. `AC-V1-01` is decided and implemented on `GNAR-15-onestart` (`npm run dev` is now a supervised
+2. `AC-V1-01` is decided and implemented on `GNAR-15-onestart` (`npm run dev` is now a supervised
    child of `scripts/local_up.py`); what remains is a run on a real 4 GB host.
-4. Re-read the gate and close V1-19.
+3. Re-read the gate and close V1-19.
 
 ## Decisions awaiting a human
 
