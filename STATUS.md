@@ -26,26 +26,31 @@ ambiguity. Full scope and limits: `docs/REAL_FEED_VALIDATION.md`; results:
 `evidence/real_feed_classification_2026-12-06.md` / `.json`.
 
 
-## Release docs refreshed (2026-12-06, `51ef1cd` = main `c77423d` + docs)
+## V1 gate status at `2a671db`
 
-`README.md` is now the portfolio view: what LiveLens is, the one-command synthetic preview, the
-one-command full stack, the manual fallback, three Mermaid diagrams drawn from the actual modules, a
-verification table (claim → command → evidence file), measured limits with their scopes, and explicit
-**not verified** and known-limitations sections. `docs/ACCEPTANCE_CRITERIA.md` gained a per-criterion
-V1 status: **3 met, 2 met within a synthetic scope, 4 partial, 5 not met** at this commit.
+CI is green on `main`: GitHub Actions run 47612879291, both jobs, including a PIPELINE_REPLAY against
+a real KRaft broker (`evidence/ci_github_run_2026-12-06.log`). The V1 acceptance table now reads:
+**8 met, 5 partial, 1 not met** (`docs/ACCEPTANCE_CRITERIA.md`).
 
-After the GNAR-11 merge the full stack is one command again, and that is verified rather than
-inherited: `scripts/local_up.py` started an isolated project (broker 9193, API 8030) with
-`state: running` and healthy probes, `/health` answered `overall_status: degraded` because no source
-was started, and the dashboard e2e passed at 1440x900 and 320x800 — three screens, a sticky
-`DEMO REPLAY · HISTORICAL · NOT LIVE` banner, zero axe violations. `--down` stopped the run and
-preserved the volume; the pre-existing `livelens` stack was untouched. Evidence:
-`evidence/local_run_rel1_2026-12-06.log` plus desktop/mobile screenshots; post-merge suite is 184
-tests OK in `evidence/release_docs_check_2026-12-06_c.log`.
+Met: AC-V1-02 (CI, with the 5 broker-guarded tests skipped by design), 03 and 04 (detector, synthetic
+scope only), 05 (calibration reported as not demonstrated), 06 (real-feed conformance: nine labelled
+windows on three captures, 9/9 agreement, labels from the same rule), 08 (three replay runs, one
+digest), 12 (one recorded snapshot), 14 (docs, ADR-001 to ADR-004).
 
-Still open, and stated in the README: no fresh-clone run on a 4 GB machine with a timed budget
-(AC-V1-01 partial), and no override-with-audit-trail UI (AC-V1-11 partial). No historical evidence
-file was edited or re-run.
+Partial: AC-V1-01 (fresh clone reaches `/health` in 57 s on an 8 vCPU host; 4 GB machine and the
+dashboard are outside the timed budget), 07 (invariant proven at 85 events across three label changes,
+not 20 flips over 10,000), 09 (override is detector behaviour only, audit head not anchored),
+11 (four screens, both appearances and probe-derived Pipeline Health are verified; the
+override-with-audit-trail UI is missing), 13 (both dependency audits are gated and stored; no secret
+scan).
+
+Not met: AC-V1-10 — no injected-spike sweep, no false-alarm rate over 1,000 clean windows, no
+detection delay.
+
+The release doc set (README, acceptance table, backlog, evidence index) was refreshed against this
+head. `evidence/ci_github_run_2026-12-06.log`, `evidence/pipeline_replay_determinism_2026-12-06.log`
+and `evidence/release_docs_check_2026-12-06_d.log` are new runs; no historical evidence file was
+edited or re-run.
 
 ## Phase B in progress
 
@@ -197,11 +202,14 @@ Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. 
 blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
-   (the steps pass on this host; see `evidence/ci_local_run_2026-12-06.log`), then add a broker-backed
-   job for `scripts/verify_pipeline_replay.py` (AC-V1-02, AC-V1-08).
-2. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
-3. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
+1. V1-10 anomaly evaluation: injected ≥5σ spikes detected within 2 windows, ≤1 false alarm per 1,000
+   clean windows, detection delay reported (AC-V1-10, the only not-met criterion).
+2. AC-V1-07 at scale: 20 forced label flips over a 10,000-event replay with an adapter live.
+3. AC-V1-09/11: wire the override into the pipeline, anchor the audit head outside the writer, add the
+   override-with-audit-trail UI.
+4. AC-V1-13: add a secret scan (CI step and local script) and store its output.
+5. AC-V1-01/V1-19: repeat the timed fresh clone on a 4 GB machine with the dashboard included, then
+   assemble the gate pack.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.

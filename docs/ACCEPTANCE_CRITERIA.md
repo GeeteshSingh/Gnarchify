@@ -4,30 +4,69 @@ A criterion passes only with a stored command, its real output, and the commit h
 
 ## V1 gate
 
-Status values are **met**, **partial** and **not met**; every one is read at `51ef1cd` (main
-`c77423d` plus the release-docs commits), and "met" always means "met within the stated scope", never
-"proven in production".
+Status values are **met**, **partial** and **not met**. Every row is read at `main` `2a671db`
+(CI run [47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291), both jobs
+green). "Met" always means met within the stated scope, never "proven in production".
 
 | ID | Criterion | Status (2026-12-06) | Evidence |
 |---|---|---|---|
-| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **partial** — one command (`scripts/local_up.py`) starts broker, consumer and API in an isolated project and the read-only API answered; the dashboard is a second command, and no fresh-clone run on a 4 GB machine with a timed budget exists. Fresh clone now measured on the 8 vCPU / 15.4 GiB host: venv from requirements, isolated broker + consumer + API and `/health` 200 in 55 s from clone with `LIVELENS_SOURCE=none` (57 s re-verified at the merged head `8b4bd91`), checkout left clean — the 4 GB budget and the dashboard are still unmeasured | `evidence/local_run_rel1_2026-12-06.log`, `evidence/fresh_clone_2026-12-06.log` |
-| AC-V1-02 | All unit and integration tests pass in CI, output stored | **not met** — `.github/workflows/ci.yml` exists and every one of its steps passes on the 2026-12-06 host (184 Python tests, 5 skipped without a broker; 13 frontend tests; design checks; both audits), but the workflow has never run on GitHub Actions and the 5 broker-guarded tests are skipped there, so no CI run artifact exists yet | `evidence/ci_local_run_2026-12-06.log` |
-| AC-V1-03 | Detector, held-out synthetic suite: strict accuracy at least 0.95, macro-F1 at least 0.90, no class recall below 0.85; confusion matrix, per-class precision and recall, classification latency, flap count and change-detection delay published | **met**, synthetic only — 1.000 strict/lenient, all recalls 1.000, latency, flaps and change detection published; the suite is easy by its own admission | `evidence/detector_eval_heldout.md`, `docs/DETECTOR_EVAL.md` |
-| AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions now listed in the README's known limitations | `evidence/stress_sweep.md` |
+| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **partial** — `scripts/verify_fresh_clone.sh` cloned into a temp dir, built the venv from `requirements.txt`, started the isolated stack with one command and got `/health` 200 in **57 s** from clone (55 s on the first run), tearing down without touching the pre-existing stacks. Missing: the dashboard is a second command and is not in the timed budget, and no run on a 4 GB machine exists | `evidence/fresh_clone_2026-12-06_b.log`, `evidence/local_run_rel1_2026-12-06.log` |
+| AC-V1-02 | All unit and integration tests pass in CI, output stored | **met**, with a stated scope — GitHub Actions run 47612879291 on `2a671db` is green: job `verify` (Python suite, design/a11y checks, triaged `pip-audit`, `npm ci`/`test`/`build`/`audit`) and job `replay` (PIPELINE_REPLAY against a real KRaft broker). 210 Python tests and 15 frontend tests pass in that run; the 5 `LIVELENS_TEST_KAFKA` tests are **skipped** in `verify` by design, and the broker path is the replay job | `evidence/ci_github_run_2026-12-06.log`, `evidence/ci_final_state_2026-12-06_c.log` |
+| AC-V1-03 | Detector, held-out synthetic suite: strict accuracy at least 0.95, macro-F1 at least 0.90, no class recall below 0.85; confusion matrix, per-class precision and recall, classification latency, flap count and change-detection delay published | **met**, synthetic only — 1.000 strict/lenient, all recalls 1.000, latency, flaps and change detection published. The suite is easy by its own admission | `evidence/detector_eval_heldout.md`, `docs/DETECTOR_EVAL.md` |
+| AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions listed in the README's known limitations | `evidence/stress_sweep.md` |
 | AC-V1-05 | Calibration: reported with reliability table; claimed only if held-out has at least 10 strict errors, otherwise stated as "not demonstrated" | **met** — zero strict errors, so calibration is explicitly "not demonstrated" | `evidence/detector_eval_heldout.md` |
-| AC-V1-06 | Real-feed validation: at least 3 recorded real traces per source type, labelled by a written rule committed before scoring; confusion matrix published even if poor | **not met** — V1-09 open; no hand-labelled real traces | — |
-| AC-V1-07 | Label-flip invariant: with at least 20 forced label flips during a 10,000-event replay, Bronze count equals input count, Silver has zero duplicate `event_id`, and each source keeps exactly one adapter connection | **not met** — V1-14 open; only component-level separation is tested | — |
-| AC-V1-08 | PIPELINE_REPLAY determinism: three consecutive runs with fixed clock and seed produce identical content hashes for Gold output | **not met** — no three-hash determinism run; artifact hashes verify produced files, not pipeline determinism | `evidence/demo_replay_verified_capture_2026-12-06.log` (integrity only) |
-| AC-V1-09 | Manual override requires actor and reason, wins over automatic labels, automatic transitions continue in shadow, audit chain verifies, tamper test fails verification | **partial** — every unit behaviour passes; not wired into a running pipeline and the audit head is not externally anchored | `tests/test_detect.py` |
-| AC-V1-10 | Anomaly detection: every injected spike of at least 5 sigma detected within 2 windows; at most 1 false alarm per 1,000 windows on clean synthetic data; detection delay reported | **not met** — rolling-MAD heuristic is implemented and unit-tested; no spike sweep and no false-alarm rate measured | `tests/test_anomaly.py` |
-| AC-V1-11 | Dashboard: Overview, Source Inspector (label, evidence, confidence, override with audit trail), Alerts; persistent replay banner when not live; end-to-end test passes, or "browser automation unavailable" with the manual script and screenshots | **partial** — all three screens and a sticky `DEMO REPLAY · HISTORICAL · NOT LIVE` banner pass the e2e script at 1440x900 and 320x800 with zero axe violations; the override-with-audit-trail UI is not implemented | `evidence/local_run_rel1_2026-12-06.log`, `evidence/local_run_rel1_mobile_2026-12-06.png` |
-| AC-V1-12 | DEMO_REPLAY: static build works with no backend, banner present, embedded hash equals the PIPELINE_REPLAY hash it came from | **met**, one snapshot — the three artifacts serve with no backend, the manifest/demo/pipeline-run SHA-256 chain verifies, and the dashboard shows a sticky NOT LIVE banner while the same bytes are loaded; this is file integrity, not source authenticity | `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
-| AC-V1-13 | Security basics: secret scan clean, `pip-audit` and `npm audit` stored, upload tests (oversize, malformed, wrong type, CSV-injection payload) pass | **partial** — `npm audit` clean, upload/CSV bounds tested; no stored `pip-audit`, no stored secret scan | `evidence/frontend_final_contract_2026-12-06.log`, `tests/test_bounded_sources.py` |
-| AC-V1-14 | Docs: README quickstart, architecture and data-flow diagrams, ADR-001 to ADR-003 (Proposed is acceptable for 003), `STATUS.md`, `CAPABILITIES.md` re-run on the real platform | **met** — README quickstart and the Mermaid architecture and data-flow diagrams; ADR-001/002/003 present; `CAPABILITIES.md` re-run on the real host | `README.md`, `docs/adr/`, `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md` |
+| AC-V1-06 | Real-feed validation: at least 3 recorded real traces per source type, labelled by a written rule committed before scoring; confusion matrix published even if poor | **met as conformance, not accuracy** — three captures (Wikimedia SSE 33,922 arrivals; USGS GeoJSON 24 polls at 60 s with one recorded reset; three bounded CSV bodies), labels committed before scoring, the frozen detector agrees 9/9. The labels come from the same written rule and cut-offs as the detector, so this is consistency on real timing, not independent ground truth | `evidence/real_feed_classification_2026-12-06.md`, `evidence/captures/`, `docs/REAL_FEED_VALIDATION.md` |
+| AC-V1-07 | Label-flip invariant: with at least 20 forced label flips during a 10,000-event replay, Bronze count equals input count, Silver has zero duplicate `event_id`, and each source keeps exactly one adapter connection | **partial** — the invariant holds where it was measured: 85 events through a real consumer group while the label moved STREAMING → UNKNOWN → MICRO_BATCH, 0 duplicates, 1 assignment, 0 revokes, and an in-suite test guards it. That is below the criterion's 20 flips over 10,000 events, and no SSE adapter was involved, so "no reconnect" is structural, not measured | `evidence/label_flip_invariants_2026-12-06.log`, `tests/test_pipeline.py` |
+| AC-V1-08 | PIPELINE_REPLAY determinism: three consecutive runs with fixed clock and seed produce identical content hashes for Gold output | **met** — `--runs 3` over the same synthetic USGS input produced three identical projections and one digest (`d10db6c6…`), asserted in the suite and re-run independently at `2a671db` with the same digest. Scope: the input is synthetic and the harness pins event time, not a live feed | `evidence/replay_determinism_2026-12-06.log`, `evidence/pipeline_replay_determinism_2026-12-06.log` |
+| AC-V1-09 | Manual override requires actor and reason, wins over automatic labels, automatic transitions continue in shadow, audit chain verifies, tamper test fails verification | **partial** — actor/reason validation, precedence, shadowed automatic transitions, hash-chain verification and the tamper test all pass as unit behaviour; the override is not wired into a running pipeline and the audit head is not anchored outside the writer | `tests/test_detect.py` |
+| AC-V1-10 | Anomaly detection: every injected spike of at least 5 sigma detected within 2 windows; at most 1 false alarm per 1,000 windows on clean synthetic data; detection delay reported | **not met** — the rolling-MAD score is implemented, bounded and unit-tested, but no injected-spike sweep and no false-alarm rate over 1,000 clean windows has been measured, and no detection delay is reported | `tests/test_anomaly.py`, `evidence/api_rate_tests_2026-12-06.log` |
+| AC-V1-11 | Dashboard: Overview, Pipeline Health, Source Inspector, Alerts; Pipeline Health driven by probe-derived component states; light and dark appearances; persistent replay banner when not live; end-to-end test passes | **partial** — four screens render from the projection and `/health/snapshot`; each component state comes from a probe in that snapshot (no timers, no uptime), light/dark/system switching is wired to `data-theme` with both appearances contrast-measured, and the replay view shows a sticky NOT LIVE banner. Missing: the override-with-audit-trail UI | `evidence/health_snapshot_2026-12-06.log`, `evidence/frontend_hig_states_2026-12-06.log`, `evidence/hig-{light,dark}-1440x900-*.png`, `evidence/local_run_rel1_2026-12-06.log`, `docs/HEALTH_CONTRACT.md` |
+| AC-V1-12 | DEMO_REPLAY: static build works with no backend, banner present, embedded hash equals the PIPELINE_REPLAY hash it came from | **met**, one snapshot — the three artifacts serve with no analytics backend, the manifest/demo/pipeline-run SHA-256 chain verifies, and the dashboard shows a sticky NOT LIVE banner over the same bytes. File integrity, not source authenticity | `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
+| AC-V1-13 | Security basics: secret scan clean, `pip-audit` and `npm audit` stored, upload tests (oversize, malformed, wrong type, CSV-injection payload) pass | **partial** — `pip-audit` runs in CI with a written triage file that fails on any untriaged or stale advisory, `npm audit --audit-level=high` passes, and the upload/CSV bounds are exercised in `tests/test_bounded_sources.py` and `tests/test_pipeline.py` (FIFO/symlink/partial-failure/ownership/spool-only checks, 24 and 29 tests respectively). No secret scan exists in CI or locally | `evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`, `.github/audit/pip-audit-triage.txt` |
+| AC-V1-14 | Docs: README quickstart, architecture and data-flow diagrams, ADR-001 to ADR-003 (Proposed is acceptable for 003), `STATUS.md`, `CAPABILITIES.md` re-run on the real platform | **met** — README quickstart and Mermaid architecture/data-flow diagrams; ADR-001 to ADR-004 present (ADR-004 records the approved two-appearance change); `CAPABILITIES.md` re-run on the real host | `README.md`, `docs/adr/`, `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md` |
 
-Gate summary at `51ef1cd`: **3 met, 2 met within a synthetic scope, 4 partial, 5 not met.** The gate is
-blocked on CI (V1-18), real-feed validation (V1-09), the label-flip invariant (V1-14), the determinism
-run (V1-08), the anomaly evaluation (V1-10) and a fresh-clone timed start on a 4 GB machine (V1-19).
+### Trust boundaries (what the tests actually fence)
+
+- **Feed content is untrusted.** Wikimedia frames and USGS documents are size-capped before parsing
+  (`MAX_FRAME`, `MAX_DOCUMENT` 1 MiB), fields are capped, nothing is `eval`'d, and render goes through
+  React text nodes. Output that leaves the system is aggregate counts, not payloads.
+- **CSV is untrusted file content, not a trusted path.** A file is opened without following symlinks
+  and must be a regular file, read once under caps (1 MiB / 1,000 rows / 64 columns / 4,096 chars),
+  validated whole (strict quoting, consistent columns, UTF-8 with no NUL/BOM/control bytes), then
+  written to a digest-named `0600` spool with `O_EXCL` and a crash-released lock. The publisher
+  re-reads the spool, re-verifies the digest and re-derives envelopes; a changed spool is refused and
+  `pipeline.send` rejects CSV records that did not come from the spool. Broker endpoints are operator
+  configuration and are never derived from input. **There is no egress isolation**: an internal
+  Docker network reached a host-gateway listener, so publishing is opt-in (`--confirm-publish`) and
+  must target a broker the operator controls.
+- **A hash proves integrity, not authorship.** Capture manifests, replay artifacts and the audit
+  chain are tamper-evident relative to a trusted head; none establishes source authenticity.
+
+### V1 gate summary at `2a671db`
+
+**8 met** (AC-V1-02, 03, 04, 05, 06, 08, 12, 14 — of which 03 and 04 are met only within a synthetic
+scope and 06 only as conformance), **5 partial** (AC-V1-01, 07, 09, 11, 13), **1 not met** (AC-V1-10).
+
+### What blocks a V1 release
+
+Ordered by how much evidence is missing:
+
+1. **AC-V1-10 (not met).** No anomaly evaluation: injected ≥5σ spikes within 2 windows, ≤1 false alarm
+   per 1,000 clean windows, and a reported detection delay. Nothing in the repo measures any of these.
+2. **AC-V1-07 (partial).** The label-flip invariant is proven for 85 events and three label changes,
+   not the required 20 forced flips over a 10,000-event replay, and no adapter was live during it.
+3. **AC-V1-09 (partial).** The override exists as detector behaviour only; it must be wired into a
+   running pipeline with an audit head anchored outside the writer before the tamper claim holds.
+4. **AC-V1-11 (partial).** The override-with-audit-trail UI is the one missing screen behaviour.
+5. **AC-V1-13 (partial).** No secret scan anywhere; the two dependency audits are stored and gated.
+6. **AC-V1-01 (partial).** The timed fresh clone runs at 57 s on an 8 vCPU/15.4 GiB host and covers
+   the stack, not the dashboard; the 4 GB machine the criterion names has never been tried.
+7. **V1-19 (partial).** The gate pack: the 4 GB timed run above, an independent pass over the
+   evidence index, and a final read of `docs/BACKLOG.md` against this table (`STATUS.md`, `BACKLOG.md`
+   and this table are now reconciled at `2a671db`).
+
+Items 1, 2 and 6 are measurements, not features: they need runs, not code. Items 3, 4 and 5 are small
+wiring or tooling tasks. Nothing on this list requires a new dependency or a paid service.
 
 ## V2 gate
 
