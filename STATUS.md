@@ -62,8 +62,9 @@ death remains unresolved until restart accounting, and upstream/historical loss 
 See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
 `evidence/phase_c_review_head_2026-12-06.log`.
 
-CSV publication is disabled pending enforceable local-only transport; loopback metadata preflight
-was insufficient and network namespace creation was refused. Local validation remains available.
+CSV publication needs an enforceable local-only transport; loopback metadata preflight was
+insufficient and network namespace creation was refused. It is therefore opt-in behind a validated
+spool and an operator-configured broker (see below), with local validation always available.
 Cooperating CSV batch-state owners are serialized by a crash-released host-local advisory lock.
 Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent projections, not a live
 completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
