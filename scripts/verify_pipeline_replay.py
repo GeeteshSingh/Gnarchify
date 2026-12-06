@@ -1,5 +1,6 @@
 """Synthetic USGS pipeline replay through local Kafka, not a completeness claim."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -45,6 +46,11 @@ def consume_all(topic, db_path, expected):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runs", type=int, default=2, help="independent projections to compare")
+    runs = parser.parse_args().runs
+    if runs < 2:
+        raise SystemExit("--runs must be at least 2")
     topic = "livelens.test.replay." + uuid.uuid4().hex
     admin = AdminClient({"bootstrap.servers": "localhost:9092"})
     admin.create_topics([NewTopic(topic, 1, 1, config={"retention.ms": "3600000"})])[topic].result(30)
@@ -62,11 +68,12 @@ def main():
     for record in records + records[:1]:
         pipeline.send(producer, topic, record)
     with tempfile.TemporaryDirectory() as tmp:
-        first = consume_all(topic, os.path.join(tmp, "first.db"), 3)
-        second = consume_all(topic, os.path.join(tmp, "second.db"), 3)
-    if first != second:
-        raise RuntimeError("synthetic replay digest mismatch")
-    print("label=PIPELINE_REPLAY source=synthetic-usgs broker_records=3 unique=2 duplicates=1 digest=sha256 runs_match=true")
+        digests = [consume_all(topic, os.path.join(tmp, f"run-{index}.db"), 3) for index in range(runs)]
+    if len(set(digests)) != 1:
+        raise RuntimeError(f"synthetic replay digest mismatch: {digests}")
+    print(f"label=PIPELINE_REPLAY source=synthetic-usgs broker_records=3 unique=2 duplicates=1 "
+          f"runs={runs} runs_match=true digest={digests[0]}")
+    print("digests=" + ",".join(digests))
     print("scope=local Kafka and fresh SQLite projections; not live-feed completeness or crash-proof exactly-once")
 
 

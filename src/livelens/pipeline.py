@@ -19,6 +19,8 @@ BRONZE = "livelens.bronze.raw.v1"
 MAX_FRAME = contract.MAX_PAYLOAD_BYTES
 RETRIABLE_DEGRADE_THRESHOLD = 5
 CONSUMER_STALE_SECONDS = 30
+QUARANTINE_TOPIC = "livelens.quarantine.raw.v1"
+MAX_QUARANTINE_RECORDS = 1000
 
 
 class SourceState:
@@ -110,12 +112,21 @@ def send(producer, topic, record, *, from_spool=False):
         raise RuntimeError("D_PRODUCE_REJECTED")
 
 
-def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, retry_delay=time.sleep):
+def quarantine_record(source_id, reason, raw):
+    """Pre-Bronze rejection: a reason code and a digest, never the rejected bytes."""
+    return {"schema_version": "1.0", "kind": "pre_bronze_rejection", "source_id": source_id,
+            "reason_code": reason, "payload_sha256": hashlib.sha256(raw).hexdigest(),
+            "observed_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")}
+
+
+def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, retry_delay=time.sleep,
+           quarantine_topic=None, source_id=contract.WIKIMEDIA):
     if not user_agent or "\n" in user_agent or "\r" in user_agent:
         raise ValueError("a descriptive operator-contact User-Agent is required")
     instance = str(uuid.uuid4())
     count = 0
     failures = 0
+    quarantined = 0
     while True:
         cursor = state.cursor(endpoint, topic)
         headers = {"User-Agent": user_agent, "Accept": "text/event-stream"}
@@ -140,6 +151,11 @@ def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, r
                         if reason not in contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"]:
                             reason = "Q_SOURCE_SCHEMA_UNKNOWN"
                         state.reject(endpoint, topic, reason)
+                        if quarantine_topic and quarantined < MAX_QUARANTINE_RECORDS:
+                            record = quarantine_record(source_id, reason, raw)
+                            producer.produce(quarantine_topic, key=record["payload_sha256"].encode("ascii"),
+                                             value=json.dumps(record, separators=(",", ":")).encode())
+                            quarantined += 1
                         continue
                     state.acknowledge(endpoint, topic, next_cursor)
                     failures = 0

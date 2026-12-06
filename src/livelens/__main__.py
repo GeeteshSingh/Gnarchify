@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--poll-db", default="livelens-usgs-poll.sqlite3")
     parser.add_argument("--db", default="livelens.sqlite3")
     parser.add_argument("--group", default="livelens-phase-b")
+    parser.add_argument("--quarantine-topic", default=pipeline.QUARANTINE_TOPIC,
+                        help="bounded topic for pre-Bronze rejections (reason code and digest only)")
     parser.add_argument("--file")
     parser.add_argument("--csv-state", help="CSV state database (default: under LIVELENS_LOCAL_ROOT)")
     parser.add_argument("--spool-dir", help="CSV spool directory (default: under LIVELENS_LOCAL_ROOT)")
@@ -60,7 +62,8 @@ def main():
         try:
             count, cursor = pipeline.source(args.endpoint, pipeline.producer(args.bootstrap),
                                             os.environ.get("LIVELENS_USER_AGENT"), limit=args.limit,
-                                            state=state, topic=args.topic)
+                                            state=state, topic=args.topic,
+                                            quarantine_topic=args.quarantine_topic or None)
             print(f"acknowledged={count} cursor_available={bool(cursor)}")
         finally:
             state.close()
