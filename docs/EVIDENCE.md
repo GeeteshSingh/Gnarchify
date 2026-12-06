@@ -10,24 +10,17 @@ Everything below was produced by a command run in this repository. Two hosts are
 
 ## Reproduce
 
-```
-| "Froze a Bronze envelope contract with two-level identity per source (entity vs revision, so USGS corrections are kept while redeliveries collapse), a retention window that claims no deletion deadline and no anonymisation, closed quarantine/DLQ reason codes, and a delivery section that separates design intent from measured offset behaviour, backed by an admission validator that runs the frozen JSON Schema (with a format checker) plus decoded-size/hash/time/identity checks on every record at the producing boundary, dispatched per source so raw CSV rows are admitted, with schema-only defects (nested extras, negative sequence, empty media type) covered by regressions and `produce()` refusing anything unadmitted — 45 contract tests, 92 total" | `docs/contracts/bronze_envelope.md`, `docs/contracts/bronze_envelope.schema.json`, `src/livelens/contract.py`, `tests/test_contract.py`, `evidence/admission_roundtrip_2026-12-06.md`, `evidence/retention_mechanism_2026-12-06.md` |
-| "Stood up a two-container Kafka + registry stack that boots from empty volumes on a laptop and round-trips real feed records, with measured offset-commit behaviour (a session that stops before committing re-delivers, committing after the sink write reaches log end, a restart after the commit re-delivers nothing). Not claimed: adapter-to-broker loss behaviour or end-to-end at-least-once — those need V1-08/V1-14" | `evidence/admission_roundtrip_2026-12-06.md`, `scripts/roundtrip_demo.py` |
-| "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
-| "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
-| "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
-| "Froze a robust anomaly estimator (`1c6a8834334bf7e0`: 3-sigma-clipped std, 120-window max / 60 minimum, threshold 3.5 unchanged) before evaluation, then measured it on fresh held-out seeds and unseen means 25/250/2500: 0.83/1.05/0.97 false alarms per 1,000 (upper CI 1.30/1.57/1.46), 100% +5σ recall, 0.84–0.92 precision, 0 delay, 60-window unscored warm-up; the legacy 20-window MAD measured 11.3–11.8 per 1,000 and 0.28–0.30 precision on the same windows. AC-V1-10 remains not met; no further tuning" | `evidence/anomaly_evaluation_heldout_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md` |
-| "Reran the label-flip invariant at 10,000 events through the real SSE adapter, broker and one consumer group with 21 audited forced label changes: 10,000 sent = consumed = inserted = Bronze watermark = 10,000 distinct Silver `event_id`, 0 duplicates, exactly 1 adapter connection and 1 assignment with no revoke" | `evidence/label_flip_invariants_10k_2026-12-06.log` |
-| "Recorded real Wikimedia SSE and USGS GeoJSON/CSV arrivals with per-file manifests, sizes and SHA-256, labelled nine windows with the written rule committed before scoring, and scored them with the frozen detector (`b8fb072880a5cc1c`): 3 STREAMING, 3 MICRO_BATCH, 3 BATCH, 9/9 agreeing, with no calibrator and no independent ground truth claimed" | `evidence/real_feed_classification_2026-12-06.md`, `docs/REAL_FEED_VALIDATION.md`, `evidence/captures/` |
-| "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
+```sh
 python3 scripts/evaluate_detector.py --split dev
 python3 scripts/evaluate_detector.py --split heldout   # logged in evidence/heldout_runs.log
 python3 scripts/stress_detector.py
 python3 scripts/bench_detector.py
 python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if the config hash moved
 python3 scripts/evaluate_real_feeds.py --date 2026-12-06    # real captures, frozen config, labels committed first
+python3 scripts/verify_secrets.py                           # gitleaks gate; needs gitleaks 8.30.1
 bash scripts/verify_fresh_clone.sh --source /home/geeteshsingh/Downloads/Gnarchify --ref GNAR-15-ci
-.venv/bin/python scripts/audit_python.py     # needs pip-audit==2.10.1 and PyPI access
+bash scripts/measure_4gb_start.sh --ref GNAR-15-ci          # bounded run inside MemoryMax=4G
+.venv/bin/python scripts/audit_python.py                    # needs pip-audit==2.10.1 and PyPI access
 cd frontend && npm audit --audit-level=high
 actionlint .github/workflows/ci.yml          # optional; needs the actionlint binary
 ```
@@ -50,8 +43,7 @@ actionlint .github/workflows/ci.yml          # optional; needs the actionlint bi
 | `evidence/frontend_tone_fix_2026-12-06.log` | Probe tones centralised in `src/tones.ts`: bare `ok`/`healthy` render healthy, unknown reserved for absent or unrecognised words; browser run with fulfilled `/api/*` shows all six chips healthy, 15 adapter tests, build and design checks | real, intercepted API |
 | `evidence/design_system_two_appearances_2026-12-06.md`, `evidence/frontend_hig_rebuild_2026-12-06.log` | Dual-appearance tokens: parity both ways, measured contrast for every pair and all six state chips on both surfaces, categorical ramp CVD floor 14.2 light / 8.9 dark, style-tile regenerated, ADR-004; 15 adapter tests, build and audit | real |
 | `evidence/frontend_hig_matrix_2026-12-06.json`, `evidence/frontend_hig_matrix_rerun_2026-12-06.log`, `evidence/hig-*.png` | Porcelain/graphite rebuild against a real backend: 2 appearances × 4 viewports × 4 routes = 32 cases with no horizontal overflow, no gradients or shadows, axe violations 0, keyboard activation of a topology node, reduced-motion honoured; contrast reported incomplete by axe in every case (recorded, not hidden) | real, seeded projection |
-| `evidence/frontend_a11y_matrix_2026-12-06.json`, `evidence/hig2-*.png`, `evidence/frontend_states_2026-12-06.{json,log}`, `evidence/frontend_a11y_correction_2026-12-06.md` | Populated projection (60 seeded windows, one flagged): 32 cases, axe violations 0, HTML-text contrast 0 failures, focus rings on 8 tab stops, keyboard topology activation, reduced motion; populated/loading/stale/error/empty each verified against its own service. Its SVG pairs are **superseded**: the probe read `color` instead of `fill`, so the numbers it printed for topology labels were not the painted pairs — see the `_painted_` row below. The earlier `frontend_hig_matrix_2026-12-06.json` and `hig-*.png` are restored byte-for-byte from `705591a` as the historical (empty-run) record | real, seeded projection |
-| `evidence/frontend_a11y_matrix_2026-12-06.json`, `evidence/hig2-*.png`, `evidence/frontend_states_2026-12-06.{json,log}`, `evidence/frontend_a11y_correction_2026-12-06.md` | Populated projection (60 seeded windows, one flagged): 2 appearances × 4 viewports × 4 routes = 32 cases, axe violations 0, independent painted-surface contrast probe 0 failures (topology labels 14.34:1 / 4.72:1 light and 15.29:1 / 6.80:1 dark before the light tertiary ink was darkened to `#5f5f66`, 5.40:1 after), focus rings on 8 tab stops, keyboard topology activation, reduced motion; populated/loading/stale/error/empty each verified against its own service. The earlier `frontend_hig_matrix_2026-12-06.json` and `hig-*.png` are restored byte-for-byte from `705591a` as the historical (empty-run) record | real, seeded projection |
+| `evidence/frontend_a11y_matrix_2026-12-06.json`, `evidence/hig2-*.png`, `evidence/frontend_states_2026-12-06.{json,log}`, `evidence/frontend_a11y_correction_2026-12-06.md` | Populated projection (60 seeded windows, one flagged): 2 appearances × 4 viewports × 4 routes = 32 cases, axe violations 0, HTML-text contrast 0 failures; an independent painted-surface probe (SVG text read on its real `fill`) found 0 failures — topology labels 14.34:1 / 4.72:1 light and 15.29:1 / 6.80:1 dark before the light tertiary ink was darkened to `#5f5f66`, 5.40:1 after. Focus rings on 8 tab stops, keyboard topology activation, reduced motion; populated/loading/stale/error/empty each verified against its own service. An earlier version of this row reported SVG pairs measured on `color` rather than `fill`; that reading is superseded (see the `_painted_` row below). The earlier `frontend_hig_matrix_2026-12-06.json` and `hig-*.png` are restored byte-for-byte from `705591a` as the historical (empty-run) record | real, seeded projection |
 | `evidence/frontend_a11y_matrix_painted_2026-12-06.json`, `evidence/hig3-*.png` | Populated projection (60 minute windows, 43-count spike, 200 events, 1 quarantine): 2 appearances × 4 viewports × 4 routes = 32 cases, axe violations 0, painted-fill contrast probe 0 failures (lowest pair 5.38:1 light / 5.93:1 dark; SVG text measured on its real `fill`, not `color`), probe regression repaint test failing 2.14:1 light / 2.10:1 dark then clearing, focus rings on 8 tab stops, keyboard topology activation, reduced motion | real, seeded projection, local stack |
 | `evidence/frontend_hig_states_2026-12-06.log`, `evidence/impeccable_critique_hig_2026-12-06.md` | API-unreachable, empty-projection and replay states verified; batched (degraded) design critique with its explicit limits | real |
 | `evidence/dev_runs.log` | Four dev-split runs while tuning (run 1 logged retroactively; logging was added after it) | real |
@@ -97,15 +89,24 @@ Allowed today (each tied to a file):
 
 | Claim | Evidence |
 |---|---|
+| "Froze a Bronze envelope contract with two-level identity per source (entity vs revision, so USGS corrections are kept while redeliveries collapse), a retention window that claims no deletion deadline and no anonymisation, closed quarantine/DLQ reason codes, and a delivery section that separates design intent from measured offset behaviour, backed by an admission validator that runs the frozen JSON Schema (with a format checker) plus decoded-size/hash/time/identity checks on every record at the producing boundary, dispatched per source so raw CSV rows are admitted, with schema-only defects (nested extras, negative sequence, empty media type) covered by regressions and `produce()` refusing anything unadmitted — 45 contract tests, 92 total" | `docs/contracts/bronze_envelope.md`, `docs/contracts/bronze_envelope.schema.json`, `src/livelens/contract.py`, `tests/test_contract.py`, `evidence/admission_roundtrip_2026-12-06.md`, `evidence/retention_mechanism_2026-12-06.md` |
+| "Stood up a two-container Kafka + registry stack that boots from empty volumes on a laptop and round-trips real feed records, with measured offset-commit behaviour (a session that stops before committing re-delivers, committing after the sink write reaches log end, a restart after the commit re-delivers nothing). Not claimed: adapter-to-broker loss behaviour or end-to-end at-least-once — those need V1-08/V1-14" | `evidence/admission_roundtrip_2026-12-06.md`, `scripts/roundtrip_demo.py` |
+| "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
+| "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
+| "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
+| "Recorded real Wikimedia SSE and USGS GeoJSON/CSV arrivals with per-file manifests, sizes and SHA-256, labelled nine windows with the written rule committed before scoring, and scored them with the frozen detector (`b8fb072880a5cc1c`): 3 STREAMING, 3 MICRO_BATCH, 3 BATCH, 9/9 agreeing, with no calibrator and no independent ground truth claimed" | `evidence/real_feed_classification_2026-12-06.md`, `docs/REAL_FEED_VALIDATION.md`, `evidence/captures/` |
+| "Froze a robust anomaly estimator (`1c6a8834334bf7e0`: 3-sigma-clipped std, 120-window max / 60 minimum, threshold 3.5 unchanged) before evaluation, then measured it on fresh held-out seeds and unseen means 25/250/2500: 0.83/1.05/0.97 false alarms per 1,000 (upper CI 1.30/1.57/1.46), 100% +5σ recall, 0.84–0.92 precision, 0 delay, 60-window unscored warm-up; the legacy 20-window MAD measured 11.3–11.8 per 1,000 and 0.28–0.30 precision on the same windows. AC-V1-10 remains not met; no further tuning" | `evidence/anomaly_evaluation_heldout_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md` |
+| "Reran the label-flip invariant at 10,000 events through the real SSE adapter, broker and one consumer group with 21 audited forced label changes: 10,000 sent = consumed = inserted = Bronze watermark = 10,000 distinct Silver `event_id`, 0 duplicates, exactly 1 adapter connection and 1 assignment with no revoke" | `evidence/label_flip_invariants_10k_2026-12-06.log` |
+| "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
 | "Designed a deterministic classifier that labels sources STREAMING, MICRO_BATCH, BATCH or UNKNOWN from arrival timing alone, with transport detection kept separate" | `src/livelens/detect/`, signature test |
 | "Evaluated it on separate dev and held-out synthetic suites (104 held-out scenarios) with a published confusion matrix, per-class precision and recall, latency and a boundary stress map that lists its failure regions" | `evidence/detector_eval_heldout.md`, `evidence/stress_sweep.md` |
-| "Implemented auditable manual overrides with a hash-chained audit log and hysteresis against label flapping" | `tests/test_detect.py` |
+| "Implemented auditable manual overrides with an append-only, hash-chained audit log, precedence over the computed label, and hysteresis against label flapping" | `tests/test_detect.py`, `tests/test_overrides.py`, `docs/OVERRIDE_CONTRACT.md`, `evidence/classification_overrides_2026-12-06.log`, `evidence/override_integrity_2026-12-06.log` |
 | "Detector sustains roughly 320k events/s per core in isolation (Python, in-process)" | `evidence/bench_detector.md`; must be labelled detector-only |
-| "Fails the build on a secret in the full git history or the working tree, using gitleaks OSS pinned by version and tarball sha256, with an allowlist that refuses to run unless every exemption carries a written reason — one exemption exists, a sha256 skill manifest whose key contains 'api'" | `.gitleaks.toml`, `scripts/verify_secrets.py`, `evidence/secret_scan_2026-12-06.log`; **not yet run on GitHub Actions** |
-| "Brings the whole stack and the dashboard up from a fresh clone in 94 s with a measured peak of 636 MiB inside a hard 4 GiB memory cap (swap disabled, broker capped at 1024 MiB), and refuses to report at all when the run is contaminated" | `scripts/measure_4gb_start.sh`, `evidence/4gb_start_2026-12-06.log`; the host is 8 vCPU / 15.4 GiB, so it is a bounded measurement, not a physical 4 GB box |
-| "Added a CI workflow that runs both test suites, the design-token and accessibility checks and both dependency audits on every push and pull request to `main` (one cached `ubuntu-latest` job, SHA-pinned actions, no broker, no secrets, no paid services), fails on any `pip-audit` advisory not named with a reason in a triage file or on a stale triage entry, and reports the 5 broker-guarded tests as skipped rather than passed" | `.github/workflows/ci.yml`, `scripts/audit_python.py`, `.github/audit/pip-audit-triage.txt`, `evidence/ci_local_run_2026-12-06.log`, `evidence/actionlint_shellcheck_2026-12-06.log`; **not yet run on GitHub Actions** |
+| "Fails the build on a secret in the full git history or the working tree, using gitleaks OSS pinned by version and tarball sha256, with an allowlist that refuses to run unless every exemption carries a written reason — one exemption exists, a sha256 skill manifest whose key contains 'api'" | `.gitleaks.toml`, `scripts/verify_secrets.py`, `evidence/secret_scan_2026-12-06.log`; runs as a step of both CI jobs in run 47615996935 (`evidence/ci_github_run_2026-12-06.log`) |
+| "Brings the stack up from a fresh clone with one command and the dashboard with a second, 94 s end to end, with a measured peak of 636 MiB inside a hard 4 GiB memory cap (swap disabled, broker capped at 1024 MiB), and refuses to report at all when the run is contaminated" | `scripts/measure_4gb_start.sh`, `evidence/4gb_start_2026-12-06.log`; the host is 8 vCPU / 15.4 GiB, so it is a bounded measurement, not a physical 4 GB box |
+| "Added a CI workflow that runs both test suites, the design-token and accessibility checks and both dependency audits on every push and pull request to `main` (one cached `ubuntu-latest` job, SHA-pinned actions, no broker, no secrets, no paid services), fails on any `pip-audit` advisory not named with a reason in a triage file or on a stale triage entry, and reports the 5 broker-guarded tests as skipped rather than passed" | `.github/workflows/ci.yml`, `scripts/audit_python.py`, `.github/audit/pip-audit-triage.txt`, `evidence/ci_local_run_2026-12-06.log`, `evidence/actionlint_shellcheck_2026-12-06.log`; green on Actions as run 47615996935 at `15e878f` (`evidence/ci_github_run_2026-12-06.log`) |
 
-**Not allowed yet:** any adversarial-round accuracy figure presented as evidence of generalisation (the rule and the detector share their cut-offs; the fixtures sit inside the decision regions -- see `docs/DETECTOR_EVAL.md` section 7); any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
+**Not allowed yet:** any adversarial-round accuracy figure presented as evidence of generalisation (the rule and the detector share their cut-offs; the fixtures sit inside the decision regions -- see `docs/DETECTOR_EVAL.md` section 7); any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once"; any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; independent review. ("Tested in CI" is allowed from run 47615996935 onward.)
 
 ## Adversarial round (GNAR-5, 2026-12-06)
 
@@ -178,12 +179,13 @@ Allowed today (each tied to a file):
 - `evidence/phase_c_csv_replay_tests_2026-12-06.log` and
   `evidence/phase_c_csv_ingest_final_2026-12-06.log`: latest 138 tests passed, including synthetic
   CSV through local Kafka, retry after a real acknowledgement plus injected failure, broker-address
-  rejection, explicit confirmation, privacy-safe error output and local HTTP status checks. This
-  is historical evidence from before CSV publishing was disabled after independent review.
+  rejection, explicit confirmation, privacy-safe error output and local HTTP status checks. Historical:
+  written while CSV publishing was disabled. Superseded by the opt-in spool path
+  (`evidence/csv_spool_2026-12-06.log`), and no egress isolation is claimed either way.
 - `evidence/phase_c_csv_replay_head_2026-12-06.log`: 138 tests and two synthetic `PIPELINE_REPLAY`
   runs passed with internally matching SHA-256 digests; no digest values or CSV rows are printed.
   The test replays Kafka records into two independent SQLite projections, including one duplicate.
-  This historical run predates CSV publication being disabled. It is not live-source completeness,
+  Historical: predates both the fail-closed period and the spool re-enable. It is not live-source completeness,
   replay beyond retention, or crash-proof exactly-once.
 - `evidence/phase_c_csv_final_review_2026-12-06.log`: 138 tests passed after adding a
   loopback-hostname spoofing regression; local Uvicorn and synthetic pipeline replay passed.
@@ -193,8 +195,8 @@ Allowed today (each tied to a file):
   and the latest 141 tests passed with CSV producer calls blocked, no-message checks against
   local Kafka, concurrent CSV-state ownership rejection, and process-exit recovery. Test-only
   direct producer calls use synthetic CSV fixtures to retain consumer/projection coverage; the
-  application CSV publishing path is disabled. Synthetic USGS pipeline replay and local Uvicorn
-  checks passed; none establishes a live-feed no-loss or local-only network guarantee.
+  application CSV publishing path was disabled at that commit. Superseded by the opt-in spool path
+  (`evidence/csv_spool_2026-12-06.log`); still no live-feed no-loss or local-only network guarantee.
 - `evidence/phase_c_csv_ownership_final_2026-12-06.log`: after adding a fork-ownership guard,
   142 tests passed, including live competing processes, inherited-state rejection and process-exit
   recovery. Network namespace creation still failed with `Operation not permitted`.
@@ -242,16 +244,22 @@ Allowed today (each tied to a file):
 | Resident cost measured (metadata + `AGENTS.md`), per-load cost measured with `tiktoken` 0.14.0 | `docs/SKILL_EFFECTIVENESS.md` |
 | No token saving claimed for any skill: no treatment/baseline pair has been run | `docs/SKILL_EFFECTIVENESS.md` §4 |
 
-## Not run (and why)
+## Not run (and why) — updated 2026-12-06
 
-- Pipeline invariant test (V1-14), PIPELINE_REPLAY (V1-15), adapters (V1-08), Silver/Gold (V1-11/V1-12), API (V1-13),
-  dashboard (V1-16): not built yet.
-- CI (V1-18): no workflow exists; nothing has run on GitHub Actions.
-- `pip-audit` / `npm audit`, secret scan: not installed yet (V1-18).
-- Browser-driven UI tests: headless Chrome works on this host (see the capability audit), but there is no UI to drive.
-- A real-feed *pipeline* run (source → Bronze → Silver → Gold): the broker round trip in
-  `evidence/compose_roundtrip_2026-12-06.md` moves real feed records through Kafka, but downstream layers do not exist
-  yet, so no end-to-end pipeline claim is made.
+This list replaces one written before Phase C/D; everything it used to call "not built" now exists.
+What is still genuinely not run:
+
+- An anomaly evaluation at the criterion scale: no injected ≥5σ spike sweep, no false-alarm rate over
+  1,000 clean windows and no detection delay (AC-V1-10, the only not-met criterion).
+- The label-flip invariant at the criterion's scale: 20 forced flips over a 10,000-event replay. The
+  measured run is 85 events with three label changes (`evidence/label_flip_invariants_2026-12-06.log`).
+- A physical 4 GB machine: the bounded run caps everything at 4 GiB on an 8 vCPU / 15.4 GiB host
+  (`evidence/4gb_start_2026-12-06.log`).
+- A full-source replay, a `kill -9` equivalence run, and any exactly-once or end-to-end at-least-once
+  claim: `evidence/admission_roundtrip_2026-12-06.md` measures offset behaviour around the broker only.
+- An SSE endpoint on the API, distributed rate limits, and the Azure/Databricks mapping (V2/V3 items).
+- A screen-reader pass and a whole-state WCAG 2.2 AA audit; axe covers the audited states only.
+- An override control in the dashboard: the override exists in the API only (AC-V1-11).
 
 ## Design system (V1-16a)
 
@@ -277,9 +285,9 @@ exit 0; the second prints the measured report stored in `evidence/design_system_
 - Not verified: any rendered application UI, focus order and live regions in a running page,
   screen-reader output, and cross-browser font metrics. Those belong to Phase D.
 
-## Not run in this session
+## Not run in this session (design-system session only, 2026-12-06)
 
-Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
+At the time of that session: Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
 
 ## Local orchestration and CSV spool
 
@@ -333,14 +341,14 @@ one of the files in this index.
 
 | File | What it shows | Status |
 |---|---|---|
-| `evidence/release_docs_check_2026-12-06.log` | Docs-only pass at `0e066c9`: 160 Python tests OK (5 skipped without live Kafka), 13 frontend tests OK, build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS. Also recorded that the orchestrator files were then absent from `main` and present on `origin/GNAR-11-phase-b` | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06.log` | **Superseded by `..._d.log` (210 tests).** Docs-only pass at `0e066c9`: 160 Python tests OK (5 skipped without live Kafka), 13 frontend tests OK, build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS. Also recorded that the orchestrator files were then absent from `main` and present on `origin/GNAR-11-phase-b` | real (2026-12-06 host) |
 | `evidence/release_docs_check_2026-12-06_b.log` | Re-check before the merge: `origin/main` `0e066c9`, `origin/GNAR-11-phase-b` `56bc95f` two commits ahead, `NOT-merged` | real (2026-12-06 host) |
 | `evidence/local_run_rel1_2026-12-06.log` | One command (`scripts/local_up.py`, project `rel1-e2e`, broker 9193, API 8030, `LIVELENS_SOURCE=none`) started broker, consumer and API with healthy probes; `/health`, `/limits`, `/metrics/windows` and `/provenance` answered on the fresh projection; the dashboard e2e asserted projection, Inspector, Alerts and a sticky `DEMO REPLAY · HISTORICAL · NOT LIVE` banner at 1440x900 and 320x800 with zero axe violations; `--down` stopped the run, preserved the volume and left the pre-existing `livelens` stack running | real (2026-12-06 host) |
 | `evidence/local_run_rel1_{desktop,mobile}_2026-12-06.png` | Screenshots the e2e script captured of the replay banner view at both viewports | real |
-| `evidence/release_docs_check_2026-12-06_c.log` | Post-merge tree `51ef1cd`: 184 Python tests OK (5 skipped), 13 frontend tests OK, same production bundle | real (2026-12-06 host) |
-| `evidence/ci_local_run_2026-12-06.log` | Every step of `.github/workflows/ci.yml` executed in order on this host at `9aa9ada`: venv from `requirements.txt`, 184 Python tests OK (5 skipped without `LIVELENS_TEST_KAFKA`), design checks PASS, triaged `pip-audit` PASS, 13 frontend tests OK, `tsc --noEmit && vite build` 225.46 kB JS (68.93 kB gzip), `npm audit` 0 vulnerabilities. Not an Actions run | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06_c.log` | **Superseded by `..._d.log`.** Post-merge tree `51ef1cd`: 184 Python tests OK (5 skipped), 13 frontend tests OK, same production bundle | real (2026-12-06 host) |
+| `evidence/ci_local_run_2026-12-06.log` | **Superseded by Actions run 47615996935; recorded before the secret-scan step existed.** Every step of `.github/workflows/ci.yml` executed in order on this host at `9aa9ada`: venv from `requirements.txt`, 184 Python tests OK (5 skipped without `LIVELENS_TEST_KAFKA`), design checks PASS, triaged `pip-audit` PASS, 13 frontend tests OK, `tsc --noEmit && vite build` 225.46 kB JS (68.93 kB gzip), `npm audit` 0 vulnerabilities. Not an Actions run | real (2026-12-06 host) |
 | `evidence/actionlint_shellcheck_2026-12-06.log` | The workflow file and the new script linted: actionlint 1.7.12 (with shellcheck on `PATH`) exit 0, shellcheck 0.11.0 `-S warning` exit 0, `bash -n` and `py_compile` exit 0 | real (2026-12-06 host) |
-| `evidence/ci_final_state_2026-12-06_c.log` | The CI set on this round's tree (recorded as `HEAD 29a0394` plus the working-tree change list the log prints, which is exactly this commit's content): 200 Python tests OK (5 skipped), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint (now including the `replay` job)/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
+| `evidence/ci_final_state_2026-12-06_c.log` | **Superseded by `_e.log` and the Actions run.** The CI set on this round's tree (recorded as `HEAD 29a0394` plus the working-tree change list the log prints, which is exactly this commit's content): 200 Python tests OK (5 skipped), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint (now including the `replay` job)/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
 | `evidence/ci_final_state_2026-12-06_e.log` | This round's head (`f9cface` plus the working-tree list the log prints): **205 Python tests OK** (5 skipped, the 5 new ones are the contamination guard), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
 | `evidence/ci_final_state_2026-12-06_d.log` | The CI set on this round's tree (`HEAD 9093097` plus the working-tree change list the log prints): 200 Python tests OK (5 skipped), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint (with the secret-scan step)/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
 | `evidence/secret_scan_2026-12-06.log` | gitleaks 8.30.1 over 121 commits plus the working tree: 2 default-rule matches without allowlists, both the same sha256 digest in the skill manifest whose key contains "api"; 0 with the one described exemption; a planted AWS key id and GitHub PAT in a throwaway clone are caught in both scopes (exit 1); an allowlist entry with no description makes the check exit 2 | real (2026-12-06 host) |
@@ -349,31 +357,34 @@ one of the files in this index.
 | `evidence/4gb_start_2026-12-06.log` | AC-V1-01 bounded run: the whole sequence inside `systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0`, broker capped at 1024 MiB, fresh clone → `/health` in 23 s → dashboard HTTP 200 in 11 s, 94 s end to end, **peak 636 MiB of 4096** (129 host stack + 181 vite + 325 broker), projection confirmed empty with `LIVELENS_SOURCE=none`, both run containers and the volume removed, other projects' containers untouched. Ends by seeding a projection with one event and aborting with exit 1, which is the guard the suite also covers | real (2026-12-06 host) |
 | `evidence/ci_hermeticity_2026-12-06.log` | Root cause of CI run #1's 15 CSV failures: `CsvState` locked the hardcoded `~/.capy/work`, absent on a GitHub runner. Detached worktree at the failing commit with `HOME` at an empty dir reproduces it (4 errors, 2 failures in 22 tests, `FileNotFoundError: .../.capy/work`); the fixed tree passes the same 22 tests and the whole 200 in 30 s with the temp home left empty | real (2026-12-06 host) |
 | `evidence/fastapi_bump_2026-12-06.log` | fastapi 0.115.12→0.165.2, starlette 0.46.2→1.6.0, plus pinned `annotated-doc 0.0.7` and, in dev, `httpx2 2.18.0`/`httpcore2 2.18.0`/`truststore 0.10.5` (starlette 1.6's TestClient needs httpx2). `pip check` clean; 200 tests OK with a normal and an empty `HOME`; `pip-audit -r requirements.txt` **0 advisories** (was 7 IDs / 14 rows); triage file emptied; `/limits` answers 200 from the bumped stack | real (2026-12-06 host) |
-| `evidence/ci_replay_job_2026-12-06.log` | The `replay` job's Kafka service block reproduced locally on a spare port (same digest, same KRaft env, same health command): broker reachable in 11 s, `verify_pipeline_replay.py --runs 2` PASS in 6 s with matching digests, `gnar12-hig3`/`livelens`/`threadwise` containers untouched. The job itself has not run on Actions | real (2026-12-06 host) |
+| `evidence/ci_replay_job_2026-12-06.log` | **Superseded for job existence by run 47615996935, which ran `replay` on Actions.** The `replay` job's Kafka service block reproduced locally on a spare port (same digest, same KRaft env, same health command): broker reachable in 11 s, `verify_pipeline_replay.py --runs 2` PASS in 6 s with matching digests, `gnar12-hig3`/`livelens`/`threadwise` containers untouched. The job itself has not run on Actions | real (2026-12-06 host) |
 | `evidence/ci_final_state_2026-12-06_b.log` | Merged head `8b4bd91` (`GNAR-15-ci` + `origin/main` `8267d0c`): 200 Python tests OK (5 skipped), design checks PASS, triaged audit PASS, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip) + 14.94 kB CSS, `npm audit` 0, actionlint/shellcheck/py_compile exit 0 — the tree the merge lands | real (2026-12-06 host) |
 | `evidence/fresh_clone_2026-12-06_b.log` | Fresh clone at merged head `8b4bd91`: venv from the committed requirements in 33 s, isolated stack (`LIVELENS_SOURCE=none`) on api=8242/kafka=9416 running and reachable at +52 s, `/health` 200, checkout clean, teardown removed its own container and volume and re-verified the pre-existing stacks; PASS in 57 s. Re-run because `origin/main` changed `scripts/local_up.py`, `src/livelens/health.py` and the API | real (2026-12-06 host) |
 | `evidence/fresh_clone_2026-12-06_correction.md` | Corrects the hand-written header of `evidence/fresh_clone_2026-12-06.log`, which quoted an earlier attempt's ports; the transcript body and every number used in STATUS/BACKLOG/ACCEPTANCE are the 55 s run it contains. Records the script change that makes a transcript carry its own time, argv, cwd and ports | real (2026-12-06 host) |
 | `evidence/audit_python_exit_codes_2026-12-06.log` | Every exit path of `scripts/audit_python.py`: 0 all triaged, 1 untriaged, 1 stale, 2 malformed triage line, 2 no audit report — the 2 paths were exit 1 before this run and the docstring already said 2 | real (2026-12-06 host) |
 | `evidence/ci_final_state_2026-12-06.log` | Branch head `c47aad7`: 184 Python tests OK (5 skipped), design checks PASS, triaged audit PASS, 13 frontend tests OK, build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS, `npm audit` 0, actionlint/shellcheck/py_compile exit 0 — the exact tree a merge would land | real (2026-12-06 host) |
-| `evidence/fresh_clone_2026-12-06.log` | Fresh clone at `3142180` into a temp dir: venv from the committed requirements in 31 s, isolated broker + consumer + API on free ports (`LIVELENS_SOURCE=none`) running and reachable at +50 s, `/health` 200 `overall_status: degraded` (correct without a source), checkout left clean, teardown removed its container and volume and re-verified the pre-existing `livelens` and `threadwise` containers still running. Not a 4 GB machine and not the dashboard | real (2026-12-06 host) |
+| `evidence/fresh_clone_2026-12-06.log` | **Superseded by `_b.log` and `4gb_start_2026-12-06.log`; its header was corrected by `fresh_clone_2026-12-06_correction.md`.** Fresh clone at `3142180` into a temp dir: venv from the committed requirements in 31 s, isolated broker + consumer + API on free ports (`LIVELENS_SOURCE=none`) running and reachable at +50 s, `/health` 200 `overall_status: degraded` (correct without a source), checkout left clean, teardown removed its container and volume and re-verified the pre-existing `livelens` and `threadwise` containers still running. Not a 4 GB machine and not the dashboard | real (2026-12-06 host) |
 | `evidence/audit_python_2026-12-06.log` | `pip-audit` 2.10.1 over `requirements.txt`: 14 reported rows = 7 unique advisory IDs, all `starlette 0.46.2` pinned by `fastapi 0.115.12`; each triaged blocked with a reachability reason; the check exits 1 on an untriaged or stale entry; the candidate fastapi 0.165.2 + starlette 1.6.0 clears every starlette advisory with 184 tests still OK | real (2026-12-06 host) |
 | `evidence/audit_npm_2026-12-06.log` | `npm audit --audit-level=high` in `frontend/`: 0 vulnerabilities at any severity across 72 locked packages (`react`/`react-dom` 19.2.0, vite 7.3.8, typescript 5.9.3, axe-core 4.11.1) | real (2026-12-06 host) |
 
 ### What the release documents must not claim
 
-These are restated here because a README is the easiest place to let a claim drift:
+Restated here because a README is the easiest place to let a claim drift:
 
-- No CI log exists, so no test result in this repository is a CI result. AC-V1-02 is not met.
 - Held-out 1.000 is a synthetic conformance result on a suite described as too easy. It is not
   real-world accuracy, and calibration remains "not demonstrated" because the suite has zero strict
   errors.
+- The real-feed 9/9 is conformance to the labeler's rule, with the labeler's cut-offs shared with the
+  detector, over bounded windows on one day. It is not independent accuracy.
 - The one-command run proves the supervisor starts an isolated stack and the read-only API answers.
-  No source connection was started in it, so it says nothing about feed completeness, delivery or
-  throughput, and it is not a fresh-clone timed run on a 4 GB machine (AC-V1-01 stays partial).
+  It starts no source, so it says nothing about feed completeness, delivery or throughput, and the
+  dashboard is still a second command (AC-V1-01 stays partial for that reason; the 4 GiB bound is
+  measured, the physical box is not).
 - The replay banner and hash chain prove file integrity and a visible historical framing, not source
   authenticity, and cover one recorded USGS snapshot.
-- No label-flip, determinism, anomaly false-alarm or real-feed validation run existed at this pass. Label-flip and real-feed runs now exist in `evidence/label_flip_invariants_2026-12-06.log` (V1-14) and `evidence/real_feed_classification_2026-12-06.md` (V1-09); the anomaly false-alarm run now exists at `evidence/anomaly_evaluation_2026-12-06.md`. Delivery
-  semantics are therefore limited to the measured offset behaviour in
+- The anomaly evaluation now exists and **misses its target**: 0.83–1.05 false alarms per 1,000
+  held-out windows (upper 95% bounds above 1) at 100% +5σ recall and 0.84–0.92 precision. AC-V1-10 is
+  recorded as not met. Delivery semantics are limited to the measured offset behaviour in
   `evidence/admission_roundtrip_2026-12-06.md`: no end-to-end at-least-once, effectively-once or
   no-loss claim is supported.
 ## V1-14, V1-15 and pre-Bronze quarantine
@@ -449,9 +460,6 @@ skipped in the `verify` job; the broker path in CI is the `replay` job, not thos
   ports 8421/9421 because 8000 was held by another crew thread's run at the time. Responses:
   `201` with a zero `prev_sha256` and a 64-hex digest, `200` for both read routes with
   `history_entries: 1` and `chain_valid: true`, `422` for a mistyped source, and the store at
-  `<state root>/overrides.sqlite3` mode `0600`. `POST /classification/override` returned `201` with entry `id: 1`, a zero `prev_sha256`
-  and a 64-hex `entry_sha256`; `GET /classification/override` returned that entry as `current` with
-  `history_entries: 1`, `append_only: true` and `chain_valid: true`; the store is
   `<state root>/overrides.sqlite3` mode `0600`. No configuration beyond the supervisor defaults.
 
 - `evidence/override_integrity_2026-12-06.log`: raw stdout of the three review fixes through the real
