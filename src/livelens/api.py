@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Literal
 
 from confluent_kafka.admin import AdminClient
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
-from livelens import analytics, anomaly, ingest_control, overrides, pipeline, sources
+from livelens import analytics, anomaly, explore, ingest_control, overrides, pipeline, sources
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
@@ -423,6 +423,51 @@ def csv_source():
             "inflight_unresolved_batches": unresolved, "uncertain_runs": uncertain_runs,
             "potential_unacknowledged_rows": potential, "batch_capacity": 1000,
             "scope": "local CSV batch metadata; uncertain rows are not proven lost"}
+
+
+@app.get("/explore/tiers")
+def explore_tiers():
+    with closing(database()) as db:
+        return _explore_call(explore.tiers, db)
+
+
+@app.get("/explore/{tier}/schema")
+def explore_schema(tier: str):
+    return _explore_call(explore.schema, tier)
+
+
+@app.get("/explore/{tier}/export.csv")
+def explore_export(request: Request, tier: str, source: str | None = None):
+    query = request.query_params
+    with closing(database()) as db:
+        body, meta = _explore_call(
+            explore.export_csv, db, tier, source, query.get("from"), query.get("to"),
+            query.get("q"), query.get("limit"))
+    return Response(content=body, media_type="text/csv; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="livelens-{tier}.csv"',
+        "X-Livelens-Rows": str(meta["rows"]),
+        "X-Livelens-Truncated": "true" if meta["truncated"] else "false",
+        "X-Livelens-Limit": str(meta["limit"]),
+        "Cache-Control": "no-store",
+    })
+
+
+@app.get("/explore/{tier}")
+def explore_page(request: Request, tier: str, source: str | None = None):
+    query = request.query_params
+    with closing(database()) as db:
+        return _explore_call(
+            explore.page, db, tier, source, query.get("from"), query.get("to"),
+            query.get("q"), query.get("cursor"), query.get("limit"))
+
+
+def _explore_call(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except explore.ExploreError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from None
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail="projection unavailable") from None
 
 
 # ----------------------------------------------------------------- ingestion control plane

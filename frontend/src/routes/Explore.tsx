@@ -1,0 +1,159 @@
+import React, { useEffect, useState } from 'react';
+import { Panel, State } from '../components';
+import type { Page, TierId, TierSummary, Column } from '../explore';
+import { downloadExport, loadPage, loadSchema, loadTiers, shownRange } from '../explore';
+
+const EMPTY_FILTERS = { source: '', from: '', to: '', q: '' };
+
+const toIso = (local: string): string => (local ? new Date(local).toISOString() : '');
+
+export function Explore() {
+  const [tiers, setTiers] = useState<TierSummary[] | null>(null);
+  const [tier, setTier] = useState<TierId>('bronze');
+  const [columns, setColumns] = useState<Column[]>([]);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [draft, setDraft] = useState(EMPTY_FILTERS);
+  const [page, setPage] = useState<Page | null>(null);
+  const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [exportNote, setExportNote] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadTiers(controller.signal).then(setTiers).catch(() => setError('Tier summary unavailable.'));
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(null);
+    loadSchema(tier, controller.signal).then(s => setColumns(s.columns)).catch(() => setColumns([]));
+    return () => controller.abort();
+  }, [tier]);
+
+  const cursor = cursorStack[cursorStack.length - 1];
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    loadPage({
+      tier, source: filters.source, from: toIso(filters.from), to: toIso(filters.to),
+      q: filters.q, cursor, limit: 50,
+    }, controller.signal)
+      .then(result => { setPage(result); setLoading(false); })
+      .catch(err => {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error && err.message.includes('422') ? 'This filter is not accepted for the selected tier.' : 'The explorer could not read the API.');
+        setPage(null);
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [tier, filters, cursor]);
+
+  const applied = (event: React.FormEvent) => {
+    event.preventDefault();
+    setCursorStack([null]);
+    setFilters({ ...draft });
+  };
+  const changeTier = (next: TierId) => { setTier(next); setCursorStack([null]); setExportNote(null); };
+  const current = tiers?.find(t => t.id === tier);
+  const sourceOptions = current?.sources ?? [];
+  const range = page ? shownRange(page, page.rows.length ? (cursorStack.length - 1) * page.limit : 0) : { start: 0, end: 0 };
+
+  const runExport = async () => {
+    setExporting(true);
+    setExportNote(null);
+    try {
+      const result = await downloadExport({
+        tier, source: filters.source, from: toIso(filters.from), to: toIso(filters.to),
+        q: filters.q, cursor: null, limit: 5000,
+      });
+      setExportNote(`Downloaded ${result.rows.toLocaleString()} rows${result.truncated ? ' (truncated at the 5,000-row cap)' : ''}.`);
+    } catch {
+      setExportNote('Export failed. The API did not return a CSV.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return <div className="content">
+    <Panel title="Representation" aside={tiers ? <span className="small muted">{tiers.reduce((sum, t) => sum + t.rowCount, 0).toLocaleString()} rows across tiers</span> : null}>
+      {!tiers && !error && <State kind="loading">Loading tiers…</State>}
+      {error && !tiers && <State kind="error">{error}</State>}
+      {tiers && <>
+        <div className="seg" role="tablist" aria-label="Data tier">
+          {tiers.map(t => <button key={t.id} role="tab" aria-selected={t.id === tier} className={t.id === tier ? 'active' : ''} onClick={() => changeTier(t.id)}>
+            {t.label} <span className="small muted num">{t.rowCount.toLocaleString()}</span>
+          </button>)}
+        </div>
+        {current && <p className="small muted tier-semantics">{current.semantics}</p>}
+      </>}
+    </Panel>
+
+    <Panel title="Filters">
+      <form className="explore-filters" onSubmit={applied}>
+        <label className="control"><span>Source</span>
+          <select value={draft.source} onChange={e => setDraft({ ...draft, source: e.target.value })}>
+            <option value="">All sources</option>
+            {sourceOptions.map(s => <option key={s.source} value={s.source}>{s.source} ({s.rowCount.toLocaleString()})</option>)}
+          </select>
+        </label>
+        <label className="control"><span>From</span>
+          <input className="field" type="datetime-local" value={draft.from} onChange={e => setDraft({ ...draft, from: e.target.value })} />
+        </label>
+        <label className="control"><span>To</span>
+          <input className="field" type="datetime-local" value={draft.to} onChange={e => setDraft({ ...draft, to: e.target.value })} />
+        </label>
+        <label className="control"><span>Search {current && !current.searchable ? '(not supported here)' : ''}</span>
+          <input className="field" type="search" value={draft.q} maxLength={100} disabled={!current?.searchable}
+            placeholder={current?.searchable ? 'entity or event id contains…' : 'No text column in this tier'}
+            onChange={e => setDraft({ ...draft, q: e.target.value })} />
+        </label>
+        <button className="action" type="submit">Apply filters</button>
+        <button className="action" type="button" onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); setCursorStack([null]); }}>Reset</button>
+      </form>
+      <p className="small muted">Time range filters on event time. Empty dates use a bounded 30-day window. Limits are server-enforced; the client cannot request more than 100 rows per page.</p>
+    </Panel>
+
+    <Panel title="Schema" aside={<span className="small muted">{columns.length} columns</span>}>
+      {columns.length === 0 ? <State kind="empty">No schema recorded for this tier.</State> :
+        <table className="data-table schema-table">
+          <caption className="visually-hidden">Columns in the {tier} tier</caption>
+          <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+          <tbody>{columns.map(column => <tr key={column.name}>
+            <th scope="row">{column.name}</th><td className="small">{column.type}</td><td className="small muted">{column.description}</td>
+          </tr>)}</tbody>
+        </table>}
+    </Panel>
+
+    <Panel title="Records" aside={page ? <span className="small muted num">{page.total.toLocaleString()} matching · {page.measuredMs} ms</span> : null}>
+      <div className="explore-toolbar">
+        <button className="action" onClick={runExport} disabled={exporting || !page || page.total === 0}>{exporting ? 'Exporting…' : 'Export CSV (max 5,000)'}</button>
+        {exportNote && <span className="small" role="status">{exportNote}</span>}
+      </div>
+      {loading && <State kind="loading">Loading records…</State>}
+      {error && <State kind="error">{error}</State>}
+      {!loading && page && page.rows.length === 0 && <State kind="empty">No records match these filters. Widen the time range, clear search, or pick another tier.</State>}
+      {!loading && page && page.rows.length > 0 && <>
+        <div className="table-scroll" role="group" aria-label="Scrollable records table" tabIndex={0}>
+          <table className="data-table explore-table">
+            <caption className="visually-hidden">{page.label} records, {range.start} to {range.end} of {page.total}</caption>
+            <thead><tr>{page.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+            <tbody>{page.rows.map((row, index) => <tr key={String(row[page.columns[0]] ?? index)}>
+              {page.columns.map((column, cell) => cell === 0
+                ? <th key={column} scope="row" className="mono-cell">{String(row[column] ?? '')}</th>
+                : <td key={column} className="mono-cell">{String(row[column] ?? '')}</td>)}
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <div className="pager">
+          <button className="action" disabled={cursorStack.length <= 1} onClick={() => setCursorStack(stack => stack.slice(0, -1))}>Previous</button>
+          <span className="small muted num" role="status">Showing {range.start.toLocaleString()}–{range.end.toLocaleString()} of {page.total.toLocaleString()}{page.nextCursor ? ' · more pages' : ' · last page'}</span>
+          <button className="action" disabled={!page.nextCursor} onClick={() => page.nextCursor && setCursorStack(stack => [...stack, page.nextCursor])}>Next</button>
+        </div>
+      </>}
+    </Panel>
+  </div>;
+}

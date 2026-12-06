@@ -1,0 +1,310 @@
+# Data Explorer frontend tests — 2026-12-07
+# node: v22.23.1
+# command: npm test
+
+npm notice run livelens-frontend@0.1.0 test
+npm notice run node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs scripts/explore.test.mjs
+TAP version 13
+# Subtest: column scale keeps every bar inside the plot for max 0
+ok 1 - column scale keeps every bar inside the plot for max 0
+  ---
+  duration_ms: 2.297316
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1
+ok 2 - column scale keeps every bar inside the plot for max 1
+  ---
+  duration_ms: 0.251411
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 2
+ok 3 - column scale keeps every bar inside the plot for max 2
+  ---
+  duration_ms: 0.26825
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 3
+ok 4 - column scale keeps every bar inside the plot for max 3
+  ---
+  duration_ms: 0.264397
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 5
+ok 5 - column scale keeps every bar inside the plot for max 5
+  ---
+  duration_ms: 0.281272
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 7
+ok 6 - column scale keeps every bar inside the plot for max 7
+  ---
+  duration_ms: 0.198863
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 9
+ok 7 - column scale keeps every bar inside the plot for max 9
+  ---
+  duration_ms: 0.170113
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 17
+ok 8 - column scale keeps every bar inside the plot for max 17
+  ---
+  duration_ms: 0.15458
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 100
+ok 9 - column scale keeps every bar inside the plot for max 100
+  ---
+  duration_ms: 0.458535
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 999
+ok 10 - column scale keeps every bar inside the plot for max 999
+  ---
+  duration_ms: 0.57575
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1000
+ok 11 - column scale keeps every bar inside the plot for max 1000
+  ---
+  duration_ms: 1.366819
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1234
+ok 12 - column scale keeps every bar inside the plot for max 1234
+  ---
+  duration_ms: 0.155593
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 98765
+ok 13 - column scale keeps every bar inside the plot for max 98765
+  ---
+  duration_ms: 0.166045
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 100000
+ok 14 - column scale keeps every bar inside the plot for max 100000
+  ---
+  duration_ms: 0.150458
+  type: 'test'
+  ...
+# Subtest: a single tiny window still produces a readable axis
+ok 15 - a single tiny window still produces a readable axis
+  ---
+  duration_ms: 1.000333
+  type: 'test'
+  ...
+# Subtest: barHeight clamps non-finite and negative values
+ok 16 - barHeight clamps non-finite and negative values
+  ---
+  duration_ms: 0.183799
+  type: 'test'
+  ...
+# Subtest: source and reason humanisation keeps the raw value available
+ok 17 - source and reason humanisation keeps the raw value available
+  ---
+  duration_ms: 9.064481
+  type: 'test'
+  ...
+# Subtest: edgeEndpoints attach exactly on each node border
+ok 18 - edgeEndpoints attach exactly on each node border
+  ---
+  duration_ms: 0.852003
+  type: 'test'
+  ...
+# Subtest: threshold label never leaves the plot
+ok 19 - threshold label never leaves the plot
+  ---
+  duration_ms: 0.755388
+  type: 'test'
+  ...
+# Subtest: component kind and id labels are humanised but keep a raw fallback
+ok 20 - component kind and id labels are humanised but keep a raw fallback
+  ---
+  duration_ms: 4.638719
+  type: 'test'
+  ...
+# Subtest: tier selector query carries the chosen tier
+ok 21 - tier selector query carries the chosen tier
+  ---
+  duration_ms: 1.555524
+  type: 'test'
+  ...
+# Subtest: source selector is encoded into the query
+ok 22 - source selector is encoded into the query
+  ---
+  duration_ms: 0.314726
+  type: 'test'
+  ...
+# Subtest: time range inputs are encoded as from/to
+ok 23 - time range inputs are encoded as from/to
+  ---
+  duration_ms: 0.533796
+  type: 'test'
+  ...
+# Subtest: free-text search and cursor are encoded
+ok 24 - free-text search and cursor are encoded
+  ---
+  duration_ms: 0.416908
+  type: 'test'
+  ...
+# Subtest: pagination shown range tracks the offset
+ok 25 - pagination shown range tracks the offset
+  ---
+  duration_ms: 1.617586
+  type: 'test'
+  ...
+# Subtest: tiers parsing validates ids and counts
+ok 26 - tiers parsing validates ids and counts
+  ---
+  duration_ms: 1.160962
+  type: 'test'
+  ...
+# Subtest: page parsing accepts a valid page and rejects oversized or malformed rows
+ok 27 - page parsing accepts a valid page and rejects oversized or malformed rows
+  ---
+  duration_ms: 0.883941
+  type: 'test'
+  ...
+# Subtest: schema parsing names types and descriptions
+ok 28 - schema parsing names types and descriptions
+  ---
+  duration_ms: 0.517667
+  type: 'test'
+  ...
+# Subtest: accepts empty and populated Phase B windows
+ok 29 - accepts empty and populated Phase B windows
+  ---
+  duration_ms: 3.374939
+  type: 'test'
+  ...
+# Subtest: rejects invalid health, shape and counts
+ok 30 - rejects invalid health, shape and counts
+  ---
+  duration_ms: 0.691522
+  type: 'test'
+  ...
+# Subtest: propagates failed requests
+ok 31 - propagates failed requests
+  ---
+  duration_ms: 29.199415
+  type: 'test'
+  ...
+# Subtest: decodes normal split UTF-8 responses
+ok 32 - decodes normal split UTF-8 responses
+  ---
+  duration_ms: 9.427156
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 1 chunk(s)
+ok 33 - cancels oversized response in 1 chunk(s)
+  ---
+  duration_ms: 4.383896
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 2 chunk(s)
+ok 34 - cancels oversized response in 2 chunk(s)
+  ---
+  duration_ms: 1.098748
+  type: 'test'
+  ...
+# Subtest: maps probe words to tones and keeps unrecognised words unknown
+ok 35 - maps probe words to tones and keeps unrecognised words unknown
+  ---
+  duration_ms: 0.262193
+  type: 'test'
+  ...
+# Subtest: reads consumer counters and keeps missing counters unknown
+ok 36 - reads consumer counters and keeps missing counters unknown
+  ---
+  duration_ms: 0.387648
+  type: 'test'
+  ...
+# Subtest: rejects malformed UTF-8
+ok 37 - rejects malformed UTF-8
+  ---
+  duration_ms: 1.707227
+  type: 'test'
+  ...
+# Subtest: propagates abort without accepting a partial response
+ok 38 - propagates abort without accepting a partial response
+  ---
+  duration_ms: 1.149229
+  type: 'test'
+  ...
+# Subtest: validates instantaneous classification and source identity
+ok 39 - validates instantaneous classification and source identity
+  ---
+  duration_ms: 0.463898
+  type: 'test'
+  ...
+# Subtest: validates scored and unscored anomalies and bounded rows
+ok 40 - validates scored and unscored anomalies and bounded rows
+  ---
+  duration_ms: 0.513247
+  type: 'test'
+  ...
+# Subtest: preserves unknown USGS state and uncertain loss counters
+ok 41 - preserves unknown USGS state and uncertain loss counters
+  ---
+  duration_ms: 0.420026
+  type: 'test'
+  ...
+# Subtest: checks replay byte hashes, metadata and tampering
+ok 42 - checks replay byte hashes, metadata and tampering
+  ---
+  duration_ms: 21.673995
+  type: 'test'
+  ...
+# Subtest: caps replay artifact bytes while streaming
+ok 43 - caps replay artifact bytes while streaming
+  ---
+  duration_ms: 1.133134
+  type: 'test'
+  ...
+# Subtest: reads the override state, its history and its verdicts
+ok 44 - reads the override state, its history and its verdicts
+  ---
+  duration_ms: 0.545161
+  type: 'test'
+  ...
+# Subtest: refuses an override document that cannot be trusted
+ok 45 - refuses an override document that cannot be trusted
+  ---
+  duration_ms: 0.398414
+  type: 'test'
+  ...
+# Subtest: keeps the computed label visible when an override is in force
+ok 46 - keeps the computed label visible when an override is in force
+  ---
+  duration_ms: 0.313455
+  type: 'test'
+  ...
+# Subtest: builds the documented POST body and never sends a timestamp
+ok 47 - builds the documented POST body and never sends a timestamp
+  ---
+  duration_ms: 0.189941
+  type: 'test'
+  ...
+# Subtest: requires an author and a reason before anything is written
+ok 48 - requires an author and a reason before anything is written
+  ---
+  duration_ms: 0.434628
+  type: 'test'
+  ...
+# Subtest: maps each refusal to a message that says nothing was written
+ok 49 - maps each refusal to a message that says nothing was written
+  ---
+  duration_ms: 0.571412
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 245.457236
