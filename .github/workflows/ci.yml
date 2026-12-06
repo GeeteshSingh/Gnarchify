@@ -1,0 +1,103 @@
+# LiveLens CI — one cached job, no paid services, no secrets, no broker.
+#
+# What it proves on every push and pull request to main: the pinned Python and npm dependency sets
+# install from the committed requirements/lock files, the Python and frontend suites pass, the
+# production bundle builds, the design tokens are in parity with a passing accessibility check, and
+# no dependency advisory is left untriaged.
+#
+# What it deliberately does not do: it runs no Kafka broker, so the 5 broker-guarded tests in
+# `tests/test_pipeline.py` (gated on LIVELENS_TEST_KAFKA=1) are SKIPPED here, not passed — the job
+# summary says so on every run. `scripts/verify_pipeline_replay.py` (V1-18's PIPELINE_REPLAY) also
+# needs a real broker at localhost:9092 and is not part of this job. Run both locally as
+# docs/LOCAL_RUN_CONTRACT.md describes.
+#
+# Dependency audit policy: `scripts/audit_python.py` fails on any advisory that
+# `.github/audit/pip-audit-triage.txt` does not accept with a written reason, and also fails when a
+# triaged advisory disappears (stale entry). `npm audit --audit-level=high` is strict, no triage.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  PIP_AUDIT_VERSION: "2.10.1"
+
+jobs:
+  verify:
+    name: Tests, build and audits
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements.txt -r requirements-dev.txt
+          .venv/bin/pip install --disable-pip-version-check pip-audit==${PIP_AUDIT_VERSION}
+
+      - name: Python tests
+        run: |
+          set -o pipefail
+          PYTHONPATH=src .venv/bin/python -m unittest discover -s tests 2>&1 | tee python-tests.log
+          {
+            echo "### Python tests"
+            echo '```'
+            grep -E '^(Ran |OK|FAILED)' python-tests.log || true
+            echo '```'
+            echo "Kafka-dependent tests are SKIPPED in CI, not passed: \`tests/test_pipeline.py\` runs 5"
+            echo "broker tests only when \`LIVELENS_TEST_KAFKA=1\` and this job starts no broker."
+            echo "Run them locally against a broker (docs/LOCAL_RUN_CONTRACT.md)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Design token and accessibility checks
+        run: |
+          python scripts/design_check.py
+          python scripts/build_tokens.py --check
+
+      - name: Python dependency audit
+        run: .venv/bin/python scripts/audit_python.py
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Frontend build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Frontend dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
