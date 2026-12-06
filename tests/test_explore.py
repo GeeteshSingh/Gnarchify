@@ -143,3 +143,84 @@ class ExploreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExplorerDisplayTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.tmp.name, "silver.sqlite3")
+        store = silver.Silver(self.db_path)
+        rows = [
+            ("sha256:" + "1" * 64, "sha256:" + "a" * 64, "wikimedia.recentchange",
+             '{"page_title":"Café","namespace":"0","change_type":"edit","bot":"false",'
+             '"minor":"true","comment":"copy edit"}'),
+            ("sha256:" + "2" * 64, "sha256:" + "b" * 64, "usgs.earthquake.summary",
+             '{"place":"Hawaii","magnitude":1.98,"magnitude_type":"ml","depth_km":1.62}'),
+            ("sha256:" + "3" * 64, "sha256:" + "c" * 64, "upload.csv",
+             '{"csv_columns":[{"name":"name","value":"Alice"},{"name":"score","value":"\'=1+1"}]}'),
+            ("sha256:" + "4" * 64, "sha256:" + "d" * 64, "wikimedia.recentchange", None),
+        ]
+        for index, (event_id, entity_id, source, display) in enumerate(rows):
+            store.db.execute(
+                "INSERT INTO events (event_id, entity_id, event_time, ingest_time, payload_sha256, "
+                "semantic_sha256, source_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (event_id, entity_id, iso(index), iso(index), "e" * 64, "f" * 64, source))
+            if display:
+                store.db.execute("INSERT INTO event_display VALUES (?, ?, ?)", (event_id, source, display))
+        store.db.commit()
+        store.close()
+        self.env = clean_env({"LIVELENS_DB": self.db_path})
+        self.env.__enter__()
+        reset_request_budget()
+        self.client = TestClient(api.app)
+
+    def tearDown(self):
+        self.env.__exit__(None, None, None)
+        self.tmp.cleanup()
+
+    def test_silver_columns_include_the_allow_list(self):
+        names = [c["name"] for c in self.client.get("/explore/silver/schema").json()["columns"]]
+        for name in ("page_title", "namespace", "change_type", "bot", "minor", "comment",
+                     "place", "magnitude", "magnitude_type", "depth_km", "alert", "csv_columns"):
+            self.assertIn(name, names)
+
+    def test_silver_page_populates_display_fields_and_nulls(self):
+        body = self.client.get("/explore/silver?limit=10").json()
+        rows = {row["entity_id"]: row for row in body["rows"]}
+        wiki = rows["sha256:" + "a" * 64]
+        self.assertEqual(wiki["page_title"], "Café")
+        self.assertEqual(wiki["comment"], "copy edit")
+        self.assertIsNone(wiki["place"])
+        usgs = rows["sha256:" + "b" * 64]
+        self.assertEqual(usgs["place"], "Hawaii")
+        self.assertEqual(usgs["magnitude"], 1.98)
+        self.assertIsNone(usgs["alert"])
+        csv_row = rows["sha256:" + "c" * 64]
+        self.assertIn("name: Alice", csv_row["csv_columns"])
+        old = rows["sha256:" + "d" * 64]
+        self.assertIsNone(old["page_title"])
+
+    def test_export_has_display_columns_and_never_empty_string(self):
+        response = self.client.get("/explore/silver/export.csv?limit=50")
+        header = response.text.splitlines()[0].split(",")
+        self.assertIn("page_title", header)
+        self.assertIn("csv_columns", header)
+        self.assertIn("name: Alice", response.text)
+        self.assertIn("not provided", response.text)
+
+    def test_detail_route_returns_sanitised_fields_only(self):
+        body = self.client.get("/explore/silver/record/sha256:" + "b" * 64).json()
+        self.assertEqual(body["source"], "usgs.earthquake.summary")
+        values = {field["name"]: field["value"] for field in body["fields"]}
+        self.assertEqual(values["place"], "Hawaii")
+        self.assertEqual(values["magnitude"], 1.98)
+        self.assertNotIn("alert", [field["name"] for field in body["fields"] if field["value"] is not None])
+        self.assertNotIn("payload", body)
+
+    def test_detail_route_is_bounded_and_refuses_gold(self):
+        self.assertEqual(self.client.get("/explore/gold/record/sha256:" + "a" * 64).status_code, 422)
+        self.assertEqual(self.client.get("/explore/bronze/record/not-a-key").status_code, 422)
+        self.assertEqual(self.client.get("/explore/bronze/record/sha256:" + "9" * 64).status_code, 404)
+        body = self.client.get("/explore/bronze/record/sha256:" + "1" * 64).json()
+        self.assertEqual(body["tier"], "bronze")
+        self.assertEqual(body["fields"][0]["value"], "Café")

@@ -1,0 +1,69 @@
+# Data Explorer fields browser harness — 2026-12-07
+# host: opstree-Latitude-3410, chrome: 154.0.8037.57, node: v22.23.1
+# api: LIVELENS_DB=~/.capy/work/explorer-fields.sqlite3, seeded by scripts/seed_explorer_fields.py with live USGS + Wikimedia and a user CSV
+# command: node frontend/scripts/explorer.browser.mjs --cdp http://127.0.0.1:9230 --app http://127.0.0.1:5191 --api http://127.0.0.1:8040 --out evidence
+#
+explorer_fields_bronze_light_1440.png {"theme":"light","tier":"Bronze 16"}
+explorer_fields_silver_light_1440.png {"theme":"light","tier":"Silver 16"}
+explorer_fields_gold_light_1440.png {"theme":"light","tier":"Gold 10"}
+explorer_fields_detail_light_1440.png {"theme":"light","tier":"Silver 16"}
+explorer_fields_bronze_dark_1440.png {"theme":"dark","tier":"Bronze 16"}
+explorer_fields_silver_dark_1440.png {"theme":"dark","tier":"Silver 16"}
+explorer_fields_gold_dark_1440.png {"theme":"dark","tier":"Gold 10"}
+explorer_fields_bronze_light_390.png {"theme":"light","tier":"Bronze 16"}
+explorer_fields_bronze_dark_390.png {"theme":"dark","tier":"Bronze 16"}
+explorer_fields_silver_light_390.png {"theme":"light","tier":"Silver 16"}
+explorer_fields_silver_dark_390.png {"theme":"dark","tier":"Silver 16"}
+explorer_fields_gold_light_390.png {"theme":"light","tier":"Gold 10"}
+explorer_fields_gold_dark_390.png {"theme":"dark","tier":"Gold 10"}
+explorer_fields_detail_dark_390.png {"theme":"dark","tier":"Silver 16"}
+{
+  "total": 16,
+  "pages": 1,
+  "exported": {
+    "rows": 16,
+    "trunc": "false",
+    "count": 16
+  },
+  "desktopLayout": {
+    "heights": [
+      36,
+      36
+    ],
+    "tops": [
+      491,
+      491,
+      491,
+      491
+    ],
+    "widths": [
+      211,
+      211,
+      211,
+      211
+    ],
+    "overflow": 0,
+    "view": 1440
+  },
+  "mobileLayout": {
+    "heights": [
+      36,
+      36
+    ],
+    "tops": [
+      499,
+      569,
+      638,
+      707
+    ],
+    "widths": [
+      326,
+      326,
+      326,
+      326
+    ],
+    "overflow": 0,
+    "view": 390
+  },
+  "screenshots": 18
+}

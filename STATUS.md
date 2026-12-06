@@ -178,6 +178,16 @@ broker, pause freezes them, resume/ disconnect/remove-with-data-retained) is
 `evidence/ingest_control_http_cycle_2026-12-07.md`. `generic.url` is not implemented (ADR-level
 envelope/source change documented in the contract).
 
+## Data Explorer display fields (GNAR-30, 2026-12-07, branch `GNAR-30-fields`)
+
+The Silver projection now keeps a bounded, sanitised display subset per source (Wikimedia page
+title/namespace/change/bot/minor/comment; USGS place/magnitude/type/depth/alert; upload CSV header
+columns), in a separate `event_display` table so the existing `events` shape and positional inserts
+stay valid. Bronze remains identity-and-timing only and no raw payload is stored. The Explorer
+renders null display values as `not provided`, exports the same columns, and serves one bounded
+record via `GET /explore/{tier}/record/{key}`. Older rows without display data still list and export.
+Evidence: `evidence/explorer_fields_harness_2026-12-07.log`, twelve tier screenshots plus detail
+frames, `evidence/explorer_fields_export.csv`; contract updated in `docs/DATA_EXPLORER_CONTRACT.md`.
 ## Analytics and alert configuration (GNAR-29, 2026-12-07, branch `GNAR-29-analytics`)
 
 Overview now has an analytics configuration panel: source from `GET /sources`, window size

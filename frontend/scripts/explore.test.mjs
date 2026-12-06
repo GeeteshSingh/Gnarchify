@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildExploreQuery, parseTiers, parsePage, parseSchema, shownRange,
+  buildExploreQuery, parseTiers, parsePage, parseSchema, parseDetail, shownRange,
 } from '../src/explore.ts';
 
 const tiers = { tiers: [
@@ -62,4 +62,19 @@ test('schema parsing names types and descriptions', () => {
   const parsed = parseSchema({ tier: 'gold', searchable: false, columns: [{ name: 'minute', type: 'text', description: 'Event minute.' }] });
   assert.equal(parsed.columns[0].name, 'minute');
   assert.throws(() => parseSchema({ tier: 'gold', searchable: false, columns: [{ name: 'x' }] }));
+});
+
+const detail = {
+  tier: 'silver', source: 'usgs.earthquake.summary', event_id: 'sha256:aa', entity_id: 'sha256:bb',
+  event_time: '2026-12-07T00:00:00.000Z', ingest_time: '2026-12-07T00:00:01.000Z',
+  fields: [{ name: 'place', label: 'Place', type: 'text', value: 'Hawaii' },
+    { name: 'alert', label: 'Alert level', type: 'text', value: null }],
+};
+
+test('detail parsing accepts bounded sanitised fields and nulls', () => {
+  const parsed = parseDetail(detail);
+  assert.equal(parsed.fields[0].value, 'Hawaii');
+  assert.equal(parsed.fields[1].value, null);
+  assert.throws(() => parseDetail({ ...detail, fields: [{ name: 'x', label: 'X', type: 'text', value: {} }] }));
+  assert.throws(() => parseDetail({ ...detail, tier: 'platinum' }));
 });

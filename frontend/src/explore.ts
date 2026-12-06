@@ -12,6 +12,17 @@ export type Page = {
   columns: string[]; rows: Record<string, string | number | null>[];
   total: number; nextCursor: string | null; measuredMs: number;
 };
+export const DISPLAY_LABELS: Record<string, string> = {
+  page_title: 'Page title', namespace: 'Namespace', change_type: 'Change type',
+  bot: 'Bot', minor: 'Minor edit', comment: 'Comment',
+  place: 'Place', magnitude: 'Magnitude', magnitude_type: 'Magnitude type',
+  depth_km: 'Depth (km)', alert: 'Alert level', csv_columns: 'Columns',
+};
+export type RecordDetail = {
+  tier: TierId; source: string; eventId: string | null; entityId: string | null;
+  eventTime: string; ingestTime: string;
+  fields: { name: string; label: string; type: string; value: string | number | null }[];
+};
 export type ExploreQuery = {
   tier: TierId; source: string; from: string; to: string; q: string; cursor: string | null;
   limit?: number;
@@ -143,4 +154,26 @@ export async function downloadExport(query: ExploreQuery): Promise<{ rows: numbe
   link.remove();
   URL.revokeObjectURL(link.href);
   return { rows: Number.isSafeInteger(rows) ? rows : 0, truncated };
+}
+
+export function parseDetail(value: unknown): RecordDetail {
+  const x = obj(value);
+  if (!Array.isArray(x.fields) || x.fields.length > 16) throw new Error('Invalid detail');
+  const fields = x.fields.map((entry: unknown) => {
+    const field = obj(entry);
+    const cell = field.value;
+    if (cell !== null && typeof cell !== 'string' && !(typeof cell === 'number' && Number.isFinite(cell))) throw new Error('Invalid field value');
+    return { name: text(field.name, 40), label: text(field.label, 60), type: text(field.type, 20),
+      value: cell as string | number | null };
+  });
+  return {
+    tier: tierId(x.tier), source: text(x.source, 80),
+    eventId: x.event_id === null ? null : text(x.event_id, 80),
+    entityId: x.entity_id === null ? null : text(x.entity_id, 80),
+    eventTime: text(x.event_time, 40), ingestTime: text(x.ingest_time, 40), fields,
+  };
+}
+
+export async function loadDetail(tier: TierId, key: string, signal: AbortSignal): Promise<RecordDetail> {
+  return parseDetail(await readBounded(`/api/explore/${encodeURIComponent(tier)}/record/${encodeURIComponent(key)}`, signal));
 }

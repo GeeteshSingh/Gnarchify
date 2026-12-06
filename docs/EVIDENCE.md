@@ -693,3 +693,19 @@ measure (`lag` is `null` → rendered "Not measured").
 | `evidence/gnar27_failure_recovery_2026-12-07.md` | Real API: create a source, start it, point it at a dead endpoint (`https://example.com/not-a-stream`) → server records `failed` with `last_error`; the workspace shows Failed with that error and Lag "Not measured"; config fixed to the live Wikimedia stream and the UI's **Reconnect** button (disconnect → start) drives it back to `running` (records 0→61→95); poll shows "Polling paused (tab hidden)" while hidden and resumes. Assertions in `frontend/scripts/health-workspace-check.mjs`. | met |
 | `evidence/gnar27_workspace_{light,dark}_{1440_900,390_844}.png` | Four operational states rendered from one live API snapshot (one Running, one Connecting/Degraded, one Failed, one Paused/Inactive), light and dark, 1440×900 and 390×844. Axe 0 violations and painted-text contrast 0 failures in every frame (`gnar27_workspace_evidence.json`). | met |
 | `frontend/scripts/operations.test.mjs` | Unit tests: every lifecycle state → distinct tone/word, infrastructure readiness mapping (broker/topic/registry/consumer/api/provisioning, including unknown and failed), lag stays "not measured", diagnostics carry the server error, reconnect issues disconnect then start and refuses an unsafe id or a second action after a failure. `npm test` → 47 passed. | met |
+
+## Data Explorer sanitised display fields (GNAR-30, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, Chrome 154.0.8037.57, node v22.23.1.
+Database `~/.capy/work/explorer-fields.sqlite3` seeded through the product adapters from the live
+USGS feed, the live Wikimedia recent-change stream and a small user CSV (16 events: 7 USGS, 6
+Wikimedia, 3 CSV; `display_rows=16`). API `127.0.0.1:8040`, Vite `127.0.0.1:5191`, headless Chrome
+CDP `9230`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/explorer_fields_backend_tests_2026-12-07.log` | `tests/test_fields.py` (hostile control characters, over-long strings, formula prefixes, missing fields, bounded CSV columns) plus `test_explore`, `test_silver`, `test_bounded_sources`, `test_mcp_contract`: `Ran 59 tests ... OK`. | met |
+| `evidence/explorer_fields_frontend_tests_2026-12-07.log` | `npm test`: 67 passed, including `parseDetail` bounds and malformed-value rejection. | met |
+| `evidence/explorer_fields_harness_2026-12-07.log` | Real Chrome over CDP: every source has at least one populated allow-listed field, the detail route returns sanitised fields only, the Silver export contains all 12 display columns and CSV header columns, paging/export totals match the server, no horizontal document overflow at 390 px. | met |
+| `evidence/explorer_fields_{bronze,silver,gold}_{light,dark}_{1440,390}.png`, `evidence/explorer_fields_detail_{light_1440,dark_390}.png` | Each tier light/dark at 1440×900 and 390×844, plus the bounded record-detail panel. | met |
+| `evidence/explorer_fields_export.csv` | Exported Silver CSV with the display columns populated and `not provided` for genuinely absent fields. | met |

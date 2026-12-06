@@ -278,6 +278,11 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .table-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .explore-table th, .explore-table td { white-space: nowrap; }
 .mono-cell { font-variant-numeric: tabular-nums; font-family: var(--font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: var(--font-size-caption); }
+.record-detail { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: var(--space-sm) var(--space-lg); margin: 0 0 var(--space-lg); }
+.record-detail dt { color: var(--color-ink-secondary); font-size: var(--font-size-caption); }
+.record-detail dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .record-detail { grid-template-columns: 1fr; gap: 0; } .record-detail dd { margin-bottom: var(--space-sm); } }
+
 .schema-table td:last-child { white-space: normal; }
 .pager { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center; margin-top: var(--space-lg); }
 .rail::-webkit-scrollbar { height: 6px; }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Panel, State } from '../components';
-import type { Page, TierId, TierSummary, Column } from '../explore';
-import { downloadExport, loadPage, loadSchema, loadTiers, shownRange } from '../explore';
+import type { Page, TierId, TierSummary, Column, RecordDetail } from '../explore';
+import { DISPLAY_LABELS, downloadExport, loadDetail, loadPage, loadSchema, loadTiers, shownRange } from '../explore';
 
 const EMPTY_FILTERS = { source: '', from: '', to: '', q: '' };
 
@@ -19,6 +19,8 @@ export function Explore() {
   const [loading, setLoading] = useState(false);
   const [exportNote, setExportNote] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [detail, setDetail] = useState<RecordDetail | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,7 +59,14 @@ export function Explore() {
     setCursorStack([null]);
     setFilters({ ...draft });
   };
-  const changeTier = (next: TierId) => { setTier(next); setCursorStack([null]); setExportNote(null); };
+  const changeTier = (next: TierId) => { setTier(next); setCursorStack([null]); setExportNote(null); setDetail(null); setDetailError(null); };
+  const openDetail = (key: string) => {
+    const controller = new AbortController();
+    setDetailError(null);
+    loadDetail(tier, key, controller.signal).then(setDetail).catch(() => setDetailError('The record detail could not be read.'));
+  };
+  const cellText = (column: string, value: string | number | null): string =>
+    value === null ? (column in DISPLAY_LABELS ? 'not provided' : '') : String(value);
   const current = tiers?.find(t => t.id === tier);
   const sourceOptions = current?.sources ?? [];
   const range = page ? shownRange(page, page.rows.length ? (cursorStack.length - 1) * page.limit : 0) : { start: 0, end: 0 };
@@ -128,6 +137,21 @@ export function Explore() {
         </table>}
     </Panel>
 
+    {(detail || detailError) && <Panel title="Record detail" aside={detail ? <span className="small muted">{detail.source}</span> : null}>
+      {detailError && <State kind="error">{detailError}</State>}
+      {detail && <>
+        <p className="small muted">One bounded record. Only the sanitised display fields below are retained; the raw payload is not shown.</p>
+        <dl className="record-detail">
+          {detail.fields.map(field => <React.Fragment key={field.name}>
+            <dt>{field.label}</dt><dd className={field.value === null ? 'muted' : 'mono-cell'}>{field.value === null ? 'not provided' : String(field.value)}</dd>
+          </React.Fragment>)}
+          <dt>Event time</dt><dd className="mono-cell">{detail.eventTime}</dd>
+          <dt>Ingest time</dt><dd className="mono-cell">{detail.ingestTime}</dd>
+        </dl>
+        <button className="action small" type="button" onClick={() => setDetail(null)}>Close detail</button>
+      </>}
+    </Panel>}
+
     <Panel title="Records" aside={page ? <span className="small muted num">{page.total.toLocaleString()} matching · {page.measuredMs} ms</span> : null}>
       <div className="explore-toolbar">
         <button className="action" onClick={runExport} disabled={exporting || !page || page.total === 0}>{exporting ? 'Exporting…' : 'Export CSV (max 5,000)'}</button>
@@ -140,11 +164,16 @@ export function Explore() {
         <div className="table-scroll" role="group" aria-label="Scrollable records table" tabIndex={0}>
           <table className="data-table explore-table">
             <caption className="visually-hidden">{page.label} records, {range.start} to {range.end} of {page.total}</caption>
-            <thead><tr>{page.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+            <thead><tr>{page.columns.map(column => <th key={column} scope="col">{column}</th>)}{tier !== 'gold' && <th scope="col">Detail</th>}</tr></thead>
             <tbody>{page.rows.map((row, index) => <tr key={String(row[page.columns[0]] ?? index)}>
               {page.columns.map((column, cell) => cell === 0
-                ? <th key={column} scope="row" className="mono-cell">{String(row[column] ?? '')}</th>
-                : <td key={column} className="mono-cell">{String(row[column] ?? '')}</td>)}
+                ? <th key={column} scope="row" className="mono-cell">{cellText(column, row[column])}</th>
+                : <td key={column} className={row[column] === null && column in DISPLAY_LABELS ? 'small muted' : 'mono-cell'}>{cellText(column, row[column])}</td>)}
+              {tier !== 'gold' && <td>
+                <button className="action small" type="button"
+                  aria-label={`View detail for ${String(row[tier === 'bronze' ? 'event_id' : 'entity_id'] ?? '')}`}
+                  onClick={() => openDetail(String(row[tier === 'bronze' ? 'event_id' : 'entity_id'] ?? ''))}>View</button>
+              </td>}
             </tr>)}</tbody>
           </table>
         </div>
