@@ -4,6 +4,8 @@ import type { Alert, DataState, Source } from './data';
 import { fixtureData } from './data';
 import { loadProjection } from './projection';
 import type { Projection } from './projection';
+import { loadAnomalies, loadClassification, loadUsgs, sources } from './observations';
+import type { SourceId } from './observations';
 import '../../design-system/tokens.css';
 import './style.css';
 
@@ -55,9 +57,41 @@ function FixtureApp({ onExit }: { onExit: () => void }) {
 
 type ProjectionState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready' | 'stale'; data: Projection };
 
+function useObservation<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
+  const [result, setResult] = useState<{ status: 'loading' | 'error' } | { status: 'ready'; data: T }>({ status: 'loading' });
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let active = true;
+    setResult({ status: 'loading' });
+    load(controller.signal).then(data => { if (active) setResult({ status: 'ready', data }); }).catch(() => { if (active) setResult({ status: 'error' }); }).finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [key, retry]);
+  return { result, retry: () => setRetry(n => n + 1) };
+}
+function SourcePicker({ source, setSource }: { source: SourceId; setSource: (source: SourceId) => void }) {
+  return <div className="selector"><label htmlFor="api-source">Source</label><select id="api-source" value={source} onChange={e => setSource(e.target.value as SourceId)}>{sources.map(s => <option key={s} value={s}>{s}</option>)}</select></div>;
+}
+function ObservationState({ status, retry }: { status: 'loading' | 'error'; retry: () => void }) {
+  return status === 'loading' ? <p role="status">Loading observation…</p> : <><p role="alert">Could not load this observation.</p><button className="button" onClick={retry}>Retry</button></>;
+}
+function UsgsStatus() {
+  const { result, retry } = useObservation('usgs', loadUsgs);
+  return <Panel title="What does local USGS poll accounting report?">{result.status !== 'ready' ? <ObservationState status={result.status} retry={retry} /> : <><p>Poll state: <strong>{result.data.status}</strong> · checked <span className="mono">{result.data.checkedAt}</span></p>{result.data.status === 'observed' && <dl><dt>Attempts / completed</dt><dd className="mono">{result.data.attempts} / {result.data.completed}</dd><dt>Uncertain-loss batches</dt><dd className="mono">{result.data.uncertain}</dd><dt>Potential unacknowledged observations</dt><dd className="mono">{result.data.potential}</dd></dl>}<p className="muted">Local accounting only. Uncertain batches are not a count of lost events; the potential count is an upper bound. Historical loss and upstream completeness are unknown.</p></>}</Panel>;
+}
+function Inspector({ source }: { source: SourceId }) {
+  const { result, retry } = useObservation(source, signal => loadClassification(source, signal));
+  return <div className="stack"><Panel title="What is the instantaneous workload sample?">{result.status !== 'ready' ? <ObservationState status={result.status} retry={retry} /> : <><span className="verdict">{result.data.label} <span className="muted">{result.data.label === 'UNKNOWN' ? 'score n/a' : `score ${result.data.score.toFixed(2)} · uncalibrated`}</span></span><p className="muted">Instantaneous sample, not a stable verdict or source-health signal. Confidence is an uncalibrated heuristic, not a probability.</p><dl><dt>Reason</dt><dd className="mono">{result.data.reason}</dd><dt>Evaluated at</dt><dd className="mono">{result.data.evaluatedAt}</dd><dt>Sample size</dt><dd className="mono">{result.data.sampleSize} / 1000</dd></dl><p className="muted">Based on deduplicated Silver ingest timestamps. Deduplicated arrivals are not represented; no hysteresis or history is applied.</p></>}</Panel>{source === 'usgs.earthquake.summary' && <UsgsStatus />}</div>;
+}
+function Anomalies({ source }: { source: SourceId }) {
+  const { result, retry } = useObservation(source, signal => loadAnomalies(source, signal));
+  return <Panel title="Which observed windows were flagged?">{result.status !== 'ready' ? <ObservationState status={result.status} retry={retry} /> : <><p className="muted">Rolling MAD on observed windows; uncalibrated heuristic, not a probability. These are flags, not persisted alerts. Missing minutes are not zero; late events can change scores. Zero MAD and insufficient baseline are unscored.</p>{result.data.length === 0 ? <p className="empty">No observed windows to score.</p> : <div className="window-list" role="table" tabIndex={0} aria-label="Anomaly scores by observed window"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">RESULT</span></div>{[...result.data].reverse().map((row, index) => <div className="window-row mono" role="row" key={`${row.minute}-${index}`}><span role="cell">{row.minute} · count {row.count}</span><span role="cell">{row.status === 'scored' ? `${row.isAnomaly ? 'FLAGGED' : 'NOT FLAGGED'} · score ${row.score!.toFixed(2)}` : `UNSCORED · ${row.status.replaceAll('_', ' ')}`}</span></div>)}</div>}<p className="muted">Alert acknowledgement and alert history are not provided by this API.</p></>}</Panel>;
+}
 function App() {
   const [fixture, setFixture] = useState(false);
   const [page, setPage] = useState<Page>('Overview');
+  const [source, setSource] = useState<SourceId>('wikimedia.recentchange');
   const [state, setState] = useState<ProjectionState>({ status: 'loading' });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -92,8 +126,8 @@ function App() {
         {state.status === 'stale' && <div className="summary" role="status"><strong>◇ STALE · Refresh failed; showing the last successful response.</strong><button className="button" onClick={() => setRetry(n => n + 1)}>Retry</button></div>}
         {page === 'Overview' ? <><section className="summary"><div><State value={data!.overall.toUpperCase()} /> <strong>Overall probe status: {data!.overall}</strong><p>Recent acknowledgement is not proof of process liveness or feed completeness; broker metadata does not prove delivery.</p></div></section>
           <Panel title="What did the component probes report?"><dl>{([['Projection', data!.projection], ['Broker metadata', data!.broker], ['Source acknowledgement', data!.source]] as const).map(([label, item]) => <React.Fragment key={label}><dt>{label}</dt><dd>{item.status.replaceAll('_', ' ')} · checked <span className="mono">{item.checkedAt ?? 'not available'}</span></dd></React.Fragment>)}</dl><p className="muted">Source process liveness: unknown · No end-to-end delivery guarantee established.</p></Panel>
-          <Panel title="How many events are in each minute?">{data!.windows.length === 0 ? <p className="empty">No minute windows in this projection.</p> : <><p className="muted">Source event-time minute counts, newest first. These are stored counts, not current throughput. Replay status is unknown.</p><div className="window-list" role="table" aria-label="Stored event counts by UTC minute"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">COUNT</span></div>{data!.windows.map((window, index) => <div className="window-row mono" role="row" key={`${window.minute}-${index}`}><span role="cell">{window.minute}</span><span role="cell">{window.count}</span></div>)}</div></>}<p className="muted">{data!.attribution}</p></Panel>
-          <Panel title="Which sources need attention?"><p className="empty">Source liveness, transport and verdicts are not available from this API.</p></Panel></> : <Panel title={page === 'Alerts' ? 'Which alerts fired?' : 'What is known about this source?'}><p className="empty">{page === 'Alerts' ? 'Alert data is not available from this API.' : 'Source process liveness and workload verdicts are not available from this API.'}</p></Panel>}
+          <Panel title="How many events are in each minute?">{data!.windows.length === 0 ? <p className="empty">No minute windows in this projection.</p> : <><p className="muted">Source event-time minute counts, newest first. These are stored counts, not current throughput. Replay status is unknown.</p><div className="window-list" role="table" tabIndex={0} aria-label="Stored event counts by UTC minute"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">COUNT</span></div>{data!.windows.map((window, index) => <div className="window-row mono" role="row" key={`${window.minute}-${index}`}><span role="cell">{window.minute}</span><span role="cell">{window.count}</span></div>)}</div></>}<p className="muted">{data!.attribution}</p></Panel>
+          <Panel title="Which sources need attention?"><p className="empty">Source liveness and transport health are not available from this API.</p></Panel></> : <><SourcePicker source={source} setSource={setSource} />{page === 'Alerts' ? <Anomalies key={source} source={source} /> : <Inspector key={source} source={source} />}</>}
       </>}<footer>LiveLens · Local projection · Read-only API</footer></main></div></>;
 }
 

@@ -37,8 +37,7 @@ export function parseProjection(health: unknown, payload: unknown, provenance: u
   return { windows, overall: h.overall_status, projection: probe(components.projection, ['readable']), broker: probe(components.broker, ['reachable', 'unavailable', 'unknown']), source: probe(components.source, ['recent_ack', 'rejected', 'unknown']), mode: p.mode, attribution: p.attribution };
 }
 
-export async function loadProjection(signal: AbortSignal): Promise<Projection> {
-  const read = async (path: string) => {
+export async function readBounded(path: string, signal: AbortSignal): Promise<unknown> {
     const response = await fetch(path, { signal, headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`Projection request failed (${response.status})`);
     if (!response.body) throw new Error('Projection response has no body');
@@ -62,7 +61,8 @@ export async function loadProjection(signal: AbortSignal): Promise<Projection> {
     } finally {
       reader.releaseLock();
     }
-  };
-  const [health, windows, provenance] = await Promise.all([read('/api/health'), read('/api/metrics/windows'), read('/api/provenance')]);
+}
+export async function loadProjection(signal: AbortSignal): Promise<Projection> {
+  const [health, windows, provenance] = await Promise.all([readBounded('/api/health', signal), readBounded('/api/metrics/windows', signal), readBounded('/api/provenance', signal)]);
   return parseProjection(health, windows, provenance);
 }
