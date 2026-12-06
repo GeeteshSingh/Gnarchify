@@ -69,7 +69,8 @@ Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent proj
 completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
 
 An internal-Docker-network canary reached a host-gateway listener; this does not establish a
-safe CSV egress boundary, so publication remains disabled. The API now exposes an explicitly
+safe CSV egress boundary, so publication stays opt-in, spool-gated and limited to a broker the
+operator controls (see the CSV spool note below). The API now exposes an explicitly
 instantaneous frozen-detector sample and an uncalibrated rolling-MAD heuristic over observed
 windows. There is no classifier hysteresis/history or anomaly alerting; results are not source
 health, calibrated confidence or real-world accuracy claims. See
@@ -78,7 +79,8 @@ health, calibrated confidence or real-world accuracy claims. See
 
 The API now has a constant-memory, per-process request/concurrency budget and an indexed
 classification query. A one-command synthetic-only API preview is explicitly **not live** and
-is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disabled. See
+is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing requires `--confirm-publish`,
+a validated spool and an operator-controlled broker. See
 `docs/PHASE_B_RUN.md`, `evidence/api_rate_tests_2026-12-06.log`,
 `evidence/api_query_2026-12-06.log` and `evidence/synthetic_preview_2026-12-06.log`;
 current rate limits are not distributed and the synthetic query measurement does not establish

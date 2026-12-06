@@ -22,9 +22,11 @@ the raw envelope in Kafka, and projects an idempotent Silver table plus minute c
 dashboard and a machine can query.
 
 - **Sources.** Wikimedia RecentChanges over SSE (`src/livelens/pipeline.py`, `wikimedia.py`), the
-  USGS `all_hour` GeoJSON summary by gated one-shot poll (`bounded_sources.py`), and local CSV
-  validation (`bounded_sources.csv_records()`). CSV publishing is **disabled**: no enforceable
-  local-only transport was found, so `csv-check` validates and stops.
+  USGS `all_hour` GeoJSON summary by gated one-shot poll (`bounded_sources.py`), and CSV
+  (`bounded_sources.csv_records()`, `csv_ingest.publish_csv`). CSV is validated whole under bounds,
+  written to a digest-named `0600` spool with `O_EXCL`, and only published when re-read through that
+  spool — and only with `--confirm-publish` against a broker the operator configures. There is no
+  egress-isolation guarantee, so the trust boundary is file content, not network reach.
 - **Admission.** `livelens.contract.validate_record` runs the frozen JSON Schema plus the semantics
   a schema cannot express (decoded size, hash, RFC 3339 bound, identity recomputation) on every
   record at the producing boundary. `produce()` refuses anything unadmitted.
@@ -128,7 +130,8 @@ PYTHONPATH=src LIVELENS_DB=~/.capy/work/livelens-data/silver.sqlite3 \
 ```
 
 Optional, all with `PYTHONPATH=src`: one real USGS poll (`python -m livelens usgs --poll-db ...`) and
-local CSV validation (`python -m livelens csv-check --file public.csv`).
+local CSV validation (`python -m livelens csv-check --file public.csv`) or an operator-confirmed
+publish (`python -m livelens csv-ingest --file public.csv --confirm-publish`).
 
 ### Tests
 
@@ -153,13 +156,13 @@ flowchart TB
   subgraph feeds["Public feeds — untrusted input"]
     W["Wikimedia RecentChanges<br/>SSE"]
     U["USGS all_hour GeoJSON<br/>one-shot poll, 60 s gate"]
-    C["CSV file<br/>local validation only"]
+    C["CSV file<br/>validated spool, operator-confirmed"]
   end
 
   subgraph adapters["Adapters — one durable reader per source"]
     WAD["pipeline.source() + wikimedia.envelope()<br/>cursor checkpointed after broker ack"]
     UAD["bounded_sources.poll_usgs() / publish_usgs()<br/>durable poll state, 8 endpoints max"]
-    CAD["bounded_sources.csv_records()<br/>1 MiB / 1,000 rows / 64 cols / 4,096 chars"]
+    CAD["csv_records() → publish_csv()<br/>1 MiB / 1,000 rows / 64 cols / 4,096 chars<br/>digest-named 0600 spool"]
   end
 
   ADM["Admission gate<br/>contract.validate_record()<br/>frozen JSON Schema + semantics"]
@@ -188,7 +191,7 @@ flowchart TB
   C --> CAD
   WAD --> ADM
   UAD --> ADM
-  CAD -.->|publishing disabled| ADM
+  CAD --> ADM
   ADM --> K
   K --> CON --> SIL
   SIL --> API --> FE
@@ -300,7 +303,7 @@ production benchmark.
 | Projection capacity | 100,000 events and 100,000 quarantine rows | reaching either cap **stops** consumption; no expiry |
 | Bronze retention | 24 h eligibility, 64 MiB segments, hourly roll, 60 s check | a floor, not a deadline; a stopped broker deletes nothing |
 | USGS poll policy | ≥60 s between attempts | local policy from the 1-minute refresh, not a provider guarantee |
-| CSV bounds | 1 MiB file, 1,000 rows, 64 columns, 4,096 chars/field | local validation only; publishing disabled |
+| CSV bounds | 1 MiB file, 1,000 rows, 64 columns, 4,096 chars/field | validation plus operator-confirmed spool publish; no egress isolation |
 | Replay artifact | 10 observations, 10 unique, 10 windows, 2 matching replays | one snapshot; not live-stream completeness |
 | Dashboard bundle | 225.46 kB JS (68.93 kB gzip), 13.64 kB CSS | production build at `0e066c9`, 33 modules |
 
@@ -336,8 +339,9 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
   fixture states are only covered by the earlier frontend logs, and no screen-reader pass exists.
 - **No override UI.** The audit-trailed manual override exists in the detector and its tests, not in
   the dashboard; the Inspector shows the instantaneous sample and its caveats.
-- **CSV publication.** Disabled. A host-gateway listener was reachable from an internal Docker
-  network, so no local-only egress boundary is established.
+- **CSV egress isolation.** None. Publishing is opt-in and gated by a validated spool, but a
+  host-gateway listener was reachable from an internal Docker network, so nothing stops a run from
+  reaching a broker the operator did not intend. Publish only to a broker you control.
 - **Accessibility beyond the audited screens.** axe reports no violations on the fixture, projection
   and replay screens at two viewport sizes. A full WCAG 2.2 AA audit of every state, with a screen
   reader, has not been done.
