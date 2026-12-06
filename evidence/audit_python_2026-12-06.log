@@ -1,4 +1,4 @@
-# Python dependency audit — 2026-12-06T04:01:22Z
+# Python dependency audit — 2026-12-06T04:03:23Z
 
 # Hardware and versions
 
@@ -7,7 +7,7 @@ Linux 6.8.0-151-generic x86_64
 cpu: 8 vCPU, 15.4 GiB RAM
 Python 3.12.3
 pip-audit: pip-audit 2.10.1
-9aa9ada
+2eb084b
 ```
 
 ## Raw pip-audit over the pinned requirements
@@ -66,7 +66,7 @@ $ python3 scripts/audit_python.py --triage <empty list>
 FAIL: 7 untriaged, 0 stale; fix the pin or triage with a reason
 exit=1
 $ python3 scripts/audit_python.py --triage <list with an invented ID>
-  STALE     PYSEC-9999-0001 is triaged in /tmp/tmp.332jMFOCWu/stale.txt but no longer reported; remove it
+  STALE     PYSEC-9999-0001 is triaged in /tmp/tmp.tmSPIQZwmW/stale.txt but no longer reported; remove it
 FAIL: 0 untriaged, 1 stale; fix the pin or triage with a reason
 exit=1
 ```
@@ -83,11 +83,18 @@ starlette                 1.6.0
 
 $ PYTHONPATH=src <candidate venv>/bin/python -m unittest discover -s tests
 ----------------------------------------------------------------------
-Ran 184 tests in 15.304s
+Ran 184 tests in 16.138s
 
 OK (skipped=5)
 
 $ <candidate venv>/bin/pip-audit      # audits the installed environment, not just the pins
+Found 12 known vulnerabilities in 1 package
+Name Version ID              Fix Versions
+---- ------- --------------- ------------
+pip  24.0    PYSEC-2026-1795 25.3
+pip  24.0    PYSEC-2026-1796 26.0
+pip  24.0    PYSEC-2026-2875 26.1
+pip  24.0    PYSEC-2026-2876 26.1
 pip  24.0    PYSEC-2026-196  26.1.2
 pip  24.0    PYSEC-2026-1795 25.3
 pip  24.0    PYSEC-2026-1796 26.0
@@ -96,6 +103,8 @@ pip  24.0    PYSEC-2026-2875 26.1
 pip  24.0    PYSEC-2026-2876 26.1
 pip  24.0    PYSEC-2026-3721 26.2
 pip  24.0    PYSEC-2026-3721 26.2.0
+---
+starlette rows: 0, pip rows: 12
 ```
 
 Reading that environment audit: no starlette advisory remains, and the only findings are the

@@ -37,7 +37,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-step() { printf '\n== %s\n' "$*"; }
+step() { printf '\n== [+%ss] %s\n' "$(( $(date +%s) - START ))" "$*"; }
 fail() { FAILED="$1"; printf '\nFAILED: %s\n' "$1" >&2; }
 port_free() { ! (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
@@ -59,32 +59,32 @@ alloc_port KAFKA_PORT $((9200 + RANDOM % 400))
 alloc_port REPLAY_PORT $((9700 + RANDOM % 100))
 alloc_port APICURIO_PORT $((9800 + RANDOM % 100))
 
-# Same environment for every supervisor and compose call, so teardown targets THIS project and never
-# the default one. Values mirror livelens.local_run.compose_env.
-stack_env() {
-    LIVELENS_PROJECT="$PROJECT" \
-    LIVELENS_LOCAL_ROOT="$LOCAL_ROOT" \
-    LIVELENS_API_PORT="$API_PORT" \
-    LIVELENS_KAFKA_PORT="$KAFKA_PORT" \
-    LIVELENS_REPLAY_PORT="$REPLAY_PORT" \
-    LIVELENS_APICURIO_PORT="$APICURIO_PORT" \
-    LIVELENS_KAFKA_CONTAINER="$PROJECT-kafka" \
-    LIVELENS_KAFKA_VOLUME="$PROJECT-kafka-data" \
-    LIVELENS_APICURIO_CONTAINER="$PROJECT-apicurio" \
-    LIVELENS_SOURCE=none \
-        "$@"
-}
+# Exported once so every supervisor and compose call below targets THIS project: the supervisor
+# reads these to pick its compose project, container and volume names. Values mirror
+# livelens.local_run.compose_env.
+LIVELENS_PROJECT="$PROJECT"
+LIVELENS_API_PORT="$API_PORT"
+LIVELENS_KAFKA_PORT="$KAFKA_PORT"
+LIVELENS_REPLAY_PORT="$REPLAY_PORT"
+LIVELENS_APICURIO_PORT="$APICURIO_PORT"
+LIVELENS_KAFKA_CONTAINER="$PROJECT-kafka"
+LIVELENS_KAFKA_VOLUME="$PROJECT-kafka-data"
+LIVELENS_APICURIO_CONTAINER="$PROJECT-apicurio"
+LIVELENS_SOURCE=none
+export LIVELENS_PROJECT LIVELENS_API_PORT LIVELENS_KAFKA_PORT LIVELENS_REPLAY_PORT \
+    LIVELENS_APICURIO_PORT LIVELENS_KAFKA_CONTAINER LIVELENS_KAFKA_VOLUME LIVELENS_APICURIO_CONTAINER \
+    LIVELENS_SOURCE
 
 cleanup() {
     if [ -n "$SUPERVISOR_PID" ]; then
         step "teardown: supervisor --down (project $PROJECT, volumes preserved)"
-        stack_env .venv/bin/python scripts/local_up.py --down 2>&1
+        .venv/bin/python scripts/local_up.py --down 2>&1
         kill "$SUPERVISOR_PID" 2>/dev/null
         wait "$SUPERVISOR_PID" 2>/dev/null
     fi
     if [ -n "$WORK" ]; then
         step "teardown: scoped compose down for project $PROJECT"
-        stack_env docker compose -p "$PROJECT" -f docker-compose.yml -f docker-compose.local.yml \
+        docker compose -p "$PROJECT" -f docker-compose.yml -f docker-compose.local.yml \
             --profile registry down --remove-orphans 2>&1
         LEFTOVER=$(docker ps -a --format '{{.Names}}' | grep -c "^$PROJECT-")
         if [ "$LEFTOVER" -ne 0 ]; then
@@ -141,6 +141,8 @@ echo "source=$SOURCE ref=$REF"
 
 step "clone into a temporary directory"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/livelens-fresh-XXXXXX")
+LIVELENS_LOCAL_ROOT="$WORK/state"
+export LIVELENS_LOCAL_ROOT
 LOCAL_ROOT="$WORK/state"
 PRE_EXISTING=$(docker ps --format '{{.Names}}' | grep -v "^fresh-" | tr '\n' ' ')
 git clone --quiet "$SOURCE" "$WORK/clone" || { fail "git clone"; exit 1; }
@@ -164,7 +166,7 @@ docker info --format '{{.ServerVersion}} ({{.MemTotal}} bytes)' || { fail "docke
 
 step "start the isolated stack (LIVELENS_SOURCE=none)"
 LOG="$WORK/supervisor.log"
-stack_env .venv/bin/python scripts/local_up.py >"$LOG" 2>&1 &
+.venv/bin/python scripts/local_up.py >"$LOG" 2>&1 &
 SUPERVISOR_PID=$!
 echo "supervisor pid=$SUPERVISOR_PID log=$LOG"
 
@@ -179,7 +181,7 @@ for _ in $(seq 1 120); do
 done
 
 step "supervisor status"
-stack_env .venv/bin/python scripts/local_up.py --status || true
+.venv/bin/python scripts/local_up.py --status || true
 
 step "/health from the fresh clone"
 HEALTH=""
