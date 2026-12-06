@@ -191,7 +191,9 @@ def up(cfg, keep_broker):
         for process, _ in children.values():
             terminate(process)
         for name in children:
-            status["components"][name]["state"] = "stopped"
+            component = status["components"][name]
+            if component.get("state") != "failed":
+                component["state"] = "stopped"
         if broker_started:
             compose(cfg, "stop", "kafka", timeout=90)
             status["components"]["broker"]["state"] = "stopped"
