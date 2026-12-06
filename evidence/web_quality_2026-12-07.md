@@ -12,20 +12,12 @@ The build under test is the production bundle (`frontend/dist/`) served on loopb
 verified DEMO_REPLAY artifacts (`demo.json`, `manifest.json`, `pipeline_run.json`) at the root, so
 the dashboard's relative fetches resolve exactly as in the recorded demo.
 
-**Lighthouse: tool unavailable.** Lighthouse is not installed and is not in the pinned dependency
-set. The brief forbids adding a dependency for measurement, so it was not installed. The last attempt
-to run it from the local npm cache failed:
-
-```
-$ npm exec --offline --yes lighthouse@13.7.0 -- --version
-npm error code ENOTCACHED
-npm error request to https://registry.npmjs.org/lighthouse failed: cache mode is 'only-if-cached' but no cached response is available.
-```
-
-What this file reports instead is measured by a dependency-free probe
-(`frontend/scripts/web-quality-probe.mjs`): the initial JS gzip payload, axe-core WCAG A/AA
-violations, and raw Chrome performance metrics (FCP, LCP, CLS, TBT). These are **not** a Lighthouse
-score and are not labelled as one.
+**Lighthouse** was later run and is recorded separately in
+[`lighthouse_2026-12-07.md`](lighthouse_2026-12-07.md): mobile performance 95 / accessibility 100,
+desktop performance 100 / accessibility 100, from Lighthouse 12.8.2 installed into a throwaway prefix
+outside the repo (no repo dependency). This file keeps the dependency-free corroborating measurements
+taken by `frontend/scripts/web-quality-probe.mjs` — the initial JS gzip payload, axe-core WCAG A/AA
+violations, and raw Chrome performance metrics (FCP, LCP, CLS, TBT) — which stand alongside it.
 
 ## Initial JS gzip size — target ≤ 250 KB
 
@@ -66,8 +58,8 @@ both light and dark appearances:
 **0 axe violations in all six states.** `color-contrast` is reported by axe as *incomplete* here
 (it cannot resolve painted backgrounds behind SVG); the separate painted-surface contrast probe in
 `evidence/gnar19_a11y_2026-12-06.json` measures those at 5.29:1 light / 6.41:1 dark, both above the
-4.5:1 AA floor. A Lighthouse accessibility score is **not available** (see above); 0 axe A/AA
-violations is consistent with ≥95 but is not that number.
+4.5:1 AA floor. Lighthouse's own accessibility score is 100 in both presets
+(`lighthouse_2026-12-07.md`); 0 axe A/AA violations is consistent with that.
 
 ## Performance — raw Chrome metrics (not a Lighthouse score)
 
@@ -92,7 +84,7 @@ No threshold that this probe can score was missed:
 - Accessibility 0 violations across six states — no unlabelled control to fix.
 
 Because nothing was over target, no code change was justified and none was made: **before = after**.
-The only unmet measurement is the Lighthouse score itself, which is `tool unavailable` per AC-V3-05.
+The Lighthouse score is recorded in `lighthouse_2026-12-07.md` (mobile 95 / desktop 100 performance, 100 accessibility); AC-V3-05 is met.
 
 ## Reproduce
 

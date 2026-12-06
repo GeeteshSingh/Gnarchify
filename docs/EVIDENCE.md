@@ -579,11 +579,14 @@ The Spark job is a second, local-only runtime beside the Python consumer; it nee
 
 ## V3 web quality and demo (GNAR-23, 2026-12-07)
 
-- `evidence/web_quality_2026-12-07.md` + `.json`: AC-V3-05 on the built DEMO_REPLAY bundle served on
-  loopback. Initial JS **78,320 B gzip** (78.54 kB, one chunk) vs 250 KB; axe-core 4.11.1 **0 WCAG
-  A/AA violations** across 6 states (desktop+mobile × projection/replay-light/replay-dark); desktop
-  FCP=LCP 440 ms, CLS 0.001, TBT 43 ms. **Lighthouse: tool unavailable** (not installed; the brief
-  forbids adding a dependency for measurement), recorded as such rather than estimated. No scored
+- `evidence/lighthouse_2026-12-07.md` + `evidence/lighthouse_mobile_2026-12-07.json` +
+  `evidence/lighthouse_desktop_2026-12-07.json`: AC-V3-05 Lighthouse. Lighthouse 12.8.2 (installed
+  into a throwaway prefix outside the repo, no repo dependency): **mobile perf 95 / a11y 100**,
+  **desktop perf 100 / a11y 100**. Commands in the evidence file.
+- `evidence/web_quality_2026-12-07.md` + `.json`: AC-V3-05 dependency-free corroboration on the built
+  DEMO_REPLAY bundle served on loopback. Initial JS **78,320 B gzip** (78.54 kB, one chunk) vs 250 KB;
+  axe-core 4.11.1 **0 WCAG A/AA violations** across 6 states (desktop+mobile ×
+  projection/replay-light/replay-dark); desktop FCP=LCP 440 ms, CLS 0.001, TBT 43 ms. No scored
   threshold was missed, so no code fix was made. Commands: `cd frontend && npm run build`;
   `node frontend/scripts/web-quality-probe.mjs`.
 - `evidence/demo_2min_frames_2026-12-07.md` + `evidence/demo_frames_2026-12-07/` (index.json + 115 frames

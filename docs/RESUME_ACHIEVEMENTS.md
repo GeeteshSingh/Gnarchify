@@ -62,12 +62,12 @@ demo evidence: `2026-12-07`.
   and both appearances — explicitly not a WCAG conformance claim. (ledger CL-11; evidence:
   `evidence/gnar19_a11y_2026-12-06.json`)
 
-- **Measured the DEMO_REPLAY frontend against a web-quality gate**: initial JS 78,320 bytes gzip
-  (78.54 kB, one chunk) against a 250 KB budget, and 0 axe-core WCAG A/AA violations across six states
-  (desktop + mobile × projection / replay-light / replay-dark), with desktop first/largest contentful
-  paint at 440 ms, CLS 0.001 and TBT 43 ms. The Lighthouse score itself is recorded as **tool
-  unavailable** rather than estimated (Lighthouse is not in the pinned dependency set). (ledger CL-12;
-  evidence: `evidence/web_quality_2026-12-07.md`, `evidence/web_quality_2026-12-07.json`)
+- **Measured the DEMO_REPLAY frontend against a web-quality gate**: Lighthouse 12.8.2 performance
+  **95 mobile / 100 desktop** and accessibility **100 / 100**, initial JS 78,320 bytes gzip (78.54 kB,
+  one chunk) against a 250 KB budget, and 0 axe-core WCAG A/AA violations across six states (desktop +
+  mobile × projection / replay-light / replay-dark). (ledger CL-12; evidence:
+  `evidence/lighthouse_2026-12-07.md`, `evidence/lighthouse_mobile_2026-12-07.json`,
+  `evidence/lighthouse_desktop_2026-12-07.json`, `evidence/web_quality_2026-12-07.md`)
 
 - **Recorded a two-minute DEMO_REPLAY walkthrough**: 115 real screenshots captured over 120.2 s
   driving the served build, every on-screen figure traced to the verified artifact (recorded_at

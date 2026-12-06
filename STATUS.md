@@ -150,7 +150,7 @@ evidence file; nothing here is estimated.
 |---|---|---|
 | AC-V3-05 initial JS | 78,320 B gzip (78.54 kB, one chunk) vs ≤250 KB — met | `evidence/web_quality_2026-12-07.json` |
 | AC-V3-05 accessibility | axe-core 4.11.1, 0 WCAG A/AA violations across 6 states (desktop+mobile × projection/replay-light/replay-dark); painted contrast 5.29:1 / 6.41:1 | `evidence/web_quality_2026-12-07.md` |
-| AC-V3-05 performance | Lighthouse **tool unavailable** (not installed; not added). Raw Chrome: desktop FCP=LCP 440 ms, CLS 0.001, TBT 43 ms — not a Lighthouse score | `evidence/web_quality_2026-12-07.json` |
+| AC-V3-05 performance | Lighthouse 12.8.2: mobile perf 95 / a11y 100, desktop perf 100 / a11y 100 (installed outside the repo, no repo dependency) | `evidence/lighthouse_2026-12-07.md` |
 | AC-V3-06 demo | real capture, 115 screenshots over 120.2 s of the served DEMO_REPLAY build; on-screen figures traced to the verified artifact | `evidence/demo_2min_frames_2026-12-07.md` |
 | AC-V3-07 claims ledger | `docs/CLAIMS_LEDGER.md`; every `docs/RESUME_ACHIEVEMENTS.md` number cites `CL-nn` + evidence | `docs/CLAIMS_LEDGER.md` |
 
