@@ -41,10 +41,19 @@ function ThemeToggle() {
   return <button className="icon-button" onClick={() => setTheme(next)} aria-label={`Theme: ${theme}. Switch to ${next}.`} title={`Theme: ${theme}`}>{theme === 'light' ? '☀' : theme === 'dark' ? '☾' : '◐'}</button>;
 }
 
+const STALE_AFTER_MS = 60_000;
+
 function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
   const [route, setRoute] = useState<Route>(routeFromHash);
   const [source, setSource] = useState<SourceId>('wikimedia.recentchange');
   const { result, retry } = useObservation('projection', loadProjection);
+  const [fetchedAt, setFetchedAt] = useState<number | null>(null);
+  const [stale, setStale] = useState(false);
+  useEffect(() => { if (result.status === 'ready') setFetchedAt(Date.now()); }, [result]);
+  useEffect(() => {
+    const timer = setInterval(() => setStale(fetchedAt !== null && Date.now() - fetchedAt > STALE_AFTER_MS), 5000);
+    return () => clearInterval(timer);
+  }, [fetchedAt]);
   useEffect(() => {
     const onHash = () => setRoute(routeFromHash());
     addEventListener('hashchange', onHash);
@@ -70,6 +79,7 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
         </button>)}
       </nav>
       <main id="main" tabIndex={-1}>
+        {stale && data && <div className="stalebar" role="status"><strong>STALE</strong> · This view shows the response fetched at <span className="num">{new Date(fetchedAt!).toISOString()}</span>; the API has not answered since. Numbers below are not current. <button className="link" onClick={retry}>Retry now</button></div>}
         <p className="eyebrow">{TITLES[route].eyebrow}</p>
         <h1>{TITLES[route].title}</h1>
         <p className="lead muted">{TITLES[route].lead}</p>
@@ -106,13 +116,14 @@ function ReplayApp({ onExit }: { onExit: () => void }) {
           <div className="metric"><div className="muted small">Integrity</div><div className="num healthy"><StatusTag status="healthy" word="Hash links match" /></div><div className="muted small">Integrity only, not authenticity</div></div>
         </div>
         <Panel title="Recorded windows">
-          <div className="rows" role="table" aria-label="Recorded anomaly scores">
-            <div className="row-head" role="row"><span role="columnheader">Window (UTC)</span><span role="columnheader">Count</span><span role="columnheader">State</span></div>
-            {[...replay.anomalies.windows].reverse().map(row => <div className="row-item" role="row" key={row.minute}>
-              <span>{row.minute}</span><span className="num">{row.count}</span>
-              <span>{row.status === 'scored' ? (row.isAnomaly ? <StatusTag status="degraded" word={`Flagged · ${row.score!.toFixed(2)}`} /> : <StatusTag status="healthy" word={`Not flagged · ${row.score!.toFixed(2)}`} />) : <StatusTag status="unknown" word={`Unscored · ${row.status.replaceAll('_', ' ')}`} />}</span>
-            </div>)}
-          </div>
+          <table className="data-table">
+            <caption className="visually-hidden">Recorded anomaly scores</caption>
+            <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">State</th></tr></thead>
+            <tbody>{[...replay.anomalies.windows].reverse().map(row => <tr key={row.minute}>
+              <th scope="row">{row.minute}</th><td className="num">{row.count}</td>
+              <td>{row.status === 'scored' ? (row.isAnomaly ? <StatusTag status="degraded" word={`Flagged · ${row.score!.toFixed(2)}`} /> : <StatusTag status="healthy" word={`Not flagged · ${row.score!.toFixed(2)}`} />) : <StatusTag status="unknown" word={`Unscored · ${row.status.replaceAll('_', ' ')}`} />}</td>
+            </tr>)}</tbody>
+          </table>
         </Panel>
         <Panel title="Provenance"><p className="small">{replay.attribution}</p><p className="small muted num">Pipeline run {replay.runHash}</p><p className="small muted">Hashes establish file integrity. They do not authenticate the source.</p></Panel>
       </div>}

@@ -30,12 +30,13 @@ export function Alerts({ source, setSource }: { source: SourceId; setSource: (s:
         <Panel title="Flagged windows">
           {rows.length === 0 && <State kind="empty">No observed windows for this source, so nothing could be scored. This is not an all-clear.</State>}
           {rows.length > 0 && flagged.length === 0 && <State kind="empty">No window is flagged in the recorded data. Absence of a flag is not proof of health.</State>}
-          {flagged.length > 0 && <div className="rows" role="table" aria-label="Flagged anomaly windows">
-            <div className="row-head" role="row"><span role="columnheader">Window (UTC)</span><span role="columnheader">Count</span><span role="columnheader">Score</span><span role="columnheader">State</span></div>
-            {flagged.slice().reverse().map(row => <div className="row-item" role="row" key={row.minute}>
-              <span>{row.minute}</span><span className="num">{row.count}</span><span className="num">{row.score?.toFixed(2)}</span><span><StatusTag status="degraded" word="Flagged" /></span>
-            </div>)}
-          </div>}
+          {flagged.length > 0 && <table className="data-table">
+            <caption className="visually-hidden">Flagged anomaly windows</caption>
+            <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">Score</th><th scope="col">State</th></tr></thead>
+            <tbody>{flagged.slice().reverse().map(row => <tr key={row.minute}>
+              <th scope="row">{row.minute}</th><td className="num">{row.count}</td><td className="num">{row.score?.toFixed(2)}</td><td><StatusTag status="degraded" word="Flagged" /></td>
+            </tr>)}</tbody>
+          </table>}
         </Panel>
 
         <div className="split">

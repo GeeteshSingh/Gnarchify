@@ -25,7 +25,12 @@ for (const theme of ['light', 'dark']) {
     for (const route of ROUTES) {
       await ev(`(location.hash = ${JSON.stringify(route)}, true)`);
       await wait(1100);
-      const probe = await ev(`(()=>{const b=getComputedStyle(document.body);return {
+      const probe = await ev(`(()=>{const b=getComputedStyle(document.body);const body=document.body.innerText;return {
+        errorState: body.includes('did not answer') || body.includes('could not be read'),
+        metricCount: document.querySelectorAll('.metric').length,
+        inspectorLoaded: body.includes('Workload classification') && !body.includes('Classification unavailable.'),
+        rows: document.querySelectorAll('table.data-table tbody tr').length,
+        nodeCount: document.querySelectorAll('g.node').length,
         backgroundColor:b.backgroundColor,color:b.color,
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
         h1: (document.querySelector('h1')||{}).textContent,
@@ -36,6 +41,11 @@ for (const theme of ['light', 'dark']) {
       };})()`);
       assert.equal(probe.overflow, false, `${theme} ${name} ${route} horizontal overflow`);
       assert.equal(probe.gradient, false, `${theme} ${route} gradient found`);
+      assert.equal(probe.errorState, false, `${theme} ${name} ${route}: API error state — refusing to report a matrix without data`);
+      if (route === 'overview') assert(probe.metricCount >= 3, `${theme} ${name}: metric tiles missing`);
+      if (route === 'pipeline') assert(probe.nodeCount >= 5, `${theme} ${name}: topology nodes missing`);
+      if (route === 'alerts') assert(probe.rows >= 1, `${theme} ${name}: no flagged windows table rows — the anomaly table was not exercised`);
+      if (route === 'sources') assert(probe.inspectorLoaded, `${theme} ${name}: classification or an explicit unavailable state missing`);
       assert.equal(probe.shadow, false, `${theme} ${route} shadow found`);
       await ev(axe);
       const audit = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>v.id+':'+(v.nodes[0]?.target||'')),incomplete:r.incomplete.map(v=>v.id)}))`, true);
@@ -48,7 +58,6 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
-console.log('viewport/theme matrix done', results.length);
 // Keyboard: focus a graph node and activate it.
 await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(2000);

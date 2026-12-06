@@ -19,7 +19,7 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
     const times = data.windows.map(w => Date.parse(w.minute));
     return Math.round((Math.max(...times) - Math.min(...times)) / 60_000);
   }, [data.windows]);
-  const supported = RANGES.filter(range => range.minutes <= Math.max(span, 0));
+  const supported = RANGES.filter(range => range.minutes <= Math.max(span, 0) + 1);
   const [range, setRange] = useState(supported[supported.length - 1]?.label ?? '24H');
   const bars = useMemo(() => toBars(data.windows, RANGES.find(r => r.label === range)?.minutes ?? 1440), [data.windows, range]);
   const total = data.windows.reduce((sum, w) => sum + w.count, 0);

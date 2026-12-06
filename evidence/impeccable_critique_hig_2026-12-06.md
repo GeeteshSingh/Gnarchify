@@ -1,5 +1,8 @@
 # Impeccable-informed critique — porcelain/graphite rebuild (batched, 2026-12-06)
 
+> SUPERSEDED IN PART: the accessibility sentences below were measured on an empty projection.
+> See `evidence/frontend_a11y_correction_2026-12-06.md` and `evidence/frontend_a11y_matrix_2026-12-06.json`.
+
 ⚠️ DEGRADED: single-context review. The vetted Impeccable installation excludes its detector
 engine and forbids its launcher, so Assessment B did not run. In addition this environment cannot
 return rendered images to the agent, so no screenshot was inspected by eye. Every statement below is
