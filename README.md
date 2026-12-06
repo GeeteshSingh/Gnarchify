@@ -4,13 +4,13 @@ An adaptive real-time data engineering and observability platform for public eve
 be judged on evidence rather than adjectives: every claim below names the command that produced it
 and the file holding its raw output.
 
-**Status: V1 in progress. The V1 gate has not been reached.** CI is green on `main`
-([run 47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291), both jobs,
-including a replay against a real broker), the real-feed captures are scored as conformance, and the
-replay digests match across three runs. What still blocks a release: the anomaly evaluation, the
-label-flip invariant at full scale, the override wiring and UI, a secret scan, and a timed fresh clone
-on a 4 GB machine. The [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate) has the per-criterion
-status and the ordered blocker list.
+**Status: V1 release candidate, gate not reached — 10 met, 3 partial, 1 not met** at
+`15e878f` ([CI run 47615996935](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47615996935),
+both jobs, including a secret scan and a replay against a real broker). What still blocks a release:
+the anomaly evaluation, the label-flip invariant at full scale, the override control in the dashboard,
+and a start that is one command on a physical 4 GB machine. The
+[acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate) has the per-criterion status and the ordered
+blocker list.
 
 LiveLens is small on purpose: one Kafka broker, one SQLite projection, one read-only API. Nothing on
 the default path costs money, needs an API key, calls an LLM, or sends telemetry.
@@ -144,7 +144,7 @@ publish (`python -m livelens csv-ingest --file public.csv --confirm-publish`).
 ### Tests
 
 ```sh
-PYTHONPATH=src python3 -m unittest discover -s tests      # 210 tests at 2a671db
+PYTHONPATH=src python3 -m unittest discover -s tests      # 229 tests at 15e878f
 cd frontend && npm ci && npm test && npm run build       # 15 tests, then tsc + vite build
 ```
 
@@ -162,7 +162,7 @@ the full commit history and the working tree runs before anything installs; ever
 `.gitleaks.toml` must carry a reason or the scan refuses to run. The suite itself is
 host-independent: it passes with `HOME` pointing at an empty directory (`evidence/ci_hermeticity_2026-12-06.log`).
 
-At `2a671db` the Python suite is 210 tests (5 skipped without a broker) and the frontend is 15
+At `15e878f` the Python suite is 229 tests (5 skipped without a broker) and the frontend is 15
 ([`evidence/release_docs_check_2026-12-06_d.log`](evidence/release_docs_check_2026-12-06_d.log)).
 The workflow is green on `main`: Actions run
 [47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291), both jobs, head
@@ -346,8 +346,9 @@ production benchmark.
 
 This section is the point of the README. Anything here is a **no**, not a "should work".
 
-- **The V1 gate.** Not reached: 8 criteria met (two only within a synthetic scope, one only as
-  conformance), 5 partial, 1 not met. The ordered blocker list is in
+- **The V1 gate.** Not reached: 10 criteria met (two only within a synthetic scope, one only as
+  conformance, one only at API scope, one for a single recorded snapshot), 3 partial, 1 not met. The
+  ordered blocker list is in
   [ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md#what-blocks-a-v1-release).
 - **Anomaly detection targets (AC-V1-10).** No injected ≥5σ spike sweep, no false-alarm rate over
   1,000 clean windows, no detection delay. The rolling-MAD score is an uncalibrated heuristic; alerts
@@ -357,20 +358,23 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
   10,000 events, and no SSE adapter was live during it. Consequently there is **no end-to-end
   at-least-once, effectively-once or no-loss claim** anywhere in this repo; the only measured delivery
   behaviour is offset commit/re-delivery around the broker in `admission_roundtrip_2026-12-06.md`.
-- **Manual override in a running pipeline and in the UI (AC-V1-09, AC-V1-11).** Actor/reason,
-  precedence, shadowed transitions, hash-chain verification and the tamper test are unit-tested. The
-  override is not wired into a running pipeline, the audit head is not anchored outside the writer,
-  and the dashboard has no override control.
+- **The override in the dashboard (AC-V1-11).** The override itself is real: the API enforces
+  actor/reason, keeps the computed label live underneath, verifies an append-only hash chain and
+  refuses a tampered store with 503, with the store enabled by default in the supervisor. What does
+  not exist is a control for it in the Inspector, and the audit head is not anchored outside the
+  writer.
 - **Calibration (AC-V1-05).** Held-out has zero strict errors, so calibration is **not demonstrated**.
   Reported confidence is an uncalibrated heuristic score.
 - **Real-feed accuracy.** The 9-window real-feed result is *conformance*: the labels come from the
   same written rule and the same cut-offs as the detector, over bounded windows on one day. It is not
   accuracy against independent ground truth and says nothing about other days, sources or loads.
-- **A 4 GB machine and the dashboard in the fresh-clone budget (AC-V1-01).** The 57 s run used an
-  8 vCPU / 15.4 GiB host, started no source, and left the dashboard out; the criterion's 4 GB
-  machine and under-10-minute dashboard budget are unmeasured.
-- **Secret scanning (AC-V1-13).** No scanner runs in CI or locally. `pip-audit` (triaged) and
-  `npm audit --audit-level=high` are green and stored.
+- **A one-command start including the dashboard, on a physical 4 GB machine (AC-V1-01).** The stack
+  is one command (57 s to `/health`), the dashboard is a second (`npm run dev`, 11 s later), and the
+  bounded run caps everything at 4 GiB on an 8 vCPU / 15.4 GiB host. `scripts/local_up.py` supervises
+  broker, consumer, API and an optional source — not the frontend.
+- **Secret-scan coverage.** The gate runs gitleaks over the full history and the working tree in both
+  CI jobs with one described exemption, and it catches planted credentials in a throwaway clone. It is
+  a scanner, not a security review.
 - **CSV egress isolation.** None. Publishing is opt-in and gated by a validated spool, but a
   host-gateway listener was reachable from an internal Docker network, so nothing stops a run from
   reaching a broker the operator did not intend. Publish only to a broker you control.
