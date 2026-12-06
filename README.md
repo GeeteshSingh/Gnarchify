@@ -7,7 +7,7 @@ and the file holding its raw output.
 **Status: V1 in progress. The V1 gate has not been reached.** Ingest, admission, the Bronze/Silver/Gold
 projection, the read-only API, a three-screen dashboard and a verified replay artifact exist and are
 exercised by tests. CI, real-feed classification validation, the label-flip invariant and the
-determinism proof do not exist yet. The [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-status-2026-12-06)
+determinism proof do not exist yet. The [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate)
 records the gap per criterion.
 
 LiveLens is small on purpose: one Kafka broker, one SQLite projection, one read-only API. Nothing on
@@ -17,13 +17,13 @@ the default path costs money, needs an API key, calls an LLM, or sends telemetry
 
 ## What it is
 
-LiveLens ingests three classes of public feed, admits every record through a frozen contract, keeps
+LiveLens ingests three source types — two public feeds and a local file — admits every record through a frozen contract, keeps
 the raw envelope in Kafka, and projects an idempotent Silver table plus minute counts that a
 dashboard and a machine can query.
 
 - **Sources.** Wikimedia RecentChanges over SSE (`src/livelens/pipeline.py`, `wikimedia.py`), the
   USGS `all_hour` GeoJSON summary by gated one-shot poll (`bounded_sources.py`), and local CSV
-  validation (`bounded_sources.csv_records`). CSV publishing is **disabled**: no enforceable
+  validation (`bounded_sources.csv_records()`). CSV publishing is **disabled**: no enforceable
   local-only transport was found, so `csv-check` validates and stops.
 - **Admission.** `livelens.contract.validate_record` runs the frozen JSON Schema plus the semantics
   a schema cannot express (decoded size, hash, RFC 3339 bound, identity recomputation) on every
@@ -107,8 +107,8 @@ And the dashboard:
 cd frontend && npm ci && npm run dev      # 127.0.0.1:5173, proxies /api to 127.0.0.1:8000
 ```
 
-Optional: one real USGS poll (`python -m livelens usgs --poll-db ...`), local CSV validation
-(`python -m livelens csv-check --file public.csv`), or the verified replay artifact
+Optional, all with `PYTHONPATH=src`: one real USGS poll (`python -m livelens usgs --poll-db ...`),
+local CSV validation (`python -m livelens csv-check --file public.csv`), or the verified replay artifact
 (`scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8000`).
 Port and environment details are in [`frontend/README.md`](frontend/README.md) and
 [`docs/PHASE_B_RUN.md`](docs/PHASE_B_RUN.md).
@@ -117,8 +117,10 @@ Port and environment details are in [`frontend/README.md`](frontend/README.md) a
 
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests      # 160 tests at 0e066c9
-cd frontend && npm test && npm run build                 # 13 tests, then tsc + vite build
+cd frontend && npm ci && npm test && npm run build       # 13 tests, then tsc + vite build
 ```
+
+The Python suite needs `pip install -r requirements.txt`; tests import from `src/`.
 
 There is no `pytest` and no CI workflow. At `0e066c9` the Python suite is 160 tests (5 skipped
 without live Kafka) and the frontend is 13; both are stored in
