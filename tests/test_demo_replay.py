@@ -2,10 +2,12 @@ import copy
 import http.client
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -119,6 +121,24 @@ class DemoReplayTests(unittest.TestCase):
             refused = subprocess.run([sys.executable, server, "--directory", tmp, "--port", "0"],
                                      env=env, capture_output=True, text=True, timeout=20)
             self.assertNotEqual(refused.returncode, 0)
+
+    def test_unpublished_server_answers_404_instead_of_refusing_to_start(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            script = os.path.join(os.path.dirname(__file__), "..", "scripts", "serve_demo_replay.py")
+            parser_only = [sys.executable, script, "--directory", tmp, "--port", "0"]
+            refused = subprocess.run(parser_only, env=env, capture_output=True, text=True, timeout=20)
+            self.assertNotEqual(refused.returncode, 0)
+            process = subprocess.Popen(
+                [sys.executable, script, "--directory", tmp, "--port", "0", "--allow-unpublished"],
+                env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                start_new_session=True)
+            try:
+                time.sleep(.5)
+                self.assertIsNone(process.poll(), "server should stay up with no artifacts")
+            finally:
+                os.killpg(process.pid, signal.SIGTERM)
+                process.wait(timeout=10)
 
     def test_static_server_burst_limit(self):
         files = demo_replay.artifacts(**self.kwargs)

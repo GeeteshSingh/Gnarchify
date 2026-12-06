@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type Loaded<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: T };
+export type Loaded<T> = { status: 'loading' } | { status: 'error'; error: unknown } | { status: 'ready'; data: T };
 
 export function useObservation<T>(key: string, load: (signal: AbortSignal) => Promise<T>, active = true): { result: Loaded<T>; retry: () => void } {
   const [result, setResult] = useState<Loaded<T>>({ status: 'loading' });
@@ -13,7 +13,7 @@ export function useObservation<T>(key: string, load: (signal: AbortSignal) => Pr
     setResult({ status: 'loading' });
     load(controller.signal)
       .then(data => { if (live) setResult({ status: 'ready', data }); })
-      .catch(() => { if (live) setResult({ status: 'error' }); })
+      .catch(error => { if (live) setResult({ status: 'error', error }); })
       .finally(() => clearTimeout(timeout));
     return () => { live = false; clearTimeout(timeout); controller.abort(); };
   }, [key, attempt, active]);

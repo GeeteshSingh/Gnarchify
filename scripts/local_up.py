@@ -77,6 +77,22 @@ def dashboard_probe(cfg, url=None):
         return False, f"no HTTP answer on {url} ({error})"
 
 
+def replay_probe(cfg):
+    """(healthy, reason) for the replay origin: it answers 200 when artifacts are verified and 404
+    when they are not published. Either way the port is reachable and the dashboard can render a
+    distinct state instead of a network error."""
+    url = f"http://127.0.0.1:{cfg.replay_port}/manifest.json"
+    try:
+        with urllib.request.urlopen(url, timeout=2) as response:
+            return response.status == 200, f"HTTP {response.status}"
+    except urllib.error.HTTPError as error:
+        return error.code == 404, f"HTTP {error.code}"
+    except urllib.error.URLError as error:
+        return False, f"no HTTP answer on {url} ({error.reason})"
+    except OSError as error:
+        return False, f"no HTTP answer on {url} ({error})"
+
+
 def log_tail(logs, name, lines=20):
     """The child's own last words, so a startup failure is diagnosable without hunting for a file."""
     path = logs / f"{name}.log"
@@ -131,7 +147,7 @@ def pid_is_ours(pid, cfg):
         cmdline = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
     except OSError:
         return False
-    ours = "livelens" in cmdline or "uvicorn" in cmdline or "vite" in cmdline
+    ours = any(word in cmdline for word in ("livelens", "uvicorn", "vite", "serve_demo_replay"))
     return ours and (str(cfg.root) in cmdline or str(BASE) in cmdline)
 
 
@@ -170,7 +186,8 @@ def up(cfg, keep_broker):
     if previous and previous.get("state") == "running" and api_ok(cfg):
         log(f"already running: project={cfg.project} api=http://127.0.0.1:{cfg.api_port}")
         return 0
-    probes = [("LIVELENS_API_PORT", cfg.api_port), ("LIVELENS_KAFKA_PORT", cfg.kafka_port)]
+    probes = [("LIVELENS_API_PORT", cfg.api_port), ("LIVELENS_KAFKA_PORT", cfg.kafka_port),
+              ("LIVELENS_REPLAY_PORT", cfg.replay_port)]
     if cfg.dashboard:
         probes.append(("LIVELENS_FRONTEND_PORT", cfg.frontend_port))
     for label, port in probes:
@@ -244,6 +261,32 @@ def up(cfg, keep_broker):
     if not wait_for(lambda: api_ok(cfg), 60):
         return fail("API did not become readable")
     status["components"]["api"]["state"] = "healthy"
+
+    published = local_run.replay_artifacts_published(cfg)
+    replay_args = [sys.executable, str(BASE / "scripts" / "serve_demo_replay.py"),
+                   "--directory", str(cfg.replay_artifacts), "--port", str(cfg.replay_port)]
+    if not published:
+        replay_args.append("--allow-unpublished")
+    children["replay"] = start(cfg, "replay", replay_args, logs, status)
+    if not wait_for(lambda: replay_probe(cfg)[0], 30):
+        healthy, reason = replay_probe(cfg)
+        status["components"]["replay"] = {"state": "failed", "pid": None,
+                                          "reason": f"no answer within 30 s: {reason}"}
+        log_tail(logs, "replay")
+        return fail(f"replay origin did not answer on http://127.0.0.1:{cfg.replay_port}/ "
+                    f"within 30 s ({reason}); the run stops here")
+    if published:
+        status["components"]["replay"] = {"state": "healthy", "pid": children["replay"][0].pid,
+                                          "reason": f"HTTP 200 on {cfg.replay_port}"}
+        log(f"replay: http://127.0.0.1:{cfg.replay_port} (verified artifacts from "
+            f"{cfg.replay_artifacts})")
+    else:
+        status["components"]["replay"] = {"state": "missing", "pid": children["replay"][0].pid,
+                                          "reason": "artifacts not published"}
+        log(f"REPLAY ARTIFACTS NOT PUBLISHED at {cfg.replay_artifacts}: Historical Replay will "
+            "show 'artifacts not published'. Publish them with "
+            f"scripts/export_demo_replay.py --output {cfg.replay_artifacts} (needs a broker and "
+            "public USGS access) or set LIVELENS_REPLAY_ARTIFACTS to a verified directory.")
     if cfg.dashboard:
         if not (BASE / "frontend" / "node_modules" / ".bin" / "vite").exists():
             problem = install_dashboard(logs)
@@ -365,9 +408,12 @@ def status(cfg):
         dashboard_up, dashboard_reason = True, "disabled for this run"
     else:
         dashboard_up, dashboard_reason = dashboard_probe(cfg, recorded)
+    replay_up, replay_reason = replay_probe(cfg)
     data["probes"] = {"api_reachable": api_ok(cfg),
                       "kafka_reachable": local_run.tcp_reachable("127.0.0.1", cfg.kafka_port),
                       "broker_container_healthy": container_healthy(cfg),
+                      "replay_reachable": replay_up,
+                      "replay_reason": replay_reason,
                       "dashboard_reachable": dashboard_up,
                       "dashboard_reason": dashboard_reason}
     component = data.setdefault("components", {}).setdefault("dashboard", {})
@@ -379,7 +425,8 @@ def status(cfg):
         component["reason"] = dashboard_reason
     data["dashboard_url"] = recorded
     log(json.dumps(data, indent=2, sort_keys=True))
-    healthy = data.get("state") == "running" and data["probes"]["api_reachable"] and dashboard_up
+    healthy = (data.get("state") == "running" and data["probes"]["api_reachable"]
+               and data["probes"]["replay_reachable"] and dashboard_up)
     if not healthy:
         log(f"status: degraded or failed — dashboard: {dashboard_reason}")
     return 0 if healthy else 1
