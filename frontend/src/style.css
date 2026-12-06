@@ -182,3 +182,12 @@ main { padding: var(--space-4xl) var(--space-5xl); max-width: 1450px; width: 100
 .data-table thead th { color: var(--color-ink-tertiary); font-size: var(--font-size-micro); letter-spacing: var(--font-letter-spacing-label); text-transform: uppercase; font-weight: 650; }
 .data-table tbody th { font-weight: 500; }
 .stalebar { background: var(--color-surface-raised); border-left: 3px solid var(--color-state-degraded-fg); padding: var(--space-lg) var(--space-xl); border-radius: var(--radius-control); font-size: var(--font-size-ui); display: flex; gap: var(--space-md); flex-wrap: wrap; align-items: baseline; margin-bottom: var(--space-xl); }
+
+/* ---- classification override ---- */
+.field { flex: 1 1 220px; min-width: 160px; min-height: 36px; padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-rule-control); border-radius: var(--radius-control); background: var(--color-surface-panel); }
+.field:disabled, select:disabled, .action:disabled { opacity: 0.55; }
+.action:disabled, .field:disabled { cursor: not-allowed; }
+.override-form { display: grid; gap: var(--space-md); margin: var(--space-lg) 0 var(--space-xl); }
+.override-form .row { gap: var(--space-md); }
+tr.pending { background: var(--color-surface-raised); font-style: italic; }
+tr.pending td, tr.pending th { color: var(--color-ink-secondary); }

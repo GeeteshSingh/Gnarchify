@@ -1,269 +1,102 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
+Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 12 met, 1 partial,
+1 not met.
 
-## V1 criterion runs: label-flip and anomaly (2026-12-06)
+Read at `main` `f41747f` plus this branch's documentation commits. CI on the merged tree: see the
+branch's latest run. History lives in `CHANGELOG.md`; per-criterion detail in
+`docs/ACCEPTANCE_CRITERIA.md`; evidence index in `docs/EVIDENCE.md`.
 
-**AC-V1-07 met within the harness scope.** 10,000 synthetic Wikimedia-shaped events ran through the
-real SSE adapter (local server), real Kafka broker and one consumer group while 21 label changes were
-forced through the tracker's audited override path. Counters: 10,000 sent = consumed = inserted =
-Bronze watermark = 10,000 distinct Silver `event_id`; 0 duplicates; exactly 1 adapter connection
-(0 reconnects); 1 consumer assignment, 0 revokes. Evidence:
-`evidence/label_flip_invariants_10k_2026-12-06.log`. The flips are forced overrides, not organic
-arrival inference, and the events are synthetic.
+## Gate
 
-**AC-V1-10 not met, after two frozen estimators.** v2 (`1c6a8834334bf7e0`: 3-sigma-clipped
-std, 120-window max / 60 minimum, threshold 3.5 unchanged) held-out on fresh seeds and means
-25/250/2500 gave 0.83/1.05/0.97 false alarms per 1,000 (upper CI 1.30/1.57/1.46), with 100% +5σ
-recall, 0.84–0.92 precision and delay 0. A pre-registered v3 (`a098c344b3000014`, 240-window max)
-held-out on seed 20261207 and means 50/500/1500 gave 0.70/0.88/0.70 per 1,000 (upper CI
-1.14/1.36/1.14), 100% recall, 0.76–0.84 precision and delay 0; it is **rejected** by the
-upper-CI ≤1 rule. v2 stays the shipped default and AC-V1-10 remains not met with these numbers;
-no further tuning. `evidence/anomaly_evaluation_heldout_2026-12-06.md`,
-`evidence/anomaly_evaluation_heldout_v3_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md`.
+| | Criteria |
+|---|---|
+| **Met (12)** | 02 CI · 03 detector (synthetic) · 04 stress map (synthetic) · 05 calibration "not demonstrated" · 06 real-feed conformance · 07 label-flip invariant (harness scope) · 08 replay determinism · 09 override with audit chain (API) · 11 override-with-audit-trail UI · 12 DEMO_REPLAY (one snapshot) · 13 security basics · 14 docs |
+| **Partial (1)** | 01 one-command start on a 4 GB machine |
+| **Not met (1)** | 10 anomaly false-alarm target, after a frozen estimator fix |
 
-## Real-feed validation (V1-09, 2026-12-06)
+## Verified results
 
-The synthetic-ground-truth gap is closed for arrival timing, and only that far. Real captures are in
-`evidence/captures/` with per-file manifests (UTC start/end, duration, HTTP status, sizes, SHA-256):
+Each row ran in this repository; the file holds the raw output. "Run" is the GitHub Actions run when
+the proof is CI, otherwise the commit or date the file names.
 
-- **Wikimedia RecentChanges SSE** — 420 s, 33,922 arrivals, one connection, no canary events observed (canaries are filtered if present),
-  no personal-data fields retained (`a`, `w`, event identity/time, size, canary only).
-- **USGS earthquakes GeoJSON** — 24 polls at 60 s, 250 arrivals across three 480 s windows; one poll
-  (t=120 s) hit a TCP reset and is recorded as a delivery gap, not repaired.
-- **USGS earthquakes CSV** — three complete bounded bodies, each read to end-of-input.
+| Result | Run / commit | Evidence |
+|---|---|---|
+| CI green, both jobs: secret scan, 229 Python tests (5 broker tests skipped by design), hermetic re-run, design/a11y checks, triaged `pip-audit`, 15 frontend tests, build, `npm audit`; `replay` job runs PIPELINE_REPLAY on a real KRaft broker | 47615996935 @ `15e878f` | `evidence/ci_github_run_2026-12-06.log` |
+| Detector: held-out synthetic 1.000 strict/lenient, all recalls 1.000, latency and flap counts published | 2026-12-05 | `evidence/detector_eval_heldout.md` |
+| Detector degrades in named regions (jitter ≥0.6, 2-event batches, spread/period 0.25, rate ratio ≥64, sparse ≤0.1/s, 900 s boundary) | 2026-12-05 | `evidence/stress_sweep.md` |
+| Real feeds: 9 labelled windows on three captures, frozen detector agrees 9/9 — conformance, not accuracy | 2026-12-06 | `evidence/real_feed_classification_2026-12-06.md` |
+| Replay determinism: `--runs 3` → one digest `d10db6c6…` from three independent projections | `15e878f` | `evidence/replay_determinism_2026-12-06.log`, `evidence/pipeline_replay_determinism_2026-12-06.log` |
+| Label-flip invariant: 10,000 events through the real SSE adapter and a real broker while 21 label changes were forced; sent = consumed = inserted = distinct `event_id` = 10,000, 0 duplicates, 1 adapter connection, 1 assignment, 0 revokes | `f41747f` | `evidence/label_flip_invariants_10k_2026-12-06.log` |
+| Anomaly estimator v2 (frozen `1c6a8834334bf7e0`), held-out: false alarms 0.83 / 1.05 / 0.97 per 1,000 (upper 95% 1.30 / 1.57 / 1.46), +5σ recall 100%, precision 0.84–0.92, delay 0 windows — **target not met** | `f41747f` | `evidence/anomaly_evaluation_heldout_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md` |
+| Overrides: actor/reason enforced, wins over the computed label with it preserved, append-only triggers, `chain_valid: true`, tampered store → 503 and `chain_valid: false` | 2026-12-06 | `evidence/classification_overrides_2026-12-06.log`, `evidence/override_integrity_2026-12-06.log` |
+| **One command** from a fresh clone starts broker, consumer, API and dashboard: `/health/snapshot` 200 at 29 s, dashboard HTTP 200 at 33 s, proxy `/api/health` 200, `--status` reports the dashboard healthy; teardown leaves other projects alone | `GNAR-15-onestart` | `evidence/one_command_dashboard_check_2026-12-06_b.log` |
+| The same one command under a hard 4 GiB cap: `/health` 19 s, dashboard +5 s, 81 s end to end, peak 654 MiB of 4096 | `GNAR-15-onestart` | `evidence/4gb_start_2026-12-06_b.log` |
+| Secret scan: gitleaks over full history and tree, one described exemption, no findings; planted key/PAT caught in a throwaway clone | 2026-12-06 | `evidence/secret_scan_2026-12-06.log` |
+| Dependency audits: `pip-audit` 0 open advisories (triaged, fails on untriaged/stale), `npm audit --audit-level=high` 0 | 2026-12-06 | `evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log` |
+| Pipeline Health snapshot: probe-derived statuses, dependency impact, replay from a recording, no secrets or paths | 2026-12-06 | `evidence/health_snapshot_2026-12-06.log`, `docs/HEALTH_CONTRACT.md` |
+| DEMO_REPLAY: 10 observations through two matching projections, hash chain verifies, sticky NOT LIVE banner | 2026-12-06 | `evidence/demo_replay_verified_capture_2026-12-06.log` |
+| Override UI: POST captured off the wire with no client timestamp and `from_label` equal to the computed label; the API derives `from_label` itself and refuses a mismatched claim `409` without appending; a store tampered on disk gives `chain_valid: false`, refuses writes `503` and disables the form; `pending` optimistic row replaced by the API entry (same id, stamp, digest); read-only with the store unset; axe 0 and painted contrast 0 at 1440x900 and 390x844 in both appearances | `GNAR-12-override` | `evidence/frontend_override_ui_2026-12-06_b.{log,json}`, `evidence/frontend_override_broken_chain_2026-12-06.json`, `evidence/frontend_override_readonly_2026-12-06_b.json` |
+| CSV spool: 2 rows acknowledged, re-run deduplicated, immutable `0600` spool, no row content in output | 2026-12-06 | `evidence/csv_spool_2026-12-06.log` |
+| Kafka + registry footprint: ≈0.61 GiB idle, 0.75 GiB at 500 events/s, digest-pinned, licence-verified | 2026-12-06 | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
 
-The labels were written from `docs/DETECTOR_LABELLING_RULE.md` and committed (`fe5d67a`, corrected by
-`ffc0a71` before any score existed) before the scoring run. The frozen detector (`b8fb072880a5cc1c`,
-tick 5 s, confirm 3) agrees with all nine labels: 3 STREAMING (SSE), 3 MICRO_BATCH (poll), 3 BATCH
-(CSV). Raw uncalibrated scores: SSE 0.109 / 0.312 / 0.000; poll 0.500 / 0.583 / 0.583; CSV 1.000.
+## Open blockers
 
-This is **conformance to the labeler's rule on real timing data**, not independent accuracy: the rule
-and the detector share their cut-offs, the labeler is the harness operator, there is no ground truth
-beyond the labels, and no calibration was fitted. The poll label is a joint product of the provider's
-cadence and our 60 s poll. The R1-before-R2 ordering for bounded bodies is a documented rule
-ambiguity. Full scope and limits: `docs/REAL_FEED_VALIDATION.md`; results:
-`evidence/real_feed_classification_2026-12-06.md` / `.json`.
+1. **AC-V1-10** — the anomaly false-alarm target is not met (v2 0.83–1.05, v3 0.70–0.88 per 1,000,
+   both with upper bounds above 1). Either accept it as not met or revise the criterion; no more
+   tuning without a new freeze.
+2. **AC-V1-01** — met in scope: a release start is one command (`scripts/local_up.py`, dashboard
+   included). Still open: no physical 4 GB machine has run it; the 4 GiB figure is a cgroup cap on an
+   8 vCPU / 15.4 GiB host.
+3. **V1-19** — the gate pack: those runs, then one final reconciliation of this file,
+   `docs/BACKLOG.md` and `docs/ACCEPTANCE_CRITERIA.md` against the release head.
 
+## Next actions
 
-## V1 gate status at `2a671db`
-
-CI is green on `main`: GitHub Actions run 47612879291, both jobs, including a PIPELINE_REPLAY against
-a real KRaft broker (`evidence/ci_github_run_2026-12-06.log`). The V1 acceptance table now reads:
-**8 met, 5 partial, 1 not met** (`docs/ACCEPTANCE_CRITERIA.md`).
-
-Met: AC-V1-02 (CI, with the 5 broker-guarded tests skipped by design), 03 and 04 (detector, synthetic
-scope only), 05 (calibration reported as not demonstrated), 06 (real-feed conformance: nine labelled
-windows on three captures, 9/9 agreement, labels from the same rule), 08 (three replay runs, one
-digest), 12 (one recorded snapshot), 14 (docs, ADR-001 to ADR-004).
-
-Partial: AC-V1-01 (fresh clone reaches `/health` in 57 s on an 8 vCPU host; 4 GB machine and the
-dashboard are outside the timed budget), 07 (invariant proven at 85 events across three label changes,
-not 20 flips over 10,000), 09 (override is detector behaviour only, audit head not anchored),
-11 (four screens, both appearances and probe-derived Pipeline Health are verified; the
-override-with-audit-trail UI is missing), 13 (both dependency audits are gated and stored; no secret
-scan).
-
-Not met: AC-V1-10 — no injected-spike sweep, no false-alarm rate over 1,000 clean windows, no
-detection delay.
-
-The release doc set (README, acceptance table, backlog, evidence index) was refreshed against this
-head. `evidence/ci_github_run_2026-12-06.log`, `evidence/pipeline_replay_determinism_2026-12-06.log`
-and `evidence/release_docs_check_2026-12-06_d.log` are new runs; no historical evidence file was
-edited or re-run.
-
-## Phase B in progress
-
-An experimental bounded Wikimedia SSE → Kafka → SQLite Silver/minute Gold → FastAPI slice
-has passed a three-event live smoke check and a local mock-SSE/broker test. SQLite commits
-Silver and Gold together; consumer offsets are committed only after durable projection or
-sanitized quarantine metadata. See `evidence/phase_b_live_final_2026-12-06.log` and
-`evidence/phase_b_integration_final_2026-12-06.log`; the checkpoint rerun is in
-`evidence/phase_b_checkpoint_tests_2026-12-06.log` and `evidence/phase_b_checkpoint_live_2026-12-06.log`.
-This is not a production-ready service:
-no pre-Bronze raw quarantine, classifier integration, verified source process liveness,
-or automatic state expiry; fixed capacity stops ingestion rather than evicting.
-There is no end-to-end at-least-once or effectively-once claim.
-
-The review fixes add an acknowledged, durable SSE cursor with bounded retry, semantic collision
-quarantine, and null-value quarantine. Cursor replay is upstream-dependent and incomplete-frame
-failures stop at the last checkpoint; see `docs/PHASE_B_RUN.md`. Review-fix evidence is
-`evidence/phase_b_review_fixes_2026-12-06.log` and `evidence/phase_b_review_live_2026-12-06.log`.
-
-The API now reports timestamped broker metadata reachability, acknowledgement freshness,
-capacity and explicitly unknown liveness/replay, plus operator-asserted (not verified) provenance.
-Tests include process exit after SQLite projection before broker commit, then idempotent redelivery.
-See `evidence/phase_b_api_checkpoint_2026-12-06.log`; this is not an end-to-end crash proof.
-
-Phase C adds one-shot, 60-second-gated USGS polling and source-separated Silver/Gold counts;
-five real USGS → Kafka → Silver → Gold → API smoke runs are recorded in
-`evidence/phase_c_usgs_live_2026-12-06.log`, `evidence/phase_c_usgs_checkpoint_2026-12-06.log`,
-`evidence/phase_c_verified_usgs_2026-12-06.log`, `evidence/phase_c_final_usgs_2026-12-06.log`,
-and `evidence/phase_c_head_usgs_2026-12-06.log`.
-USGS update-time meaning and the one-minute feed refresh were checked against provider documentation,
-but a real revision was not observed. A failed or partially produced poll can miss a source snapshot.
-See `evidence/phase_c_head_tests_2026-12-06.log` and `docs/PHASE_B_RUN.md`.
-
-Review fixes reject FIFO, device and symlink CSV paths without blocking, and durably record bounded
-USGS failure/uncertainty metadata before the next poll attempt. `/sources/usgs` reports uncertain
-batches and potentially unacknowledged observed records, not an actual lost-event count. Process
-death remains unresolved until restart accounting, and upstream/historical loss remains unknown.
-See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
-`evidence/phase_c_review_head_2026-12-06.log`.
-
-CSV publication needs an enforceable local-only transport; loopback metadata preflight was
-insufficient and network namespace creation was refused. It is therefore opt-in behind a validated
-spool and an operator-configured broker (see below), with local validation always available.
-Cooperating CSV batch-state owners are serialized by a crash-released host-local advisory lock.
-Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent projections, not a live
-completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
-
-An internal-Docker-network canary reached a host-gateway listener; this does not establish a
-safe CSV egress boundary, so publication stays opt-in, spool-gated and limited to a broker the
-operator controls (see the CSV spool note below). The API now exposes an explicitly
-instantaneous frozen-detector sample and an uncalibrated rolling-MAD heuristic over observed
-windows. There is no classifier hysteresis/history or anomaly alerting; results are not source
-health, calibrated confidence or real-world accuracy claims. See
-`evidence/csv_internal_network_probe_2026-12-06.md` and
-`evidence/phase_c_classifier_anomaly_2026-12-06.log`.
-
-The API now has a constant-memory, per-process request/concurrency budget and an indexed
-classification query. A one-command synthetic-only API preview is explicitly **not live** and
-is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing requires `--confirm-publish`,
-a validated spool and an operator-controlled broker. See
-`docs/PHASE_B_RUN.md`, `evidence/api_rate_tests_2026-12-06.log`,
-`evidence/api_query_2026-12-06.log` and `evidence/synthetic_preview_2026-12-06.log`;
-current rate limits are not distributed and the synthetic query measurement does not establish
-production throughput or an SLA.
-
-CSV publishing is re-enabled through an immutable spool (this supersedes the fail-closed notes above):
-file content is untrusted, a complete file is validated under caps, written to a digest-named
-`0600` spool file with `O_EXCL`, and only the publisher reads that spool and re-derives envelopes.
-Broker endpoints remain operator configuration and are never derived from input; there is still no
-egress-isolation guarantee, so publish only to a broker the operator controls. Bounds: 1 MiB file,
-1,000 rows, 64 columns, 4,096-character fields, strict quoting, UTF-8 without NUL/BOM/control
-bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
-a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
-
-The reported workload label can now be overridden with an audited, append-only record:
-`POST /classification/override` takes actor, reason, from/to label and a source, and
-`GET /classification/override` returns the current override plus the full history. Entries are
-hash-chained and the store refuses `UPDATE` and `DELETE` at the storage layer; a clear is another
-entry, so nothing is erased. Overrides change only the reported label — `/classification` keeps
-`computed_label` — and never touch source connections, broker offsets or stored records. Bounded to
-200 entries per source and 8 sources, inside the request budget (`docs/OVERRIDE_CONTRACT.md`,
-`evidence/classification_overrides_2026-12-06.log`).
-
-A typed health snapshot now exists for the Pipeline Health UI: `GET /health/snapshot` returns
-`livelens.health/1` with a status per component (sources per source id, kafka, bronze, silver, gold,
-dlq, schema registry, api, dashboard), each with an observation time, freshness deadline, check
-result and reason, dependency impact, bounded metrics and an evidence reference, plus an overall
-status and a topology that separates data-flow from control edges. Green requires a fresh passing
-check; red requires a direct failure of that component; dependency impact marks dependants amber and
-never red; unknown, stale or unmonitored components are grey; replay mode reports only recorded
-statuses and is grey otherwise. Replay reports statuses exactly as recorded and never recomputes dependency impact, the `api`
-component reports measured budget tokens (`remaining`/`capacity`) and degrades only at zero, and the
-supervisor accepts `LIVELENS_DATA_MODE=replay`. The health snapshot tests own every status they assert by patching the broker and topic probes, and
-CI re-runs the whole suite with an empty `HOME` and no `LIVELENS_*` variables, so a shared default
-environment can no longer hide behind a developer machine (`evidence/hermetic_suite_2026-12-06.log`).
-Contract in `docs/HEALTH_CONTRACT.md`, live capture in
-`evidence/health_snapshot_2026-12-06.log`.
-
-V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the
-workload label flipped STREAMING → UNKNOWN → MICRO_BATCH — 85 sent, 85 consumed, 85 inserted,
-0 duplicates, one assignment and no revoke (`evidence/label_flip_invariants_2026-12-06.log`); an
-in-suite test guards the same invariant with crafted arrival timing.
-
-V1-15 determinism: `scripts/verify_pipeline_replay.py --runs 3` produced one identical projection
-digest across three independent Silver projections, and the suite now asserts three equal digests
-(`evidence/replay_determinism_2026-12-06.log`).
-
-Pre-Bronze quarantine: a rejected source frame is counted in `source_state` and mirrored once onto a
-bounded DLQ topic as a reason code plus payload digest only — no payload bytes, cap 1,000 per source
-process (`evidence/pre_bronze_quarantine_2026-12-06.log`). Silver-side quarantine is unchanged and
-still covers everything that reached Bronze.
-
-CSV writes are path-guarded: state and spool resolve under `LIVELENS_LOCAL_ROOT` by default, and
-any relative path, working-directory path or repository path is refused before a byte is written,
-so a default run cannot dirty the checkout (`evidence/csv_default_paths_2026-12-06.log`).
-
-A rejected source frame is now counted and skipped instead of aborting the source process, so one
-malformed upstream event cannot kill a live run (`evidence/local_orchestration_rejected_frame_2026-12-06.log`);
-the earlier failure it fixes is kept at `evidence/local_orchestration_followup_2026-12-06.log`.
-
-`/health` now carries a `consumer` component with a poll heartbeat and a retriable-error counter, and
-`overall_status` degrades after 5 consecutive retriable errors or 30 seconds without a poll
-(`evidence/consumer_health_2026-12-06.log`). This is a liveness and error signal only: a quiet
-consumer is not evidence of delivery.
-
-A one-command isolated local run now exists (`scripts/local_up.py`, contract in
-`docs/LOCAL_RUN_CONTRACT.md`): parameterised loopback ports, per-project containers/volumes,
-`runtime.json` health, graceful stop and non-destructive `--down`. Verified live: broker+consumer+
-Wikimedia source+API, `overall_status=ok`, 355 events projected, clean SIGINT, volumes preserved
-(`evidence/local_orchestration_2026-12-06.log`). The suite is now independent of ambient
-`LIVELENS_*` variables and passed three consecutive runs with deliberately polluted environment
-(`evidence/test_isolation_2026-12-06.log`).
-
-An aggregate-only `DEMO_REPLAY` artifact now records one actual public USGS snapshot and two
-matching independent Kafka→Silver/Gold replays. It is explicitly historical, includes receipt
-time, attribution and hash links, and can be served as verified fixed bytes without an analytics
-backend. Hashes verify integrity, not source authenticity; raw input may expire from Kafka.
-The replay UI and persistent banner are not implemented. See
-`evidence/demo_replay_verified_capture_2026-12-06.log` and
-`evidence/demo_replay_review_checkpoint_2026-12-06.log`.
-
-## Done and verified (commands run, output stored)
-- V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
-- V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).
-- V1-04a adversarial round (GNAR-5): written labelling rule (`docs/DETECTOR_LABELLING_RULE.md`, committed before any fixture), 27 fixtures in 8 categories by a separate author, frozen config `b8fb072880a5cc1c` unchanged. 30/30 strict, no confusions, UNKNOWN 10/10 correct, transport invariance proven (SSE = HTTP poll = file tail on one pattern). Margin audit shows the fixtures sit inside the decision regions, so this is a conformance check, not a generalisation claim. 47 unit tests pass. `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md`.
-- V1-05: ADR-001 accepted for implementation: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0 with licence hashes, measured at ~0.61 GiB idle / 0.75 GiB at 500 events/s. Approval at merge.
-- V1-06: Wikimedia SSE, USGS GeoJSON and USGS CSV verified live (status, headers, timings, payload schema, licence, User-Agent, attribution, personal-data fields). `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md`.
-- V1-07: `docker-compose.yml` (Kafka 4.4.0 + Apicurio 3.3.6, digest-pinned, healthchecked, resource-limited, loopback-bound) boots from empty volumes; a real client registered the envelope schema, produced and consumed 234 real Wikimedia events (2× for duplicate injection) with offset/commit evidence. `evidence/compose_roundtrip_2026-12-06.md`.
-- Review round 2 (GNAR-9 re-review of `e48a699`): admission now runs the frozen schema plus semantics at the producing boundary, with raw-CSV dispatch by source and regressions for nested extras, negative sequence and empty media type; contradictory 24 h/at-least-once claims removed from the contract, STATUS and ADR; 92 tests pass.
-- Review round (GNAR-9): retention restated as a measured window with no deletion deadline (`evidence/retention_mechanism_2026-12-06.md`); real admission enforcement on every record (`contract.validate_record`, exercised through the producer with injected invalid records); USGS equal-timestamp collision closed by a content digest in `event_id`; delivery claims narrowed to measured offset behaviour. 31 contract tests, 78 total.
-- V1-10 (contract half): Bronze envelope contract and JSON Schema frozen (`docs/contracts/`), with two-level identity per source (`entity_id` vs revision-scoped `event_id`, so USGS corrections are preserved), a retention window that claims no deletion deadline, closed quarantine reason codes, and a delivery section that separates design rules from measured behaviour. Identity rules in `src/livelens/contract.py`, enforcement in `tests/test_contract.py` (18 tests; 65 total). Adapter and DLQ wiring still TODO.
-- V1-20: three skills vetted, two installed and pinned (ui-ux-pro-max, impeccable), ponytail folded into project `AGENTS.md`; see `docs/SKILL_VETTING.md`.
-- V1-16a: design system produced once, before any frontend code: `design-system/MASTER.md` (identity, semantic state tokens, data-visualisation rules, three-screen IA, accessibility), `tokens.json`/`tokens.css` (146 tokens, parity-checked both ways), `style-tile.html` (self-contained render). Measured contrast and rendered geometry in `evidence/design_system_2026-12-06.md`. No application code exists yet.
-- Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
-
-## Blocked by environment
-Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. Every remaining
-blocker is an open task or an unmerged branch, not a missing capability.
-
-## Executable next, in order
-1. AC-V1-09/11: wire the override into the pipeline, anchor the audit head outside the writer,
-   add the override-with-audit-trail UI.
-2. AC-V1-13: add a secret scan (CI step and local script) and store its output.
-3. AC-V1-01/V1-19: repeat the timed fresh clone on a 4 GB machine with the dashboard included,
-   then assemble the gate pack.
+1. Decide the anomaly criterion (`AC-V1-10`): accept the measured result as not met, or revise the
+   target, with a new freeze and held-out run if the estimator changes.
+2. `AC-V1-01` is decided and implemented on `GNAR-15-onestart` (`npm run dev` is now a supervised
+   child of `scripts/local_up.py`); what remains is a run on a real 4 GB host.
+3. Re-read the gate and close V1-19.
 
 ## Decisions awaiting a human
-- ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
+
+- ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both
+  Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading
+  decision.
 - Anomaly criterion: AC-V1-10 remains not met after frozen estimator v2 (`1c6a8834334bf7e0`):
-  0.83–1.05 false alarms per 1,000 held-out windows with upper CI bounds above 1, but 100% +5σ
-  recall and 0.84–0.92 precision. Accept it as not met or revise the criterion; no further tuning
+  0.83–1.05 false alarms per 1,000 held-out windows with upper confidence bounds above 1, but 100%
+  +5σ recall and 0.84–0.92 precision. A pre-registered v3 (`a098c344b3000014`, 240-window max) on
+  unseen seeds and means gave 0.70–0.88 per 1,000 with upper bounds 1.14–1.36, so it too is rejected;
+  v2 stays the default. Accept it as not met or revise the criterion; no further tuning
   without a new freeze and held-out run.
-- Detector: the adversarial fixtures are in (V1-04a) and needed no config change; the open question they raise is the next round's design: labelling rule v2 with labels from producer semantics, plus boundary fixtures at duty 0.25, CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (see `docs/DETECTOR_EVAL.md` section 9).
+- Detector labelling rule v2: labels from producer semantics plus boundary fixtures at duty 0.25,
+  CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (`docs/DETECTOR_EVAL.md` §9). No
+  threshold moves without the freeze procedure.
 
 ## Config freeze
-Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, a new dev run log entry, and a regenerated held-out suite.
+
+Detector config hash `b8fb072880a5cc1c`. Anomaly estimator hash `1c6a8834334bf7e0`. Any threshold or
+estimator change needs a new hash, a new dev-run log entry and a regenerated held-out suite.
 
 ## Known open issues
-- Held-out suite is too easy; calibration not demonstrated.
-- The adversarial round's labelling rule states the same cut-offs as the detector, so it could not test the rule itself; boundary fixtures and semantics-based labels are the next round (`docs/DETECTOR_EVAL.md` section 9).
-- `periodic-flush-empty-cycles` flaps `UNKNOWN <-> MICRO_BATCH` 8 times before settling correctly; flap policy for decaying schedules needs an ADR, not a threshold edit.
+
+- Held-out suite is too easy; calibration not demonstrated. The adversarial and real-feed rounds are
+  conformance checks because the rule and the detector share their cut-offs.
+- Anomaly detection misses the false-alarm target at every held-out rate (0.83–1.05 per 1,000) and
+  leaves the first 60 windows after a restart unscored; the legacy 20-window MAD was far worse
+  (11.3–11.8 per 1,000, 0.28–0.30 precision).
+- The label-flip run forces label changes through the override path; it does not prove organic
+  arrival-driven flips under load.
+- `periodic-flush-empty-cycles` flaps `UNKNOWN <-> MICRO_BATCH` 8 times before settling; a flap policy
+  for decaying schedules needs an ADR, not a threshold edit.
 - `ModeTracker` has an unused import (`BATCH`).
-- The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
-  only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
-- `pip-audit` and `npm audit` run in `.github/workflows/ci.yml` and their raw output is stored
-  (`evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`). The 7 `starlette`
-  advisories are **resolved**, not accepted: fastapi 0.165.2 + starlette 1.6.0 are pinned and
-  `pip-audit -r requirements.txt` reports nothing (`evidence/fastapi_bump_2026-12-06.log`), so the
-  triage file is empty. No stored secret scan yet (AC-V1-13 partial).
-- No `pytest`; tests run with `python3 -m unittest`, locally and in CI. The CI run #1 failure was an
-  environment dependency, not logic: `csv_ingest.CsvState` locked a hardcoded `~/.capy/work`, which
-  does not exist on a GitHub runner, so 15 CSV tests died with FileNotFoundError. The lock now lives in
-  the state database's own directory and the suite passes with `HOME` at an empty temp dir
-  (`evidence/ci_hermeticity_2026-12-06.log`).
-- The 5 `LIVELENS_TEST_KAFKA` tests are still skipped in CI; `scripts/verify_pipeline_replay.py` now
-  runs there against a Kafka service container (`evidence/ci_replay_job_2026-12-06.log`).
+- Capacity stops ingestion at 100,000 events and 100,000 quarantine rows; state never expires, dedup
+  state is permanent, and SQLite accepts one consumer.
+- Pre-Bronze quarantine is metadata-only (reason code + digest), so a rejected frame cannot be
+  replayed from the DLQ.
+- CSV has no egress isolation; publishing is opt-in against an operator-configured broker.
+- No end-to-end at-least-once, effectively-once or no-loss claim. The only delivery behaviour
+  measured is offset commit/re-delivery around the broker.
+- Single node, replication factor 1, no failover. The API's request budget is per process.
+- No SSE endpoint on the API; no distributed rate limits; no Azure/Databricks mapping (V2).

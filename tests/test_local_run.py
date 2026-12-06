@@ -41,6 +41,25 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(env=env), self.assertRaises(local_run.ConfigError):
                 local_run.config_from_env(env)
 
+    def test_dashboard_is_on_by_default_with_its_own_port(self):
+        cfg = local_run.config_from_env({})
+        self.assertTrue(cfg.dashboard)
+        self.assertEqual(cfg.frontend_port, 5173)
+        self.assertIn("dashboard", local_run.blank_status(cfg)["components"])
+        self.assertEqual(local_run.describe(cfg)["dashboard_url"], "http://127.0.0.1:5173")
+        cfg = local_run.config_from_env({"LIVELENS_FRONTEND_PORT": "5199"})
+        self.assertEqual(cfg.frontend_port, 5199)
+        self.assertEqual(cfg.child_env()["LIVELENS_FRONTEND_PORT"], "5199")
+
+    def test_dashboard_can_be_disabled_and_cannot_share_a_port(self):
+        cfg = local_run.config_from_env({"LIVELENS_DASHBOARD": "off"})
+        self.assertFalse(cfg.dashboard)
+        self.assertIsNone(local_run.describe(cfg)["dashboard_url"])
+        with self.assertRaises(local_run.ConfigError):
+            local_run.config_from_env({"LIVELENS_DASHBOARD": "sometimes"})
+        with self.assertRaises(local_run.ConfigError):
+            local_run.config_from_env({"LIVELENS_FRONTEND_PORT": "8000", "LIVELENS_API_PORT": "8000"})
+
     def test_replay_data_mode_is_accepted(self):
         config = local_run.config_from_env({"LIVELENS_DATA_MODE": "replay", "LIVELENS_PROJECT": "replay-run"})
         self.assertEqual(config.data_mode, "replay")

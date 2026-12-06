@@ -26,9 +26,7 @@ CAP_BYTES=$((4 * 1024 * 1024 * 1024))
 WORK=""
 FAILED=""
 SUPERVISOR_PID=""
-DASHBOARD_PID=""
 SAMPLER_PID=""
-DASH_SAMPLER=""
 STATE=""
 
 CHECK_ONLY=""
@@ -95,12 +93,6 @@ pick_port() {
 
 cleanup() {
     [ -n "$SAMPLER_PID" ] && kill "$SAMPLER_PID" 2>/dev/null
-    [ -n "${DASH_SAMPLER:-}" ] && kill "$DASH_SAMPLER" 2>/dev/null
-    if [ -n "$DASHBOARD_PID" ]; then
-        step "stop the dashboard"
-        kill "$DASHBOARD_PID" 2>/dev/null
-        wait "$DASHBOARD_PID" 2>/dev/null
-    fi
     if [ -n "$SUPERVISOR_PID" ]; then
         step "stop the stack (supervisor --down, volumes preserved)"
         ( cd "$WORK/clone" 2>/dev/null && LIVELENS_PROJECT="$PROJECT" LIVELENS_LOCAL_ROOT="$STATE" \
@@ -181,7 +173,8 @@ export LIVELENS_PROJECT="$PROJECT" LIVELENS_LOCAL_ROOT="$STATE" LIVELENS_SOURCE=
 export LIVELENS_API_PORT="$API_PORT" LIVELENS_KAFKA_PORT="$KAFKA_PORT"
 LIVELENS_REPLAY_PORT=$(pick_port 9500)
 LIVELENS_APICURIO_PORT=$(pick_port 9800)
-export LIVELENS_REPLAY_PORT LIVELENS_APICURIO_PORT
+LIVELENS_FRONTEND_PORT="$DASH_PORT"
+export LIVELENS_REPLAY_PORT LIVELENS_APICURIO_PORT LIVELENS_FRONTEND_PORT
 export LIVELENS_KAFKA_CONTAINER="$PROJECT-kafka" LIVELENS_KAFKA_VOLUME="$PROJECT-kafka-data"
 export LIVELENS_APICURIO_CONTAINER="$PROJECT-apicurio"
 STACK_START=$(date +%s)
@@ -216,25 +209,17 @@ if ! .venv/bin/python scripts/check_projection.py --db "$STATE/silver.sqlite3" -
     exit 1
 fi
 
-step "dashboard (README quickstart: npm ci, then the dev server)"
-cd frontend || { fail "cd frontend"; exit 1; }
+step "dashboard in the same run (the one command starts it)"
 DASH_START=$(date +%s)
-npm ci --no-audit --no-fund > "$WORK/npm-ci.log" 2>&1 || { tail -5 "$WORK/npm-ci.log"; fail "npm ci"; exit 1; }
-LIVELENS_FRONTEND_PORT="$DASH_PORT" LIVELENS_API_PORT="$API_PORT" \
-LIVELENS_REPLAY_PORT="$LIVELENS_REPLAY_PORT" \
-    npm run dev > "$WORK/dashboard.log" 2>&1 &
-DASHBOARD_PID=$!
-sample_trees "$DASHBOARD_PID" "$WORK/dashboard-peak.kb" &
-DASH_SAMPLER=$!
 DASH_READY=0
-for _ in $(seq 1 120); do
+for _ in $(seq 1 300); do
     curl -fsS "http://127.0.0.1:$DASH_PORT/" >/dev/null 2>&1 && { DASH_READY=1; break; }
-    kill -0 "$DASHBOARD_PID" 2>/dev/null || break
+    kill -0 "$SUPERVISOR_PID" 2>/dev/null || break
     sleep 1
 done
 DASH_SECONDS=$(( $(date +%s) - DASH_START ))
-[ "$DASH_READY" -eq 1 ] || { cat "$WORK/dashboard.log"; fail "dashboard never answered"; exit 1; }
-echo "dashboard answered HTTP 200 in ${DASH_SECONDS}s"
+[ "$DASH_READY" -eq 1 ] || { cat "$WORK/supervisor.log"; fail "the supervisor's dashboard never answered on $DASH_PORT"; exit 1; }
+echo "dashboard answered HTTP 200 in ${DASH_SECONDS}s after /health, from the same command"
 
 step "what the dashboard serves"
 curl -fsS "http://127.0.0.1:$DASH_PORT/" | head -5
@@ -243,16 +228,16 @@ if [ -n "$ASSET" ]; then
     code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$DASH_PORT$ASSET")
     echo "entry module $ASSET -> HTTP $code"
 fi
+PCODE=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$DASH_PORT/api/health")
+echo "dashboard proxy GET /api/health -> HTTP $PCODE"
 
 step "measure for 20 s at steady state"
 sleep 20
 STACK_PEAK_KB=$(cat "$WORK/stack-peak.kb" 2>/dev/null || echo 0)
-DASH_PEAK_KB=$(cat "$WORK/dashboard-peak.kb" 2>/dev/null || echo 0)
 BROKER_BYTES=$(container_peak_bytes 2>/dev/null || echo 0)
 [ -n "$BROKER_BYTES" ] || BROKER_BYTES=0
-TOTAL_BYTES=$(( STACK_PEAK_KB * 1024 + DASH_PEAK_KB * 1024 + BROKER_BYTES ))
-echo "peak host RSS, stack (supervisor+consumer+api): $(( STACK_PEAK_KB / 1024 )) MiB"
-echo "peak host RSS, dashboard (npm/vite tree):       $(( DASH_PEAK_KB / 1024 )) MiB"
+TOTAL_BYTES=$(( STACK_PEAK_KB * 1024 + BROKER_BYTES ))
+echo "peak host RSS, whole command tree (supervisor+consumer+api+vite): $(( STACK_PEAK_KB / 1024 )) MiB"
 echo "peak broker container memory:                   $(( BROKER_BYTES / 1024 / 1024 )) MiB"
 echo "measured total:                                 $(( TOTAL_BYTES / 1024 / 1024 )) MiB"
 echo "cap for host processes (cgroup MemoryMax):      $(( CAP_BYTES / 1024 / 1024 )) MiB, swap disabled"
@@ -260,8 +245,8 @@ SCOPE_PATH=$(sed -n 's/^0:://p' /proc/self/cgroup)
 echo "cgroup memory.max seen by this process: $(cat "/sys/fs/cgroup${SCOPE_PATH}/memory.max" 2>/dev/null || echo unknown)"
 
 WALL=$(( $(date +%s) - START ))
-if [ "${STACK_PEAK_KB:-0}" -le 0 ] || [ "${DASH_PEAK_KB:-0}" -le 0 ]; then
-    fail "the RSS sampler produced no peak ($STACK_PEAK_KB KiB stack, $DASH_PEAK_KB KiB dashboard); the total would understate"
+if [ "${STACK_PEAK_KB:-0}" -le 0 ]; then
+    fail "the RSS sampler produced no peak ($STACK_PEAK_KB KiB); the total would understate"
     exit 1
 fi
 if [ "${BROKER_BYTES:-0}" -le 0 ]; then
@@ -270,7 +255,7 @@ if [ "${BROKER_BYTES:-0}" -le 0 ]; then
 fi
 
 step "verdict"
-echo "wall time, clone to dashboard answering: ${WALL}s (stack ${STACK_SECONDS}s, dashboard ${DASH_SECONDS}s)"
+echo "wall time, clone to dashboard answering: ${WALL}s (one command: stack ${STACK_SECONDS}s, dashboard ${DASH_SECONDS}s later)"
 if [ "$TOTAL_BYTES" -le "$CAP_BYTES" ]; then
     echo "RESULT: PASS — peak $(( TOTAL_BYTES / 1024 / 1024 )) MiB of a 4096 MiB budget, ${WALL}s end to end"
 else

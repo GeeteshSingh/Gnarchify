@@ -1,0 +1,106 @@
+Does one command bring up the dashboard too? — 2026-12-06
+
+$ date -u
+Sun Dec  6 06:15:59 UTC 2026
+$ git rev-parse HEAD
+15e878fa29c6de2d5357880e07a9465ebed5f1be
+
+$ LIVELENS_PROJECT=gnar14-check LIVELENS_API_PORT=8041 LIVELENS_KAFKA_PORT=9196 LIVELENS_SOURCE=none /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py
+(supervisor started in a detached session; the command above is the whole invocation)
+
+$ LIVELENS_PROJECT=gnar14-check LIVELENS_API_PORT=8041 LIVELENS_KAFKA_PORT=9196 /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py --status
+{
+  "api_port": 8041,
+  "bootstrap": "127.0.0.1:9196",
+  "components": {
+    "api": {
+      "pid": 3495838,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 3495837,
+      "state": "running"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "data_mode": "unspecified",
+  "kafka_port": 9196,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "kafka_reachable": true
+  },
+  "project": "gnar14-check",
+  "replay_port": 8001,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T06:15:13.012Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T06:15:30.727Z"
+}
+
+$ curl -s http://127.0.0.1:8041/health/snapshot | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["schema"], d["mode"], d["overall"]["status"], d["overall"]["counts"])'
+livelens.health/1 live amber {'green': 1, 'amber': 3, 'red': 0, 'grey': 7}
+
+# What this run started: the supervisor's own component list, and every listener it opened.
+$ python3 -c 'import json;print(sorted(json.load(open("/home/geeteshsingh/.capy/work/livelens-local/gnar14-check/runtime.json"))["components"]))'
+['api', 'broker', 'consumer', 'source']
+$ ss -ltnp | grep -E ':(8041|9196)\b'
+LISTEN 0      4096            127.0.0.1:9196       0.0.0.0:*                                                
+LISTEN 0      2048            127.0.0.1:8041       0.0.0.0:*    users:(("python",pid=3495838,fd=6))         
+$ ss -ltnp | grep ':5173\b'   # the only dashboard-ish listener on this host belongs to another thread
+LISTEN 0      511             127.0.0.1:5173       0.0.0.0:*    users:(("node",pid=3287581,fd=25))          
+$ pgrep -fa 'vite' | head -3
+3256164 /bin/bash -c __capy_co_author="$HOME/.capy/guard/co-author-7caa0bfe77f8" [ -x "$__capy_co_author/git" ] || { mkdir -p "$__capy_co_author" && cat >"$__capy_co_author/git.$$" <<'__CAPY_CO_AUTHOR_SHIM__' && chmod +x "$__capy_co_author/git.$$" && mv -f "$__capy_co_author/git.$$" "$__capy_co_author/git"; } #!/usr/bin/env bash shim_dir="${0%/*}" real="" IFS=: read -r -a path_parts <<<"$PATH" tried=":${CAPY_GIT_TRIED:-}:" for i in "${!path_parts[@]}"; do [[ "$tried" != *":${path_parts[$i]}:"* ]] || unset "path_parts[$i]"; done for part in "${path_parts[@]}"; do   if [ -n "$part" ] && [ "$part" != "$shim_dir" ] && [ ! "$part/git" -ef "$0" ] && [ -x "$part/git" ] && [ ! -d "$part/git" ]; then     real="$part/git"     break   fi done if [ -z "$real" ]; then   echo "git: command not found" >&2   exit 127 fi export CAPY_GIT_TRIED="${CAPY_GIT_TRIED:+$CAPY_GIT_TRIED:}${real%/git}" [ -n "${CAPY_GIT_CO_AUTHOR:-}" ] || exec "$real" "$@" args=("$@") i=0 while [ $i -lt ${#args[@]} ]; do   case "${args[$i]}" in     -C | -c | --git-dir | --work-tree | --namespace | --super-prefix | --config-env) i=$((i + 2)) ;;     -*) i=$((i + 1)) ;;     *) break ;;   esac done [ "${args[$i]:-}" = commit ] || exec "$real" "$@" version=$("$real" version 2>/dev/null) version="${version#git version }" major="${version%%.*}" minor="${version#*.}" minor="${minor%%.*}" case "$major" in "" | *[!0-9]*) exec "$real" "$@" ;; esac case "$minor" in "" | *[!0-9]*) exec "$real" "$@" ;; esac if [ "$major" -lt 2 ] || { [ "$major" -eq 2 ] && [ "$minor" -lt 32 ]; }; then exec "$real" "$@"; fi exec "$real" "${args[@]:0:$((i + 1))}" --trailer "Co-authored-by: $CAPY_GIT_CO_AUTHOR" "${args[@]:$((i + 1))}" __CAPY_CO_AUTHOR_SHIM__ case "$OSTYPE" in msys* | cygwin*) eval "git() { $(printf '%q' "$__capy_co_author/git") \"\$@\"; }" && export -f git ;; *) export PATH="$__capy_co_author:$PATH" ;; esac export CAPY_GIT_CO_AUTHOR='capy-ai[bot] <230910855+capy-ai[bot]@users.noreply.github.com>' unset __capy_co_author cd ~/.capy/work/wt-GNAR-17/frontend && LIVELENS_FRONTEND_PORT=8517 LIVELENS_API_PORT=8410 LIVELENS_REPLAY_PORT=8411 npx vite --host 127.0.0.1 --strictPort > ~/.capy/work/livelens-local/gnar17/vite.log 2>&1
+3256181 npm exec vite --host 127.0.0.1 --strictPort
+3256524 sh -c 'vite' --host 127.0.0.1 --strictPort
+
+# Verdict: no frontend process belongs to this run. scripts/local_up.py supervises broker, consumer,
+# API and an optional source only; the dashboard is started by a separate documented command
+# (cd frontend && npm ci && npm run dev). The 5173 listener above predates the run, and its
+# process is not a child of the supervisor.
+
+$ LIVELENS_PROJECT=gnar14-check /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py --down
+stopped project gnar14-check (volumes preserved)
+exit=0
+$ docker ps --format '{{.Names}}' | sort
+livelens-apicurio
+livelens-gnar17-kafka
+livelens-kafka
+threadwise-integration-threadwise-1
+threadwise-mattermost
+threadwise-postgres
+threadwise117-runtime-mattermost
+threadwise117-runtime-postgres
+
+# A second start, to record which components the snapshot reports (same project, same ports).
+$ curl -s http://127.0.0.1:8041/health/snapshot | python3 -c '...print overall and each component...'
+overall: amber {'green': 1, 'amber': 3, 'red': 0, 'grey': 7}
+source:wikimedia.recentchange source grey | source state not configured or missing (LIVELENS_SOURCE_DB)
+source:usgs.earthquake.summary source grey | poll state not configured or missing (LIVELENS_USGS_POLL_DB)
+source:upload.csv source grey | CSV batch state not configured or missing (LIVELENS_CSV_STATE_DB)
+kafka broker green | broker metadata readable
+bronze topic amber | topic not present in broker metadata
+dlq topic grey | topic not present in broker metadata
+silver projection amber | projection readable
+gold projection grey | no aggregate windows recorded yet
+schema_registry dependency grey | schema registry not configured (LIVELENS_APICURIO_URL)
+api service amber | API answered this snapshot request
+dashboard client grey | no dashboard telemetry is recorded; dashboard liveness is not monitored
+
+# Reading: the snapshot works and answers live probe results; `amber` is the honest state of a stack
+# with no source and no topics yet. The `dashboard` row is grey because the API has no dashboard
+# telemetry at all — the supervisor does not start or monitor a frontend.
+
+$ LIVELENS_PROJECT=gnar14-check /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py --down
+stopped project gnar14-check (volumes preserved)
