@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 
 const base = `http://127.0.0.1:${process.env.LIVELENS_FRONTEND_PORT || '5188'}`;
 const out = process.env.SCREENSHOT_DIR || '/tmp';
+const shotPrefix = process.env.SHOT_PREFIX || 'hig3';
 const tabs = await (await fetch('http://localhost:9227/json')).json();
 const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener('open', r, { once: true }));
@@ -59,7 +60,7 @@ const CONTRAST_PROBE = `(() => {
     }
     return [255, 255, 255];
   };
-  const failures = [];
+  const failures = []; const pairs = []; let measured = 0;
   for (const el of document.querySelectorAll('body *')) {
     if (!el.childNodes.length) continue;
     const text = Array.from(el.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent).join(' ').trim();
@@ -70,13 +71,28 @@ const CONTRAST_PROBE = `(() => {
     const size = parseFloat(style.fontSize);
     const weight = Number(style.fontWeight) || 400;
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
-    const fg = parse(style.color).slice(0, 3);
+    // SVG text paints with fill, never with color: reading .color there reports the
+    // inherited HTML colour and silently measures the wrong pair.
+    let fg = parse(style.color).slice(0, 3);
+    let fgSource = 'color';
+    if (el.ownerSVGElement) {
+      const fill = style.fill;
+      if (fill && fill !== 'none') { fg = parse(fill).slice(0, 3); fgSource = 'fill'; }
+    }
     const bg = background(el);
+    if (fgSource === 'fill') {
+      const alpha = (parse(style.fill)[3] ?? 1) * (Number(style.fillOpacity ?? 1));
+      if (alpha < 1) fg = fg.map((v, i) => v * alpha + bg[i] * (1 - alpha));
+    }
     const l1 = lum(fg), l2 = lum(bg);
     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-    if (ratio < (large ? 3 : 4.5)) failures.push({ text: text.slice(0, 40), ratio: Number(ratio.toFixed(2)), size, weight });
+    measured++;
+    const record = { text: text.slice(0, 40), ratio: Number(ratio.toFixed(2)), size, weight, fgSource, fg: fg.map(Math.round), bg: bg.map(Math.round) };
+    if (fgSource === 'fill') pairs.push({ text: text.slice(0, 24), fg: style.fill, bg: 'rgb(' + bg.map(Math.round).join(' ') + ')', ratio: Number(ratio.toFixed(2)) });
+    if (ratio < (large ? 3 : 4.5)) failures.push(record);
   }
-  return failures;
+  const min = pairs.length ? Math.min(...pairs.map(p => p.ratio)) : null;
+  return { failures, measured, paintMin: min, pairs };
 })()`;
 
 const VIEWPORTS = [['1440x900', 1440, 900], ['1280x800', 1280, 800], ['768x1024', 768, 1024], ['375x812', 375, 812]];
@@ -119,11 +135,40 @@ for (const theme of ['light', 'dark']) {
       const audit = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>({id:v.id,target:v.nodes[0]?.target})),incomplete:r.incomplete.map(v=>v.id)}))`, true);
       if (vp === '1440x900' || vp === '375x812') {
         const shot = await c('Page.captureScreenshot', { format: 'png' });
-        await writeFile(`${out}/hig2-${theme}-${vp}-${route}.png`, Buffer.from(shot.data, 'base64'));
+        await writeFile(`${out}/${shotPrefix}-${theme}-${vp}-${route}.png`, Buffer.from(shot.data, 'base64'));
       }
-      summary.push({ theme, viewport: vp, route, ...facts, contrastFailures: contrast, axeViolations: audit.violations, axeIncomplete: audit.incomplete });
+      summary.push({ theme, viewport: vp, route, ...facts, contrastMeasured: contrast.measured, contrastPaintMin: contrast.paintMin, contrastFailures: contrast.failures, contrastPairs: contrast.pairs, axeViolations: audit.violations, axeIncomplete: audit.incomplete });
     }
   }
+}
+
+
+// Regression guard for the contrast probe itself: repaint the topology node boxes and
+// require the probe to report the failures that repaint creates. If the probe still reads
+// color instead of fill, or resolves the wrong surface, this phase fails.
+const repaint = { light: 'rgb(150 150 150)', dark: 'rgb(100 100 104)' };
+const probeSelfTest = {};
+for (const theme of ['light', 'dark']) {
+  await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(1800);
+  await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
+  await wait(600);
+  const clean = await ev(CONTRAST_PROBE);
+  assert.equal(clean.measured > 0, true, `${theme}: contrast probe measured no text at all`);
+  assert.equal(clean.failures.length, 0, `${theme}: unmodified page already fails contrast: ${JSON.stringify(clean.failures)}`);
+  const boxes = await ev(`(()=>{const b=document.querySelectorAll('g.node > rect.node-box'); if(b.length<5) throw new Error('topology boxes missing: '+b.length); b.forEach(r=>r.style.fill=${JSON.stringify(repaint[theme])}); return b.length})()`);
+  await wait(200);
+  const broken = await ev(CONTRAST_PROBE);
+  assert.equal(boxes >= 5, true, `${theme}: could not repaint topology boxes`);
+  assert.equal(broken.failures.length > 0, true, `${theme}: repainted node boxes (${repaint[theme]}) still report zero contrast failures — the probe is not measuring the painted surface`);
+  assert.equal(broken.failures.every(f => f.fgSource === 'fill'), true, `${theme}: repaint failures were not attributed to a painted fill`);
+  const tertiary = broken.failures.some(f => f.ratio < 3);
+  assert.equal(tertiary, true, `${theme}: repaint failures did not include a severe pair: ${JSON.stringify(broken.failures)}`);
+  await ev(`document.querySelectorAll('g.node > rect.node-box').forEach(r=>r.style.fill='')`);
+  await wait(200);
+  const restored = await ev(CONTRAST_PROBE);
+  assert.equal(restored.failures.length, 0, `${theme}: probe did not clear after the repaint was removed`);
+  probeSelfTest[theme] = { repaint: repaint[theme], boxes, cleanFailures: clean.failures.length, repaintedFailures: broken.failures.map(f => ({ text: f.text, ratio: f.ratio, fgSource: f.fgSource })), paintMin: clean.paintMin };
 }
 
 // Focus visibility: every focusable control must paint a ring.
@@ -162,5 +207,5 @@ const totals = {
   contrastFailures: summary.reduce((n, s) => n + s.contrastFailures.length, 0),
   axeIncompleteCases: summary.filter(s => s.axeIncomplete.includes('color-contrast')).length,
 };
-console.log(JSON.stringify({ base, totals, focus, keyboard: { before, after }, reducedMotionStopsMotion: !motion, cases: summary }, null, 1));
+console.log(JSON.stringify({ base, totals, probeSelfTest, focus, keyboard: { before, after }, reducedMotionStopsMotion: !motion, cases: summary }, null, 1));
 ws.close();

@@ -12,6 +12,19 @@ record again shows the empty-projection run exactly as it was published. The cor
 results live only in `evidence/frontend_a11y_matrix_2026-12-06.json` and the re-captured
 `evidence/hig2-*.png` screenshots. Files are now only ever superseded, never overwritten.
 
+**Second probe defect, and the run that replaces it.** The matrix in
+`frontend_a11y_matrix_2026-12-06.json` was produced by a probe that still read `color` for SVG text,
+so its SVG pairs were not real measurements. A new run with the corrected probe is published as
+`evidence/frontend_a11y_matrix_painted_2026-12-06.json` with new `evidence/hig3-*.png` captures; the
+older file is left in place as the record of what that run reported.
+
+Run: API `PYTHONPATH=src LIVELENS_DB=<seeded projection> python -m uvicorn livelens.api:app --port
+8029`, frontend `LIVELENS_FRONTEND_PORT=5193 LIVELENS_API_PORT=8029 npm run dev`, headless Chrome
+with `--remote-debugging-port=9227`, then
+`LIVELENS_FRONTEND_PORT=5193 SCREENSHOT_DIR=<dir> SHOT_PREFIX=hig3 node scripts/a11y-check.mjs`.
+The projection was seeded locally with 60 minute windows (one at 43 counts), 200 events across
+three sources and one quarantine row; nothing left the machine.
+
 ## What was wrong
 
 1. **The matrix ran against an empty projection.** The committed JSON shows `tagCount: 0` and a
@@ -33,14 +46,33 @@ results live only in `evidence/frontend_a11y_matrix_2026-12-06.json` and the re-
   than three metric tiles, when the topology has fewer than five nodes, when Alerts renders no
   anomaly row or no flagged row, or when the inspector has no classification.
 - `scripts/a11y-check.mjs` also measures rendered text contrast itself, because axe reports
-  `color-contrast` as *incomplete* on this layout. The first version of that probe was wrong: it
-  resolved SVG labels against the nearest opaque HTML ancestor, and it also measured chart `<title>`
-  text that is never painted. It now composites against the painted `g.node > rect` for topology
-  labels, treats chart labels as sitting on the panel, and skips `<title>`/`<desc>`. Re-measured
-  with the fix, the topology labels read 14.34:1 (light) / 15.29:1 (dark) for the name and
-  4.72:1 / 6.80:1 for the status line — matching the reviewer's numbers, where the old probe had
-  claimed 5.54:1 / 6.41:1. Light tertiary ink was then darkened from `#68686e` to `#5f5f66`, lifting
-  that status pair to 5.40:1 (chip text on panel 6.33:1) rather than shipping a 0.22 margin.
+  `color-contrast` as *incomplete* on this layout. That probe has now been wrong twice, and both
+  defects were found by review rather than by the harness:
+  1. It resolved SVG labels against the nearest opaque HTML ancestor and also measured chart
+     `<title>` text that is never painted. Fixed by compositing against the painted `g.node > rect`
+     and skipping `<title>`/`<desc>`.
+  2. It still read `getComputedStyle(el).color` for SVG text, which is **not** what SVG paints —
+     SVG text paints with `fill`. Every topology label therefore measured the inherited HTML colour,
+     so the figures previously credited to the probe (14.34:1 light / 15.29:1 dark) were the *name*
+     line's pair repeated, and the status line was never actually measured. The repaint test below
+     shows how exploitable that was: recolouring the node box to `rgb(150,150,150)` light /
+     `rgb(100,100,104)` dark gives a true 2.14:1 / 2.41:1 while the old probe reported no failures.
+     Foreground is now the computed `fill` when it is not `none` (composited with `fill-opacity`
+     over the resolved background), and `color` only for HTML text; each failure records which of
+     the two it used.
+  - **Probe regression test (mandatory).** Before the focus phase the harness repaints every
+    `g.node > rect.node-box` to `rgb(150 150 150)` (light) and `rgb(100 100 104)` (dark), and
+    asserts that the probe now reports failures attributed to `fgSource: "fill"`, at least one
+    below 3:1, and then that the failures clear once the repaint is removed. A probe that reads the
+    wrong property or the wrong surface fails this phase and the run exits non-zero. Measured:
+    light 8 boxes, 8 failures, worst 2.14:1; dark 8 boxes, 8 failures, worst 2.10:1.
+  - Measured on the unmodified page with the corrected probe (`frontend_a11y_matrix_painted_2026-12-06.json`):
+    node name 14.34:1 light / 15.29:1 dark; status line 5.38:1–5.80:1 light
+    (Failed 5.38, Unknown 5.40, Degraded 5.80) and 5.93:1–8.73:1 dark (Failed 5.93,
+    Unknown 6.80 on the raised box and 6.41 on the lighter box, Degraded 8.73); chart axis labels
+    5.54:1 light. Light tertiary ink was darkened from `#68686e` to `#5f5f66` so the `Unknown`
+    status line clears 4.5:1 rather than sitting at 4.72:1, and the lowest painted pair in either
+    appearance is now 5.38:1.
 - `scripts/states-check.mjs` verifies populated, loading, stale, error and empty separately, each
   against a service built for that state.
 
@@ -56,11 +88,13 @@ results live only in `evidence/frontend_a11y_matrix_2026-12-06.json` and the re-
 
 ## Current, measured position
 
-From `frontend_a11y_matrix_2026-12-06.json` (populated projection, 60 windows, one flagged):
+From `frontend_a11y_matrix_painted_2026-12-06.json` (populated projection, 60 minute windows with
+a 43-count spike, one flagged window, 200 events; screenshots in `hig3-*.png`):
 
-- 32 cases = 2 appearances × 4 viewports × 4 routes; **axe violations: 0**; **measured rendered
-  contrast failures: 0**; axe `color-contrast` still reported *incomplete* in all 32, which is why
-  the independent measurement exists.
+- 32 cases = 2 appearances × 4 viewports × 4 routes; **axe violations: 0**; **measured painted
+  contrast failures: 0**, lowest painted pair 5.38:1 light and 5.93:1 dark; axe `color-contrast`
+  still reported *incomplete* in all 32, which is why the independent measurement exists.
+- Probe regression: repaint test passes in both appearances (fails on purpose, then clears).
 - Keyboard: eight tab stops all paint a visible focus ring; Enter activates a topology node and
   changes the selection; `prefers-reduced-motion: reduce` leaves no animation or transition.
 
