@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseProjection, loadProjection } from '../src/projection.ts';
 import { parseClassification, parseAnomalies, parseUsgs } from '../src/observations.ts';
 import { verifyReplay, loadReplay } from '../src/replay.ts';
+import { probeTone } from '../src/tones.ts';
 import { createHash } from 'node:crypto';
 
 const health = { status: 'ok', scope: 'projection only', overall_status: 'degraded', components: { projection: { status: 'readable', checked_at: '2026-12-05T12:00:00Z' }, broker: { status: 'unknown', checked_at: null }, source: { status: 'unknown', checked_at: '2026-12-05T12:00:00Z', rejected_total: 3 } } };
@@ -50,6 +51,12 @@ for (const chunks of [[200_001], [100_000, 100_001]]) {
     } finally { globalThis.fetch = original; }
   });
 }
+test('maps probe words to tones and keeps unrecognised words unknown', () => {
+  for (const status of ['ok', 'healthy', 'readable', 'reachable', 'recent_ack', 'progressing', 'quiet']) assert.equal(probeTone(status), 'healthy', status);
+  assert.equal(probeTone('OK'), 'healthy');
+  for (const status of ['degraded', 'retrying', 'rejected', 'unavailable', 'stale', 'failed']) assert.equal(probeTone(status), 'degraded', status);
+  for (const status of ['unknown', '', 'not_reported', 'okay-ish']) assert.equal(probeTone(status), 'unknown', status);
+});
 test('reads consumer counters and keeps missing counters unknown', () => {
   const withConsumer = { ...health, components: { ...health.components, consumer } };
   const parsed = parseProjection(withConsumer, { windows: [] }, provenance);

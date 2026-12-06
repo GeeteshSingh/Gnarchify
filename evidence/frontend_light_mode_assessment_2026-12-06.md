@@ -36,7 +36,9 @@ card fill `#f4f4f8`, panel borders and hatching in the `#e8e8e8`–`#ecf0f4` ran
 6. Regression: axe contrast runs for both themes (the current runs report contrast as
    "incomplete" because the pages are dark-on-dark overlays axe cannot resolve).
 
-## Status
+## Status and decision
 
 Dark: implemented and verified (`evidence/frontend_overview_redesign_2026-12-06.log`).
-Light: not implemented. No light-theme claim is made anywhere in the UI.
+Light: not implemented. **Founder decision (2026-12-06): dark only; light theme is out of V1 scope
+and no light tokens will be added.** The requirements above are recorded for a future gate, not as
+pending work. No light-theme claim is made anywhere in the UI.

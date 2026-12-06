@@ -7,6 +7,7 @@ import type { Projection } from './projection';
 import { loadAnomalies, loadClassification, loadUsgs, sources } from './observations';
 import type { SourceId } from './observations';
 import { loadReplay } from './replay';
+import { probeTone } from './tones.ts';
 import '../../design-system/tokens.css';
 import './style.css';
 
@@ -14,14 +15,10 @@ type Page = 'Overview' | 'Source Inspector' | 'Alerts';
 const pages: Page[] = ['Overview', 'Source Inspector', 'Alerts'];
 
 function State({ value }: { value: string }) {
-  const tone = value === 'DEGRADED' || value === 'WARNING' ? 'degraded' : 'unknown';
-  return <span className={`state ${tone}`}><span aria-hidden="true">{tone === 'degraded' ? '▲' : '◇'}</span> {value}</span>;
+  const tone = probeTone(value);
+  const glyph = { healthy: '●', degraded: '▲', unknown: '◇' }[tone];
+  return <span className={`state ${tone}`}><span aria-hidden="true">{glyph}</span> {value}</span>;
 }
-const probeTone = (status: string) => {
-  if (['readable', 'reachable', 'recent_ack', 'progressing', 'quiet'].includes(status)) return 'healthy';
-  if (['degraded', 'retrying', 'rejected', 'unavailable'].includes(status)) return 'degraded';
-  return 'unknown';
-};
 function ProbeChip({ status }: { status: string }) {
   const tone = probeTone(status);
   return <span className={`state ${tone}`}><span aria-hidden="true">{tone === 'healthy' ? '●' : tone === 'degraded' ? '▲' : '◇'}</span> {status.replaceAll('_', ' ')}</span>;
