@@ -463,3 +463,11 @@ skipped in the `verify` job; the broker path in CI is the `replay` job, not thos
   `override_applied: false`, and the override plus label-flip tests (14) run green in the same
   process. The tests now assert the status code and the presence of each field instead of indexing
   the document blindly.
+
+- `evidence/gnar17_visual_review_2026-12-06.md` (+ `_capture.log`, `_facts.json`, `_verify.json`,
+  `_manifest.json`): the V1 visual review pack captured from the running app at `15e878f` — 14
+  Playwright renders (1440×900 and 390×844, light and dark) of Overview, Pipeline Health healthy and
+  failed-with-amber-dependants, Source Inspector and Alerts. `_verify.json` records
+  `checked: 14, failures: []` for decode, pixel size, non-blankness, route heading, theme and node
+  states. The Overview Event activity chart is recorded as unpopulated with its cause (range gate wants
+  a 59-minute span; the 100,000-record Silver cap stops a live run at ~55 minutes).

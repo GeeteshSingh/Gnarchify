@@ -1,0 +1,310 @@
+{
+  "checked": 14,
+  "failures": [],
+  "images": [
+    {
+      "file": "01-overview-light-1440x900.png",
+      "colors": 7690,
+      "mean": [
+        244.4,
+        245.0,
+        246.1
+      ],
+      "stddev": [
+        25.0,
+        23.7,
+        22.8
+      ],
+      "bytes": 109541,
+      "heading": "Activity overview",
+      "textBytes": 1182
+    },
+    {
+      "file": "02-overview-dark-1440x900.png",
+      "colors": 7666,
+      "mean": [
+        33.8,
+        33.9,
+        36.0
+      ],
+      "stddev": [
+        22.1,
+        22.6,
+        23.5
+      ],
+      "bytes": 110243,
+      "heading": "Activity overview",
+      "textBytes": 1182
+    },
+    {
+      "file": "03-pipeline-healthy-light-1440x900.png",
+      "colors": 6342,
+      "mean": [
+        248.0,
+        248.5,
+        249.1
+      ],
+      "stddev": [
+        21.9,
+        20.2,
+        19.7
+      ],
+      "bytes": 92310,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "wikimedia.recentchange": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1523
+    },
+    {
+      "file": "04-pipeline-healthy-dark-1440x900.png",
+      "colors": 6330,
+      "mean": [
+        35.8,
+        36.0,
+        38.0
+      ],
+      "stddev": [
+        17.8,
+        18.4,
+        18.9
+      ],
+      "bytes": 92690,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "wikimedia.recentchange": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1523
+    },
+    {
+      "file": "05-pipeline-failure-amber-light-1440x900.png",
+      "colors": 6935,
+      "mean": [
+        248.1,
+        248.5,
+        249.1
+      ],
+      "stddev": [
+        21.3,
+        20.3,
+        20.0
+      ],
+      "bytes": 93881,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "wikimedia.recentchange": "red",
+        "kafka": "green",
+        "bronze": "amber",
+        "dlq": "green",
+        "silver": "amber",
+        "gold": "grey",
+        "schema_registry": "grey",
+        "api": "amber",
+        "dashboard": "grey"
+      },
+      "textBytes": 1506
+    },
+    {
+      "file": "06-pipeline-failure-amber-dark-1440x900.png",
+      "colors": 6908,
+      "mean": [
+        35.9,
+        35.9,
+        38.0
+      ],
+      "stddev": [
+        18.3,
+        18.2,
+        18.7
+      ],
+      "bytes": 94609,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "wikimedia.recentchange": "red",
+        "kafka": "green",
+        "bronze": "amber",
+        "dlq": "green",
+        "silver": "amber",
+        "gold": "grey",
+        "schema_registry": "grey",
+        "api": "amber",
+        "dashboard": "grey"
+      },
+      "textBytes": 1506
+    },
+    {
+      "file": "07-source-inspector-light-1440x900.png",
+      "colors": 6454,
+      "mean": [
+        227.8,
+        231.6,
+        242.0
+      ],
+      "stddev": [
+        67.6,
+        56.6,
+        28.9
+      ],
+      "bytes": 95034,
+      "heading": "Source inspector",
+      "textBytes": 1243
+    },
+    {
+      "file": "08-source-inspector-dark-1440x900.png",
+      "colors": 5988,
+      "mean": [
+        47.9,
+        50.0,
+        53.4
+      ],
+      "stddev": [
+        44.7,
+        51.0,
+        55.2
+      ],
+      "bytes": 95886,
+      "heading": "Source inspector",
+      "textBytes": 1243
+    },
+    {
+      "file": "09-alerts-light-1440x900.png",
+      "colors": 7503,
+      "mean": [
+        244.9,
+        245.2,
+        246.5
+      ],
+      "stddev": [
+        22.5,
+        21.7,
+        21.0
+      ],
+      "bytes": 102469,
+      "heading": "Alerts",
+      "textBytes": 1031
+    },
+    {
+      "file": "10-alerts-dark-1440x900.png",
+      "colors": 7399,
+      "mean": [
+        32.5,
+        32.5,
+        34.6
+      ],
+      "stddev": [
+        21.2,
+        21.4,
+        22.1
+      ],
+      "bytes": 102838,
+      "heading": "Alerts",
+      "textBytes": 1031
+    },
+    {
+      "file": "11-overview-light-390x844.png",
+      "colors": 2173,
+      "mean": [
+        239.3,
+        239.9,
+        241.9
+      ],
+      "stddev": [
+        33.3,
+        31.2,
+        29.6
+      ],
+      "bytes": 50130,
+      "heading": "Activity overview",
+      "textBytes": 1125
+    },
+    {
+      "file": "12-overview-dark-390x844.png",
+      "colors": 1978,
+      "mean": [
+        33.7,
+        34.0,
+        36.4
+      ],
+      "stddev": [
+        30.3,
+        31.1,
+        33.0
+      ],
+      "bytes": 50187,
+      "heading": "Activity overview",
+      "textBytes": 1125
+    },
+    {
+      "file": "13-pipeline-health-light-390x844.png",
+      "colors": 2358,
+      "mean": [
+        245.5,
+        246.0,
+        246.5
+      ],
+      "stddev": [
+        34.5,
+        32.3,
+        31.7
+      ],
+      "bytes": 59428,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "wikimedia.recentchange": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1544
+    },
+    {
+      "file": "14-pipeline-health-dark-390x844.png",
+      "colors": 2120,
+      "mean": [
+        40.2,
+        40.6,
+        42.6
+      ],
+      "stddev": [
+        29.2,
+        29.8,
+        30.9
+      ],
+      "bytes": 59323,
+      "heading": "Pipeline health",
+      "nodeStatuses": {
+        "wikimedia.recentchange": "green",
+        "kafka": "green",
+        "bronze": "green",
+        "dlq": "green",
+        "silver": "green",
+        "gold": "green",
+        "schema_registry": "grey",
+        "api": "green",
+        "dashboard": "grey"
+      },
+      "textBytes": 1544
+    }
+  ]
+}

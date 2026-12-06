@@ -1,0 +1,66 @@
+# GNAR-17 visual review capture log — 2026-12-06
+
+Host: opstree-Latitude-3410 (Linux x86_64), load average 19 during capture.
+Commit: 15e878fa29c6de2d5357880e07a9465ebed5f1be (origin/main), worktree ~/.capy/work/wt-GNAR-17
+Renderer: Playwright 1.65.2, bundled Chromium (headless), deviceScaleFactor=1, viewport-exact screenshots
+Frontend: vite 7.3.8 dev server from the worktree (frontend/src), proxy /api -> the local read-only API
+
+## Runs
+- Run A: scripts/local_up.py, LIVELENS_PROJECT=livelens-gnar17, API 8410, Kafka 9410, source=wikimedia, LIVELENS_LOCAL_ROOT=/dev/shm/livelens-gnar17
+  100,000 Silver records reached at 06:25 UTC; the consumer stopped at capacity (by design) and the supervisor exited; windows span 05:31-06:25.
+- Run B: same broker (127.0.0.1:9410), topic livelens.gnar17b.bronze.v1, fresh state in /dev/shm/livelens-gnar17b,
+  source+consumer+API started directly (API 8420, frontend 8520) because local_up.py's supervisor stops the stack when its child stops.
+- Failure instance: API 8413, frontend 8518, LIVELENS_DB=<run A copy>, LIVELENS_SOURCE_DB=<non-SQLite file> (isolated simulation).
+
+## Commands (each image)
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b2.json <out-dir> 01-overview-light-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b2.json <out-dir> 02-overview-dark-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b-pipeline.json <out-dir> 03-pipeline-healthy-light-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b-pipeline.json <out-dir> 04-pipeline-healthy-dark-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-failure.json <out-dir> 05-pipeline-failure-amber-light-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-failure.json <out-dir> 06-pipeline-failure-amber-dark-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b2.json <out-dir> 07-source-inspector-light-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b2.json <out-dir> 08-source-inspector-dark-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-alerts.json <out-dir> 09-alerts-light-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-alerts.json <out-dir> 10-alerts-dark-1440x900
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b2.json <out-dir> 11-overview-light-390x844
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b2.json <out-dir> 12-overview-dark-390x844
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b-pipeline.json <out-dir> 13-pipeline-health-light-390x844
+  node ~/.capy/work/gnar17-capture/capture-playwright.mjs plan-b-pipeline.json <out-dir> 14-pipeline-health-dark-390x844
+
+## Capture results
+  01-overview-light-1440x900.png  109541 bytes  2026-12-06T06:43:47.496Z  theme=light  heading=Activity overview  chartBars=0
+  02-overview-dark-1440x900.png  110243 bytes  2026-12-06T06:43:49.873Z  theme=dark  heading=Activity overview  chartBars=0
+  07-source-inspector-light-1440x900.png  95034 bytes  2026-12-06T06:43:53.207Z  theme=light  heading=Source inspector  chartBars=12
+  08-source-inspector-dark-1440x900.png  95886 bytes  2026-12-06T06:43:57.028Z  theme=dark  heading=Source inspector  chartBars=12
+  11-overview-light-390x844.png  50130 bytes  2026-12-06T06:43:59.141Z  theme=light  heading=Activity overview  chartBars=0
+  12-overview-dark-390x844.png  50187 bytes  2026-12-06T06:44:01.233Z  theme=dark  heading=Activity overview  chartBars=0
+  09-alerts-light-1440x900.png  102469 bytes  2026-12-06T06:44:20.572Z  theme=light  heading=Alerts  chartBars=0
+  10-alerts-dark-1440x900.png  102838 bytes  2026-12-06T06:44:22.704Z  theme=dark  heading=Alerts  chartBars=0
+  05-pipeline-failure-amber-light-1440x900.png  93881 bytes  2026-12-06T06:33:11.055Z  theme=light  heading=Pipeline health  chartBars=0
+  06-pipeline-failure-amber-dark-1440x900.png  94609 bytes  2026-12-06T06:33:15.323Z  theme=dark  heading=Pipeline health  chartBars=0
+  03-pipeline-healthy-light-1440x900.png  92310 bytes  2026-12-06T06:32:46.977Z  theme=light  heading=Pipeline health  chartBars=0
+  04-pipeline-healthy-dark-1440x900.png  92690 bytes  2026-12-06T06:32:50.673Z  theme=dark  heading=Pipeline health  chartBars=0
+  13-pipeline-health-light-390x844.png  59428 bytes  2026-12-06T06:32:54.039Z  theme=light  heading=Pipeline health  chartBars=0
+  14-pipeline-health-dark-390x844.png  59323 bytes  2026-12-06T06:32:57.662Z  theme=dark  heading=Pipeline health  chartBars=0
+
+## Verification
+  images checked: 14  failures: []
+  01-overview-light-1440x900.png: png ok, 7690 colours, max stddev 25.0, heading 'Activity overview'
+  02-overview-dark-1440x900.png: png ok, 7666 colours, max stddev 23.5, heading 'Activity overview'
+  03-pipeline-healthy-light-1440x900.png: png ok, 6342 colours, max stddev 21.9, heading 'Pipeline health'
+  04-pipeline-healthy-dark-1440x900.png: png ok, 6330 colours, max stddev 18.9, heading 'Pipeline health'
+  05-pipeline-failure-amber-light-1440x900.png: png ok, 6935 colours, max stddev 21.3, heading 'Pipeline health'
+  06-pipeline-failure-amber-dark-1440x900.png: png ok, 6908 colours, max stddev 18.7, heading 'Pipeline health'
+  07-source-inspector-light-1440x900.png: png ok, 6454 colours, max stddev 67.6, heading 'Source inspector'
+  08-source-inspector-dark-1440x900.png: png ok, 5988 colours, max stddev 55.2, heading 'Source inspector'
+  09-alerts-light-1440x900.png: png ok, 7503 colours, max stddev 22.5, heading 'Alerts'
+  10-alerts-dark-1440x900.png: png ok, 7399 colours, max stddev 22.1, heading 'Alerts'
+  11-overview-light-390x844.png: png ok, 2173 colours, max stddev 33.3, heading 'Activity overview'
+  12-overview-dark-390x844.png: png ok, 1978 colours, max stddev 33.0, heading 'Activity overview'
+  13-pipeline-health-light-390x844.png: png ok, 2358 colours, max stddev 34.5, heading 'Pipeline health'
+  14-pipeline-health-dark-390x844.png: png ok, 2120 colours, max stddev 30.9, heading 'Pipeline health'
+
+## API documents captured with the screenshots
+  evidence/health-snapshot-run-b.json, windows-run-b.json, anomalies-run-b.json, classification-run-b.json, provenance-run-b.json
+  evidence/health-snapshot-failure.json, windows-failure.json, anomalies-failure.json, classification-failure.json, provenance-failure.json
