@@ -23,10 +23,10 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | observed-window MAD heuristic and source-separated counts; EWMA, alerts and source liveness pending |
 | V1-13 | API (REST + SSE) | V1-12 | PARTIAL | bounded per-process request budget; REST diagnostics, synthetic query measurement; API SSE/distributed limits pending |
 | V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
-| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | PARTIAL | synthetic USGS through local Kafka and two independent projections; no full-source replay proof |
+| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | PARTIAL | synthetic and one recorded USGS snapshot through Kafka and independent projections; no full-source replay proof |
 | V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | TODO (needs V1-13; npm available) | consumes `design-system/`; no dashboard code exists yet |
 | V1-16a | Design system: identity, semantic + machine-readable tokens, three-screen IA, style tile | V1-20 | DONE | `design-system/MASTER.md`, `tokens.json`, `tokens.css`, `style-tile.html`; `evidence/design_system_2026-12-06.md` |
-| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | contract documented; one-command synthetic preview is explicitly not DEMO_REPLAY |
+| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | public-USGS aggregate-only static artifacts and loopback serve; persistent frontend banner pending |
 | V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO (Actions available; no workflow yet) | |
 | V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
 | V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |

@@ -16,10 +16,47 @@ preview route response. It has no broker, source connection or dashboard. `/prov
 `demo_replay: not_established`. This command is **not** a full V1 launch and is not DEMO_REPLAY.
 Stop it with Ctrl-C.
 
-The eventual `DEMO_REPLAY` contract requires static historical outputs from a verified real
-`PIPELINE_REPLAY` run, a content hash linking each export to that run, a recording date and
-provenance, and a persistent replay banner; freshness must be relative to the recording rather
-than the viewer's current clock. Those artifacts, verification and UI are not implemented.
+This preview is separate from the public-USGS `DEMO_REPLAY` artifact described below. A full
+replay dashboard is not implemented.
+
+## Recorded public-USGS DEMO_REPLAY
+
+The checked-in aggregate-only artifact under `evidence/demo_replay_usgs_verified_2026-12-06/`
+comes from one actual USGS HTTPS snapshot, recorded to a dedicated local Kafka Bronze capture topic,
+copied to a separate Bronze replay topic, then replayed through two fresh consumer groups and
+independent Silver/Gold projections. Both topics are configured for 24-hour retention eligibility;
+topic metadata is not deleted automatically. The ten observed records produced
+matching projections; no raw events, event identifiers, locations, titles or editor data are
+exported. `recorded_at` is the adapter machine's post-read receipt time, not the viewer's clock;
+clock synchronization was not independently verified.
+
+Verify the static files and one local HTTP serve:
+
+```sh
+PYTHONPATH=src python3 scripts/verify_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --serve-check
+```
+
+To serve the same verified, fixed bytes on loopback, without a broker or analytics backend:
+
+```sh
+PYTHONPATH=src python3 scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8000
+```
+
+Stop with Ctrl-C. The server verifies bounded, allowlisted canonical artifacts before loading
+them, serves only `/demo.json`, `/manifest.json` and `/pipeline_run.json`, and has a process-local
+120-request burst / two-per-second budget. It is a single-threaded local preview, not a production
+server. Do not run it on the same port as the synthetic preview.
+
+`demo.json` carries `mode: DEMO_REPLAY`, a historical **NOT LIVE** banner, receipt time, recording-
+anchored freshness wording, USGS attribution, aggregate windows/anomalies and the exact
+`pipeline_run.json` SHA-256. Its version-1 MAD calculation and parameters are frozen for
+deterministic artifact rebuilding and remain explicitly uncalibrated. `manifest.json` links both
+files' hashes. Frontends must keep the
+banner visible throughout replay and must not recompute freshness against the viewer clock; that UI
+is not yet implemented. Hashes establish file integrity, not source authenticity. Capture and
+verification logs document the actual local run, but raw Bronze input is subject to Kafka retention
+and may no longer be available for independent reconstruction after it expires. This single
+snapshot does not establish live-feed completeness, sustained operation or a full V1 release.
 
 ## Experimental live slice
 

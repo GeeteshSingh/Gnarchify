@@ -184,6 +184,22 @@ Allowed today (each tied to a file):
   started using a newly created external virtualenv; HTTP checks verified explicit not-live
   labels, deterministic fixture windows and no broker connection. This is not DEMO_REPLAY or
   a full V1 fresh-clone launch.
+- `evidence/demo_replay_verified_capture_2026-12-06.log`: one actual USGS HTTPS snapshot was
+  recorded to Kafka and replayed into two matching independent Silver/Gold projections: ten
+  observations and ten unique records. The generated `evidence/demo_replay_usgs_verified_2026-12-06/`
+  files contain public aggregate data and hash links, not raw events or identifying editor data.
+- `evidence/demo_replay_release_verification_2026-12-06.log`: 159 tests passed, including
+  deterministic artifact rebuild, size/allowlist and tamper checks, and static-server burst
+  limiting. The final artifact verified and was served unchanged over local HTTP. Its receipt time
+  is `2026-12-06T01:59:53.065Z`; hashes verify integrity, not source authenticity, and Kafka
+  raw retention can prevent later independent input reconstruction.
+- `evidence/demo_replay_head_verification_2026-12-06.log`: 160 tests passed after pinning the
+  replay artifact's version-1 anomaly calculation independently of later live-anomaly changes;
+  the recorded artifact again verified and served unchanged over local HTTP.
+- `evidence/demo_replay_checkpoint_verification_2026-12-06.log`: 160 tests passed after expanding
+  the artifact's recursive private-field check; the verified static HTTP check passed again.
+- `evidence/demo_replay_review_checkpoint_2026-12-06.log`: 160 tests passed after adding a direct
+  static-server rejection test for tampered files; the verified local HTTP serve passed again.
 
 ## Skills
 

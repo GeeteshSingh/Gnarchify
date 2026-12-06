@@ -63,6 +63,14 @@ is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disa
 current rate limits are not distributed and the synthetic query measurement does not establish
 production throughput or an SLA.
 
+An aggregate-only `DEMO_REPLAY` artifact now records one actual public USGS snapshot and two
+matching independent Kafka→Silver/Gold replays. It is explicitly historical, includes receipt
+time, attribution and hash links, and can be served as verified fixed bytes without an analytics
+backend. Hashes verify integrity, not source authenticity; raw input may expire from Kafka.
+The replay UI and persistent banner are not implemented. See
+`evidence/demo_replay_verified_capture_2026-12-06.log` and
+`evidence/demo_replay_review_checkpoint_2026-12-06.log`.
+
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).

@@ -1,0 +1,9 @@
+$ date -u
+Sun Dec  6 01:59:51 UTC 2026
+$ uname -sm
+Linux x86_64
+$ python --version
+Python 3.12.3
+$ PYTHONPATH=src python scripts/export_demo_replay.py --output evidence/demo_replay_usgs_verified_2026-12-06
+mode=DEMO_REPLAY origin=recorded_usgs_https observations=10 unique=10 windows=10 independent_runs_match=true artifact_integrity=valid raw_payloads_exported=0
+scope=public aggregate static files; Kafka raw retention is limited; hashes do not authenticate source origin

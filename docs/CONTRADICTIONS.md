@@ -19,6 +19,14 @@ The original Bronze contract and DATA_SOURCES described `source|feature.id|updat
 Captain resolved this on 2026-12-06 in favor of the existing executable content-aware rule;
 the documents now match it. No existing event IDs were changed.
 
+## Recorded replay topic mapping
+
+The Bronze contract specifies the canonical `livelens.bronze.raw.v1` topic. The recorded
+DEMO_REPLAY evidence uses two isolated, uniquely named Bronze capture/replay topics instead,
+to avoid mixing a bounded proof run with the operational stream. Both use the same configured
+24-hour retention eligibility and contain only public USGS data. This is a test-isolation
+deviation from the fixed topic name, not proof that canonical-topic replay was exercised.
+
 Reviewer stance: principal data architect, staff engineer, hiring manager. Each row is a defect in revision 1 and how revision 2 resolves it. "Found by" says whether the defect was spotted by reading the prompt or by running code.
 
 | # | Defect in revision 1 | Why it matters | Resolution in revision 2 | Found by |
