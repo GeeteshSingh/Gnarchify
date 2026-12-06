@@ -1,0 +1,134 @@
+# Fresh-clone verification after merging origin/main — 2026-12-06
+
+Re-run of `scripts/verify_fresh_clone.sh` on the merged branch head, because `origin/main` had changed
+`scripts/local_up.py`, `src/livelens/health.py` and the API between the first run and this one. The port
+header below is copied from this transcript's own `host and versions` step, not from another run.
+
+Command (from the worktree):
+
+    bash scripts/verify_fresh_clone.sh --source /home/geeteshsingh/Downloads/Gnarchify --ref GNAR-15-ci
+
+Commit under test: `8b4bd91` (branch `GNAR-15-ci` merged with `origin/main` `8267d0c`). Project
+`fresh-1796531244`, ports api=8242 kafka=9416 replay=9756 apicurio=9864, `LIVELENS_SOURCE=none`.
+Result: PASS, 57 s from clone to a `/health` answer (venv 33 s, stack running and reachable at +52 s),
+checkout left clean, the run's own container and volume removed, every container that was running
+before the run re-inspected as still running.
+
+Scope: broker + consumer + API on an 8 vCPU / 15.4 GiB host. Not the dashboard, not a 4 GB machine.
+
+---
+
+
+== [+0s] command line
+2026-12-06T04:27:24Z
+argv: scripts/verify_fresh_clone.sh 
+cwd: /home/geeteshsingh/.capy/work/wt-GNAR-15
+
+== [+0s] host and versions
+Linux 6.8.0-151-generic x86_64
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+Python 3.12.3
+git version 2.43.0
+project=fresh-1796531244 api=8242 kafka=9416 replay=9756 apicurio=9864
+source=/home/geeteshsingh/Downloads/Gnarchify ref=GNAR-15-ci (8b4bd91)
+
+== [+0s] clone into a temporary directory
+8b4bd91 Merge remote-tracking branch 'origin/main' into GNAR-15-ci
+files: 448, tracked size: 12M
+
+== [+2s] virtualenv from the committed requirements (README quickstart)
+imports ok
+
+== [+33s] docker availability before starting
+29.1.3 (16518012928 bytes)
+
+== [+33s] start the isolated stack (LIVELENS_SOURCE=none)
+supervisor pid=2997462 log=/tmp/livelens-fresh-6kH67y/supervisor.log
+
+== [+52s] supervisor status
+{
+  "api_port": 8242,
+  "bootstrap": "127.0.0.1:9416",
+  "components": {
+    "api": {
+      "pid": 3000259,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 3000258,
+      "state": "running"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "data_mode": "unspecified",
+  "kafka_port": 9416,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "kafka_reachable": true
+  },
+  "project": "fresh-1796531244",
+  "replay_port": 9756,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T04:27:58.696Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T04:28:15.207Z"
+}
+
+== [+52s] /health from the fresh clone
+{"status":"ok","scope":"projection only","overall_status":"degraded","overall_status_basis":"recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":0,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":null,"checked_at":"2026-12-06T04:28:16.978Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T04:28:16.906Z"},"source":{"status":"unknown","reason":"source state unavailable","checked_at":"2026-12-06T04:28:16.978Z"},"consumer":{"status":"retrying","reason":"retriable consume errors below threshold","scope":"consumer loop only; no end-to-end delivery claim","consecutive_retriable_errors":1,"total_retriable_errors":1,"last_retriable_code":3,"last_retriable_at":"2026-12-06T04:28:15.059Z","last_message_at":null,"last_heartbeat_at":"2026-12-06T04:28:16.090Z","heartbeat_age_seconds":0.9,"degrade_threshold":5,"stale_after_seconds":30,"checked_at":"2026-12-06T04:28:16.978Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery","consumer counters are written by the consumer process and are only as fresh as its last write","a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
+parsed keys: ['components', 'limitations', 'overall_status', 'overall_status_basis', 'scope', 'status']
+
+== [+53s] supervisor log after start
+starting isolated project fresh-1796531244 (state: /tmp/livelens-fresh-6kH67y/state)
+{
+  "api_url": "http://127.0.0.1:8242",
+  "data_mode": "unspecified",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8242",
+    "/demo.json": "http://127.0.0.1:9756"
+  },
+  "kafka_bootstrap": "127.0.0.1:9416",
+  "project": "fresh-1796531244",
+  "replay_url": "http://127.0.0.1:9756",
+  "secrets_included": false,
+  "source": "none",
+  "state_dir": "/tmp/livelens-fresh-6kH67y/state",
+  "topic": "livelens.bronze.raw.v1"
+}
+
+== [+53s] no stack state written into the fresh checkout
+checkout clean
+
+== [+53s] teardown: supervisor --down (project fresh-1796531244, volumes preserved)
+stopped project fresh-1796531244 (volumes preserved)
+
+== [+56s] teardown: scoped compose down for project fresh-1796531244
+no containers from project fresh-1796531244 remain
+removed volume fresh-1796531244-kafka-data
+
+== [+57s] other compose projects untouched
+gnar12-hig3-kafka livelens-apicurio livelens-kafka threadwise117-runtime-mattermost threadwise117-runtime-postgres threadwise-integration-threadwise-1 threadwise-mattermost threadwise-postgres 
+/gnar12-hig3-kafka running
+/livelens-apicurio running
+/livelens-kafka running
+/threadwise117-runtime-mattermost running
+/threadwise117-runtime-postgres running
+/threadwise-integration-threadwise-1 running
+/threadwise-mattermost running
+/threadwise-postgres running
+
+== elapsed 57s
+RESULT: PASS
