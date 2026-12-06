@@ -251,17 +251,20 @@ Allowed today (each tied to a file):
 This list replaces one written before Phase C/D; everything it used to call "not built" now exists.
 What is still genuinely not run:
 
-- An anomaly evaluation at the criterion scale: no injected ≥5σ spike sweep, no false-alarm rate over
-  1,000 clean windows and no detection delay (AC-V1-10, the only not-met criterion).
-- The label-flip invariant at the criterion's scale: 20 forced flips over a 10,000-event replay. The
-  measured run is 85 events with three label changes (`evidence/label_flip_invariants_2026-12-06.log`).
+- A passing anomaly target: the evaluation exists and is measured (v2 and v3 held-out runs), but the
+  false-alarm upper bound stays above 1 per 1,000, so AC-V1-10 is recorded not met.
+  `evidence/anomaly_evaluation_heldout_2026-12-06.md`,
+  `evidence/anomaly_evaluation_heldout_v3_2026-12-06.md`.
+- A label-flip run driven by organic arrival inference under load: the 10,000-event run is met with
+  **forced** overrides (`evidence/label_flip_invariants_10k_2026-12-06.log`).
 - A physical 4 GB machine: the bounded run caps everything at 4 GiB on an 8 vCPU / 15.4 GiB host
   (`evidence/4gb_start_2026-12-06.log`).
 - A full-source replay, a `kill -9` equivalence run, and any exactly-once or end-to-end at-least-once
   claim: `evidence/admission_roundtrip_2026-12-06.md` measures offset behaviour around the broker only.
 - An SSE endpoint on the API, distributed rate limits, and the Azure/Databricks mapping (V2/V3 items).
 - A screen-reader pass and a whole-state WCAG 2.2 AA audit; axe covers the audited states only.
-- An override control in the dashboard: the override exists in the API only (AC-V1-11).
+- A screen-reader pass over the override control and the four screens. The override control now ships
+  in the Source Inspector with its audit trail; automated axe runs are not WCAG conformance.
 
 ## Design system (V1-16a)
 
@@ -437,7 +440,8 @@ files record this pass; nothing historical was edited or re-run.
 
 | File | What it shows | Status |
 |---|---|---|
-| `evidence/ci_github_run_2026-12-06.log` | `gh run view` for run 47612879291 at head `2a671db`: `conclusion: success`, job "Tests, build and audits" (51 s) and job "PIPELINE_REPLAY against a real broker" (40 s), with each step's conclusion | real (GitHub Actions) |
+| `evidence/ci_github_run_release_2026-12-06.log` | `gh run view` for run 47644649736 at the release candidate `a5c2a08`: `conclusion: success`, job "Tests, build and audits" (54 s: secret scan PASS, 235 Python tests OK with 5 skipped, design/a11y PASS, triaged audit PASS, 38 frontend tests) and job "PIPELINE_REPLAY against a real broker" (38 s: two projections, one digest `d10db6c6…`) | real (GitHub Actions) |
+| `evidence/ci_github_run_2026-12-06.log` | **Superseded by the release run above.** `gh run view` for run 47612879291 at head `2a671db`: `conclusion: success`, job "Tests, build and audits" (51 s) and job "PIPELINE_REPLAY against a real broker" (40 s), with each step's conclusion | real (GitHub Actions) |
 | `evidence/pipeline_replay_determinism_2026-12-06.log` | `scripts/verify_pipeline_replay.py --runs 3` at `2a671db`: three independent projections, one digest `d10db6c6ee4f87c1a80e1052bbf41ab3f0ba0a7e25862c6571a6407917f11182`, matching the earlier run in `evidence/replay_determinism_2026-12-06.log` | real (2026-12-06 host) |
 | `evidence/release_docs_check_2026-12-06_d.log` | The suite at `2a671db`: 210 Python tests OK (5 skipped without a broker), 15 frontend tests OK, production bundle 236.63 kB JS (72.98 kB gzip) + 22.55 kB CSS with both appearances in the token set | real (2026-12-06 host) |
 

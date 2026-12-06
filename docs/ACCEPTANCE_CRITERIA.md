@@ -4,16 +4,16 @@ A criterion passes only with a stored command, its real output, and the commit h
 
 ## V1 gate
 
-Read against `main` **`f41747f`** (which includes CI run
-[47615996935](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47615996935) at `15e878f`, both
-jobs green) plus the label-flip and anomaly runs merged in PR #3. A row is **met** only if the command in its evidence cell ran at this sha or the evidence is
-a stored file that the sha does not invalidate; otherwise it is **partial** or **not met** and says
-why. "Met" never means "proven in production".
+Read at release candidate **`a5c2a08388b7fd8ab3c0366ca7f6793d0e7474e8`** and CI run
+[47644649736](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47644649736) on that commit, both
+jobs green (`evidence/ci_github_run_release_2026-12-06.log`). A row is **met** only if a command in its
+evidence cell ran at that commit or the evidence is a stored file the commit does not invalidate;
+otherwise it is **partial** or **not met** and says why. "Met" never means "proven in production".
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
 | AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **met in scope — one command** — from a fresh clone, one `scripts/local_up.py` invocation started broker, consumer, API and dashboard (Vite as a supervised child) and answered `/health/snapshot` after 29 s with the dashboard at HTTP 200 after 33 s; teardown took the whole run down and the container and volume were removed. Under a hard 4 GiB cap (`systemd` scope `MemoryMax=4G`, swap disabled, broker capped at 1024 MiB) the same single command answered `/health` in 19 s, the dashboard 5 s later, 81 s end to end, **peak 654 MiB of 4096** (326 MiB whole command tree + 328 MiB broker). Remaining limitation: the host is 8 vCPU / 15.4 GiB, so this is a memory-bounded run, not a physical 4 GB box | `evidence/one_command_dashboard_check_2026-12-06_b.log`, `evidence/4gb_start_2026-12-06_b.log` |
-| AC-V1-02 | All unit and integration tests pass in CI, output stored | **met**, with a stated scope — run 47615996935 at `15e878f`: job `verify` (secret scan, 229 Python tests, hermetic re-run, design/a11y checks, triaged `pip-audit`, 15 frontend tests, build, `npm audit`) and job `replay` (PIPELINE_REPLAY against a real KRaft broker). The 5 `LIVELENS_TEST_KAFKA` tests are **skipped** in `verify` by design; the broker path is the `replay` job | `evidence/ci_github_run_2026-12-06.log`, run 47615996935 |
+| AC-V1-02 | All unit and integration tests pass in CI, output stored | **met**, with a stated scope — run 47644649736 at `a5c2a08`: job "Tests, build and audits" (secret scan, 235 Python tests, hermetic re-run, design/a11y checks, triaged `pip-audit`, 38 frontend tests, build, `npm audit`) and job "PIPELINE_REPLAY against a real broker" (two projections, one digest). The 5 `LIVELENS_TEST_KAFKA` tests are **skipped** in the test job by design; the broker path is the replay job | `evidence/ci_github_run_release_2026-12-06.log`, run 47644649736 |
 | AC-V1-03 | Detector, held-out synthetic suite: strict accuracy at least 0.95, macro-F1 at least 0.90, no class recall below 0.85; confusion matrix, per-class precision and recall, classification latency, flap count and change-detection delay published | **met**, synthetic scope only — 1.000 strict and lenient, all recalls 1.000, latency/flaps/change detection published; the suite is easy by its own admission | `evidence/detector_eval_heldout.md`, `docs/DETECTOR_EVAL.md` |
 | AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions listed in the README's known limitations | `evidence/stress_sweep.md`, `README.md` |
 | AC-V1-05 | Calibration: reported with reliability table; claimed only if held-out has at least 10 strict errors, otherwise stated as "not demonstrated" | **met** — zero strict errors, so calibration is stated as "not demonstrated" | `evidence/detector_eval_heldout.md` |
@@ -44,24 +44,23 @@ why. "Met" never means "proven in production".
 - **A hash proves integrity, not authorship.** Capture manifests, replay artifacts and the override
   audit chain are tamper-evident relative to a trusted head; none establishes source authenticity.
 
-### V1 gate summary at `GNAR-15-onestart`
+### V1 gate summary at `a5c2a08`
 
 **13 met** (AC-V1-01, 02, 03, 04, 05, 06, 07, 08, 09, 11, 12, 13, 14), **0 partial**, **1 not met** (AC-V1-10). Within the met set: 01 is met on a memory-capped 8 vCPU host rather than a physical 4 GB box, 03 and 04 are synthetic-scope, 06 is conformance, 07 is harness-scope with forced flips, 09 is API-scope and 12 covers one recorded snapshot.
 
 ### What blocks a V1 release
 
-1. **AC-V1-10 (not met)** — the estimator now has a frozen, measured evaluation and misses the target:
-   0.83–1.05 false alarms per 1,000 held-out windows with upper 95% bounds above 1, at 100% +5σ recall
-   and 0.84–0.92 precision. Either accept the criterion as unmet or revise it; no tuning without a new
-   freeze and held-out run.
-2. **AC-V1-11 (met).** The override-with-audit-trail control ships; what remains unproven is a
-   screen-reader pass and the visual judgement of the pixels, neither of which an automated run
-   establishes.
-3. **V1-19 (partial)** — the gate pack: those runs, then a final read of `STATUS.md`,
+1. **AC-V1-10 (not met)** — the criterion is the only one blocking the gate. Frozen v2 measures
+   0.83 / 1.05 / 0.97 false alarms per 1,000 held-out windows (upper 95% bounds 1.30 / 1.57 / 1.46), which
+   straddles the target of 1 rather than clearing it; +5σ recall is 100% with 0.84–0.92 precision and
+   0 delay. A pre-registered v3 (`a098c344b3000014`) measured 0.70 / 0.88 / 0.70 with upper bounds
+   1.14 / 1.36 / 1.14 and was rejected by the same rule, so v2 stays the default. Either accept the
+   criterion as unmet or revise its target; no tuning without a new freeze and held-out run.
+2. **V1-19 (partial)** — the gate pack: this report, then a final read of `STATUS.md`,
    `docs/BACKLOG.md` and this table against the release head.
 
-Item 1 is a criterion decision on a measurement that now exists. Item 2 is a small UI task. None
-needs a new dependency or a paid service.
+Nothing on this list needs a new dependency or a paid service. Everything else is met at the commit,
+within the scope each row states.
 
 ## V2 gate
 
