@@ -1,0 +1,67 @@
+{
+ "schema": "livelens.real_feed_capture/1",
+ "source_id": "usgs.earthquake.summary.csv",
+ "transport": "FILE_STATIC",
+ "endpoint": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.csv",
+ "captured_utc_start": "2026-12-06T04:06:01.272Z",
+ "captured_utc_end": "2026-12-06T04:08:02.542Z",
+ "duration_s": 121.263,
+ "snapshot_interval_s": 60.0,
+ "clock": "time.monotonic offset; whole document read before EOF",
+ "bounded_complete": true,
+ "error": null,
+ "user_agent": "LIVELLENS_USER_AGENT (value not recorded)",
+ "fields_kept": [
+  "a",
+  "w",
+  "id",
+  "t",
+  "u",
+  "m",
+  "snap"
+ ],
+ "fields_dropped": [
+  "place",
+  "coordinates",
+  "errors",
+  "every other column"
+ ],
+ "snapshots": [
+  {
+   "index": 0,
+   "requested_s": 0.0,
+   "wall": "2026-12-06T04:06:01.273Z",
+   "status": 200,
+   "doc_bytes": 1525,
+   "doc_sha256": "39601efdc7d5e45c5fc4718f6f5d7a831e210620fc9d8fd6507f4181870cee50",
+   "rows": 7,
+   "cache_control": "public, max-age=60"
+  },
+  {
+   "index": 1,
+   "requested_s": 60.0,
+   "wall": "2026-12-06T04:07:01.273Z",
+   "status": 200,
+   "doc_bytes": 1343,
+   "doc_sha256": "6c02c3df39b195f14841304ae65bb5e5e1e72b0c7fd38c28dc8d2bac052d607e",
+   "rows": 6,
+   "cache_control": "public, max-age=60"
+  },
+  {
+   "index": 2,
+   "requested_s": 120.0,
+   "wall": "2026-12-06T04:08:01.273Z",
+   "status": 200,
+   "doc_bytes": 1582,
+   "doc_sha256": "ee4fade7df64c11277643b9c391a9dbb53b073924492ce500262592c5361f447",
+   "rows": 7,
+   "cache_control": "public, max-age=60"
+  }
+ ],
+ "counts": {
+  "events": 20
+ },
+ "path": "evidence/captures/usgs_csv_2026-12-06T040601Z.jsonl",
+ "size_bytes": 2958,
+ "sha256": "a6f0d06579163ec19da14beee68db88255ef653f9c3ac6ae968fe0282a3c7534"
+}
