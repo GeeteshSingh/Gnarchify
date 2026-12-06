@@ -1,0 +1,24 @@
+$ date -u
+Sun Dec  6 03:32:52 UTC 2026
+$ PYTHONPATH=src python scripts/verify_label_flip_invariants.py
+{
+  "events_sent": 85,
+  "events_consumed": 85,
+  "inserted": 85,
+  "duplicates": 0,
+  "projection_rows": 85,
+  "distinct_event_ids": 85,
+  "labels_observed": [
+    "STREAMING",
+    "UNKNOWN",
+    "MICRO_BATCH"
+  ],
+  "final_label": "MICRO_BATCH",
+  "final_sample_size": 85,
+  "rebalances_during_ingest": {
+    "assigned": 1,
+    "revoked": 0
+  },
+  "consumer_member_stable": true,
+  "scope": "local broker, synthetic USGS-shaped events, one consumer group; label flips are driven by real arrival timing; no claim about live-feed completeness"
+}

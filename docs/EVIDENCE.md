@@ -335,3 +335,18 @@ These are restated here because a README is the easiest place to let a claim dri
   semantics are therefore limited to the measured offset behaviour in
   `evidence/admission_roundtrip_2026-12-06.md`: no end-to-end at-least-once, effectively-once or
   no-loss claim is supported.
+## V1-14, V1-15 and pre-Bronze quarantine
+
+- `evidence/label_flip_invariants_2026-12-06.log`: 85 synthetic USGS-shaped events ingested into a
+  real broker at steady 50 ms spacing and then in periodic bursts, with the classification endpoint
+  queried throughout. Labels flipped STREAMING → UNKNOWN → MICRO_BATCH; 85 sent, 85 consumed,
+  85 inserted, 85 distinct event ids, 0 duplicates, one group assignment and no revoke. Applies to
+  one consumer group on a local broker and says nothing about live-feed completeness.
+- `evidence/replay_determinism_2026-12-06.log`: `--runs 3` consumed the same synthetic records into
+  three independent Silver projections and produced a single digest
+  (`d10db6c6…`), and the suite asserts three equal digests. Determinism of the canonical digest, not
+  of Kafka delivery.
+- `evidence/pre_bronze_quarantine_2026-12-06.log`: a loopback SSE fixture with two unusable frames
+  and one valid frame produced `source_rejected: 2`, one Bronze record and two DLQ records carrying
+  reason code, source id, 64-hex digest and observation time only. No payload bytes appear on the
+  topic; the cap is 1,000 records per source process.

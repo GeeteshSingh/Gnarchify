@@ -96,6 +96,20 @@ egress-isolation guarantee, so publish only to a broker the operator controls. B
 bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
 a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
 
+V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the
+workload label flipped STREAMING → UNKNOWN → MICRO_BATCH — 85 sent, 85 consumed, 85 inserted,
+0 duplicates, one assignment and no revoke (`evidence/label_flip_invariants_2026-12-06.log`); an
+in-suite test guards the same invariant with crafted arrival timing.
+
+V1-15 determinism: `scripts/verify_pipeline_replay.py --runs 3` produced one identical projection
+digest across three independent Silver projections, and the suite now asserts three equal digests
+(`evidence/replay_determinism_2026-12-06.log`).
+
+Pre-Bronze quarantine: a rejected source frame is counted in `source_state` and mirrored once onto a
+bounded DLQ topic as a reason code plus payload digest only — no payload bytes, cap 1,000 per source
+process (`evidence/pre_bronze_quarantine_2026-12-06.log`). Silver-side quarantine is unchanged and
+still covers everything that reached Bronze.
+
 CSV writes are path-guarded: state and spool resolve under `LIVELENS_LOCAL_ROOT` by default, and
 any relative path, working-directory path or repository path is refused before a byte is written,
 so a default run cannot dirty the checkout (`evidence/csv_default_paths_2026-12-06.log`).

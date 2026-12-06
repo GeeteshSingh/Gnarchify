@@ -238,6 +238,14 @@ successfully sent frame, so a dropped frame is visible only through those counte
 consecutive retriable errors) and degrades past 5 consecutive retriable errors or 30 s without a
 poll.
 
+A rejected source frame is counted in `source_state` and also mirrored onto
+`livelens.quarantine.raw.v1` as `{schema_version, kind, source_id, reason_code, payload_sha256,
+observed_at}` — a reason code and a digest, never the frame. The topic is capped at
+`pipeline.MAX_QUARANTINE_RECORDS` (1,000) records per source process, after which only the counter
+advances. `--quarantine-topic` selects the topic and accepts an empty value to disable mirroring.
+Anything that reached Bronze is still quarantined row-by-row in Silver's `quarantine` table, so the
+two records serve different stages rather than duplicating each other.
+
 `/sources/csv` reports aggregate batch counts only. The batch-state object holds an exclusive
 advisory `flock` for its lifetime, serializing cooperating owners on this host; kernel exit releases
 it and a later owner marks interrupted work uncertain. That is not a distributed lock. Batch

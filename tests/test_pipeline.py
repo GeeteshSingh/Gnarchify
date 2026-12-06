@@ -30,6 +30,114 @@ def die_after_projection(path, record):
     pipeline.consume_one(Client(), silver.Silver(path))
 
 
+class LabelFlipInvariantTests(unittest.TestCase):
+    def records(self):
+        """Arrival pattern anchored near now: the detector judges idleness against wall clock."""
+        base = datetime.now(timezone.utc) - timedelta(seconds=45)
+        offsets, t = [], 0.0
+        for _ in range(45):
+            t += 0.05
+            offsets.append(t)
+        for _ in range(10):
+            for step in range(4):
+                t = t + (3.0 if step == 0 else 0.01)
+                offsets.append(t)
+        feature = dict(USGS_FEATURE)
+        out = []
+        for index, offset in enumerate(offsets):
+            item = json.loads(json.dumps(feature))
+            item["id"] = f"flip-{index:03d}"
+            item["properties"] = dict(item["properties"], time=1796501100000 + index,
+                                      updated=1796501100000 + index)
+            raw = json.dumps({"type": "FeatureCollection", "features": [item]}, separators=(",", ":")).encode()
+            out.append(bounded_sources.usgs_records(
+                raw, received_at=base + timedelta(seconds=offset), endpoint="https://example.test/feed",
+                instance_id="123e4567-e89b-12d3-a456-426614174000", host="test-host")[0])
+        return out
+
+    def test_label_flips_while_consuming_without_loss_or_duplicates(self):
+        records = self.records()
+        with tempfile.TemporaryDirectory() as tmp, clean_env({"LIVELENS_DB": os.path.join(tmp, "db")}):
+            store = silver.Silver(os.environ["LIVELENS_DB"])
+            client = TestClient(api.app)
+            labels, results = [], []
+            try:
+                for record in records:
+                    class Message:
+                        def error(self): return None
+                        def value(self): return json.dumps(record).encode()
+                        def topic(self): return "bronze"
+                        def partition(self): return 0
+                        def offset(self): return 0
+                    class Client:
+                        def poll(self, timeout): return Message()
+                        def commit(self, **kwargs): return []
+                    results.append(pipeline.consume_one(Client(), store))
+                    payload = client.get("/classification?source=usgs.earthquake.summary").json()
+                    if payload["sample_size"] >= 40 and (not labels or labels[-1] != payload["label"]):
+                        labels.append(payload["label"])
+                count, distinct = store.db.execute("SELECT count(*), count(DISTINCT event_id) FROM events").fetchone()
+            finally:
+                store.close()
+            self.assertEqual(len(records), 85)
+            self.assertEqual(results, [True] * 85)
+            self.assertEqual((count, distinct), (85, 85))
+            # The label must change mid-ingest; which labels appear depends on the wall clock the
+            # detector judges idleness against, so only the change and the settled class are asserted.
+            self.assertGreaterEqual(len(set(labels)), 2, labels)
+            self.assertEqual(labels[-1], "MICRO_BATCH")
+
+
+class PreBronzeQuarantineTests(unittest.TestCase):
+    def source(self, payload, quarantine_topic="q", records=None, limit=1):
+        class Headers:
+            def get_content_type(self): return "text/event-stream"
+        class Response(io.BytesIO):
+            headers = Headers()
+        class Producer:
+            def produce(self, topic, key=None, value=None):
+                records.append((topic, key, value))
+        now = datetime.now(timezone.utc)
+        event = dict(WIKI_EVENT)
+        event["meta"] = dict(event["meta"], dt=now.isoformat().replace("+00:00", "Z"))
+        stream = b"id: a\ndata: invalid\n\nid: b\ndata: " + json.dumps(event).encode() + b"\n\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            state = pipeline.SourceState(os.path.join(tmp, "state.db"))
+            with patch.object(pipeline, "urlopen", return_value=Response(stream)), \
+                 patch.object(pipeline, "send"):
+                result = pipeline.source("http://localhost/mock", Producer(), "test", state=state,
+                                         limit=limit, quarantine_topic=quarantine_topic)
+            state.close()
+        return result
+
+    def test_rejected_frame_produces_reason_and_digest_only(self):
+        records = []
+        self.assertEqual(self.source(None, records=records), (1, "b"))
+        self.assertEqual(len(records), 1)
+        topic, key, value = records[0]
+        self.assertEqual(topic, "q")
+        record = json.loads(value)
+        self.assertEqual(record["kind"], "pre_bronze_rejection")
+        self.assertEqual(record["source_id"], contract.WIKIMEDIA)
+        self.assertIn(record["reason_code"], contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"])
+        self.assertEqual(len(record["payload_sha256"]), 64)
+        self.assertEqual(key, record["payload_sha256"].encode("ascii"))
+        self.assertNotIn(b"invalid", value)
+        self.assertEqual(set(record), {"schema_version", "kind", "source_id", "reason_code",
+                                      "payload_sha256", "observed_at"})
+
+    def test_no_quarantine_topic_keeps_counter_only(self):
+        records = []
+        self.source(None, quarantine_topic=None, records=records)
+        self.assertEqual(records, [])
+
+    def test_quarantine_capacity_is_bounded(self):
+        records = []
+        with patch.object(pipeline, "MAX_QUARANTINE_RECORDS", 0):
+            self.source(None, records=records)
+        self.assertEqual(records, [])
+
+
 class ConsumerHealthTests(unittest.TestCase):
     def retriable_client(self):
         """Unknown-topic is the startup error the consumer must survive, and it is not retriable()."""
@@ -481,9 +589,16 @@ class KafkaIntegrationTest(unittest.TestCase):
     def test_synthetic_pipeline_replay_script(self):
         env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
         script = os.path.join(os.path.dirname(__file__), "..", "scripts", "verify_pipeline_replay.py")
-        result = subprocess.run([sys.executable, script], env=env, capture_output=True, text=True, timeout=60, check=True)
+        result = subprocess.run([sys.executable, script, "--runs", "3"], env=env,
+                                capture_output=True, text=True, timeout=120, check=True)
         self.assertIn("label=PIPELINE_REPLAY source=synthetic", result.stdout)
-        self.assertIn("runs_match=true", result.stdout)
+        self.assertIn("runs=3 runs_match=true", result.stdout)
+        digests = [line.split("=", 1)[1] for line in result.stdout.splitlines() if line.startswith("digests=")]
+        self.assertEqual(len(digests), 1)
+        values = digests[0].split(",")
+        self.assertEqual(len(values), 3)
+        self.assertEqual(len(set(values)), 1)
+        self.assertEqual(len(values[0]), 64)
 
     def test_csv_cli_retry_through_kafka_is_idempotent(self):
         from confluent_kafka import TopicPartition
