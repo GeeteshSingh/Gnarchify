@@ -37,6 +37,7 @@ from datetime import datetime, timedelta, timezone
 
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import (
+    LongType,
     StringType,
     StructField,
     StructType,
@@ -50,9 +51,11 @@ ENVELOPE = StructType([
     StructField("event_time", StringType()),
     StructField("event_time_basis", StringType()),
     StructField("ingest_time", StringType()),
+    StructField("payload", StructType([StructField("bytes", LongType())])),
 ])
 
 SUPPORTED_BASES = ("source_declared", "source_modified", "file_mtime")
+SUPPORTED_VERSIONS = ("bronze.envelope/1", "bronze.envelope/1.1")
 LATE_REASON = "Q_LATE_BEYOND_WATERMARK"
 INVALID_REASON = "Q_SCHEMA_INVALID"
 
@@ -138,18 +141,31 @@ def make_processor(args, state_path, stats):
             # source_declared; upload.csv may also be file_mtime. Beyond-watermark routing is separate.
             basis_ok = ((F.col("source_id") == "upload.csv")
                         | (F.col("event_time_basis") == "source_declared"))
+            version_ok = F.col("schema_version").isin(*SUPPORTED_VERSIONS)
             valid = (F.col("event_id").isNotNull()
                      & F.col("event_id").startswith("sha256:")
+                     & F.col("entity_id").isNotNull()
                      & F.col("source_id").isNotNull()
                      & F.col("event_time_ts").isNotNull()
+                     & F.col("payload").isNotNull()
+                     & F.col("payload.bytes").isNotNull()
                      & F.col("event_time_basis").isin(*SUPPORTED_BASES)
-                     & basis_ok)
+                     & basis_ok & version_ok)
             valid_df = batch_df.filter(valid).cache()
             invalid_df = batch_df.filter(~valid)
+            reason = (F.when(F.col("schema_version").isNull(), F.lit("Q_MISSING_FIELD"))
+                      .when(~version_ok, F.lit("Q_UNSUPPORTED_SCHEMA_VERSION"))
+                      .when(F.col("event_id").isNull() | F.col("source_id").isNull()
+                            | F.col("entity_id").isNull() | F.col("payload").isNull(),
+                            F.lit("Q_MISSING_FIELD"))
+                      .when(F.col("payload.bytes").isNull(), F.lit("Q_FIELD_TYPE"))
+                      .when(F.col("event_time_ts").isNull(), F.lit("Q_EVENT_TIME_INVALID"))
+                      .otherwise(F.lit("Q_SCHEMA_INVALID")))
             n_invalid = _write(
-                invalid_df.select("source_id", "event_id", "kafka_partition", "kafka_offset")
+                invalid_df.select("source_id", "event_id", "entity_id", "kafka_partition",
+                                  "kafka_offset", "schema_version", "event_time_ts", "payload")
                 .withColumn("topic", F.lit(args.topic))
-                .withColumn("reason_code", F.lit(INVALID_REASON)), args.out, "quarantine", batch_id)
+                .withColumn("reason_code", reason), args.out, "quarantine", batch_id)
 
             previous = state.watermark()
             row = valid_df.agg(F.max("event_time_ts").alias("mx")).collect()[0]

@@ -553,3 +553,26 @@ The Spark job is a second, local-only runtime beside the Python consumer; it nee
   `scripts/spark_verify.py lineage`.
 - `evidence/spark_benchmark_2026-12-06.md`: comparative Python-vs-Spark measurement on the identical
   12,000-record fixture, with every benchmark-template field.
+
+## V2 gates (GNAR-21, second slab, 2026-12-07)
+
+- `evidence/schema_evolution_2026-12-07.md`: AC-V2-03. Additive `bronze.envelope/1.1` passes on both
+  the Python and Spark paths with no restart loss; 4 breaking records quarantine with
+  `Q_UNSUPPORTED_SCHEMA_VERSION`, `Q_MISSING_FIELD` and `Q_FIELD_TYPE`. New contract artefacts:
+  `docs/contracts/bronze_envelope_1_1.schema.json`, `src/livelens/evolution.py`. Command
+  `scripts/verify_schema_evolution.py`.
+- `evidence/data_quality_2026-12-07.md`: AC-V2-06. Seven declared expectations; 305 = 200 accepted +
+  85 quarantined + 20 duplicates, each failure carrying a frozen reason code. Command
+  `scripts/verify_data_quality.py`.
+- `evidence/chaos_v2_2026-12-07.md`: AC-V2-07. Broker restart (7.87 s), poison (2.9 s), 10× burst
+  (41.1 events/s, 1100 consumed), upstream outage (0.26 s after clear), disk full (error surfaced,
+  500 records recovered in 4.75 s; RLIMIT_FSIZE because no root for tmpfs). Command
+  `scripts/verify_chaos.py --scenario all`.
+- `evidence/limits_2026-12-07.md`: AC-V2-09. Container CPU (2 s spin → 1.01 s at `--cpus=0.5`) and
+  memory (OOM-killed at `--memory=256m`), `BoundedQueue` drop/block counters, request budget 429/503,
+  retention probe output. Command `scripts/verify_limits.py`.
+- `evidence/benchmarks_v2_2026-12-07.md`: AC-V2-08. Ingestion 35,109.9 events/s, processing 42.9
+  events/s, API 233.5 req/s (p99 4.098 ms), frontend build 5.63 s / 78,175 B initial JS gzip; all
+  template fields. Command `scripts/bench_v2.py`.
+- `docs/ARCHITECTURE_MAPPING.md`: AC-V2-11. Component-by-component Azure/Databricks counterparts with
+  an explicit **not deployed** statement.

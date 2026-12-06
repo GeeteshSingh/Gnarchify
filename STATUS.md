@@ -31,6 +31,14 @@ Delivery semantics: `docs/DELIVERY_SEMANTICS.md`. Not done in this slab: schema 
 (AC-V2-03), data-quality framework (06), chaos (07), the four full benchmarks (08), limits (09), and
 the Azure mapping (11). Spark is **not deployed** to Azure or Databricks.
 
+Second V2 slab (`GNAR-21-v2-gates`, 2026-12-07) now closes the remaining V2 rows with stored output:
+AC-V2-03 (`evidence/schema_evolution_2026-12-07.md`), AC-V2-06
+(`evidence/data_quality_2026-12-07.md`), AC-V2-07 (`evidence/chaos_v2_2026-12-07.md`; disk-full uses
+`RLIMIT_FSIZE`, not a tmpfs mount, because this device has no root), AC-V2-08
+(`evidence/benchmarks_v2_2026-12-07.md`), AC-V2-09 (`evidence/limits_2026-12-07.md`) and AC-V2-11
+(`docs/ARCHITECTURE_MAPPING.md`). The V2 acceptance rows in `docs/ACCEPTANCE_CRITERIA.md` are all
+**MET** with those files. Nothing is deployed to Azure or Databricks.
+
 ## Real-feed validation (V1-09, 2026-12-06)
 
 Release candidate: `a5c2a08388b7fd8ab3c0366ca7f6793d0e7474e8`. CI: run
