@@ -314,3 +314,14 @@ Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed reco
   and one valid frame produced `source_rejected: 2`, one Bronze record and two DLQ records carrying
   reason code, source id, 64-hex digest and observation time only. No payload bytes appear on the
   topic; the cap is 1,000 records per source process.
+
+## Pipeline health snapshot
+
+- `evidence/health_snapshot_2026-12-06.log`: real probes on loopback in three cases plus a live
+  capture from the supervisor. Healthy environment: `overall green` with `kafka`, `bronze`, `silver`,
+  `api` and the Wikimedia source green and unconfigured components grey. Broker unreachable:
+  `kafka` and `bronze` red, `silver` amber with `dependency_impact.affected: ["bronze"]` and a passing
+  own check, `overall red` — no downstream death inferred. Replay without a recording: every component
+  grey, `overall grey`; replay with a recording: identical statuses, no probe executed. Live
+  `curl /health/snapshot` from `scripts/local_up.py`: `overall green`, 11 nodes and 14 edges, no
+  filesystem paths, User-Agent or payload values anywhere in the document.

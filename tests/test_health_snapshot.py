@@ -1,0 +1,178 @@
+import json
+import os
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from livelens import api, health, pipeline, silver
+from support import clean_env
+
+DEAD_BROKER = "127.0.0.1:19099"
+
+
+def iso(moment):
+    return moment.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def failing(reason="simulated direct failure"):
+    return health._check("fail", reason, evidence_ref="probe:test")
+
+
+class SnapshotTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.db = os.path.join(self.tmp.name, "projection.db")
+        silver.Silver(self.db).close()
+        self.source_db = os.path.join(self.tmp.name, "source.db")
+        pipeline.SourceState(self.source_db).close()
+        self.env = {"LIVELENS_DB": self.db, "LIVELENS_SOURCE_DB": self.source_db,
+                    "LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092", "LIVELENS_DATA_MODE": "live"}
+
+    def component(self, snapshot, cid):
+        return next(item for item in snapshot["components"] if item["id"] == cid)
+
+    def acknowledge(self, moment=None):
+        moment = moment or datetime.now(timezone.utc)
+        state = pipeline.SourceState(self.source_db)
+        state.acknowledge("https://example.test/stream", pipeline.BRONZE, "cursor")
+        with state.db:
+            state.db.execute("UPDATE source_state SET acknowledged_at=?", (iso(moment),))
+        state.close()
+
+    def test_snapshot_shape_is_typed_and_bounded(self):
+        snapshot = health.build_snapshot(self.env)
+        self.assertEqual(snapshot["schema"], health.SCHEMA)
+        self.assertIn(snapshot["overall"]["status"], (health.GREEN, health.AMBER, health.RED, health.GREY))
+        for component in snapshot["components"]:
+            self.assertEqual(set(component),
+                             {"id", "kind", "status", "basis", "observed_at", "freshness_deadline",
+                              "check", "dependency_impact", "metrics", "evidence_ref"})
+            self.assertIn(component["status"], (health.GREEN, health.AMBER, health.RED, health.GREY))
+            self.assertIn(component["check"]["result"], ("pass", "fail", "unknown"))
+            self.assertIsInstance(component["dependency_impact"]["affected"], list)
+        ids = {node["id"] for node in snapshot["topology"]["nodes"]}
+        self.assertEqual(ids, {component["id"] for component in snapshot["components"]})
+        for edge in snapshot["topology"]["edges"]:
+            self.assertIn(edge["kind"], ("data", "control"))
+            self.assertIn(edge["from"], ids)
+            self.assertIn(edge["to"], ids)
+        self.assertIn("silver", ids)
+        self.assertTrue(any(edge["kind"] == "data" for edge in snapshot["topology"]["edges"]))
+        self.assertTrue(any(edge["kind"] == "control" for edge in snapshot["topology"]["edges"]))
+        rendered = json.dumps(snapshot)
+        self.assertNotIn(self.tmp.name, rendered)
+        self.assertNotIn("user-agent", rendered.lower())
+        self.assertNotIn("cursor", rendered)
+
+    def test_direct_failure_is_red_and_downstream_is_not_inferred_dead(self):
+        env = dict(self.env, LIVELENS_KAFKA_BOOTSTRAP=DEAD_BROKER)
+        snapshot = health.build_snapshot(env)
+        self.assertEqual(self.component(snapshot, "kafka")["status"], health.RED)
+        self.assertEqual(self.component(snapshot, "bronze")["status"], health.RED)
+        silver_component = self.component(snapshot, "silver")
+        self.assertEqual(silver_component["status"], health.AMBER)
+        self.assertEqual(silver_component["check"]["result"], "pass")
+        self.assertIn("bronze", silver_component["dependency_impact"]["affected"])
+        self.assertEqual(snapshot["overall"]["status"], health.RED)
+
+    def test_dependency_impact_marks_dependants_amber_not_red(self):
+        with patch.object(health, "probe_source_wikimedia", lambda env: failing("stream ended")):
+            snapshot = health.build_snapshot(self.env)
+        source = self.component(snapshot, "source:wikimedia.recentchange")
+        self.assertEqual(source["status"], health.RED)
+        for cid in ("bronze", "silver", "gold", "api"):
+            component = self.component(snapshot, cid)
+            self.assertIn(component["status"], (health.AMBER, health.GREY), cid)
+            self.assertNotEqual(component["status"], health.RED, cid)
+        self.assertEqual(self.component(snapshot, "bronze")["check"]["result"], "pass")
+        self.assertIn("source:wikimedia.recentchange",
+                      self.component(snapshot, "bronze")["dependency_impact"]["affected"])
+        self.assertIn("depends on source:wikimedia.recentchange",
+                      self.component(snapshot, "bronze")["dependency_impact"]["reason"])
+
+    def test_recovery_returns_green(self):
+        broken = os.path.join(self.tmp.name, "broken.db")
+        with open(broken, "wb") as stream:
+            stream.write(b"not a database")
+        failing_snapshot = health.build_snapshot(dict(self.env, LIVELENS_DB=broken))
+        self.assertEqual(self.component(failing_snapshot, "silver")["status"], health.RED)
+        self.assertEqual(failing_snapshot["overall"]["status"], health.RED)
+        self.acknowledge()
+        recovered = health.build_snapshot(self.env)
+        self.assertEqual(self.component(recovered, "silver")["status"], health.GREEN)
+        self.assertEqual(self.component(recovered, "source:wikimedia.recentchange")["status"], health.GREEN)
+        self.assertNotEqual(recovered["overall"]["status"], health.RED)
+
+    def test_stale_and_unknown_never_read_green(self):
+        self.acknowledge(datetime.now(timezone.utc) - timedelta(hours=2))
+        stale = self.component(health.build_snapshot(self.env), "source:wikimedia.recentchange")
+        self.assertEqual(stale["status"], health.GREY)
+        self.assertIn("stale", stale["check"]["reason"])
+        unknown = self.component(health.build_snapshot({}), "silver")
+        self.assertEqual(unknown["status"], health.GREY)
+        self.assertEqual(unknown["check"]["result"], "unknown")
+        self.assertIsNone(unknown["observed_at"])
+        self.assertEqual(self.component(health.build_snapshot({}), "schema_registry")["status"], health.GREY)
+
+    def test_one_source_outage_does_not_mark_another_source_failed(self):
+        poll_db = os.path.join(self.tmp.name, "poll.db")
+        from livelens import bounded_sources
+        import time
+        state = bounded_sources.PollState(poll_db)
+        state.claim("https://earthquake.usgs.gov/feed", time.time())
+        with state.db:
+            state.db.execute("UPDATE polls SET stage='idle'")
+        state.close()
+        env = dict(self.env, LIVELENS_USGS_POLL_DB=poll_db)
+        with patch.object(health, "probe_source_wikimedia", lambda env: failing("stream ended")):
+            snapshot = health.build_snapshot(env)
+        wikipedia = self.component(snapshot, "source:wikimedia.recentchange")
+        usgs = self.component(snapshot, "source:usgs.earthquake.summary")
+        self.assertEqual(wikipedia["status"], health.RED)
+        self.assertEqual(usgs["status"], health.GREEN)
+        self.assertGreater(usgs["metrics"]["attempts"], 0)
+        self.assertNotIn("source:wikimedia.recentchange", usgs["dependency_impact"]["affected"])
+        self.assertEqual(usgs["check"]["result"], "pass")
+
+    def test_replay_without_recorded_snapshot_is_grey(self):
+        with patch.object(health, "probe_broker", side_effect=AssertionError("no probing in replay")):
+            snapshot = health.build_snapshot(dict(self.env, LIVELENS_DATA_MODE="replay"))
+        self.assertEqual(snapshot["mode"], "replay")
+        self.assertEqual(snapshot["overall"]["status"], health.GREY)
+        self.assertTrue(all(component["status"] == health.GREY for component in snapshot["components"]))
+        self.assertEqual(snapshot["replay"]["recorded"], False)
+        self.assertIn("no recorded health snapshot", snapshot["replay"]["reason"])
+
+    def test_replay_uses_recorded_statuses_only(self):
+        recorded = health.build_snapshot(self.env)
+        path = os.path.join(self.tmp.name, "health.json")
+        with open(path, "w", encoding="utf-8") as stream:
+            json.dump(recorded, stream)
+        with patch.object(health, "probe_broker", side_effect=AssertionError("no probing in replay")), \
+             patch.object(health, "probe_silver", side_effect=AssertionError("no probing in replay")):
+            snapshot = health.build_snapshot(dict(self.env, LIVELENS_DATA_MODE="replay",
+                                                 LIVELENS_HEALTH_SNAPSHOT=path))
+        self.assertEqual(snapshot["mode"], "replay")
+        self.assertTrue(snapshot["replay"]["recorded"])
+        self.assertTrue(all(component["basis"] == "recorded" for component in snapshot["components"]))
+        self.assertEqual({component["id"]: component["status"] for component in snapshot["components"]},
+                         {component["id"]: component["status"] for component in recorded["components"]})
+        self.assertNotIn("dashboard", {component["id"] for component in recorded["components"]} - {
+            component["id"] for component in snapshot["components"]})
+
+    def test_api_endpoint_serves_the_snapshot(self):
+        with clean_env({"LIVELENS_DB": self.db, "LIVELENS_SOURCE_DB": self.source_db}):
+            os.environ.pop("LIVELENS_KAFKA_BOOTSTRAP", None)
+            response = TestClient(api.app).get("/health/snapshot")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["schema"], health.SCHEMA)
+        self.assertEqual(self.component(payload, "kafka")["status"], health.GREY)
+
+
+if __name__ == "__main__":
+    unittest.main()
