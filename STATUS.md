@@ -194,11 +194,15 @@ Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, 
 - `ModeTracker` has an unused import (`BATCH`).
 - The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
   only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
-- `pip-audit` and `npm audit` now run in `.github/workflows/ci.yml` and their raw output is stored
-  (`evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`). 7 `starlette 0.46.2`
-  advisories are triaged as **blocked on the fastapi bump** (the fix needs fastapi > 0.115.12, which
-  is the backend slice's file); tested patch: fastapi 0.165.2 + starlette 1.6.0, 184 tests still OK,
-  starlette advisories gone. No stored secret scan yet (AC-V1-13 partial).
-- No `pytest`; tests run with `python3 -m unittest`, locally and in CI. The workflow has not yet run
-  on GitHub Actions, and no broker-backed `PIPELINE_REPLAY` job exists, so the 5 Kafka-guarded tests
-  are still skipped in CI.
+- `pip-audit` and `npm audit` run in `.github/workflows/ci.yml` and their raw output is stored
+  (`evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`). The 7 `starlette`
+  advisories are **resolved**, not accepted: fastapi 0.165.2 + starlette 1.6.0 are pinned and
+  `pip-audit -r requirements.txt` reports nothing (`evidence/fastapi_bump_2026-12-06.log`), so the
+  triage file is empty. No stored secret scan yet (AC-V1-13 partial).
+- No `pytest`; tests run with `python3 -m unittest`, locally and in CI. The CI run #1 failure was an
+  environment dependency, not logic: `csv_ingest.CsvState` locked a hardcoded `~/.capy/work`, which
+  does not exist on a GitHub runner, so 15 CSV tests died with FileNotFoundError. The lock now lives in
+  the state database's own directory and the suite passes with `HOME` at an empty temp dir
+  (`evidence/ci_hermeticity_2026-12-06.log`).
+- The 5 `LIVELENS_TEST_KAFKA` tests are still skipped in CI; `scripts/verify_pipeline_replay.py` now
+  runs there against a Kafka service container (`evidence/ci_replay_job_2026-12-06.log`).
