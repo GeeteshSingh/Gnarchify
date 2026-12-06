@@ -402,3 +402,21 @@ These are restated here because a README is the easiest place to let a claim dri
   once with `LIVELENS_TEST_KAFKA=1` against the local broker (210 tests OK). This is the variant CI
   now runs as a separate step; it was added after two `test_health_snapshot` tests failed on the
   runner because they shared a default environment whose broker probe hit a broker CI does not have.
+
+## V1 gate pass — 2026-12-06, `main` `2a671db`
+
+The acceptance table was re-read at `main` `2a671db`, whose CI run
+[47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291) is green. Three new
+files record this pass; nothing historical was edited or re-run.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ci_github_run_2026-12-06.log` | `gh run view` for run 47612879291 at head `2a671db`: `conclusion: success`, job "Tests, build and audits" (51 s) and job "PIPELINE_REPLAY against a real broker" (40 s), with each step's conclusion | real (GitHub Actions) |
+| `evidence/pipeline_replay_determinism_2026-12-06.log` | `scripts/verify_pipeline_replay.py --runs 3` at `2a671db`: three independent projections, one digest `d10db6c6ee4f87c1a80e1052bbf41ab3f0ba0a7e25862c6571a6407917f11182`, matching the earlier run in `evidence/replay_determinism_2026-12-06.log` | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06_d.log` | The suite at `2a671db`: 210 Python tests OK (5 skipped without a broker), 15 frontend tests OK, production bundle 236.63 kB JS (72.98 kB gzip) + 22.55 kB CSS with both appearances in the token set | real (2026-12-06 host) |
+
+What this pass adds to the gate reading: AC-V1-02 now has a real CI artifact instead of a local
+transcript; AC-V1-08 has three identical digests and is met; AC-V1-06 is recorded as conformance, not
+accuracy. AC-V1-10 remains the only not-met criterion, and AC-V1-01, 07, 09, 11 and 13 stay partial
+for the reasons stated in `docs/ACCEPTANCE_CRITERIA.md`. The 5 `LIVELENS_TEST_KAFKA` tests are still
+skipped in the `verify` job; the broker path in CI is the `replay` job, not those tests.
