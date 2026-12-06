@@ -1,0 +1,20 @@
+# V1-09 post-merge checks — 2026-12-06T05:16:04Z
+head: fa401b3119b76de2e3e3bc63c26973686667c595  main: 690553b8e2ef3e93181609eade24995fbcd32e14
+host: opstree-Latitude-3410  python: Python 3.12.3  venv: gnar15-fastapi
+
+## $ PYTHONPATH=src ... -m unittest discover -s tests
+..........................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
+.........sssss.....................
+----------------------------------------------------------------------
+Ran 210 tests in 26.930s
+
+OK (skipped=5)
+
+## $ PYTHONPATH=src python3 scripts/evaluate_real_feeds.py --date 2026-12-06
+```
+
+wrote evidence/real_feed_classification_2026-12-06.md and evidence/real_feed_classification_2026-12-06.json
+
+## config hash and rule digest
+config_hash b8fb072880a5cc1c
+rule_sha256 a599914efc48b41dd64247c8a2b3c399d56aef66be757735f66667a529fecdca
