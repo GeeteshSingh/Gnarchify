@@ -1,0 +1,12 @@
+Sun Dec  6 05:39:35 UTC 2026
+$ PYTHONPATH=src:tests python /tmp/capture_override_integrity.py   # raw stdout, no post-editing
+unreadable store -> GET /classification: 503 {"detail": "override store unavailable"}
+unreadable store -> GET /classification/override: 503 {"detail": "override store unavailable"}
+control -> POST /classification/override: 201
+control -> GET /classification: 200 {"source": "usgs.earthquake.summary", "label": "STREAMING", "reason": "operator override in effect", "classification_kind": "instantaneous_sample", "stability": "not_established", "raw_confidence": 0.5000009536752259, "confidence_basis": "uncalibrated heuristic; not a probability", "evaluated_at": "2026-12-06T05:39:32.032Z", "sample_size": 85, "sample_limit": 1000, "observation_basis": "deduplicated Silver ingest timestamps", "override_applied": true, "computed_label": "MICRO_BATCH", "override": {"label": "STREAMING", "actor": "integrity-check", "reason": "tamper case", "recorded_at": "2026-12-06T05:39:31.998Z", "from_label": "MICRO_BATCH", "entry_sha256": "dff7a1d990654701999c05acb5e0aea83ec212f3ad46d9e627e9c6b1f1ac610d"}, "limitations": ["not a source-health signal", "bounded-input EOF not inferred", "no hysteresis or classification history", "source arrivals omitted by dedup are not observed", "the reported label is an operator override, not a detector output"]}
+tampered store -> GET /classification: 503 {"detail": "override history integrity check failed"}
+tampered store -> GET /classification/override: chain_valid=False
+typo source -> POST /classification/override: 422 {"detail": "source must be one of wikimedia.recentchange, usgs.earthquake.summary, upload.csv"}
+rows in store after the typo attempt: 1
+
+$ # scope: real API handlers under TestClient against a temporary projection and override store

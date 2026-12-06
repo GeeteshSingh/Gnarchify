@@ -1,0 +1,20 @@
+V1 gate pass at main 2a671db: suite, frontend and bundle.
+$ date -u
+Sun Dec  6 05:26:03 UTC 2026
+$ git rev-parse HEAD
+2a671dba935133a73f6259e62b9f5c3d014487a5
+$ PYTHONPATH=src ~/.capy/work/venvs/gnar4/bin/python -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 210 tests in 23.911s
+
+OK (skipped=5)
+$ cd frontend && npm ci && npm test
+# tests 15
+# pass 15
+# fail 0
+$ cd frontend && npm run build
+computing gzip size...
+dist/index.html                   0.36 kB │ gzip:  0.26 kB
+dist/assets/index-CZ-7NwU6.css   22.55 kB │ gzip:  4.56 kB
+dist/assets/index-D36zVqL2.js   236.63 kB │ gzip: 72.98 kB
+✓ built in 4.81s

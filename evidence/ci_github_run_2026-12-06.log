@@ -1,0 +1,27 @@
+$ date -u
+Sun Dec  6 05:25:21 UTC 2026
+$ gh run view 47612879291 --repo GeeteshSingh/Gnarchify
+
+✓ main CI · 47612879291
+Triggered via push about 1 minute ago
+
+JOBS
+✓ Tests, build and audits in 51s (ID 145966306702)
+✓ PIPELINE_REPLAY against a real broker in 40s (ID 145966306930)
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291
+
+$ gh run view 47612879291 --repo GeeteshSingh/Gnarchify --json headSha,conclusion,status,workflowName,jobs
+{"conclusion":"success","headSha":"2a671dba935133a73f6259e62b9f5c3d014487a5","jobs":[{"completedAt":"2026-12-06T05:24:45Z","conclusion":"success","databaseId":145966306702,"name":"Tests, build and audits","startedAt":"2026-12-06T05:23:54Z","status":"completed","steps":[{"conclusion":"success","name":"Set up job","number":1,"status":"completed"},{"conclusion":"success","name":"Check out","number":2,"status":"completed"},{"conclusion":"success","name":"Set up Python","number":3,"status":"completed"},{"conclusion":"success","name":"Install Python dependencies","number":4,"status":"completed"},{"conclusion":"success","name":"Python tests","number":5,"status":"completed"},{"conclusion":"success","name":"Hermetic environment check","number":6,"status":"completed"},{"conclusion":"success","name":"Design token and accessibility checks","number":7,"status":"completed"},{"conclusion":"success","name":"Python dependency audit","number":8,"status":"completed"},{"conclusion":"success","name":"Set up Node","number":9,"status":"completed"},{"conclusion":"success","name":"Install frontend dependencies","number":10,"status":"completed"},{"conclusion":"success","name":"Frontend tests","number":11,"status":"completed"},{"conclusion":"success","name":"Frontend build","number":12,"status":"completed"},{"conclusion":"success","name":"Frontend dependency audit","number":13,"status":"completed"},{"conclusion":"success","name":"Post Set up Node","number":24,"status":"completed"},{"conclusion":"success","name":"Post Set up Python","number":25,"status":"completed"},{"conclusion":"success","name":"Post Check out","number":26,"status":"completed"},{"conclusion":"success","name":"Complete job","number":27,"status":"completed"}],"url":"https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291/job/145966306702"},{"completedAt":"2026-12-06T05:24:34Z","conclusion":"success","databaseId":145966306930,"name":"PIPELINE_REPLAY against a real broker","startedAt":"2026-12-06T05:23:54Z","status":"completed","steps":[{"conclusion":"success","name":"Set up job","number":1,"status":"completed"},{"conclusion":"success","name":"Initialize containers","number":2,"status":"completed"},{"conclusion":"success","name":"Check out","number":3,"status":"completed"},{"conclusion":"success","name":"Set up Python","number":4,"status":"completed"},{"conclusion":"success","name":"Install Python dependencies","number":5,"status":"completed"},{"conclusion":"success","name":"Wait for the broker","number":6,"status":"completed"},{"conclusion":"success","name":"PIPELINE_REPLAY (synthetic USGS, two independent projections)","number":7,"status":"completed"},{"conclusion":"success","name":"Post Set up Python","number":12,"status":"completed"},{"conclusion":"success","name":"Post Check out","number":13,"status":"completed"},{"conclusion":"success","name":"Stop containers","number":14,"status":"completed"},{"conclusion":"success","name":"Complete job","number":15,"status":"completed"}],"url":"https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291/job/145966306930"}],"status":"completed","workflowName":"CI"}
+
+$ git rev-parse origin/main
+2a671dba935133a73f6259e62b9f5c3d014487a5
+2026-12-06T05:24:18.0581920Z Ran 210 tests in 5.330s
+2026-12-06T05:24:18.0582881Z OK (skipped=5)
+2026-12-06T05:24:23.7713391Z Ran 210 tests in 5.123s
+2026-12-06T05:24:23.7714129Z OK (skipped=5)
+2026-12-06T05:24:23.9228623Z PASS: tokens are in parity, every asserted pair meets its WCAG 2.2 AA threshold,
+2026-12-06T05:24:31.7836972Z PASS: every reported advisory is triaged with a reason
+2026-12-06T05:24:35.0727916Z # tests 15
+2026-12-06T05:24:35.0729438Z # pass 15

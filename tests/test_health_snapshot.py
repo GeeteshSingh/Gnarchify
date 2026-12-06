@@ -1,3 +1,4 @@
+import contextlib
 import json
 import os
 import tempfile
@@ -10,15 +11,20 @@ from fastapi.testclient import TestClient
 from livelens import api, health, pipeline, silver
 from support import clean_env
 
-DEAD_BROKER = "127.0.0.1:19099"
+def passing(reason="probe passed"):
+    return health._check("pass", reason, evidence_ref="probe:test")
 
 
-def iso(moment):
-    return moment.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+def unknown(reason="not configured"):
+    return health._check("unknown", reason, evidence_ref="probe:test")
 
 
 def failing(reason="simulated direct failure"):
     return health._check("fail", reason, evidence_ref="probe:test")
+
+
+def iso(moment):
+    return moment.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 class SnapshotTests(unittest.TestCase):
@@ -30,7 +36,20 @@ class SnapshotTests(unittest.TestCase):
         self.source_db = os.path.join(self.tmp.name, "source.db")
         pipeline.SourceState(self.source_db).close()
         self.env = {"LIVELENS_DB": self.db, "LIVELENS_SOURCE_DB": self.source_db,
-                    "LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092", "LIVELENS_DATA_MODE": "live"}
+                    "LIVELENS_DATA_MODE": "live"}
+
+    def controlled(self, broker="pass", topics="pass"):
+        """Make infrastructure probes deterministic so a test owns every status it asserts."""
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(patch.object(
+            health, "probe_broker", lambda env: passing("broker metadata") if broker == "pass" else failing("broker down")))
+        stack.enter_context(patch.object(
+            health, "probe_topic",
+            lambda *args, **kwargs: (lambda env: passing("topic present") if topics == "pass" else failing("topic metadata unavailable"))))
+        stack.enter_context(patch.object(health, "probe_registry", lambda env: unknown("registry not configured")))
+        stack.enter_context(patch.object(health, "probe_dashboard", lambda env: unknown("not monitored")))
+        return stack
 
     def component(self, snapshot, cid):
         return next(item for item in snapshot["components"] if item["id"] == cid)
@@ -44,6 +63,7 @@ class SnapshotTests(unittest.TestCase):
         state.close()
 
     def test_snapshot_shape_is_typed_and_bounded(self):
+        self.controlled()
         snapshot = health.build_snapshot(self.env)
         self.assertEqual(snapshot["schema"], health.SCHEMA)
         self.assertIn(snapshot["overall"]["status"], (health.GREEN, health.AMBER, health.RED, health.GREY))
@@ -69,8 +89,8 @@ class SnapshotTests(unittest.TestCase):
         self.assertNotIn("cursor", rendered)
 
     def test_direct_failure_is_red_and_downstream_is_not_inferred_dead(self):
-        env = dict(self.env, LIVELENS_KAFKA_BOOTSTRAP=DEAD_BROKER)
-        snapshot = health.build_snapshot(env)
+        self.controlled(broker="fail", topics="fail")
+        snapshot = health.build_snapshot(self.env)
         self.assertEqual(self.component(snapshot, "kafka")["status"], health.RED)
         self.assertEqual(self.component(snapshot, "bronze")["status"], health.RED)
         silver_component = self.component(snapshot, "silver")
@@ -80,6 +100,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(snapshot["overall"]["status"], health.RED)
 
     def test_dependency_impact_marks_dependants_amber_not_red(self):
+        self.controlled()
         with patch.object(health, "probe_source_wikimedia", lambda env: failing("stream ended")):
             snapshot = health.build_snapshot(self.env)
         source = self.component(snapshot, "source:wikimedia.recentchange")
@@ -95,6 +116,7 @@ class SnapshotTests(unittest.TestCase):
                       self.component(snapshot, "bronze")["dependency_impact"]["reason"])
 
     def test_recovery_returns_green(self):
+        self.controlled()
         broken = os.path.join(self.tmp.name, "broken.db")
         with open(broken, "wb") as stream:
             stream.write(b"not a database")
@@ -108,6 +130,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertNotEqual(recovered["overall"]["status"], health.RED)
 
     def test_stale_and_unknown_never_read_green(self):
+        self.controlled()
         self.acknowledge(datetime.now(timezone.utc) - timedelta(hours=2))
         stale = self.component(health.build_snapshot(self.env), "source:wikimedia.recentchange")
         self.assertEqual(stale["status"], health.GREY)
@@ -128,6 +151,7 @@ class SnapshotTests(unittest.TestCase):
             state.db.execute("UPDATE polls SET stage='idle'")
         state.close()
         env = dict(self.env, LIVELENS_USGS_POLL_DB=poll_db)
+        self.controlled()
         with patch.object(health, "probe_source_wikimedia", lambda env: failing("stream ended")):
             snapshot = health.build_snapshot(env)
         wikipedia = self.component(snapshot, "source:wikimedia.recentchange")
@@ -148,6 +172,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn("no recorded health snapshot", snapshot["replay"]["reason"])
 
     def test_replay_uses_recorded_statuses_only(self):
+        self.controlled()
         recorded = health.build_snapshot(self.env)
         path = os.path.join(self.tmp.name, "health.json")
         with open(path, "w", encoding="utf-8") as stream:
@@ -165,6 +190,7 @@ class SnapshotTests(unittest.TestCase):
             component["id"] for component in snapshot["components"]})
 
     def test_replay_reports_recorded_statuses_without_repropagating(self):
+        self.controlled()
         recorded = health.build_snapshot(self.env)
         for component in recorded["components"]:
             if component["id"] == "source:wikimedia.recentchange":

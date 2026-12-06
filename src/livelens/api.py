@@ -10,7 +10,7 @@ from typing import Literal
 from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
 
-from livelens import anomaly, pipeline
+from livelens import anomaly, overrides, pipeline
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
@@ -146,6 +146,41 @@ def health():
                        "a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
 
 
+def _override_log():
+    try:
+        log = overrides.open_log()
+    except (OSError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="override store unavailable") from None
+    if log is None:
+        raise HTTPException(status_code=503, detail="override store not configured (LIVELENS_OVERRIDE_DB)")
+    return log
+
+
+@app.post("/classification/override", status_code=201)
+def create_override(payload: dict):
+    log = _override_log()
+    try:
+        try:
+            entry = log.append(payload.get("source"), payload.get("actor"), payload.get("reason"),
+                               payload.get("from_label"), payload.get("to_label"))
+        except overrides.OverrideError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        except overrides.OverrideCapacityError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from None
+        return {"entry": entry, "current": log.read(entry["source"])["current"]}
+    finally:
+        log.close()
+
+
+@app.get("/classification/override")
+def read_override(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    log = _override_log()
+    try:
+        return log.read(source)
+    finally:
+        log.close()
+
+
 @app.get("/health/snapshot")
 def health_snapshot():
     return build_health_snapshot(budget=request_budget)
@@ -208,6 +243,38 @@ def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.su
         raise HTTPException(status_code=503, detail="projection time invalid") from None
     now = datetime.now(timezone.utc)
     decision = detector.evaluate(now.timestamp())
+    override = None
+    if os.environ.get("LIVELENS_OVERRIDE_DB"):
+        # A configured store that cannot be read or verified must not look like "no override".
+        try:
+            log = overrides.open_log()
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="override store unavailable") from None
+        try:
+            state = log.read(source)
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="override store unavailable") from None
+        finally:
+            log.close()
+        if not state["chain_valid"]:
+            raise HTTPException(status_code=503, detail="override history integrity check failed")
+        override = state["current"]
+    if override is not None:
+        return {
+            "source": source, "label": override["label"], "reason": "operator override in effect",
+            "classification_kind": "instantaneous_sample", "stability": "not_established",
+            "raw_confidence": decision.raw_confidence,
+            "confidence_basis": "uncalibrated heuristic; not a probability",
+            "evaluated_at": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "sample_size": len(rows), "sample_limit": 1000,
+            "observation_basis": "deduplicated Silver ingest timestamps",
+            "override_applied": True,
+            "computed_label": decision.label,
+            "override": override,
+            "limitations": ["not a source-health signal", "bounded-input EOF not inferred",
+                            "no hysteresis or classification history", "source arrivals omitted by dedup are not observed",
+                            "the reported label is an operator override, not a detector output"],
+        }
     return {
         "source": source, "label": decision.label, "reason": decision.reason,
         "classification_kind": "instantaneous_sample", "stability": "not_established",
@@ -216,6 +283,8 @@ def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.su
         "evaluated_at": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
         "sample_size": len(rows), "sample_limit": 1000,
         "observation_basis": "deduplicated Silver ingest timestamps",
+        "override_applied": False,
+        "computed_label": decision.label,
         "limitations": ["not a source-health signal", "bounded-input EOF not inferred",
                         "no hysteresis or classification history", "source arrivals omitted by dedup are not observed"],
     }

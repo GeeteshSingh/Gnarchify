@@ -101,6 +101,8 @@ Allowed today (each tied to a file):
 | "Evaluated it on separate dev and held-out synthetic suites (104 held-out scenarios) with a published confusion matrix, per-class precision and recall, latency and a boundary stress map that lists its failure regions" | `evidence/detector_eval_heldout.md`, `evidence/stress_sweep.md` |
 | "Implemented auditable manual overrides with a hash-chained audit log and hysteresis against label flapping" | `tests/test_detect.py` |
 | "Detector sustains roughly 320k events/s per core in isolation (Python, in-process)" | `evidence/bench_detector.md`; must be labelled detector-only |
+| "Fails the build on a secret in the full git history or the working tree, using gitleaks OSS pinned by version and tarball sha256, with an allowlist that refuses to run unless every exemption carries a written reason — one exemption exists, a sha256 skill manifest whose key contains 'api'" | `.gitleaks.toml`, `scripts/verify_secrets.py`, `evidence/secret_scan_2026-12-06.log`; **not yet run on GitHub Actions** |
+| "Brings the whole stack and the dashboard up from a fresh clone in 94 s with a measured peak of 636 MiB inside a hard 4 GiB memory cap (swap disabled, broker capped at 1024 MiB), and refuses to report at all when the run is contaminated" | `scripts/measure_4gb_start.sh`, `evidence/4gb_start_2026-12-06.log`; the host is 8 vCPU / 15.4 GiB, so it is a bounded measurement, not a physical 4 GB box |
 | "Added a CI workflow that runs both test suites, the design-token and accessibility checks and both dependency audits on every push and pull request to `main` (one cached `ubuntu-latest` job, SHA-pinned actions, no broker, no secrets, no paid services), fails on any `pip-audit` advisory not named with a reason in a triage file or on a stale triage entry, and reports the 5 broker-guarded tests as skipped rather than passed" | `.github/workflows/ci.yml`, `scripts/audit_python.py`, `.github/audit/pip-audit-triage.txt`, `evidence/ci_local_run_2026-12-06.log`, `evidence/actionlint_shellcheck_2026-12-06.log`; **not yet run on GitHub Actions** |
 
 **Not allowed yet:** any adversarial-round accuracy figure presented as evidence of generalisation (the rule and the detector share their cut-offs; the fixtures sit inside the decision regions -- see `docs/DETECTOR_EVAL.md` section 7); any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
@@ -339,6 +341,10 @@ one of the files in this index.
 | `evidence/ci_local_run_2026-12-06.log` | Every step of `.github/workflows/ci.yml` executed in order on this host at `9aa9ada`: venv from `requirements.txt`, 184 Python tests OK (5 skipped without `LIVELENS_TEST_KAFKA`), design checks PASS, triaged `pip-audit` PASS, 13 frontend tests OK, `tsc --noEmit && vite build` 225.46 kB JS (68.93 kB gzip), `npm audit` 0 vulnerabilities. Not an Actions run | real (2026-12-06 host) |
 | `evidence/actionlint_shellcheck_2026-12-06.log` | The workflow file and the new script linted: actionlint 1.7.12 (with shellcheck on `PATH`) exit 0, shellcheck 0.11.0 `-S warning` exit 0, `bash -n` and `py_compile` exit 0 | real (2026-12-06 host) |
 | `evidence/ci_final_state_2026-12-06_c.log` | The CI set on this round's tree (recorded as `HEAD 29a0394` plus the working-tree change list the log prints, which is exactly this commit's content): 200 Python tests OK (5 skipped), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint (now including the `replay` job)/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
+| `evidence/ci_final_state_2026-12-06_e.log` | This round's head (`f9cface` plus the working-tree list the log prints): **205 Python tests OK** (5 skipped, the 5 new ones are the contamination guard), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
+| `evidence/ci_final_state_2026-12-06_d.log` | The CI set on this round's tree (`HEAD 9093097` plus the working-tree change list the log prints): 200 Python tests OK (5 skipped), design checks PASS, audit PASS with 0 advisories, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip), `npm audit` 0, actionlint (with the secret-scan step)/shellcheck/py_compile exit 0 | real (2026-12-06 host) |
+| `evidence/secret_scan_2026-12-06.log` | gitleaks 8.30.1 over 121 commits plus the working tree: 2 default-rule matches without allowlists, both the same sha256 digest in the skill manifest whose key contains "api"; 0 with the one described exemption; a planted AWS key id and GitHub PAT in a throwaway clone are caught in both scopes (exit 1); an allowlist entry with no description makes the check exit 2 | real (2026-12-06 host) |
+| `evidence/4gb_start_2026-12-06.log` | AC-V1-01 bounded run: the whole sequence inside `systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0`, broker capped at 1024 MiB, fresh clone → `/health` in 23 s → dashboard HTTP 200 in 11 s, 94 s end to end, **peak 636 MiB of 4096** (129 host stack + 181 vite + 325 broker), projection confirmed empty with `LIVELENS_SOURCE=none`, both run containers and the volume removed, other projects' containers untouched. Ends by seeding a projection with one event and aborting with exit 1, which is the guard the suite also covers | real (2026-12-06 host) |
 | `evidence/ci_hermeticity_2026-12-06.log` | Root cause of CI run #1's 15 CSV failures: `CsvState` locked the hardcoded `~/.capy/work`, absent on a GitHub runner. Detached worktree at the failing commit with `HOME` at an empty dir reproduces it (4 errors, 2 failures in 22 tests, `FileNotFoundError: .../.capy/work`); the fixed tree passes the same 22 tests and the whole 200 in 30 s with the temp home left empty | real (2026-12-06 host) |
 | `evidence/fastapi_bump_2026-12-06.log` | fastapi 0.115.12→0.165.2, starlette 0.46.2→1.6.0, plus pinned `annotated-doc 0.0.7` and, in dev, `httpx2 2.18.0`/`httpcore2 2.18.0`/`truststore 0.10.5` (starlette 1.6's TestClient needs httpx2). `pip check` clean; 200 tests OK with a normal and an empty `HOME`; `pip-audit -r requirements.txt` **0 advisories** (was 7 IDs / 14 rows); triage file emptied; `/limits` answers 200 from the bumped stack | real (2026-12-06 host) |
 | `evidence/ci_replay_job_2026-12-06.log` | The `replay` job's Kafka service block reproduced locally on a spare port (same digest, same KRaft env, same health command): broker reachable in 11 s, `verify_pipeline_replay.py --runs 2` PASS in 6 s with matching digests, `gnar12-hig3`/`livelens`/`threadwise` containers untouched. The job itself has not run on Actions | real (2026-12-06 host) |
@@ -401,3 +407,64 @@ These are restated here because a README is the easiest place to let a claim dri
   API budget probe now reads `remaining`/`capacity` from `RequestBudget.snapshot()`: with both tokens
   spent it reports `remaining: 0` and degrades the component, and with no budget attached the metrics
   are absent instead of invented. Full suite: 200 tests OK.
+
+- `evidence/hermetic_suite_2026-12-06.log`: the suite run twice on the same tree — once with an empty
+  `HOME` and every `LIVELENS_*` variable unset and no broker (210 tests OK, 5 broker tests skipped),
+  once with `LIVELENS_TEST_KAFKA=1` against the local broker (210 tests OK). This is the variant CI
+  now runs as a separate step; it was added after two `test_health_snapshot` tests failed on the
+  runner because they shared a default environment whose broker probe hit a broker CI does not have.
+
+## V1 gate pass — 2026-12-06, `main` `2a671db`
+
+The acceptance table was re-read at `main` `2a671db`, whose CI run
+[47612879291](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47612879291) is green. Three new
+files record this pass; nothing historical was edited or re-run.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ci_github_run_2026-12-06.log` | `gh run view` for run 47612879291 at head `2a671db`: `conclusion: success`, job "Tests, build and audits" (51 s) and job "PIPELINE_REPLAY against a real broker" (40 s), with each step's conclusion | real (GitHub Actions) |
+| `evidence/pipeline_replay_determinism_2026-12-06.log` | `scripts/verify_pipeline_replay.py --runs 3` at `2a671db`: three independent projections, one digest `d10db6c6ee4f87c1a80e1052bbf41ab3f0ba0a7e25862c6571a6407917f11182`, matching the earlier run in `evidence/replay_determinism_2026-12-06.log` | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06_d.log` | The suite at `2a671db`: 210 Python tests OK (5 skipped without a broker), 15 frontend tests OK, production bundle 236.63 kB JS (72.98 kB gzip) + 22.55 kB CSS with both appearances in the token set | real (2026-12-06 host) |
+
+What this pass adds to the gate reading: AC-V1-02 now has a real CI artifact instead of a local
+transcript; AC-V1-08 has three identical digests and is met; AC-V1-06 is recorded as conformance, not
+accuracy. AC-V1-10 remains the only not-met criterion, and AC-V1-01, 07, 09, 11 and 13 stay partial
+for the reasons stated in `docs/ACCEPTANCE_CRITERIA.md`. The 5 `LIVELENS_TEST_KAFKA` tests are still
+skipped in the `verify` job; the broker path in CI is the `replay` job, not those tests.
+## Classification overrides with an audit trail
+
+- `evidence/classification_overrides_2026-12-06.log`: real API handlers against a temporary
+  projection and override store. The computed label was `MICRO_BATCH`; an override reported
+  `STREAMING` with `computed_label` preserved; an override without an actor was refused with 422;
+  a clear restored the computed label with two entries retained (`STREAMING`, then `null`) and
+  `chain_valid: true`; both `UPDATE` and `DELETE` on the store were refused by the append-only
+  triggers; the write counted against the request budget; an unconfigured store answered 503 and
+  left the computed label in place. Contract: `docs/OVERRIDE_CONTRACT.md`.
+
+- `evidence/override_supervisor_default_2026-12-06.log`: a transcript produced by running `bash -x`
+  around the real supervisor start, `curl` calls and shutdown, so the file is the shell's own trace
+  plus the responses; it is not edited afterwards. It ran on project `livelens-override-check` with
+  ports 8421/9421 because 8000 was held by another crew thread's run at the time. Responses:
+  `201` with a zero `prev_sha256` and a 64-hex digest, `200` for both read routes with
+  `history_entries: 1` and `chain_valid: true`, `422` for a mistyped source, and the store at
+  `<state root>/overrides.sqlite3` mode `0600`. `POST /classification/override` returned `201` with entry `id: 1`, a zero `prev_sha256`
+  and a 64-hex `entry_sha256`; `GET /classification/override` returned that entry as `current` with
+  `history_entries: 1`, `append_only: true` and `chain_valid: true`; the store is
+  `<state root>/overrides.sqlite3` mode `0600`. No configuration beyond the supervisor defaults.
+
+- `evidence/override_integrity_2026-12-06.log`: raw stdout of the three review fixes through the real
+  API handlers. An unreadable but configured store makes both `/classification` and
+  `/classification/override` answer `503 override store unavailable` instead of falling back to the
+  computed label. A store whose history was tampered with (trigger dropped, entry rewritten) makes
+  `/classification` answer `503 override history integrity check failed` while
+  `/classification/override` still reports `chain_valid: false`, so detection has effect. A typo in
+  `source` returns `422` with the allowed values, and the store still holds only the control entry.
+
+- `evidence/classification_budget_regression_2026-12-06.log`: the cause of CI run 47615039392 and its
+  fix. With the shared request budget drained, `/classification` answers `429` with only
+  `{"detail": "request budget exceeded"}` — no classification document at all — which is what made
+  `tests/test_pipeline.py` raise `KeyError: 'sample_size'`. After `support.reset_request_budget()` the
+  same route answers `200` with `sample_size: 0`, `sample_limit: 1000`, `computed_label` and
+  `override_applied: false`, and the override plus label-flip tests (14) run green in the same
+  process. The tests now assert the status code and the presence of each field instead of indexing
+  the document blindly.

@@ -1,0 +1,9 @@
+Sun Dec  6 05:58:37 UTC 2026
+$ PYTHONPATH=src:tests python /tmp/budget_regression.py   # drained request budget, then the classification contract and its tests
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 27.129s
+
+OK
+drained budget -> GET /classification: 429 {"detail":"request budget exceeded"}
+after reset -> GET /classification: 200 {'label': 'UNKNOWN', 'computed_label': 'UNKNOWN', 'sample_size': 0, 'sample_limit': 1000, 'override_applied': False}
