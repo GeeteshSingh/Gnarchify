@@ -1,0 +1,119 @@
+# Python dependency audit — 2026-12-06T04:03:23Z
+
+# Hardware and versions
+
+```
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+Python 3.12.3
+pip-audit: pip-audit 2.10.1
+2eb084b
+```
+
+## Raw pip-audit over the pinned requirements
+```
+Found 14 known vulnerabilities in 1 package
+Name      Version ID              Fix Versions
+--------- ------- --------------- ------------
+starlette 0.46.2  PYSEC-2026-1941 0.47.2
+starlette 0.46.2  PYSEC-2026-1942 0.49.1
+starlette 0.46.2  PYSEC-2026-161  1.0.1
+starlette 0.46.2  PYSEC-2026-161  1.0.1
+starlette 0.46.2  PYSEC-2026-2281 1.1.0
+starlette 0.46.2  PYSEC-2026-2280 1.1.0
+starlette 0.46.2  PYSEC-2026-249  1.3.1
+starlette 0.46.2  PYSEC-2026-248  1.3.0
+starlette 0.46.2  PYSEC-2026-249  1.3.1
+starlette 0.46.2  PYSEC-2026-248  1.3.0
+starlette 0.46.2  PYSEC-2026-1942 0.49.1
+starlette 0.46.2  PYSEC-2026-1941 0.47.2
+starlette 0.46.2  PYSEC-2026-2281 1.1.0
+starlette 0.46.2  PYSEC-2026-2280 1.1.0
+pip-audit exit=1
+```
+
+## Triage decisions (the check CI runs)
+```
+pip-audit: 7 advisory ID(s) in 18 packages
+  TRIAGED   PYSEC-2026-161  starlette 0.46.2  fix: 1.0.1
+  TRIAGED   PYSEC-2026-1941  starlette 0.46.2  fix: 0.47.2
+  TRIAGED   PYSEC-2026-1942  starlette 0.46.2  fix: 0.49.1
+  TRIAGED   PYSEC-2026-2280  starlette 0.46.2  fix: 1.1.0
+  TRIAGED   PYSEC-2026-2281  starlette 0.46.2  fix: 1.1.0
+  TRIAGED   PYSEC-2026-248  starlette 0.46.2  fix: 1.3.0
+  TRIAGED   PYSEC-2026-249  starlette 0.46.2  fix: 1.3.1
+    PYSEC-2026-161: blocked: missing Host validation poisons request.url.path (GHSA-86qp-5c8j-p5mr, fix 1.0.1); the API does no path-based authorisation and never reads request.url from a client-supplied Host.
+    PYSEC-2026-1941: blocked: starlette multipart-parser DoS (GHSA-2c2j-9gv5-cj73, fix 0.47.2); the API parses no multipart or form body and accepts no upload.
+    PYSEC-2026-1942: blocked: starlette FileResponse Range-header O(n^2) DoS (GHSA-7f5h-v6xp-fcq8, fix 0.49.1); no FileResponse or StaticFiles is mounted.
+    PYSEC-2026-2280: blocked: arbitrary HTTP method dispatched to HTTPEndpoint attributes (GHSA-x746-7m8f-x49c, fix 1.1.0); no HTTPEndpoint subclass exists in the tree.
+    PYSEC-2026-2281: blocked: StaticFiles UNC-path SSRF/credential theft on Windows (GHSA-wqp7-x3pw-xc5r, fix 1.1.0); no StaticFiles and the documented target is Linux.
+    PYSEC-2026-248: blocked: unvalidated path concatenated into request.url.hostname (GHSA-jp82-jpqv-5vv3, fix 1.3.0); nothing builds a URL from a request path.
+    PYSEC-2026-249: blocked: urlencoded form() limits silently ignored (GHSA-82w8-qh3p-5jfq, fix 1.3.1); the API reads no form data.
+PASS: every reported advisory is triaged with a reason
+audit_python exit=0
+```
+
+## The check refuses to pass on an untriaged or stale advisory
+```
+$ python3 scripts/audit_python.py --triage <empty list>
+  UNTRIAGED PYSEC-2026-161  starlette 0.46.2  fix: 1.0.1
+  UNTRIAGED PYSEC-2026-1941  starlette 0.46.2  fix: 0.47.2
+  UNTRIAGED PYSEC-2026-1942  starlette 0.46.2  fix: 0.49.1
+  UNTRIAGED PYSEC-2026-2280  starlette 0.46.2  fix: 1.1.0
+  UNTRIAGED PYSEC-2026-2281  starlette 0.46.2  fix: 1.1.0
+  UNTRIAGED PYSEC-2026-248  starlette 0.46.2  fix: 1.3.0
+  UNTRIAGED PYSEC-2026-249  starlette 0.46.2  fix: 1.3.1
+FAIL: 7 untriaged, 0 stale; fix the pin or triage with a reason
+exit=1
+$ python3 scripts/audit_python.py --triage <list with an invented ID>
+  STALE     PYSEC-9999-0001 is triaged in /tmp/tmp.tmSPIQZwmW/stale.txt but no longer reported; remove it
+FAIL: 0 untriaged, 1 stale; fix the pin or triage with a reason
+exit=1
+```
+
+## The fix, tested in a separate venv (requirements.txt is the backend slice's file)
+
+fastapi 0.115.12 allows only starlette <0.47 and every fix version is >= 0.47.2, so the
+advisories clear only by moving fastapi. Installed as a candidate, nothing in the repository
+was changed:
+```
+$ pip install fastapi==0.165.2 starlette==1.6.0 uvicorn==0.34.2 confluent-kafka==2.16.2 jsonschema==4.26.0 pydantic==2.14.4 httpx==0.28.1
+fastapi                   0.165.2
+starlette                 1.6.0
+
+$ PYTHONPATH=src <candidate venv>/bin/python -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 184 tests in 16.138s
+
+OK (skipped=5)
+
+$ <candidate venv>/bin/pip-audit      # audits the installed environment, not just the pins
+Found 12 known vulnerabilities in 1 package
+Name Version ID              Fix Versions
+---- ------- --------------- ------------
+pip  24.0    PYSEC-2026-1795 25.3
+pip  24.0    PYSEC-2026-1796 26.0
+pip  24.0    PYSEC-2026-2875 26.1
+pip  24.0    PYSEC-2026-2876 26.1
+pip  24.0    PYSEC-2026-196  26.1.2
+pip  24.0    PYSEC-2026-1795 25.3
+pip  24.0    PYSEC-2026-1796 26.0
+pip  24.0    PYSEC-2026-196  26.1.2
+pip  24.0    PYSEC-2026-2875 26.1
+pip  24.0    PYSEC-2026-2876 26.1
+pip  24.0    PYSEC-2026-3721 26.2
+pip  24.0    PYSEC-2026-3721 26.2.0
+---
+starlette rows: 0, pip rows: 12
+```
+
+Reading that environment audit: no starlette advisory remains, and the only findings are the
+venv's own bundled pip 24.0 (fix pip >= 26.2), which ensurepip installs and no application
+code imports. The CI gate audits `-r requirements.txt`, so pip is out of its scope; a
+developer can clear it with `python -m pip install -U pip`.
+
+So the starlette advisory set clears completely with that bump and the suite keeps passing; the
+advisories remain on code paths this API does not use: eight read-only GET routes, loopback
+bind, no StaticFiles, FileResponse, HTTPEndpoint, form parsing, upload or redirect. Recorded as
+**blocked on the fastapi bump**, not as permanent accepted risk: when requirements.txt moves,
+delete the triage entries and the check keeps them out for good.

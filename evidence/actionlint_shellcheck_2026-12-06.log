@@ -1,0 +1,10 @@
+# Lint of the new workflow and script — 2026-12-06T03:50:42Z
+
+actionlint 1.7.12 (rhysd/actionlint release binary) with shellcheck 0.11.0 on `PATH`.
+
+```
+actionlint exit=0
+shellcheck exit=0
+bash -n exit=0
+py_compile exit=0
+```

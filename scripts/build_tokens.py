@@ -42,8 +42,19 @@ def css_name(path):
     return "--" + "-".join(path)
 
 
-def css_value(token):
+def appearances(token):
+    """Colour tokens may carry {light, dark}; everything else is appearance-neutral."""
     value = token["$value"]
+    if isinstance(value, dict) and set(value) == {"light", "dark"}:
+        return value
+    return None
+
+
+def css_value(token, appearance=None):
+    value = token["$value"]
+    if isinstance(value, dict) and set(value) == {"light", "dark"}:
+        value = value[appearance or "light"]
+        token = {"$value": value, "$type": token.get("$type", "")}
     kind = token.get("$type", "")
     if isinstance(value, str) and value.startswith("{") and value.endswith("}"):
         return "var(" + css_name(tuple(value[1:-1].split("."))) + ")"
@@ -56,30 +67,62 @@ def css_value(token):
     return str(value)
 
 
-def render(data: dict, digest: str) -> str:
-    lines = [
-        "/* LiveLens design tokens — GENERATED FILE, do not edit.",
-        " * Source: design-system/tokens.json (sha256 " + digest + ")",
-        " * Rebuild: python3 scripts/build_tokens.py",
-        " * Identity: Instrument Slate. One theme (dark). Names match tokens.json exactly. */",
-        "",
-        ":root {",
-    ]
+def block_lines(pairs, indent="  "):
+    lines = []
     group = None
-    for path, token in leaves(data):
+    for path, token, appearance in pairs:
         top = path[0]
         if top != group:
             if group is not None:
                 lines.append("")
-            lines.append("  /* " + top + " */")
+            lines.append(indent + "/* " + top + " */")
             group = top
-        lines.append("  " + css_name(path) + ": " + css_value(token) + ";")
+        lines.append(indent + css_name(path) + ": " + css_value(token, appearance) + ";")
+    return lines
+
+
+def render(data: dict, digest: str) -> str:
+    every = [(path, token, None) for path, token in leaves(data)]
+    light = []
+    dark = []
+    for path, token in leaves(data):
+        value = appearances(token)
+        if value:
+            light.append((path, token, "light"))
+            dark.append((path, token, "dark"))
+    lines = [
+        "/* LiveLens design tokens — GENERATED FILE, do not edit.",
+        " * Source: design-system/tokens.json (sha256 " + digest + ")",
+        " * Rebuild: python3 scripts/build_tokens.py",
+        " * Identity: porcelain/graphite. Two appearances from one semantic palette.",
+        " * :root carries the light appearance; dark is applied by the OS preference or [data-theme]. */",
+        "",
+        ":root {",
+        "  color-scheme: light;",
+    ]
+    lines += block_lines(every)
     lines += [
         "",
         "  /* prefers-reduced-motion collapses every duration to the state-change floor. */",
         "  --motion-reduced: 0ms;",
         "}",
         "",
+    ]
+    if dark:
+        lines += [
+            "@media (prefers-color-scheme: dark) {",
+            '  :root:not([data-theme="light"]) {',
+            "    color-scheme: dark;",
+        ]
+        lines += block_lines(dark, "    ")
+        lines += ["  }", "}", ""]
+        lines += ['[data-theme="dark"] {', '  color-scheme: dark;']
+        lines += block_lines(dark)
+        lines += ["}", ""]
+        lines += ['[data-theme="light"] {', '  color-scheme: light;']
+        lines += block_lines(light)
+        lines += ["}", ""]
+    lines += [
         "@media (prefers-reduced-motion: reduce) {",
         "  :root {",
         "    --duration-micro: 0ms;",

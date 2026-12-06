@@ -1,9 +1,14 @@
 # Data source verification evidence — 2026-12-06
 
+> **Correction (2026-12-06, V1-09).** The placeholder contact in §A previously
+> embedded a personal handle. It is replaced here with a generic placeholder.
+> No HTTP status, header, timing, payload or measurement in this file changed;
+> the redaction is recorded because an evidence file was edited.
+
 Host: opstree-Latitude-3410 (Ubuntu 24.04.5, 8 vCPU). Network egress verified in
 `evidence/capability_audit_2026-12-06.md`. All commands below were run between 20:04 and 20:22 UTC on 2026-12-05
 (local date 2026-12-06, Asia/Calcutta). User-Agent sent for every Wikimedia request:
-`LiveLens/0.1 (research; contact: geeteshsingh@example.invalid)`; the product value will be a real contact before any
+`LiveLens/0.1 (research; contact: contact@example.invalid)`; the product value will be a real contact before any
 public run.
 
 ## A. Wikimedia EventStreams `recentchange` (SSE)

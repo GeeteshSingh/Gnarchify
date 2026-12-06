@@ -1,4 +1,8 @@
-"""Synthetic USGS pipeline replay through local Kafka, not a completeness claim."""
+"""Synthetic USGS pipeline replay through local Kafka, not a completeness claim.
+
+LIVELENS_KAFKA_BOOTSTRAP (default localhost:9092) points it at a broker; CI uses a service container
+published on 9092, a local run can use any free port.
+"""
 
 import argparse
 import hashlib
@@ -24,9 +28,13 @@ def projection_digest(store):
     return hashlib.sha256(contract.canonical_json({"events": events, "windows": windows, "latest": latest})).hexdigest()
 
 
+def bootstrap():
+    return os.environ.get("LIVELENS_KAFKA_BOOTSTRAP", "localhost:9092")
+
+
 def consume_all(topic, db_path, expected):
     store = silver.Silver(db_path)
-    consumer = pipeline.consumer("localhost:9092", "replay-" + uuid.uuid4().hex, topic)
+    consumer = pipeline.consumer(bootstrap(), "replay-" + uuid.uuid4().hex, topic)
     try:
         seen = inserted = duplicates = 0
         for _ in range(60):
@@ -52,7 +60,7 @@ def main():
     if runs < 2:
         raise SystemExit("--runs must be at least 2")
     topic = "livelens.test.replay." + uuid.uuid4().hex
-    admin = AdminClient({"bootstrap.servers": "localhost:9092"})
+    admin = AdminClient({"bootstrap.servers": bootstrap()})
     admin.create_topics([NewTopic(topic, 1, 1, config={"retention.ms": "3600000"})])[topic].result(30)
     fixed = datetime(2026, 12, 5, 20, 7, tzinfo=timezone.utc)
     features = [
@@ -64,7 +72,7 @@ def main():
     raw = json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")).encode()
     records = bounded_sources.usgs_records(raw, received_at=fixed, endpoint="https://example.test/feed",
                                            instance_id="123e4567-e89b-12d3-a456-426614174000", host="test-host")
-    producer = pipeline.producer("localhost:9092")
+    producer = pipeline.producer(bootstrap())
     for record in records + records[:1]:
         pipeline.send(producer, topic, record)
     with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,2918 @@
+{
+ "base": "http://127.0.0.1:5193",
+ "totals": {
+  "cases": 32,
+  "axeViolationCases": 0,
+  "axeViolations": 0,
+  "contrastFailureCases": 0,
+  "contrastFailures": 0,
+  "axeIncompleteCases": 32
+ },
+ "probeSelfTest": {
+  "light": {
+   "repaint": "rgb(150 150 150)",
+   "boxes": 8,
+   "cleanFailures": 0,
+   "repaintedFailures": [
+    {
+     "text": "? Unknown",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    },
+    {
+     "text": "✕ Failed",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    },
+    {
+     "text": "▲ Degraded",
+     "ratio": 2.3,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.14,
+     "fgSource": "fill"
+    }
+   ],
+   "paintMin": 5.38
+  },
+  "dark": {
+   "repaint": "rgb(100 100 104)",
+   "boxes": 8,
+   "cleanFailures": 0,
+   "repaintedFailures": [
+    {
+     "text": "? Unknown",
+     "ratio": 2.41,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.41,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.41,
+     "fgSource": "fill"
+    },
+    {
+     "text": "✕ Failed",
+     "ratio": 2.1,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.41,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.41,
+     "fgSource": "fill"
+    },
+    {
+     "text": "▲ Degraded",
+     "ratio": 3.09,
+     "fgSource": "fill"
+    },
+    {
+     "text": "? Unknown",
+     "ratio": 2.41,
+     "fgSource": "fill"
+    }
+   ],
+   "paintMin": 5.93
+  }
+ },
+ "focus": [
+  {
+   "name": "kafka: Unknown",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "bronze: Unknown",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "dlq: Unknown",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "silver: Failed",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "gold: Unknown",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "schema_registry: Unknown",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "api: Degraded",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  },
+  {
+   "name": "dashboard: Unknown",
+   "visible": true,
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
+  }
+ ],
+ "keyboard": {
+  "before": "kafka: Unknown",
+  "after": "dlq: Unknown"
+ },
+ "reducedMotionStopsMotion": true,
+ "cases": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 196,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 72,
+   "contrastPaintMin": 5.38,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(184, 36, 42)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.38
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "api",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(125, 82, 10)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.8
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 183,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 56,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 196,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 72,
+   "contrastPaintMin": 5.38,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(184, 36, 42)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.38
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "api",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(125, 82, 10)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.8
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 183,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 56,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 195,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 71,
+   "contrastPaintMin": 5.38,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(184, 36, 42)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.38
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "api",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(125, 82, 10)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.8
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 182,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 55,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 193,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 69,
+   "contrastPaintMin": 5.38,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(184, 36, 42)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.38
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    },
+    {
+     "text": "api",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(125, 82, 10)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.8
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(29, 29, 31)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 14.34
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(95, 95, 102)",
+     "bg": "rgb(235 237 239)",
+     "ratio": 5.4
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 180,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "11",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "33",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(104, 104, 110)",
+     "bg": "rgb(255 255 255)",
+     "ratio": 5.54
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 53,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 196,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 72,
+   "contrastPaintMin": 5.93,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(255, 105, 105)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 5.93
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "api",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(230, 179, 104)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 8.73
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 183,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 56,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 196,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 72,
+   "contrastPaintMin": 5.93,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(255, 105, 105)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 5.93
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "api",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(230, 179, 104)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 8.73
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 183,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 56,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 195,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 71,
+   "contrastPaintMin": 5.93,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(255, 105, 105)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 5.93
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "api",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(230, 179, 104)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 8.73
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 182,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 55,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "overview",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 193,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "pipeline",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 8,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 69,
+   "contrastPaintMin": 5.93,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "kafka",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "bronze",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "dlq",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "silver",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "✕ Failed",
+     "fg": "rgb(255, 105, 105)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 5.93
+    },
+    {
+     "text": "gold",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "schema_registry",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    },
+    {
+     "text": "api",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "▲ Degraded",
+     "fg": "rgb(230, 179, 104)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 8.73
+    },
+    {
+     "text": "dashboard",
+     "fg": "rgb(245, 245, 247)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 15.29
+    },
+    {
+     "text": "? Unknown",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(30 30 32)",
+     "ratio": 6.8
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "sources",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 0,
+   "nodes": 0,
+   "alertRows": 0,
+   "flaggedRows": 0,
+   "classification": true,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 180,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": [],
+   "contrastPairs": [
+    {
+     "text": "0",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "11",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "33",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "03:58",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:06",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:14",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:22",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:30",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:38",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:46",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "04:54",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    },
+    {
+     "text": "Event minute (UTC)",
+     "fg": "rgb(165, 165, 172)",
+     "bg": "rgb(35 35 37)",
+     "ratio": 6.41
+    }
+   ],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "alerts",
+   "errorState": false,
+   "overflow": false,
+   "metricCount": 3,
+   "nodes": 0,
+   "alertRows": 1,
+   "flaggedRows": 1,
+   "classification": false,
+   "gradient": false,
+   "shadow": false,
+   "contrastMeasured": 53,
+   "contrastPaintMin": null,
+   "contrastFailures": [],
+   "contrastPairs": [],
+   "axeViolations": [],
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+# Dependency bump: fastapi 0.115.12 -> 0.165.2, starlette 0.46.2 -> 1.6.0 — 2026-12-06T04:32:58Z
+
+Authorized by the Captain after review asked for the tested bump to be applied (security over
+convenience). Pins are exact; transitive additions are pinned at the versions the resolver chose,
+and pip check confirms the set is consistent.
+
+```
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+Python 3.12.3
+29a0394
+```
+
+## Before
+
+The previous commit pinned fastapi 0.115.12 / starlette 0.46.2; pip-audit -r reported 14 rows =
+7 unique advisory IDs (evidence/audit_python_2026-12-06.log):
+```
+PYSEC-2026-161  PYSEC-2026-1941  PYSEC-2026-1942  PYSEC-2026-2280
+PYSEC-2026-2281 PYSEC-2026-248   PYSEC-2026-249
+```
+
+## After: the changed pins
+```
+-httpcore==1.0.9
+-httpx==0.28.1
++httpcore2==2.18.0
++httpx2==2.18.0
++truststore==0.10.5
++annotated-doc==0.0.7
+-fastapi==0.115.12
++fastapi==0.165.2
+-starlette==0.46.2
++starlette==1.6.0
+```
+
+## Clean install of the new pin set
+```
+annotated-doc             0.0.7
+annotated-types           0.8.0
+anyio                     4.16.0
+certifi                   2026.11.20
+confluent-kafka           2.16.2
+fastapi                   0.165.2
+httpcore2                 2.18.0
+httpx2                    2.18.0
+pydantic                  2.14.4
+pydantic_core             2.50.5
+starlette                 1.6.0
+truststore                0.10.5
+uvicorn                   0.34.2
+--- pip check
+No broken requirements found.
+```
+
+## Full Python suite, normal HOME
+```
+----------------------------------------------------------------------
+Ran 200 tests in 32.834s
+
+OK (skipped=5)
+```
+
+## Full Python suite with HOME pointed at an empty temp directory
+
+Also exercises the CI-hermeticity fix on the bumped stack: the CSV batch-state lock now lives in
+the state database's own directory instead of a hardcoded ~/.capy/work.
+```
+----------------------------------------------------------------------
+Ran 200 tests in 32.981s
+
+OK (skipped=5)
+entries left in the temp HOME by the suite: 0
+```
+
+## After: audit
+```
+No known vulnerabilities found
+pip-audit -r requirements.txt exit=0
+pip-audit: 0 advisory ID(s) in 20 packages
+PASS: every reported advisory is triaged with a reason
+audit_python exit=0
+
+--- environment audit (covers the venv's own tooling too, not just the pins)
+pip                       24.0
+pip  24.0    PYSEC-2026-2876 26.1
+pip  24.0    PYSEC-2026-3721 26.2
+pip  24.0    PYSEC-2026-3721 26.2.0
+```
+
+## Application smoke against the bumped stack
+```
+fastapi 0.165.2 | starlette 1.6.0
+/limits 200 ['accepted', 'capacity', 'concurrency_rejected', 'inflight']
+/health 503 ['detail']
+```

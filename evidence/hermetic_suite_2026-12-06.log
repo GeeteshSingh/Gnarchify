@@ -1,0 +1,13 @@
+$ date -u
+Sun Dec  6 05:21:47 UTC 2026
+$ # hermetic: empty HOME, every LIVELENS_* variable unset, no broker
+$ env $(env | grep -o "^LIVELENS_[A-Z_]*" | sed "s/^/-u /") HOME=<empty> PYTHONPATH=src python -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 210 tests in 21.829s
+
+OK (skipped=5)
+
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests   # with the local broker
+Ran 210 tests in 26.643s
+
+OK

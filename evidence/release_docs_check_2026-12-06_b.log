@@ -1,0 +1,23 @@
+Release documentation pass — follow-up after the Captain corrected the GNAR-11 head.
+
+$ date -u
+Sun Dec  6 03:19:58 UTC 2026
+$ git fetch origin
+$ git rev-parse --short HEAD
+f787141
+$ git log --oneline -1 origin/main
+0e066c9 Merge GNAR-12: end-to-end local run verification
+$ git log --oneline -3 origin/GNAR-11-phase-b
+56bc95f Keep CSV state out of the checkout and make a stuck consumer visible
+1963314 Isolate the local run and publish CSV through a validated spool
+8c137eb Merge origin/main
+$ git rev-list --count origin/main..origin/GNAR-11-phase-b
+2
+$ git ls-tree -r --name-only origin/GNAR-11-phase-b -- scripts/local_up.py docker-compose.local.yml docs/LOCAL_RUN_CONTRACT.md
+docker-compose.local.yml
+docs/LOCAL_RUN_CONTRACT.md
+scripts/local_up.py
+$ git merge-base --is-ancestor origin/main origin/GNAR-11-phase-b && echo merged-into-main || echo NOT-merged
+NOT-merged
+
+Scope: the branch head moved (1963314 -> 56bc95f, review follow-ups). main is unchanged, so the README keeps the gap call-out and AC-V1-01 stays not met.

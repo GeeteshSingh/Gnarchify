@@ -1,0 +1,29 @@
+Release documentation pass — post-merge tree check (main c77423d + docs commits).
+$ date -u
+Sun Dec  6 03:25:05 UTC 2026
+$ git rev-parse HEAD
+51ef1cd184c945a2bb445ab4615f4e9b65714de2
+$ git rev-parse origin/main
+c77423da6d691c2f272a0d89a70dfbfcbb42175d
+
+$ PYTHONPATH=src ~/.capy/work/venvs/gnar4/bin/python -m unittest discover -s tests
+.........sssss.......
+----------------------------------------------------------------------
+Ran 184 tests in 16.437s
+
+OK (skipped=5)
+
+$ cd frontend && npm test
+# tests 13
+# pass 13
+# fail 0
+# duration_ms 757.862087
+$ cd frontend && npm run build
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.36 kB │ gzip:  0.26 kB
+dist/assets/index-BinTV-T6.css   13.64 kB │ gzip:  3.43 kB
+dist/assets/index-Dlb4Yk2z.js   225.46 kB │ gzip: 68.93 kB
+✓ built in 3.80s
+
+Scope: the docs branch merges main's GNAR-11 orchestration; the suite count rises from the 160 recorded at 0e066c9 to the number above.

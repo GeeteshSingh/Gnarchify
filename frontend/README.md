@@ -30,6 +30,9 @@ flags are not persisted alerts. A failed
 refresh marks the last successful response stale. A separate opt-in fixture
 view uses the provisional model in `src/data.ts` and is visibly labelled.
 
+The V1 theme is dark only. Light mode is out of V1 scope by the founder's decision
+(2026-12-06); `evidence/frontend_light_mode_assessment_2026-12-06.md` records what it would need.
+
 This is a shell, not the completed Phase D dashboard: a replay identity contract,
 source-level data, alert acknowledgement and full accessibility verification
 remain pending.

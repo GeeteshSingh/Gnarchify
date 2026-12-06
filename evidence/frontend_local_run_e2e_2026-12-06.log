@@ -1,0 +1,136 @@
+$ uname -a
+Linux opstree-Latitude-3410 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+$ node --version
+v22.23.1
+$ google-chrome --version
+Google Chrome 154.0.8037.57 
+$ backend head (read-only)
+19633146c7ad68dbe18fbc6d6d6c5f9485a14935
+
+$ LIVELENS_PROJECT=gnar12-e2e LIVELENS_API_PORT=8020 LIVELENS_KAFKA_PORT=9192 LIVELENS_SOURCE=none python scripts/local_up.py   # (backend checkout, venv gnar4)
+$ LIVELENS_PROJECT=gnar12-e2e LIVELENS_API_PORT=8020 LIVELENS_KAFKA_PORT=9192 python scripts/local_up.py --status
+{
+  "api_port": 8020,
+  "bootstrap": "127.0.0.1:9192",
+  "components": {
+    "api": {
+      "pid": 2689186,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 2689185,
+      "state": "running"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "data_mode": "unspecified",
+  "kafka_port": 9192,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "kafka_reachable": true
+  },
+  "project": "gnar12-e2e",
+  "replay_port": 8001,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T03:12:31.194Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T03:12:45.509Z"
+}
+
+$ curl http://127.0.0.1:5184/api/health
+{"status":"ok","scope":"projection only","overall_status":"degraded","overall_status_basis":"recent acknowledgement and broker metadata only; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":0,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":null,"checked_at":"2026-12-06T03:13:45.970Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T03:13:45.908Z"},"source":{"status":"unknown","reason":"source state unavailable","checked_at":"2026-12-06T03:13:45.970Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery"]}
+$ LIVELENS_FRONTEND_PORT=5184 LIVELENS_API_PORT=8020 LIVELENS_REPLAY_PORT=8004 npm run dev  # vite
+$ LIVELENS_FRONTEND_PORT=5184 node scripts/e2e-check.mjs
+{
+ "base": "http://127.0.0.1:5184",
+ "checks": {
+  "desktop": {
+   "projection": {
+    "degraded": true,
+    "broker": true,
+    "sourceUnknown": true,
+    "overflow": false
+   },
+   "inspector": true,
+   "alerts": true,
+   "replay": {
+    "historical": true,
+    "recorded": true,
+    "integrity": true,
+    "sticky": true,
+    "overflow": false
+   },
+   "audit": {
+    "violations": [],
+    "incomplete": [
+     "color-contrast"
+    ]
+   }
+  },
+  "mobile": {
+   "projection": {
+    "degraded": true,
+    "broker": true,
+    "sourceUnknown": true,
+    "overflow": false
+   },
+   "inspector": true,
+   "alerts": true,
+   "replay": {
+    "historical": true,
+    "recorded": true,
+    "integrity": true,
+    "sticky": true,
+    "overflow": false
+   },
+   "audit": {
+    "violations": [],
+    "incomplete": []
+   }
+  }
+ },
+ "requests": {
+  "health": 4,
+  "windows": 4,
+  "provenance": 4,
+  "classification": 4,
+  "anomalies": 4,
+  "demo": 4,
+  "manifest": 4
+ }
+}
+
+$ docker ps --format "{{.Names}}"  # pre-existing stacks untouched
+gnar12-e2e-kafka
+livelens-apicurio
+livelens-kafka
+threadwise117-runtime-mattermost
+threadwise117-runtime-postgres
+threadwise-integration-threadwise-1
+threadwise-mattermost
+threadwise-postgres
+
+$ LIVELENS_PROJECT=gnar12-e2e ... python scripts/local_up.py --down
+stopped project gnar12-e2e (volumes preserved)
+$ docker ps --format "{{.Names}}"
+livelens-apicurio
+livelens-kafka
+threadwise117-runtime-mattermost
+threadwise117-runtime-postgres
+threadwise-integration-threadwise-1
+threadwise-mattermost
+threadwise-postgres
+
+note: the supervisor detached process exited with code 1 because --down terminated it; that is the documented stop path.

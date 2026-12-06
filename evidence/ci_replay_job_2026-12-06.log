@@ -1,0 +1,182 @@
+# Broker-backed PIPELINE_REPLAY job — 2026-12-06T04:36:21Z
+
+The CI job `replay` cannot be executed here (no GitHub runner), so this is the closest honest
+check: the same image digest, the same KRaft environment and health command as the job's
+`services.kafka` block, published on a spare port because 9092 on this host belongs to the
+pre-existing `livelens-kafka` stack that must not be touched, plus the job's own two steps run
+with `LIVELENS_KAFKA_BOOTSTRAP` pointed at it. The only difference from the job is the port
+number, which is what the job's port mapping sets anyway.
+
+```
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+29a0394
+```
+
+## Broker: the job's service configuration, port 9417
+```
+e326083f485f609b6dd40baa0099dbee59a9221970bbff8a8a4382d25e9a9fc9
+
+## Job step: wait for the broker (the workflow's own poll loop)
+%6|1796531781.915|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531781.967|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.019|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.069|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.122|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531782.172|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.225|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.279|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.328|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.381|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.432|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.488|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 4ms in state APIVERSION_QUERY)
+%6|1796531782.535|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.598|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531782.642|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.702|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.750|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.799|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.851|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.905|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531782.955|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.012|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.069|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531783.116|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.166|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.218|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.271|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.324|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531783.377|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.428|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.479|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.537|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531783.592|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 3ms in state APIVERSION_QUERY)
+%6|1796531783.633|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.685|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.736|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.788|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.841|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.896|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531783.951|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.003|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531784.053|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.106|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.159|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.210|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.264|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.314|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.365|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.418|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 2ms in state APIVERSION_QUERY)
+%6|1796531784.467|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.521|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.575|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.632|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 2ms in state APIVERSION_QUERY)
+%6|1796531784.676|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.734|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 5ms in state APIVERSION_QUERY)
+%6|1796531784.788|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.837|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.892|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 2ms in state APIVERSION_QUERY)
+%6|1796531784.941|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531784.992|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.047|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.099|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.152|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.202|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.253|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.308|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 2ms in state APIVERSION_QUERY)
+%6|1796531785.356|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.407|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.460|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.511|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.564|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.617|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.666|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.717|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.773|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.820|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.871|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.924|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531785.974|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.029|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.079|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.130|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.186|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.238|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.291|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.341|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.402|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 3ms in state APIVERSION_QUERY)
+%6|1796531786.448|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.506|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 10ms in state APIVERSION_QUERY)
+%6|1796531786.548|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.602|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.659|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 3ms in state APIVERSION_QUERY)
+%6|1796531786.704|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.769|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 10ms in state APIVERSION_QUERY)
+%6|1796531786.815|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.878|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 9ms in state APIVERSION_QUERY)
+waiting: KafkaException KafkaError{code=_TRANSPORT,val=-195,str="Failed to get metadata: Local: Broker transport failure"}
+%6|1796531786.920|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531786.972|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531787.942|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 21ms in state APIVERSION_QUERY)
+%6|1796531788.927|FAIL|rdkafka#producer-1| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531789.928|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 3ms in state APIVERSION_QUERY)
+%6|1796531789.979|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.029|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.082|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 3ms in state APIVERSION_QUERY)
+%6|1796531790.132|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.196|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 9ms in state APIVERSION_QUERY)
+%6|1796531790.253|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 16ms in state APIVERSION_QUERY)
+%6|1796531790.292|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.351|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 7ms in state APIVERSION_QUERY)
+%6|1796531790.405|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 5ms in state APIVERSION_QUERY)
+%6|1796531790.453|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 1ms in state APIVERSION_QUERY)
+%6|1796531790.509|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 4ms in state APIVERSION_QUERY)
+%6|1796531790.560|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 1ms in state APIVERSION_QUERY)
+%6|1796531790.610|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.670|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 8ms in state APIVERSION_QUERY)
+%6|1796531790.712|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.773|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 9ms in state APIVERSION_QUERY)
+%6|1796531790.816|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.871|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.923|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531790.974|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.029|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.083|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.132|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.184|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.236|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.293|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.345|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.395|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.448|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.499|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.556|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 2ms in state APIVERSION_QUERY)
+%6|1796531791.604|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.654|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.706|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.757|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection reset by peer (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.809|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+%6|1796531791.860|FAIL|rdkafka#producer-2| [thrd:127.0.0.1:9417/bootstrap]: 127.0.0.1:9417/bootstrap: Disconnected: connection closed by peer: receive 0 after POLLIN (after 0ms in state APIVERSION_QUERY)
+broker reachable at 127.0.0.1:9417
+broker ready after 11s
+
+## Job step: PIPELINE_REPLAY
+%4|1796531793.285|GETPID|rdkafka#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker localhost:9417/1: Broker: Coordinator load in progress: retrying
+label=PIPELINE_REPLAY source=synthetic-usgs broker_records=3 unique=2 duplicates=1 runs=2 runs_match=true digest=d10db6c6ee4f87c1a80e1052bbf41ab3f0ba0a7e25862c6571a6407917f11182
+digests=d10db6c6ee4f87c1a80e1052bbf41ab3f0ba0a7e25862c6571a6407917f11182,d10db6c6ee4f87c1a80e1052bbf41ab3f0ba0a7e25862c6571a6407917f11182
+scope=local Kafka and fresh SQLite projections; not live-feed completeness or crash-proof exactly-once
+replay exit=0 in 6s
+```
+
+## Containers that belong to other projects
+```
+/gnar12-hig3-kafka running
+/livelens-apicurio running
+/livelens-kafka running
+/threadwise117-runtime-mattermost running
+/threadwise117-runtime-postgres running
+/threadwise-integration-threadwise-1 running
+/threadwise-mattermost running
+/threadwise-postgres running
+```

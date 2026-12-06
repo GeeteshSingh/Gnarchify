@@ -3,14 +3,20 @@ import assert from 'node:assert/strict';
 import { parseProjection, loadProjection } from '../src/projection.ts';
 import { parseClassification, parseAnomalies, parseUsgs } from '../src/observations.ts';
 import { verifyReplay, loadReplay } from '../src/replay.ts';
+import { probeTone } from '../src/tones.ts';
 import { createHash } from 'node:crypto';
 
-const health = { status: 'ok', scope: 'projection only', overall_status: 'degraded', components: { projection: { status: 'readable', checked_at: '2026-12-05T12:00:00Z' }, broker: { status: 'unknown', checked_at: null }, source: { status: 'unknown', checked_at: '2026-12-05T12:00:00Z' } } };
+const health = { status: 'ok', scope: 'projection only', overall_status: 'degraded', components: { projection: { status: 'readable', checked_at: '2026-12-05T12:00:00Z' }, broker: { status: 'unknown', checked_at: null }, source: { status: 'unknown', checked_at: '2026-12-05T12:00:00Z', rejected_total: 3 } } };
+const consumer = { status: 'quiet', reason: 'polling, no message yet', checked_at: '2026-12-05T12:00:00Z', consecutive_retriable_errors: 0, heartbeat_age_seconds: 2.5 };
 const provenance = { mode: 'synthetic', mode_basis: 'operator configured; not verified from records', replay: { status: 'unknown' }, attribution: 'Source: Wikimedia projects, CC BY-SA 4.0' };
 test('accepts empty and populated Phase B windows', () => {
   assert.deepEqual(parseProjection(health, { windows: [] }, provenance).windows, []);
   assert.deepEqual(parseProjection(health, { windows: [{ minute: '2026-12-05T12:00:00Z', count: 7 }] }, provenance).windows, [{ minute: '2026-12-05T12:00:00Z', count: 7 }]);
-  assert.equal(parseProjection(health, { windows: [] }, provenance).mode, 'synthetic');
+  const parsed = parseProjection(health, { windows: [] }, provenance);
+  assert.equal(parsed.mode, 'synthetic');
+  assert.equal(parsed.source.rejectedTotal, 3);
+  assert.equal(parsed.consumer.heartbeatAgeSeconds, null, 'absent consumer component is unknown, not healthy');
+  assert.equal(parsed.consumer.status, 'unknown');
 });
 test('rejects invalid health, shape and counts', () => {
   for (const [h, w] of [[{}, { windows: [] }], [health, {}], [health, { windows: [{ minute: 'bad', count: 1 }] }], [health, { windows: [{ minute: '2026-12-05T12:00:00Z', count: -1 }] }], [health, { windows: Array(1441).fill({}) }]]) assert.throws(() => parseProjection(h, w, provenance));
@@ -45,6 +51,25 @@ for (const chunks of [[200_001], [100_000, 100_001]]) {
     } finally { globalThis.fetch = original; }
   });
 }
+test('maps probe words to tones and keeps unrecognised words unknown', () => {
+  for (const status of ['ok', 'healthy', 'readable', 'reachable', 'recent_ack', 'progressing', 'quiet']) assert.equal(probeTone(status), 'healthy', status);
+  assert.equal(probeTone('OK'), 'healthy');
+  for (const status of ['degraded', 'retrying', 'rejected', 'unavailable', 'stale', 'failed']) assert.equal(probeTone(status), 'degraded', status);
+  for (const status of ['unknown', '', 'not_reported', 'okay-ish']) assert.equal(probeTone(status), 'unknown', status);
+});
+test('reads consumer counters and keeps missing counters unknown', () => {
+  const withConsumer = { ...health, components: { ...health.components, consumer } };
+  const parsed = parseProjection(withConsumer, { windows: [] }, provenance);
+  assert.equal(parsed.consumer.status, 'quiet');
+  assert.equal(parsed.consumer.heartbeatAgeSeconds, 2.5);
+  assert.equal(parsed.consumer.consecutiveErrors, 0);
+  const degraded = { ...withConsumer, components: { ...withConsumer.components, consumer: { ...consumer, status: 'degraded', consecutive_retriable_errors: 7 } } };
+  assert.equal(parseProjection(degraded, { windows: [] }, provenance).consumer.consecutiveErrors, 7);
+  const bogus = { ...withConsumer, components: { ...withConsumer.components, consumer: { ...consumer, status: 'healthy-ish' } } };
+  assert.throws(() => parseProjection(bogus, { windows: [] }, provenance));
+  const noCounters = { ...withConsumer, components: { ...withConsumer.components, consumer: { status: 'unknown', reason: 'no consumer counters recorded', checked_at: '2026-12-05T12:00:00Z' } } };
+  assert.equal(parseProjection(noCounters, { windows: [] }, provenance).consumer.status, 'unknown');
+});
 test('rejects malformed UTF-8', async () => {
   const original = globalThis.fetch;
   globalThis.fetch = async path => path.endsWith('/health') ? new Response(JSON.stringify(health)) : path.endsWith('/provenance') ? new Response(JSON.stringify(provenance)) : new Response(new Uint8Array([0xc3, 0x28]));

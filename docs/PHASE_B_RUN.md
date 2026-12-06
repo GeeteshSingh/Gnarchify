@@ -246,9 +246,9 @@ advances. `--quarantine-topic` selects the topic and accepts an empty value to d
 Anything that reached Bronze is still quarantined row-by-row in Silver's `quarantine` table, so the
 two records serve different stages rather than duplicating each other.
 
-`/sources/csv` reports aggregate batch counts only. The batch-state object holds an exclusive
-advisory `flock` for its lifetime, serializing cooperating owners on this host; kernel exit releases
-it and a later owner marks interrupted work uncertain. That is not a distributed lock. Batch
+`/sources/csv` reports aggregate batch counts only. The batch-state object holds an exclusive advisory `flock` on the state database's own directory for
+its lifetime, serializing cooperating owners of that state on this host; kernel exit releases it and a
+later owner marks interrupted work uncertain. That is not a distributed lock. Batch
 metadata and spool files are capped at 1,000 digests and fail closed at capacity. No web upload and
 no CSV export exist. Rows with file mtime rather than a declared `time` remain excluded from
 event-time windows.

@@ -1,0 +1,407 @@
+{
+ "generated_utc": "2026-12-06T05:16:34+00:00",
+ "config_hash": "b8fb072880a5cc1c",
+ "tick_s": 5.0,
+ "confirm_ticks": 3,
+ "labels": "tests/fixtures/real/real_feed_labels_2026-12-06.json",
+ "rule_sha256": "a599914efc48b41dd64247c8a2b3c399d56aef66be757735f66667a529fecdca",
+ "host": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "captures": [
+  {
+   "capture": "evidence/captures/wikimedia_sse_2026-12-06T050243Z.jsonl",
+   "manifest": "evidence/captures/wikimedia_sse_2026-12-06T050243Z.manifest.json",
+   "source_id": "wikimedia.recentchange",
+   "transport": "SSE",
+   "endpoint": "https://stream.wikimedia.org/v2/stream/recentchange",
+   "captured_utc_start": "2026-12-06T05:02:43.125Z",
+   "captured_utc_end": "2026-12-06T05:09:44.403Z",
+   "duration_s": 421.347,
+   "size_bytes": 7323316,
+   "sha256": "a8562d88c22be20e17c6e708d1b28aa00ebd294185f24ac0b1cc6721ea147cdb",
+   "counts": {
+    "events": 33922,
+    "canary": 0,
+    "parse_errors": 0,
+    "frames": 33922,
+    "bytes": 48664019,
+    "last_a": 419.995352
+   },
+   "cached_canary_dropped": false
+  },
+  {
+   "capture": "evidence/captures/usgs_geojson_2026-12-06T043942Z.jsonl",
+   "manifest": "evidence/captures/usgs_geojson_2026-12-06T043942Z.manifest.json",
+   "source_id": "usgs.earthquake.summary",
+   "transport": "HTTP_POLL",
+   "endpoint": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
+   "captured_utc_start": "2026-12-06T04:39:42.056Z",
+   "captured_utc_end": "2026-12-06T05:02:42.830Z",
+   "duration_s": 1380.767,
+   "size_bytes": 27890,
+   "sha256": "5e9e1e7f94c045ca76a0b4250d31683dc11999e42c100707996c94cdd6cc9a5a",
+   "counts": {
+    "events": 250,
+    "duplicate_feature_ids": 236
+   },
+   "cached_canary_dropped": false
+  },
+  {
+   "capture": "evidence/captures/usgs_csv_2026-12-06T040601Z.jsonl",
+   "manifest": "evidence/captures/usgs_csv_2026-12-06T040601Z.manifest.json",
+   "source_id": "usgs.earthquake.summary.csv",
+   "transport": "FILE_STATIC",
+   "endpoint": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.csv",
+   "captured_utc_start": "2026-12-06T04:06:01.272Z",
+   "captured_utc_end": "2026-12-06T04:08:02.542Z",
+   "duration_s": 121.263,
+   "size_bytes": 2958,
+   "sha256": "a6f0d06579163ec19da14beee68db88255ef653f9c3ac6ae968fe0282a3c7534",
+   "counts": {
+    "events": 20
+   },
+   "cached_canary_dropped": false
+  }
+ ],
+ "integrity": [
+  {
+   "capture": "evidence/captures/wikimedia_sse_2026-12-06T050243Z.jsonl",
+   "sha256": "a8562d88c22be20e17c6e708d1b28aa00ebd294185f24ac0b1cc6721ea147cdb",
+   "labelled_sha256": "a8562d88c22be20e17c6e708d1b28aa00ebd294185f24ac0b1cc6721ea147cdb",
+   "manifest_sha256": "a8562d88c22be20e17c6e708d1b28aa00ebd294185f24ac0b1cc6721ea147cdb",
+   "ok": true
+  },
+  {
+   "capture": "evidence/captures/usgs_geojson_2026-12-06T043942Z.jsonl",
+   "sha256": "5e9e1e7f94c045ca76a0b4250d31683dc11999e42c100707996c94cdd6cc9a5a",
+   "labelled_sha256": "5e9e1e7f94c045ca76a0b4250d31683dc11999e42c100707996c94cdd6cc9a5a",
+   "manifest_sha256": "5e9e1e7f94c045ca76a0b4250d31683dc11999e42c100707996c94cdd6cc9a5a",
+   "ok": true
+  },
+  {
+   "capture": "evidence/captures/usgs_csv_2026-12-06T040601Z.jsonl",
+   "sha256": "a6f0d06579163ec19da14beee68db88255ef653f9c3ac6ae968fe0282a3c7534",
+   "labelled_sha256": "a6f0d06579163ec19da14beee68db88255ef653f9c3ac6ae968fe0282a3c7534",
+   "manifest_sha256": "a6f0d06579163ec19da14beee68db88255ef653f9c3ac6ae968fe0282a3c7534",
+   "ok": true
+  }
+ ],
+ "windows": [
+  {
+   "id": "wm-sse-w1",
+   "category": "wikimedia.recentchange.sse",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.10931766646024682,
+   "reason": "continuous_arrivals",
+   "arrivals": 4595,
+   "window_s": 140.0,
+   "bounded_complete": false,
+   "features": {
+    "n_events": 4595.0,
+    "n_bursts": 10.0,
+    "median_burst_size": 131.0,
+    "period_median_s": 4.432785999999993,
+    "period_robust_cv": 1.1026514451182612,
+    "separation": 26.720470006192595,
+    "duty_cycle": 0.9019412766732492,
+    "mean_gap_s": 0.03274527527527528,
+    "idle_s": 0.009399000000001934,
+    "scale_s": 0.016169999999995355
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "wm-sse-w2",
+   "category": "wikimedia.recentchange.sse",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.31166671132910795,
+   "reason": "continuous_arrivals",
+   "arrivals": 4364,
+   "window_s": 140.0,
+   "bounded_complete": false,
+   "features": {
+    "n_events": 4364.0,
+    "n_bursts": 10.0,
+    "median_burst_size": 157.0,
+    "period_median_s": 4.481054999999998,
+    "period_robust_cv": 0.6463186499161461,
+    "separation": 20.649998660126762,
+    "duty_cycle": 0.9466408751374624,
+    "mean_gap_s": 0.03462849649649651,
+    "idle_s": 0.05714499999999134,
+    "scale_s": 0.0186585000000008
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "wm-sse-w3",
+   "category": "wikimedia.recentchange.sse",
+   "expected": "STREAMING",
+   "acceptable": [
+    "STREAMING"
+   ],
+   "committed": "STREAMING",
+   "decision": "STREAMING",
+   "raw_conf": 0.0,
+   "reason": "continuous_arrivals",
+   "arrivals": 24963,
+   "window_s": 140.0,
+   "bounded_complete": false,
+   "features": {
+    "n_events": 24963.0,
+    "n_bursts": 10.0,
+    "median_burst_size": 58.0,
+    "period_median_s": 1.3380799999999908,
+    "period_robust_cv": 0.6026486236996309,
+    "separation": 33.06664608500917,
+    "duty_cycle": 0.9165454454048108,
+    "mean_gap_s": 0.026507080080080073,
+    "idle_s": 0.004648000000003094,
+    "scale_s": 0.012956499999987159
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "usgs-w1",
+   "category": "usgs.earthquake.summary.geojson",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.5,
+   "reason": "periodic_bursts",
+   "arrivals": 74,
+   "window_s": 480.0,
+   "bounded_complete": false,
+   "features": {
+    "n_events": 74.0,
+    "n_bursts": 6.0,
+    "median_burst_size": 11.0,
+    "period_median_s": 60.019056999999975,
+    "period_robust_cv": 0.0013384615223112262,
+    "separation": 60018.59999999999,
+    "duty_cycle": 0.12528291441038283,
+    "mean_gap_s": 5.75434,
+    "idle_s": 59.412998000000016,
+    "scale_s": 0.001
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "usgs-w2",
+   "category": "usgs.earthquake.summary.geojson",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.5833333333333334,
+   "reason": "periodic_bursts",
+   "arrivals": 81,
+   "window_s": 480.0,
+   "bounded_complete": false,
+   "features": {
+    "n_events": 81.0,
+    "n_bursts": 7.0,
+    "median_burst_size": 10.0,
+    "period_median_s": 60.115512999999964,
+    "period_robust_cv": 0.005537315153577138,
+    "separation": 59993.741999999984,
+    "duty_cycle": 0.12529330776027975,
+    "mean_gap_s": 5.2510576625,
+    "idle_s": 59.378919999999994,
+    "scale_s": 0.001
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "usgs-w3",
+   "category": "usgs.earthquake.summary.geojson",
+   "expected": "MICRO_BATCH",
+   "acceptable": [
+    "MICRO_BATCH"
+   ],
+   "committed": "MICRO_BATCH",
+   "decision": "MICRO_BATCH",
+   "raw_conf": 0.5833333333333334,
+   "reason": "periodic_bursts",
+   "arrivals": 95,
+   "window_s": 480.0,
+   "bounded_complete": false,
+   "features": {
+    "n_events": 95.0,
+    "n_bursts": 7.0,
+    "median_burst_size": 12.0,
+    "period_median_s": 60.069722999999996,
+    "period_robust_cv": 0.0012877848446220493,
+    "separation": 60024.005499999985,
+    "duty_cycle": 0.12515687581396798,
+    "mean_gap_s": 4.469454968085107,
+    "idle_s": 59.23368599999998,
+    "scale_s": 0.001
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "usgs-csv-s1",
+   "category": "usgs.earthquake.summary.csv",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "arrivals": 7,
+   "window_s": 1.0,
+   "bounded_complete": true,
+   "features": {
+    "n_events": 7.0,
+    "n_bursts": 1.0,
+    "median_burst_size": 7.0,
+    "period_median_s": null,
+    "period_robust_cv": null,
+    "separation": null,
+    "duty_cycle": 0.0008156572733623097,
+    "mean_gap_s": 6.500000000000024e-05,
+    "idle_s": 0.47775199999999995,
+    "scale_s": null
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "usgs-csv-s2",
+   "category": "usgs.earthquake.summary.csv",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "arrivals": 6,
+   "window_s": 1.0,
+   "bounded_complete": true,
+   "features": {
+    "n_events": 6.0,
+    "n_bursts": 1.0,
+    "median_burst_size": 6.0,
+    "period_median_s": null,
+    "period_robust_cv": null,
+    "separation": null,
+    "duty_cycle": 0.0011384570154286916,
+    "mean_gap_s": 7.280000000000619e-05,
+    "idle_s": 0.31936699999999996,
+    "scale_s": null
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  },
+  {
+   "id": "usgs-csv-s3",
+   "category": "usgs.earthquake.summary.csv",
+   "expected": "BATCH",
+   "acceptable": [
+    "BATCH"
+   ],
+   "committed": "BATCH",
+   "decision": "BATCH",
+   "raw_conf": 1.0,
+   "reason": "bounded_complete",
+   "arrivals": 7,
+   "window_s": 1.0,
+   "bounded_complete": true,
+   "features": {
+    "n_events": 7.0,
+    "n_bursts": 1.0,
+    "median_burst_size": 7.0,
+    "period_median_s": null,
+    "period_robust_cv": null,
+    "separation": null,
+    "duty_cycle": 0.0005284975357108515,
+    "mean_gap_s": 6.500000000000024e-05,
+    "idle_s": 0.7375510000000001,
+    "scale_s": null
+   },
+   "strict_ok": true,
+   "lenient_ok": true
+  }
+ ],
+ "confusion": {
+  "STREAMING": {
+   "STREAMING": 3,
+   "MICRO_BATCH": 0,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  },
+  "MICRO_BATCH": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 3,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  },
+  "BATCH": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 0,
+   "BATCH": 3,
+   "UNKNOWN": 0
+  },
+  "UNKNOWN": {
+   "STREAMING": 0,
+   "MICRO_BATCH": 0,
+   "BATCH": 0,
+   "UNKNOWN": 0
+  }
+ },
+ "per_class": {
+  "STREAMING": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 3.0
+  },
+  "MICRO_BATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 3.0
+  },
+  "BATCH": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "support": 3.0
+  },
+  "UNKNOWN": {
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "support": 0.0
+  }
+ },
+ "accuracy_strict": 1.0,
+ "accuracy_lenient": 1.0,
+ "calibrator": "none fitted, none applied"
+}

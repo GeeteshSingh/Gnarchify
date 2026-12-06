@@ -2,6 +2,51 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## Real-feed validation (V1-09, 2026-12-06)
+
+The synthetic-ground-truth gap is closed for arrival timing, and only that far. Real captures are in
+`evidence/captures/` with per-file manifests (UTC start/end, duration, HTTP status, sizes, SHA-256):
+
+- **Wikimedia RecentChanges SSE** — 420 s, 33,922 arrivals, one connection, no canary events observed (canaries are filtered if present),
+  no personal-data fields retained (`a`, `w`, event identity/time, size, canary only).
+- **USGS earthquakes GeoJSON** — 24 polls at 60 s, 250 arrivals across three 480 s windows; one poll
+  (t=120 s) hit a TCP reset and is recorded as a delivery gap, not repaired.
+- **USGS earthquakes CSV** — three complete bounded bodies, each read to end-of-input.
+
+The labels were written from `docs/DETECTOR_LABELLING_RULE.md` and committed (`fe5d67a`, corrected by
+`ffc0a71` before any score existed) before the scoring run. The frozen detector (`b8fb072880a5cc1c`,
+tick 5 s, confirm 3) agrees with all nine labels: 3 STREAMING (SSE), 3 MICRO_BATCH (poll), 3 BATCH
+(CSV). Raw uncalibrated scores: SSE 0.109 / 0.312 / 0.000; poll 0.500 / 0.583 / 0.583; CSV 1.000.
+
+This is **conformance to the labeler's rule on real timing data**, not independent accuracy: the rule
+and the detector share their cut-offs, the labeler is the harness operator, there is no ground truth
+beyond the labels, and no calibration was fitted. The poll label is a joint product of the provider's
+cadence and our 60 s poll. The R1-before-R2 ordering for bounded bodies is a documented rule
+ambiguity. Full scope and limits: `docs/REAL_FEED_VALIDATION.md`; results:
+`evidence/real_feed_classification_2026-12-06.md` / `.json`.
+
+
+## Release docs refreshed (2026-12-06, `51ef1cd` = main `c77423d` + docs)
+
+`README.md` is now the portfolio view: what LiveLens is, the one-command synthetic preview, the
+one-command full stack, the manual fallback, three Mermaid diagrams drawn from the actual modules, a
+verification table (claim → command → evidence file), measured limits with their scopes, and explicit
+**not verified** and known-limitations sections. `docs/ACCEPTANCE_CRITERIA.md` gained a per-criterion
+V1 status: **3 met, 2 met within a synthetic scope, 4 partial, 5 not met** at this commit.
+
+After the GNAR-11 merge the full stack is one command again, and that is verified rather than
+inherited: `scripts/local_up.py` started an isolated project (broker 9193, API 8030) with
+`state: running` and healthy probes, `/health` answered `overall_status: degraded` because no source
+was started, and the dashboard e2e passed at 1440x900 and 320x800 — three screens, a sticky
+`DEMO REPLAY · HISTORICAL · NOT LIVE` banner, zero axe violations. `--down` stopped the run and
+preserved the volume; the pre-existing `livelens` stack was untouched. Evidence:
+`evidence/local_run_rel1_2026-12-06.log` plus desktop/mobile screenshots; post-merge suite is 184
+tests OK in `evidence/release_docs_check_2026-12-06_c.log`.
+
+Still open, and stated in the README: no fresh-clone run on a 4 GB machine with a timed budget
+(AC-V1-01 partial), and no override-with-audit-trail UI (AC-V1-11 partial). No historical evidence
+file was edited or re-run.
+
 ## Phase B in progress
 
 An experimental bounded Wikimedia SSE → Kafka → SQLite Silver/minute Gold → FastAPI slice
@@ -41,14 +86,16 @@ death remains unresolved until restart accounting, and upstream/historical loss 
 See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
 `evidence/phase_c_review_head_2026-12-06.log`.
 
-CSV publication is disabled pending enforceable local-only transport; loopback metadata preflight
-was insufficient and network namespace creation was refused. Local validation remains available.
+CSV publication needs an enforceable local-only transport; loopback metadata preflight was
+insufficient and network namespace creation was refused. It is therefore opt-in behind a validated
+spool and an operator-configured broker (see below), with local validation always available.
 Cooperating CSV batch-state owners are serialized by a crash-released host-local advisory lock.
 Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent projections, not a live
 completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
 
 An internal-Docker-network canary reached a host-gateway listener; this does not establish a
-safe CSV egress boundary, so publication remains disabled. The API now exposes an explicitly
+safe CSV egress boundary, so publication stays opt-in, spool-gated and limited to a broker the
+operator controls (see the CSV spool note below). The API now exposes an explicitly
 instantaneous frozen-detector sample and an uncalibrated rolling-MAD heuristic over observed
 windows. There is no classifier hysteresis/history or anomaly alerting; results are not source
 health, calibrated confidence or real-world accuracy claims. See
@@ -57,7 +104,8 @@ health, calibrated confidence or real-world accuracy claims. See
 
 The API now has a constant-memory, per-process request/concurrency budget and an indexed
 classification query. A one-command synthetic-only API preview is explicitly **not live** and
-is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disabled. See
+is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing requires `--confirm-publish`,
+a validated spool and an operator-controlled broker. See
 `docs/PHASE_B_RUN.md`, `evidence/api_rate_tests_2026-12-06.log`,
 `evidence/api_query_2026-12-06.log` and `evidence/synthetic_preview_2026-12-06.log`;
 current rate limits are not distributed and the synthetic query measurement does not establish
@@ -81,7 +129,10 @@ check; red requires a direct failure of that component; dependency impact marks 
 never red; unknown, stale or unmonitored components are grey; replay mode reports only recorded
 statuses and is grey otherwise. Replay reports statuses exactly as recorded and never recomputes dependency impact, the `api`
 component reports measured budget tokens (`remaining`/`capacity`) and degrades only at zero, and the
-supervisor accepts `LIVELENS_DATA_MODE=replay`. Contract in `docs/HEALTH_CONTRACT.md`, live capture in
+supervisor accepts `LIVELENS_DATA_MODE=replay`. The health snapshot tests own every status they assert by patching the broker and topic probes, and
+CI re-runs the whole suite with an empty `HOME` and no `LIVELENS_*` variables, so a shared default
+environment can no longer hide behind a developer machine (`evidence/hermetic_suite_2026-12-06.log`).
+Contract in `docs/HEALTH_CONTRACT.md`, live capture in
 `evidence/health_snapshot_2026-12-06.log`.
 
 V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the
@@ -142,15 +193,15 @@ The replay UI and persistent banner are not implemented. See
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
 ## Blocked by environment
-Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone, so the only remaining blockers are
-dependency chains between tasks (see `docs/BACKLOG.md`): V1-09 needs V1-08, V1-10 wiring needs V1-08, V1-13 needs
-V1-12, V1-16 implementation needs V1-13 (its design input V1-16a is done), V1-18 needs V1-15.
+Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. Every remaining
+blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. V1-11 Silver: parse, validate, dedup on deterministic `event_id`, quarantine (stdlib, unit-testable).
-2. V1-12 Gold: windows, anomaly detection (EWMA/MAD) with injected-spike tests.
-3. V1-08 adapters (offline parts) against stdlib mock servers, writing Bronze before classification.
-4. V1-15 PIPELINE_REPLAY harness with a determinism hash test.
+1. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
+   (the steps pass on this host; see `evidence/ci_local_run_2026-12-06.log`), then add a broker-backed
+   job for `scripts/verify_pipeline_replay.py` (AC-V1-02, AC-V1-08).
+2. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
+3. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
@@ -164,4 +215,17 @@ Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, 
 - The adversarial round's labelling rule states the same cut-offs as the detector, so it could not test the rule itself; boundary fixtures and semantics-based labels are the next round (`docs/DETECTOR_EVAL.md` section 9).
 - `periodic-flush-empty-cycles` flaps `UNKNOWN <-> MICRO_BATCH` 8 times before settling correctly; flap policy for decaying schedules needs an ADR, not a threshold edit.
 - `ModeTracker` has an unused import (`BATCH`).
-- No pytest, no CI; tests run with `python3 -m unittest`.
+- The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
+  only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
+- `pip-audit` and `npm audit` run in `.github/workflows/ci.yml` and their raw output is stored
+  (`evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`). The 7 `starlette`
+  advisories are **resolved**, not accepted: fastapi 0.165.2 + starlette 1.6.0 are pinned and
+  `pip-audit -r requirements.txt` reports nothing (`evidence/fastapi_bump_2026-12-06.log`), so the
+  triage file is empty. No stored secret scan yet (AC-V1-13 partial).
+- No `pytest`; tests run with `python3 -m unittest`, locally and in CI. The CI run #1 failure was an
+  environment dependency, not logic: `csv_ingest.CsvState` locked a hardcoded `~/.capy/work`, which
+  does not exist on a GitHub runner, so 15 CSV tests died with FileNotFoundError. The lock now lives in
+  the state database's own directory and the suite passes with `HOME` at an empty temp dir
+  (`evidence/ci_hermeticity_2026-12-06.log`).
+- The 5 `LIVELENS_TEST_KAFKA` tests are still skipped in CI; `scripts/verify_pipeline_replay.py` now
+  runs there against a Kafka service container (`evidence/ci_replay_job_2026-12-06.log`).

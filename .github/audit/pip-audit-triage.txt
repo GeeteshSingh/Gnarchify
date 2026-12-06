@@ -1,0 +1,11 @@
+# Accepted Python advisories for `scripts/audit_python.py`.
+#
+# Format: <advisory ID> <reason>. One line per ID; `#` starts a comment. An ID here is accepted;
+# anything else reported by pip-audit fails CI, and an ID that stops being reported must be deleted
+# (stale entries fail too). The reason must say whether it is blocked or accepted-and-why.
+#
+# Empty on purpose. The seven starlette advisories that stood here (PYSEC-2026-161, 1941, 1942, 2280,
+# 2281, 248, 249) were resolved on 2026-12-06 by moving to fastapi 0.165.2 + starlette 1.6.0, so
+# pip-audit reports nothing and a listed ID would be a stale entry. Add an entry only with a reason,
+# and delete it the moment the pin moves: evidence/fastapi_bump_2026-12-06.log has the before/after.
+
