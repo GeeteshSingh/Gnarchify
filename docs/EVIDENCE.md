@@ -611,3 +611,17 @@ Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3. Every command ran in
 | `evidence/mcp_full_suite_no_llm_2026-12-07.log` | Full Python suite (`unittest discover`) with every known LLM key unset: `Ran 249 tests`, `OK (skipped=5)` | met (AC-V3-04) |
 
 Tool list, guarantees and run instructions: `docs/MCP_SERVER.md`.
+
+## Ingestion control plane (GNAR-25, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, broker apache/kafka 4.4.0 on
+`127.0.0.1:9292`, API `uvicorn livelens.api:app` on `127.0.0.1:8099`, `LIVELENS_DATA_MODE=live`.
+Control-plane contract: `docs/INGESTION_CONTROL_CONTRACT.md`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ingest_control_http_cycle_2026-12-07.md` | Full lifecycle by HTTP alone: `POST /sources` → `validate` → `preview` (5 live frames) → `start` → records 0→21 on the Bronze topic → `pause` (frozen at 26) → `resume` (→47) → `disconnect` (63) → `DELETE` config with `data_retained:true`; plus multipart `POST /uploads/csv` → validate → preview → delete. Kafka `list_offsets` confirms 65 messages landed on `livelens.bronze.raw.v1` (3 partitions). | met |
+| `tests/test_source_registry.py`, `tests/test_ingest_control.py`, `tests/test_ingest_worker.py` | Registry CRUD/dedup/purge-distinction, config validation incl. SSRF-style URL rejection (http, loopback, link-local, credentials), API CRUD + structured 422 errors, multipart parse/reject, lifecycle transitions, worker publish+stats, `data_mode` never `unspecified`. Full suite: `Ran 268 tests ... OK (skipped=5)`. | met |
+
+`generic.url` is deliberately not implemented (see the contract); it would change the Bronze
+`source_id` enum and every downstream consumer.

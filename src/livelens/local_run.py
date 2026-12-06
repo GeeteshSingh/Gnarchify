@@ -68,6 +68,8 @@ class Config:
             "LIVELENS_SOURCE_DB": str(self.root / "source.sqlite3"),
             "LIVELENS_USGS_POLL_DB": str(self.root / "usgs-poll.sqlite3"),
             "LIVELENS_CSV_STATE_DB": str(self.root / "csv-state.sqlite3"),
+            "LIVELENS_SOURCES_DB": str(self.root / "sources.sqlite3"),
+            "LIVELENS_TOPIC": self.topic,
             "LIVELENS_OVERRIDE_DB": str(self.root / "overrides.sqlite3"),
             "LIVELENS_KAFKA_BOOTSTRAP": self.bootstrap,
             "LIVELENS_DATA_MODE": self.data_mode,
