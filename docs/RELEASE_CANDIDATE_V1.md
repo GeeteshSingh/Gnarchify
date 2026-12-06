@@ -1,5 +1,9 @@
 # V1 release candidate
 
+> **Superseded by [docs/PREVIEW_RELEASE_V1.md](PREVIEW_RELEASE_V1.md).** This release-candidate
+> record is kept as history. The V1 Preview ships at `6e44d3c` (tag `v1.0.0-rc.1`, CI run 47681112656)
+> with the same gate state — 13 met, 1 not met (AC-V1-10) — released with an explicit exception.
+
 **Release hash:** `a5c2a08388b7fd8ab3c0366ca7f6793d0e7474e8`
 **CI:** run [47644649736](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47644649736), both jobs
 green on that commit (`evidence/ci_github_run_release_2026-12-06.log`)

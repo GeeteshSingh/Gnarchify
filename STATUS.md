@@ -1,5 +1,9 @@
 # STATUS (resume from here)
 
+> **Superseded by [docs/PREVIEW_RELEASE_V1.md](docs/PREVIEW_RELEASE_V1.md).** The V1 Preview ships
+> at `6e44d3c` (tag `v1.0.0-rc.1`, CI run 47681112656) with an explicit exception for AC-V1-10. The
+> state below is the release-candidate record and stays for history.
+
 Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 13 met, 0 partial,
 1 not met.
 
