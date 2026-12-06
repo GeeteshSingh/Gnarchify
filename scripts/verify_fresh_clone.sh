@@ -122,6 +122,11 @@ cleanup() {
 
 trap cleanup EXIT
 
+step "command line"
+date -u +%Y-%m-%dT%H:%M:%SZ
+echo "argv: $0 $*"
+echo "cwd: $(pwd)"
+
 step "host and versions"
 uname -srm
 docker --version
@@ -137,7 +142,7 @@ fi
 if [ -z "$REF" ]; then
     REF=$(git -C "$SOURCE" rev-parse HEAD)
 fi
-echo "source=$SOURCE ref=$REF"
+echo "source=$SOURCE ref=$REF ($(git -C "$SOURCE" rev-parse --short "$REF"))"
 
 step "clone into a temporary directory"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/livelens-fresh-XXXXXX")

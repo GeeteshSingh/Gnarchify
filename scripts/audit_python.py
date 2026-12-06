@@ -25,6 +25,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def die(message, code=2):
+    print(message, file=sys.stderr)
+    sys.exit(code)
+
+
 def parse_triage(path):
     accepted = {}
     for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -33,7 +38,7 @@ def parse_triage(path):
             continue
         parts = stripped.split(None, 1)
         if len(parts) != 2:
-            sys.exit(f"{path}:{number}: expected '<ID> <reason>'")
+            die(f"{path}:{number}: expected '<ID> <reason>'")
         accepted[parts[0]] = parts[1]
     return accepted
 
@@ -47,7 +52,7 @@ def run_audit(requirements):
         return json.loads(result.stdout)
     except json.JSONDecodeError:
         detail = (result.stderr or result.stdout).strip()[:600]
-        sys.exit(f"pip-audit produced no JSON report (exit {result.returncode}):\n{detail}")
+        die(f"pip-audit produced no JSON report (exit {result.returncode}):\n{detail}")
 
 
 def main():

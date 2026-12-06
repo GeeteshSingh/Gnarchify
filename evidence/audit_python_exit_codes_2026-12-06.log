@@ -1,0 +1,27 @@
+# Exit codes of scripts/audit_python.py — 2026-12-06T04:23:18Z
+
+The docstring promises 0 / 1 / 2. This transcript shows each path, because an earlier revision
+returned 1 where it documented 2 for 'no audit report' (sys.exit with a message string exits 1).
+
+```
+1f2338b
+
+$ ... --triage .github/audit/pip-audit-triage.txt        # every advisory triaged
+PASS: every reported advisory is triaged with a reason
+exit=0
+
+$ ... --triage <empty list>                              # untriaged advisories
+exit=1
+
+$ ... --triage <list with an invented ID>                # stale entry
+exit=1
+
+$ ... --triage <malformed line>                          # cannot run the check
+/tmp/tmp.lOp6tMXmWW/malformed.txt:1: expected '<ID> <reason>'
+exit=2
+
+$ ... --requirements does-not-exist.txt                  # pip-audit cannot produce a report
+pip-audit produced no JSON report (exit 1):
+ERROR:pip_audit._cli:invalid requirements input: /tmp/tmp.lOp6tMXmWW/does-not-exist.txt
+exit=2
+```
