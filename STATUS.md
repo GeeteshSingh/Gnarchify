@@ -96,6 +96,18 @@ egress-isolation guarantee, so publish only to a broker the operator controls. B
 bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
 a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
 
+A typed health snapshot now exists for the Pipeline Health UI: `GET /health/snapshot` returns
+`livelens.health/1` with a status per component (sources per source id, kafka, bronze, silver, gold,
+dlq, schema registry, api, dashboard), each with an observation time, freshness deadline, check
+result and reason, dependency impact, bounded metrics and an evidence reference, plus an overall
+status and a topology that separates data-flow from control edges. Green requires a fresh passing
+check; red requires a direct failure of that component; dependency impact marks dependants amber and
+never red; unknown, stale or unmonitored components are grey; replay mode reports only recorded
+statuses and is grey otherwise. Replay reports statuses exactly as recorded and never recomputes dependency impact, the `api`
+component reports measured budget tokens (`remaining`/`capacity`) and degrades only at zero, and the
+supervisor accepts `LIVELENS_DATA_MODE=replay`. Contract in `docs/HEALTH_CONTRACT.md`, live capture in
+`evidence/health_snapshot_2026-12-06.log`.
+
 V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the
 workload label flipped STREAMING → UNKNOWN → MICRO_BATCH — 85 sent, 85 consumed, 85 inserted,
 0 duplicates, one assignment and no revoke (`evidence/label_flip_invariants_2026-12-06.log`); an
