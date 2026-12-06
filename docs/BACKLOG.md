@@ -16,22 +16,23 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | DONE (awaiting human approval at merge) | `docs/adr/ADR-001-broker-and-registry.md`; Apache Kafka 4.4.0 + Apicurio 3.3.6, both Apache-2.0, 0.61 GiB idle |
 | V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | DONE | `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md` |
 | V1-07 | docker compose: broker + registry, resource limits | V1-05 | DONE | `docker-compose.yml`, `scripts/roundtrip_demo.py`, `evidence/compose_roundtrip_2026-12-06.md` |
-| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL | Wikimedia SSE, one-shot USGS, CSV via validated spool; no egress isolation for the broker |
+| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL | Wikimedia SSE with a durable cursor, one-shot USGS with poll state, CSV via an immutable digest-named spool behind `--confirm-publish`, consumer health counters. Missing: pre-Bronze quarantine and CSV egress isolation. `evidence/csv_spool_2026-12-06.log`, `evidence/consumer_health_2026-12-06.log` |
 | V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
-| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | PARTIAL | producer/consumer and SQLite metadata quarantine; pre-Bronze quarantine and DLQ pending |
-| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL | three-source projection, USGS deterministic latest, metadata quarantine; bounded capacity, no expiry |
-| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | observed-window MAD heuristic and source-separated counts; EWMA, alerts and source liveness pending |
-| V1-13 | API (REST + SSE) | V1-12 | PARTIAL | bounded per-process request budget; REST diagnostics, synthetic query measurement; API SSE/distributed limits pending |
+| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | PARTIAL | Frozen schema enforced on every record at the producing boundary, consumer commits after the SQLite transaction, bounded quarantine metadata. Missing: pre-Bronze quarantine and a DLQ topic. `evidence/admission_schema_coverage_2026-12-06.md` |
+| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL | Three-source SQLite projection with two-level identity, USGS deterministic latest state, metadata quarantine. Missing: capacity is 100,000 events with no expiry and a single consumer. `tests/test_silver.py`, `evidence/phase_c_usgs_live_2026-12-06.log` |
+| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | Source-separated minute windows plus an uncalibrated rolling-MAD score over observed windows. Missing: EWMA, persisted alerts, source liveness, spike and false-alarm evaluation. `evidence/api_rate_tests_2026-12-06.log` |
+| V1-13 | API (REST + SSE) | V1-12 | PARTIAL | Read-only REST diagnostics with a per-process 120-burst / 2-per-second / 8-in-flight budget, consumer and broker probes, indexed classification query (p50 9.5 ms, p95 22.1 ms on 100,000 synthetic rows, single client). Missing: an SSE endpoint, distributed limits, throughput benchmark. `evidence/api_query_2026-12-06.log`, `evidence/api_rate_tests_2026-12-06.log` |
 | V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
-| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | PARTIAL | synthetic and one recorded USGS snapshot through Kafka and independent projections; no full-source replay proof |
-| V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | TODO (needs V1-13; npm available) | consumes `design-system/`; no dashboard code exists yet |
+| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | PARTIAL | One recorded public-USGS snapshot replayed through Kafka into two independent matching projections, plus a synthetic replay. Missing: three-run determinism hash test and a full-source replay proof. `evidence/demo_replay_verified_capture_2026-12-06.log` |
+| V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | PARTIAL | Three screens over the projection contract with fixture and historical-replay modes; e2e and axe green at 1440x900 and 320x800. Missing: override-with-audit-trail UI, loading/error/stale coverage in the current e2e script. `evidence/local_run_rel1_2026-12-06.log`, `evidence/frontend_final_contract_2026-12-06.log` |
 | V1-16a | Design system: identity, semantic + machine-readable tokens, three-screen IA, style tile | V1-20 | DONE | `design-system/MASTER.md`, `tokens.json`, `tokens.css`, `style-tile.html`; `evidence/design_system_2026-12-06.md` |
-| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | public-USGS aggregate-only static artifacts and loopback serve; persistent frontend banner pending |
+| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | Aggregate-only public-USGS artifacts, allowlisted loopback server with SHA-256 chain, sticky `NOT LIVE` banner in the replay view. Missing: a built `dist/` served against the artifacts — only the dev server is verified. `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
 | V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO (Actions available; no workflow yet) | |
 | V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
 | V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |
 
-**Next executable, in order:** V1-11 (contract is frozen), V1-12, V1-08 (adapters against the real feeds and the running broker), V1-10 (wiring), V1-15.
+**Next executable, in order:** V1-14 (label-flip invariant), V1-09 (real-feed captures), V1-18 (CI),
+V1-10 (anomaly evaluation), V1-19 (gate pack). Statuses read at `51ef1cd` (`main` `c77423d`).
 
 ## V2: Production engineering
 
