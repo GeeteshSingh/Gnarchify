@@ -463,3 +463,28 @@ skipped in the `verify` job; the broker path in CI is the `replay` job, not thos
   `override_applied: false`, and the override plus label-flip tests (14) run green in the same
   process. The tests now assert the status code and the presence of each field instead of indexing
   the document blindly.
+
+## V2 Spark profile (GNAR-21)
+
+The Spark job is a second, local-only runtime beside the Python consumer; it needs Java 17+ and
+`requirements-spark.txt`, and is never in the default V1 path (`scripts/local_up.py`, tests and the CI
+`verify`/`replay` jobs are unchanged). ADR: `docs/adr/ADR-005-spark-runtime.md`.
+
+- `evidence/spark_event_time_2026-12-06.md`: AC-V2-01. Four synthetic Bronze envelopes, 120 s allowed
+  lateness: the −60 s event is included, the −600 s event goes to the `late/` sink, and
+  4 = 3 on-time + 1 late + 0 quarantined. Command `scripts/spark_verify.py event-time`.
+- `evidence/spark_equivalence_2026-12-06.md`: AC-V2-10. The same 12,000-record Bronze fixture through
+  the Spark profile and the real Python `Silver` runtime yields identical Gold (9 rows, 0 missing, 0
+  extra, 0 mismatched, tolerance 0). 234 duplicate `event_id`s deduped on both sides to 11,766; peak
+  Spark driver RSS 1.17 GiB. Command `scripts/spark_verify.py equivalence`.
+- `evidence/spark_checkpoint_equivalence_2026-12-06.md`: AC-V2-02. `SIGKILL` mid-run, restart on the
+  same checkpoint, Gold hash compared with the uninterrupted run. Command
+  `scripts/spark_verify.py checkpoint`.
+- `evidence/spark_dedup_2026-12-06.md`: AC-V2-04. 600 injected duplicates (5%) including a restart
+  boundary, 0 duplicate `event_id`s in Silver. `docs/DELIVERY_SEMANTICS.md` states what is and is not
+  guaranteed. Command `scripts/spark_verify.py dedup`.
+- `evidence/spark_lineage_2026-12-06.md`: AC-V2-05. 100 of 120 Gold rows (the `upload.csv` source)
+  traced to the exact Bronze partition/offset; 100% traced, 0 failures. Command
+  `scripts/spark_verify.py lineage`.
+- `evidence/spark_benchmark_2026-12-06.md`: comparative Python-vs-Spark measurement on the identical
+  12,000-record fixture, with every benchmark-template field.

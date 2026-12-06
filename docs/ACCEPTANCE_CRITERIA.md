@@ -70,19 +70,22 @@ wiring or tooling tasks. Nothing on this list requires a new dependency or a pai
 
 ## V2 gate
 
-| ID | Criterion |
-|---|---|
-| AC-V2-01 | Event time: late events inside allowed lateness are included; beyond it they go to a late sink; counts reconcile (in = on-time + late + quarantined) |
-| AC-V2-02 | Checkpoint equivalence: `kill -9` a processor mid-run, restart, and output hash equals the uninterrupted run, or the documented difference is explained |
-| AC-V2-03 | Schema evolution: additive change passes with no restart loss; breaking change is rejected to quarantine with reason codes |
-| AC-V2-04 | Duplicate injection (5% duplicates, including cross-restart): zero duplicates in Silver. Delivery semantics page states exactly what is and is not guaranteed |
-| AC-V2-05 | Lineage: for a sample of at least 100 Gold rows, 100% trace back to Bronze offsets |
-| AC-V2-06 | Data quality: expectations as code; failures quarantined with reason codes; in = ok + quarantined |
-| AC-V2-07 | Chaos scenarios run and recorded: broker restart, poison messages, 10x burst, upstream outage, disk full; recovery times measured |
-| AC-V2-08 | Four benchmarks complete with every template field: hardware, dataset, workload, duration, throughput, latency p50/p95/p99, dropped events, resource use, reproduce command |
-| AC-V2-09 | Limits: container CPU and memory limits, bounded queues with a dropped-event counter, retention jobs, API and upstream rate limits tested |
-| AC-V2-10 | Spark profile (only if approved): same input yields Gold outputs equal to the Python runtime within a stated tolerance, RAM measured; if it does not fit, that is reported |
-| AC-V2-11 | Azure/Databricks mapping document written, with component-by-component counterparts and explicit "not deployed" statement |
+GNAR-21 produced evidence for five rows only. A row is marked **MET** only where the raw output is
+stored; every other row stays **NOT STARTED** for this slab.
+
+| ID | Criterion | Status |
+|---|---|---|
+| AC-V2-01 | Event time: late events inside allowed lateness are included; beyond it they go to a late sink; counts reconcile (in = on-time + late + quarantined) | **MET** — `evidence/spark_event_time_2026-12-06.md` |
+| AC-V2-02 | Checkpoint equivalence: `kill -9` a processor mid-run, restart, and output hash equals the uninterrupted run, or the documented difference is explained | **MET** — `evidence/spark_checkpoint_equivalence_2026-12-06.md` |
+| AC-V2-03 | Schema evolution: additive change passes with no restart loss; breaking change is rejected to quarantine with reason codes | NOT STARTED (not in the GNAR-21 slab) |
+| AC-V2-04 | Duplicate injection (5% duplicates, including cross-restart): zero duplicates in Silver. Delivery semantics page states exactly what is and is not guaranteed | **MET** — `evidence/spark_dedup_2026-12-06.md`, `docs/DELIVERY_SEMANTICS.md` |
+| AC-V2-05 | Lineage: for a sample of at least 100 Gold rows, 100% trace back to Bronze offsets | **MET** — `evidence/spark_lineage_2026-12-06.md` |
+| AC-V2-06 | Data quality: expectations as code; failures quarantined with reason codes; in = ok + quarantined | NOT STARTED (not in the GNAR-21 slab) |
+| AC-V2-07 | Chaos scenarios run and recorded: broker restart, poison messages, 10x burst, upstream outage, disk full; recovery times measured | NOT STARTED (not in the GNAR-21 slab) |
+| AC-V2-08 | Four benchmarks complete with every template field: hardware, dataset, workload, duration, throughput, latency p50/p95/p99, dropped events, resource use, reproduce command | NOT STARTED as four benchmarks; one comparative Python-vs-Spark table is in `evidence/spark_benchmark_2026-12-06.md` |
+| AC-V2-09 | Limits: container CPU and memory limits, bounded queues with a dropped-event counter, retention jobs, API and upstream rate limits tested | NOT STARTED (not in the GNAR-21 slab) |
+| AC-V2-10 | Spark profile (only if approved): same input yields Gold outputs equal to the Python runtime within a stated tolerance, RAM measured; if it does not fit, that is reported | **MET** — `evidence/spark_equivalence_2026-12-06.md`, ADR-005 |
+| AC-V2-11 | Azure/Databricks mapping document written, with component-by-component counterparts and explicit "not deployed" statement | NOT STARTED (not in the GNAR-21 slab; ADR-005 states "not deployed") |
 
 ## V3 gate
 

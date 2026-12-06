@@ -2,6 +2,29 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## V2 foundations (GNAR-21, 2026-12-06, branch `GNAR-21-v2-foundations`)
+
+First V2 slab only: a local Spark Structured Streaming profile beside the Python consumer, plus
+measurement. The V1 path is unchanged; Spark is an extra (`requirements-spark.txt`,
+`scripts/spark_stream.py`, `scripts/spark_verify.py`) and is not imported by `scripts/local_up.py`,
+the tests, or the CI `verify`/`replay` jobs. ADR: `docs/adr/ADR-005-spark-runtime.md`.
+
+Metrics on this 8 vCPU / 15.4 GiB device, 12,000-record Bronze fixture (11,766 distinct events):
+
+| Gate | Result | Evidence |
+|---|---|---|
+| AC-V2-01 event time | 4 = 3 on-time + 1 late + 0 quarantined; −60 s in lateness included, −600 s to late sink | `evidence/spark_event_time_2026-12-06.md` |
+| AC-V2-02 checkpoint | identical Gold SHA-256 after `SIGKILL` + restart; 11,766 Silver rows both, 0 duplicates | `evidence/spark_checkpoint_equivalence_2026-12-06.md` |
+| AC-V2-04 duplicates | 600 injected (5%) incl. restart boundary → 0 duplicate `event_id`s in Silver | `evidence/spark_dedup_2026-12-06.md` |
+| AC-V2-05 lineage | 100 of 100 sampled Gold rows traced to exact Bronze partition/offset | `evidence/spark_lineage_2026-12-06.md` |
+| AC-V2-10 equivalence | Spark Gold == Python Gold, 9 rows, 0 differing, tolerance 0; peak driver RSS 1.17 GiB | `evidence/spark_equivalence_2026-12-06.md` |
+
+Measured: Spark processed 12,000 events in 4 micro-batches in 54.2 s (≈222 events/s), whole run 67.7 s
+including JVM start. Comparative Python-vs-Spark table: `evidence/spark_benchmark_2026-12-06.md`.
+Delivery semantics: `docs/DELIVERY_SEMANTICS.md`. Not done in this slab: schema evolution
+(AC-V2-03), data-quality framework (06), chaos (07), the four full benchmarks (08), limits (09), and
+the Azure mapping (11). Spark is **not deployed** to Azure or Databricks.
+
 ## Real-feed validation (V1-09, 2026-12-06)
 
 The synthetic-ground-truth gap is closed for arrival timing, and only that far. Real captures are in
