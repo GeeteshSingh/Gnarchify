@@ -501,6 +501,20 @@ a corrected chart scale and the anomaly evidence chart. Raw GNAR-17 evidence is 
 | `evidence/gnar18_frontend_tests_2026-12-06.log` | `npm test` 38/38, `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
 | `evidence/impeccable_critique_gnar18_2026-12-06.md` | One batched critique of the final set; one P1 mobile chart-readability finding applied once, re-verified by the axe run above | real |
 
+## Field defect GEE-40: a failed dashboard is loud (GNAR-15 round 5, 2026-12-07)
+
+Both transcripts were produced from a throwaway copy of branch `GNAR-15-loud` at commit
+`2ed3680`/`b57a703` lineage (each file names the exact head it ran), on `opstree-Latitude-3410`,
+Python 3.12.3, Docker 29.1.3, with `LIVELENS_SOURCE=none` and ports 8131/9461/5181/9462 (A) and
+8132/9471/5182/9472 (B) so no other project is touched. The dashboard child in the throwaway copy
+is replaced by a script that fails the way vite does on a broken `node_modules`; the repository
+itself is unmodified.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/dashboard_failure_loud_2026-12-07.log` | The banner names `dashboard_url` before anything starts; the child's own last two log lines print; `FAILED: dashboard child exited with code 1 before answering on 127.0.0.1:5181; the run stops here`; exit `1`. `runtime.json` keeps `state: failed`, `dashboard_url`, and `components.dashboard {state: failed, reason: exited with code 1}`; `--status` on the same state exits `1` and names the refused connection | real, injected child failure |
+| `evidence/dashboard_disabled_state_2026-12-07.log` | The headless case states itself: banner `dashboard: disabled by configuration`, final line `running: api …, dashboard disabled`, `dashboard_url: null`, `components.dashboard {state: disabled, reason: disabled for this run}`, `--status` exit `0` while the stack is live; `--down` from a second shell ends the run quietly instead of reporting a child crash | real |
+
 ## V1 finishing corrections (GNAR-19, 2026-12-06)
 
 Supersedes the GNAR-18 visual-refinement pack as the current V1 screenshot set. The GNAR-18
