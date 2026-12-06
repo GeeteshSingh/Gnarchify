@@ -55,6 +55,9 @@ class Silver:
         if "source_id" not in columns:
             self.db.execute("ALTER TABLE events ADD COLUMN source_id TEXT NOT NULL DEFAULT 'wikimedia.recentchange'")
             self.db.commit()
+        self.db.execute("""CREATE INDEX IF NOT EXISTS events_source_ingest
+            ON events(source_id, julianday(ingest_time) DESC, event_id DESC)""")
+        self.db.commit()
 
     def close(self):
         self.db.close()

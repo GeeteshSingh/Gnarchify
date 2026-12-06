@@ -172,6 +172,18 @@ Allowed today (each tied to a file):
   and synthetic classifier/anomaly cases, followed by local Uvicorn and synthetic USGS replay
   checks. Detector source files were unchanged from `b2e5540`; this does not validate detector
   accuracy on live feeds, stable classification, or anomaly calibration.
+- `evidence/api_rate_tests_2026-12-06.log`: 153 tests passed, including rate-refill, spoofed
+  forwarded headers, concurrent saturation/recovery, failure cleanup and a legacy SQLite index
+  migration. This is not a distributed limiter or a load/throughput benchmark.
+- `evidence/api_query_2026-12-06.log`: one process, one synthetic client, 100,000 synthetic
+  rows, five warmups and 50 measured classification requests via FastAPI TestClient after index
+  creation. Recorded p50 9.503 ms, p95 22.095 ms and p99 23.135 ms on the measured Linux x86_64
+  device; the query plan used `events_source_ingest`. These are not production latency claims,
+  cold-migration timings, concurrent throughput, SSE fan-out or the full benchmark suite.
+- `evidence/synthetic_preview_2026-12-06.log`: the documented one-command synthetic preview
+  started using a newly created external virtualenv; HTTP checks verified explicit not-live
+  labels, deterministic fixture windows and no broker connection. This is not DEMO_REPLAY or
+  a full V1 fresh-clone launch.
 
 ## Skills
 

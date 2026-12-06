@@ -1,0 +1,6 @@
+$ PYTHONPATH=src python scripts/measure_classification_query.py
+dataset=synthetic rows=100000 sample_limit=1000 query_plan=SEARCH events USING INDEX events_source_ingest (source_id=?)
+workload=single_client_testclient warmup=5 samples=50 elapsed_s=0.683
+latency_ms_p50=9.503 p95=22.095 p99=23.135
+python=3.12.3 sqlite=3.45.1 os=Linux_x86_64 cpus=8 maxrss_kib=52084
+scope=local synthetic classification endpoint only; not a concurrent API throughput, SSE, or production benchmark

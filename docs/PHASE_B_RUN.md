@@ -1,5 +1,28 @@
 # Phase B experimental slice
 
+## One-command synthetic preview
+
+From the repository root, run:
+
+```sh
+bash scripts/run_synthetic_demo.sh
+```
+
+On first run this creates `~/.capy/work/venvs/livelens-synthetic-preview` and downloads the pinned
+Python dependencies; Python 3.12, venv support and package-network access are required. It then
+serves an API at `127.0.0.1:8000` (override with `LIVELENS_DEMO_PORT`). The preview is a fixed,
+hand-authored synthetic fixture with a `SYNTHETIC PREVIEW — NOT LIVE` label on every successful
+preview route response. It has no broker, source connection or dashboard. `/provenance` explicitly reports
+`demo_replay: not_established`. This command is **not** a full V1 launch and is not DEMO_REPLAY.
+Stop it with Ctrl-C.
+
+The eventual `DEMO_REPLAY` contract requires static historical outputs from a verified real
+`PIPELINE_REPLAY` run, a content hash linking each export to that run, a recording date and
+provenance, and a persistent replay banner; freshness must be relative to the recording rather
+than the viewer's current clock. Those artifacts, verification and UI are not implemented.
+
+## Experimental live slice
+
 Run from this checkout with Python 3.12. Set up the virtualenv and Kafka once:
 
 ```sh
@@ -63,6 +86,12 @@ silently discarded. Rebuild the projection from retained Bronze if this is unacc
   is always `unknown`. A broker metadata check does not prove topic delivery.
 - `/metrics/windows`: `windows` has minute/count rows; additive metadata gives one-minute window,
   source-event-time basis, source ID and attribution. At most 1,440 rows are returned.
+- `/limits`: process-local accepted and rejected request counts and configured budget.
+  Every HTTP route, including health, shares a 120-request burst, refill of two requests per
+  second, and at most eight in-flight requests; exhaustion returns 429, concurrency saturation
+  returns 503, both with `Retry-After: 1`. Counters reset on restart. This is constant-memory and
+  ignores forwarded client identifiers, but is not per-client fairness, authentication or a
+  distributed rate limit. Use one API worker; multiple workers each have their own budget.
 - `/metrics/anomalies?source=...`: rolling median absolute deviation (MAD) scores over at most
   1,440 **observed** minute windows, with a baseline of 5–20 earlier observed windows and a
   fixed absolute-score threshold of 3.5. This is an uncalibrated heuristic, not an alert or
@@ -78,6 +107,11 @@ silently discarded. Rebuild the projection from retained Bronze if this is unacc
   `unknown`; no delivery guarantee is established. Attribution is included.
 
 No endpoint returns raw events, editor names, cursor values or comments.
+
+When the Silver writer opens a database, it creates a source/ingest-time index used by
+`/classification`. Evidence in `evidence/api_query_2026-12-06.log` measures a
+single-client synthetic 100,000-row classification workload after index creation, not cold
+index migration, concurrent throughput, SSE fan-out, a full API benchmark or an SLA.
 
 ## USGS and CSV incremental support
 

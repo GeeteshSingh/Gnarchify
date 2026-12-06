@@ -11,13 +11,21 @@ from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
 
 from livelens import anomaly
+from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
 
 app = FastAPI()
+request_budget = RequestBudget()
+app.add_middleware(BoundedRequests, budget=request_budget)
 
 
 def measured_at():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+@app.get("/limits")
+def limits():
+    return request_budget.snapshot()
 
 
 def database():

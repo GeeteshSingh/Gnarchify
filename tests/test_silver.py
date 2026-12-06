@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -9,6 +10,24 @@ from livelens import silver, wikimedia
 
 
 class SilverTests(unittest.TestCase):
+    def test_legacy_projection_migrates_index_without_losing_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = os.path.join(temp, "silver.db")
+            db = sqlite3.connect(path)
+            db.execute("""CREATE TABLE events(event_id TEXT PRIMARY KEY, entity_id TEXT NOT NULL,
+                event_time TEXT NOT NULL, ingest_time TEXT NOT NULL, payload_sha256 TEXT NOT NULL)""")
+            db.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?)",
+                       ("event", "entity", "2026-12-05T20:00:00Z", "2026-12-05T20:00:01Z", "0" * 64))
+            db.commit()
+            db.close()
+            store = silver.Silver(path)
+            self.assertEqual(store.db.execute("SELECT event_id, source_id FROM events").fetchone(),
+                             ("event", "wikimedia.recentchange"))
+            plan = store.db.execute("""EXPLAIN QUERY PLAN SELECT ingest_time FROM events WHERE source_id=?
+                ORDER BY julianday(ingest_time) DESC, event_id DESC LIMIT 1000""", ("wikimedia.recentchange",)).fetchall()
+            self.assertIn("events_source_ingest", repr(plan))
+            store.close()
+
     def test_capacity_stops_new_records_without_removing_dedup_state(self):
         event = dict(WIKI_EVENT)
         options = dict(instance_id="123e4567-e89b-12d3-a456-426614174000",

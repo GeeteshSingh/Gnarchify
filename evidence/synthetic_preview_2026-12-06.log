@@ -1,0 +1,2 @@
+$ LIVELENS_DEMO_VENV=<new external venv> python3 scripts/verify_synthetic_demo.py
+one_command=passed mode=SYNTHETIC_PREVIEW live=false demo_replay=not_established windows_match=true broker=not_connected

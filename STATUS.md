@@ -55,6 +55,14 @@ health, calibrated confidence or real-world accuracy claims. See
 `evidence/csv_internal_network_probe_2026-12-06.md` and
 `evidence/phase_c_classifier_anomaly_2026-12-06.log`.
 
+The API now has a constant-memory, per-process request/concurrency budget and an indexed
+classification query. A one-command synthetic-only API preview is explicitly **not live** and
+is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disabled. See
+`docs/PHASE_B_RUN.md`, `evidence/api_rate_tests_2026-12-06.log`,
+`evidence/api_query_2026-12-06.log` and `evidence/synthetic_preview_2026-12-06.log`;
+current rate limits are not distributed and the synthetic query measurement does not establish
+production throughput or an SLA.
+
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).
