@@ -1,18 +1,77 @@
-$ date -u
-Sun Dec  6 05:29:51 UTC 2026
-$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=none LIVELENS_PYTHON=<project venv> python scripts/local_up.py   # supervisor exports LIVELENS_OVERRIDE_DB
-$ curl -s -i -X POST http://127.0.0.1:8000/classification/override -H "Content-Type: application/json" -d @- <<EOF
-{"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH"}
-EOF
-HTTP/1.1 201 Created
-date: Sun, 06 Dec 2026 05:29:50 GMT
-server: uvicorn
-content-length: 576
-content-type: application/json
-
-{"entry":{"id":1,"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH","recorded_at":"2026-12-06T05:29:51.326Z","prev_sha256":"0000000000000000000000000000000000000000000000000000000000000000","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"},"current":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:29:51.326Z","from_label":"UNKNOWN","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"}}
-$ curl -s "http://127.0.0.1:8000/classification/override?source=upload.csv"
-{"source":"upload.csv","current":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:29:51.326Z","from_label":"UNKNOWN","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"},"cleared_at":null,"history":[{"id":1,"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH","recorded_at":"2026-12-06T05:29:51.326Z","prev_sha256":"0000000000000000000000000000000000000000000000000000000000000000","entry_sha256":"cf4634f27d3bc5bd0db0c4971495194a3772964aafaa74c9055e280a172ce3ed"}],"history_entries":1,"capacity_per_source":200,"append_only":true,"chain_valid":true,"scope":"reported label only; overrides never touch source connections, broker offsets or records"}
-$ ls -l <state root>/overrides.sqlite3
--rw------- 1 geeteshsingh geeteshsingh 16384 Dec  6 10:59 /home/geeteshsingh/.capy/work/livelens-local/livelens-verify/overrides.sqlite3
-$ # supervisor stopped with SIGINT (existing livelens services untouched)
++ set -euo pipefail
++ cd /home/geeteshsingh/.capy/work/wt-GNAR-11
++ date -u
+Sun Dec  6 05:42:03 UTC 2026
++ export LIVELENS_PROJECT=livelens-override-check
++ LIVELENS_PROJECT=livelens-override-check
++ export LIVELENS_KAFKA_PORT=9421
++ LIVELENS_KAFKA_PORT=9421
++ export LIVELENS_API_PORT=8421
++ LIVELENS_API_PORT=8421
++ export LIVELENS_SOURCE=none
++ LIVELENS_SOURCE=none
++ export LIVELENS_PYTHON=/home/geeteshsingh/.capy/work/venvs/gnar4/bin/python
++ LIVELENS_PYTHON=/home/geeteshsingh/.capy/work/venvs/gnar4/bin/python
++ SUPERVISOR=3321943
++ /home/geeteshsingh/.capy/work/venvs/gnar4/bin/python scripts/local_up.py
+++ seq 1 90
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ for attempt in $(seq 1 90)
++ sleep 2
++ curl -sf -o /dev/null http://127.0.0.1:8421/limits
++ break
++ cat
++ curl -s -w '\nHTTP %{http_code}\n' -X POST http://127.0.0.1:8421/classification/override -H 'Content-Type: application/json' --data-binary @/tmp/override-body.json
+{"entry":{"id":1,"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH","recorded_at":"2026-12-06T05:42:32.391Z","prev_sha256":"0000000000000000000000000000000000000000000000000000000000000000","entry_sha256":"62c7bde64b42b1e36708f7a31cc0380efd5eec5e1188a99223348d6fa8f17d87"},"current":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:42:32.391Z","from_label":"UNKNOWN","entry_sha256":"62c7bde64b42b1e36708f7a31cc0380efd5eec5e1188a99223348d6fa8f17d87"}}
+HTTP 201
++ curl -s -w '\nHTTP %{http_code}\n' 'http://127.0.0.1:8421/classification/override?source=upload.csv'
+{"source":"upload.csv","current":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:42:32.391Z","from_label":"UNKNOWN","entry_sha256":"62c7bde64b42b1e36708f7a31cc0380efd5eec5e1188a99223348d6fa8f17d87"},"cleared_at":null,"history":[{"id":1,"source":"upload.csv","actor":"supervisor-check","reason":"default store check","from_label":"UNKNOWN","to_label":"BATCH","recorded_at":"2026-12-06T05:42:32.391Z","prev_sha256":"0000000000000000000000000000000000000000000000000000000000000000","entry_sha256":"62c7bde64b42b1e36708f7a31cc0380efd5eec5e1188a99223348d6fa8f17d87"}],"history_entries":1,"capacity_per_source":200,"append_only":true,"chain_valid":true,"scope":"reported label only; overrides never touch source connections, broker offsets or records"}
+HTTP 200
++ curl -s -w '\nHTTP %{http_code}\n' 'http://127.0.0.1:8421/classification?source=upload.csv'
+{"source":"upload.csv","label":"BATCH","reason":"operator override in effect","classification_kind":"instantaneous_sample","stability":"not_established","raw_confidence":0.5,"confidence_basis":"uncalibrated heuristic; not a probability","evaluated_at":"2026-12-06T05:42:32.483Z","sample_size":0,"sample_limit":1000,"observation_basis":"deduplicated Silver ingest timestamps","override_applied":true,"computed_label":"UNKNOWN","override":{"label":"BATCH","actor":"supervisor-check","reason":"default store check","recorded_at":"2026-12-06T05:42:32.391Z","from_label":"UNKNOWN","entry_sha256":"62c7bde64b42b1e36708f7a31cc0380efd5eec5e1188a99223348d6fa8f17d87"},"limitations":["not a source-health signal","bounded-input EOF not inferred","no hysteresis or classification history","source arrivals omitted by dedup are not observed","the reported label is an operator override, not a detector output"]}
+HTTP 200
++ curl -s -w '\nHTTP %{http_code}\n' -X POST http://127.0.0.1:8421/classification/override -H 'Content-Type: application/json' --data-binary '{"source":"usgs.earthquakes.summary","actor":"supervisor-check","reason":"typo check","from_label":"UNKNOWN","to_label":"BATCH"}'
+{"detail":"source must be one of wikimedia.recentchange, usgs.earthquake.summary, upload.csv"}
+HTTP 422
++ ls -l /home/geeteshsingh/.capy/work/livelens-local/livelens-override-check/overrides.sqlite3
+-rw------- 1 geeteshsingh geeteshsingh 16384 Dec  6 11:12 /home/geeteshsingh/.capy/work/livelens-local/livelens-override-check/overrides.sqlite3
++ kill -INT 3321943
++ wait 3321943

@@ -413,8 +413,21 @@ These are restated here because a README is the easiest place to let a claim dri
   triggers; the write counted against the request budget; an unconfigured store answered 503 and
   left the computed label in place. Contract: `docs/OVERRIDE_CONTRACT.md`.
 
-- `evidence/override_supervisor_default_2026-12-06.log`: the supervisor run itself, with `curl` output
-  verbatim. `POST /classification/override` returned `201` with entry `id: 1`, a zero `prev_sha256`
+- `evidence/override_supervisor_default_2026-12-06.log`: a transcript produced by running `bash -x`
+  around the real supervisor start, `curl` calls and shutdown, so the file is the shell's own trace
+  plus the responses; it is not edited afterwards. It ran on project `livelens-override-check` with
+  ports 8421/9421 because 8000 was held by another crew thread's run at the time. Responses:
+  `201` with a zero `prev_sha256` and a 64-hex digest, `200` for both read routes with
+  `history_entries: 1` and `chain_valid: true`, `422` for a mistyped source, and the store at
+  `<state root>/overrides.sqlite3` mode `0600`. `POST /classification/override` returned `201` with entry `id: 1`, a zero `prev_sha256`
   and a 64-hex `entry_sha256`; `GET /classification/override` returned that entry as `current` with
   `history_entries: 1`, `append_only: true` and `chain_valid: true`; the store is
   `<state root>/overrides.sqlite3` mode `0600`. No configuration beyond the supervisor defaults.
+
+- `evidence/override_integrity_2026-12-06.log`: raw stdout of the three review fixes through the real
+  API handlers. An unreadable but configured store makes both `/classification` and
+  `/classification/override` answer `503 override store unavailable` instead of falling back to the
+  computed label. A store whose history was tampered with (trigger dropped, entry rewritten) makes
+  `/classification` answer `503 override history integrity check failed` while
+  `/classification/override` still reports `chain_valid: false`, so detection has effect. A typo in
+  `source` returns `422` with the allowed values, and the store still holds only the control entry.

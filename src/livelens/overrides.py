@@ -15,6 +15,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from livelens import contract
 from livelens.detect.workload import LABELS
 
 MAX_ACTOR = 64
@@ -52,6 +53,8 @@ def _clean(value, limit, field):
 def validate(source, actor, reason, from_label, to_label):
     if not isinstance(source, str) or not source:
         raise OverrideError("source is required")
+    if source not in contract.SUPPORTED_SOURCES:
+        raise OverrideError("source must be one of " + ", ".join(contract.SUPPORTED_SOURCES))
     actor = _clean(actor, MAX_ACTOR, "actor")
     reason = _clean(reason, MAX_REASON, "reason")
     if from_label is not None and from_label not in LABELS:
@@ -162,6 +165,11 @@ class OverrideLog:
             "chain_valid": valid,
             "scope": "reported label only; overrides never touch source connections, broker offsets or records",
         }
+
+    def active(self, source):
+        """Return (current, chain_valid) without recomputing anything the caller did not ask for."""
+        state = self.read(source)
+        return state["current"], state["chain_valid"]
 
     def effective_label(self, source):
         entries = self.db.execute(

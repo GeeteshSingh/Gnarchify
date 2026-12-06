@@ -8,8 +8,19 @@ Silver or Gold store. Only the label that `/classification` returns moves.
 ## Store
 
 A separate SQLite file named by `LIVELENS_OVERRIDE_DB`, created `0600` inside a `0700` directory.
-When the variable is unset, both endpoints answer `503` and `/classification` returns the computed
-label, so an override can never be silently invented or silently ignored.
+When the variable is **unset**, no override exists: `/classification` returns the computed label with
+`override_applied: false`, and the two override routes answer `503` because there is nothing to write
+or read.
+
+When the variable is **set but the store cannot be opened or read**, `/classification` answers `503`
+with `override store unavailable` rather than returning the computed label. A broken store and "no
+override" are different states, and collapsing them would hide a fault.
+
+When the store is readable but its history fails verification, `/classification` answers `503` with
+`override history integrity check failed` and never applies the recorded label. Detection without
+effect is not a guarantee: a tampered store takes the reporting route down rather than letting a
+possibly-forged override through. `GET /classification/override` still returns the history with
+`chain_valid: false` so the operator can see what broke.
 
 Two triggers make the table append-only at the storage layer:
 
@@ -36,7 +47,7 @@ detectable even though the API itself cannot modify history.
 
 | field | rule |
 |---|---|
-| `source` | required; one of `wikimedia.recentchange`, `usgs.earthquake.summary`, `upload.csv` |
+| `source` | required; exactly one of `wikimedia.recentchange`, `usgs.earthquake.summary`, `upload.csv` — an unknown value is refused before a per-source slot is created |
 | `actor` | required, non-blank, ≤64 characters, no control characters |
 | `reason` | required, non-blank, ≤500 characters, no control characters |
 | `from_label` | optional; one of `STREAMING`, `MICRO_BATCH`, `BATCH`, `UNKNOWN`, or `null` |

@@ -244,17 +244,21 @@ def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.su
     now = datetime.now(timezone.utc)
     decision = detector.evaluate(now.timestamp())
     override = None
-    try:
-        log = overrides.open_log()
-    except (OSError, sqlite3.Error):
-        log = None
-    if log is not None:
+    if os.environ.get("LIVELENS_OVERRIDE_DB"):
+        # A configured store that cannot be read or verified must not look like "no override".
+        try:
+            log = overrides.open_log()
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="override store unavailable") from None
         try:
             state = log.read(source)
-            if state["current"] is not None:
-                override = state["current"]
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="override store unavailable") from None
         finally:
             log.close()
+        if not state["chain_valid"]:
+            raise HTTPException(status_code=503, detail="override history integrity check failed")
+        override = state["current"]
     if override is not None:
         return {
             "source": source, "label": override["label"], "reason": "operator override in effect",

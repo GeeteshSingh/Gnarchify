@@ -167,6 +167,34 @@ class OverrideTests(unittest.TestCase):
         after = self.client.get("/limits").json()["accepted"]
         self.assertEqual(after - before, 3)
 
+    def test_configured_but_unreadable_store_is_an_error_not_a_fallback(self):
+        with open(self.log, "wb") as stream:
+            stream.write(b"not a database")
+        response = self.client.get(f"/classification?source={SOURCE}")
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("override store unavailable", response.json()["detail"])
+        self.assertEqual(self.client.get(f"/classification/override?source={SOURCE}").status_code, 503)
+        self.assertEqual(self.post().status_code, 503)
+
+    def test_a_tampered_store_is_refused_by_the_classification_route(self):
+        self.post()
+        with sqlite3.connect(self.log) as db:
+            db.execute("DROP TRIGGER overrides_append_only_update")
+            db.execute("UPDATE classification_overrides SET to_label='BATCH' WHERE id=1")
+        response = self.client.get(f"/classification?source={SOURCE}")
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("integrity", response.json()["detail"])
+        state = self.client.get(f"/classification/override?source={SOURCE}").json()
+        self.assertFalse(state["chain_valid"])
+
+    def test_unknown_source_is_rejected_before_any_slot_is_used(self):
+        response = self.post(source="usgs.earthquakes.summary")
+        self.assertEqual(response.status_code, 422)
+        self.assertIn("wikimedia.recentchange", response.json()["detail"])
+        with sqlite3.connect(self.log) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM classification_overrides").fetchone()[0], 0)
+        self.assertFalse(self.client.get(f"/classification?source={SOURCE}").json()["override_applied"])
+
     def test_unconfigured_store_is_unavailable_not_silently_ignored(self):
         del os.environ["LIVELENS_OVERRIDE_DB"]
         self.assertEqual(self.post().status_code, 503)
