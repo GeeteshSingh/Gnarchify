@@ -149,7 +149,9 @@ runs `scripts/verify_pipeline_replay.py` against a single-node Kafka service con
 digest-pinned image the local stack uses. It is honest about its hole — the 5 broker-guarded tests in
 `tests/test_pipeline.py` want a broker on their own port and are skipped, and the job summary says so
 on every run — and it fails on any `pip-audit` advisory that `.github/audit/pip-audit-triage.txt`
-does not name with a written reason, or on a triage entry that no longer applies. The suite itself is
+does not name with a written reason, or on a triage entry that no longer applies. A gitleaks scan of
+the full commit history and the working tree runs before anything installs; every allowlist entry in
+`.gitleaks.toml` must carry a reason or the scan refuses to run. The suite itself is
 host-independent: it passes with `HOME` pointing at an empty directory (`evidence/ci_hermeticity_2026-12-06.log`).
 
 At `51ef1cd` the Python suite is 184 tests (5 skipped without live Kafka) and the frontend is 13;

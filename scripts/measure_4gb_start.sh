@@ -139,6 +139,15 @@ python3 -m venv .venv || { fail "venv"; exit 1; }
 .venv/bin/pip install --quiet --disable-pip-version-check -r requirements.txt \
     || { fail "pip install"; exit 1; }
 
+step "preflight: the chosen ports must be free of a previous run"
+for port in "$API_PORT" "$KAFKA_PORT" "$DASH_PORT"; do
+    if curl -fsS --max-time 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
+        fail "a stale service answers /health on $port; a previous run was not torn down"
+        exit 1
+    fi
+done
+echo "api=$API_PORT kafka=$KAFKA_PORT dashboard=$DASH_PORT all free, nothing answering /health"
+
 step "start the stack (LIVELENS_SOURCE=none) and cap the broker"
 export LIVELENS_PROJECT="$PROJECT" LIVELENS_LOCAL_ROOT="$STATE" LIVELENS_SOURCE=none
 export LIVELENS_API_PORT="$API_PORT" LIVELENS_KAFKA_PORT="$KAFKA_PORT"
@@ -172,6 +181,21 @@ STACK_SECONDS=$(( $(date +%s) - STACK_START ))
 [ "$READY" -eq 1 ] || { cat "$WORK/supervisor.log"; fail "/health never answered"; exit 1; }
 echo "stack answered /health in ${STACK_SECONDS}s"
 curl -fsS "http://127.0.0.1:$API_PORT/health" | head -c 300; echo
+
+step "the projection holds only this run's data"
+.venv/bin/python - <<'PY'
+import json, os, sqlite3, urllib.request
+from pathlib import Path
+state = Path(os.environ["LIVELENS_LOCAL_ROOT"])
+health = json.load(urllib.request.urlopen(f"http://127.0.0.1:{os.environ['LIVELENS_API_PORT']}/health"))
+count = health["components"]["projection"]["event_count"]
+db = sqlite3.connect(state / "silver.sqlite3")
+sources = db.execute("SELECT source_id, count(*) FROM events GROUP BY source_id").fetchall()
+print(f"/health event_count={count}; rows by source={sources}")
+if count:
+    raise SystemExit(f"REFUSING: no source was started, yet {count} events are projected with sources {sources}")
+print("no events, as expected with LIVELENS_SOURCE=none")
+PY
 
 step "dashboard (README quickstart: npm ci, then the dev server)"
 cd frontend || { fail "cd frontend"; exit 1; }
