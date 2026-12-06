@@ -18,7 +18,9 @@ const CDP = args.cdp ?? 'http://127.0.0.1:9222';
 const APP = args.app ?? 'http://127.0.0.1:5173';
 const OUT = args.out ?? '../evidence';
 
-const target = await (await fetch(`${CDP}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json();
+const created = await (await fetch(`${CDP}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json();
+const target = created;
+await new Promise(resolve => setTimeout(resolve, 250));
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 let nextId = 1;
 const pending = new Map();
@@ -56,21 +58,40 @@ const shot = async name => {
   const { data } = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(OUT, name), Buffer.from(data, 'base64'));
 };
+
+const layoutChecks = async expected => {
+  const info = await evaluate(`(() => {
+    const inputs = Array.from(document.querySelectorAll('.explore-filters input[type=datetime-local]'));
+    const controls = Array.from(document.querySelectorAll('.explore-filters .control')).map(c => c.getBoundingClientRect());
+    return {
+      heights: inputs.map(i => i.getBoundingClientRect().height),
+      tops: controls.map(r => Math.round(r.top)),
+      widths: controls.map(r => Math.round(r.width)),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      view: window.innerWidth,
+    };
+  })()`);
+  if (info.heights.length !== 2) throw new Error('expected two date inputs');
+  for (const height of info.heights) {
+    if (height < 30 || height > 48) throw new Error(`date input height ${height} outside 30-48 at ${info.view}px`);
+  }
+  if (expected === 'row' && new Set(info.tops).size !== 1) throw new Error(`filter controls not on one row at ${info.view}px: ${info.tops}`);
+  if (expected === 'stacked' && new Set(info.tops).size !== info.tops.length) throw new Error(`filter controls not stacked at ${info.view}px: ${info.tops}`);
+  if (info.overflow > 1) throw new Error(`horizontal document overflow ${info.overflow}px at ${info.view}px`);
+  return info;
+};
+
 const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', {
   width, height, deviceScaleFactor: 1, mobile: width < 600,
 });
 const theme = async value => {
-  await evaluate(`localStorage.setItem('livelens.theme', '${value}')`);
-  await send('Page.reload');
-  await waitFor(`document.documentElement.dataset.theme === '${value}'`);
-  await waitFor(`document.querySelector('.rail')`);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] });
+  await evaluate(`document.documentElement.removeAttribute('data-theme')`);
 };
 
 await send('Page.enable');
 await send('Runtime.enable');
 await viewport(1440, 900);
-await send('Page.navigate', { url: `${APP}/#explore` });
-await waitFor(`document.querySelector('.rail')`);
 await theme('light');
 await send('Page.navigate', { url: `${APP}/#explore` });
 await waitFor(`document.querySelector('.explore-table tbody tr, .state-note')`);
@@ -107,6 +128,7 @@ if (exported.count !== server.total || exported.rows !== server.total || exporte
 // Populated screenshots for each tier, light and dark, desktop and mobile.
 await send('Page.navigate', { url: `${APP}/#explore` });
 await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
+const desktopLayout = await layoutChecks('row');
 await shot('explorer_bronze_light_1440.png');
 await evaluate(`document.querySelector('.schema-table').scrollIntoView({block:'start'})`);
 await new Promise(r => setTimeout(r, 200));
@@ -121,9 +143,10 @@ await new Promise(r => setTimeout(r, 400));
 await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
 await shot('explorer_gold_light_1440.png');
 
+await evaluate(`document.querySelectorAll('.seg button')[0].click()`);
+await new Promise(r => setTimeout(r, 300));
 await theme('dark');
-await send('Page.navigate', { url: `${APP}/#explore` });
-await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
+await new Promise(r => setTimeout(r, 300));
 await shot('explorer_bronze_dark_1440.png');
 await evaluate(`document.querySelectorAll('.seg button')[2].click()`);
 await new Promise(r => setTimeout(r, 400));
@@ -132,15 +155,17 @@ await shot('explorer_gold_dark_1440.png');
 
 await viewport(390, 844);
 await theme('light');
-await send('Page.navigate', { url: `${APP}/#explore` });
+await new Promise(r => setTimeout(r, 300));
+await evaluate(`document.querySelectorAll('.seg button')[0].click()`);
+await new Promise(r => setTimeout(r, 300));
 await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
+const mobileLayout = await layoutChecks('stacked');
 await shot('explorer_bronze_light_390.png');
 await theme('dark');
-await send('Page.navigate', { url: `${APP}/#explore` });
-await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
+await new Promise(r => setTimeout(r, 300));
 await shot('explorer_bronze_dark_390.png');
 
 await evaluate(`fetch('/api/explore/gold/export.csv?limit=5000').then(r => r.text())`).then(text => writeFileSync(join(OUT, 'explorer_gold_export.csv'), text));
-await fetch(`${CDP}/json/close/${target.id}`);
-console.log(JSON.stringify({ total: server.total, pages, exported, screenshots: 7 }, null, 2));
+
+console.log(JSON.stringify({ total: server.total, pages, exported, desktopLayout, mobileLayout, screenshots: 7 }, null, 2));
 ws.close();
