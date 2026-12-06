@@ -325,3 +325,10 @@ Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed reco
   grey, `overall grey`; replay with a recording: identical statuses, no probe executed. Live
   `curl /health/snapshot` from `scripts/local_up.py`: `overall green`, 11 nodes and 14 edges, no
   filesystem paths, User-Agent or payload values anywhere in the document.
+
+- `evidence/health_snapshot_followups_2026-12-06.log`: the three review fixes. A recording edited so a
+  source is red and `bronze` green is replayed with `bronze` still green and an empty
+  `dependency_impact`, proving statuses are reported exactly as recorded rather than recomputed. The
+  API budget probe now reads `remaining`/`capacity` from `RequestBudget.snapshot()`: with both tokens
+  spent it reports `remaining: 0` and degrades the component, and with no budget attached the metrics
+  are absent instead of invented. Full suite: 200 tests OK.

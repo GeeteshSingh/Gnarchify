@@ -273,10 +273,11 @@ def probe_registry(env):
 
 
 def probe_api(env, budget):
-    snapshot = budget.snapshot() if hasattr(budget, "snapshot") else {}
-    metrics = {key: snapshot.get(key) for key in ("remaining", "limit", "window_seconds") if key in snapshot}
+    snapshot = budget.snapshot() if budget is not None and hasattr(budget, "snapshot") else {}
+    metrics = {key: snapshot.get(key) for key in
+               ("remaining", "capacity", "inflight", "max_inflight", "rate_rejected") if key in snapshot}
     degraded = False
-    if isinstance(snapshot.get("remaining"), (int, float)) and snapshot.get("remaining") <= 0:
+    if isinstance(snapshot.get("remaining"), (int, float)) and snapshot["remaining"] <= 0:
         degraded = True
     try:
         with sqlite3.connect(":memory:") as db:
@@ -398,8 +399,9 @@ def build_snapshot(env=None, budget=None):
 
 
 def _assemble(components, order, dependents, mode):
+    """Compute the overall status; propagate dependency impact only when dependents is not None."""
     by_id = {component["id"]: component for component in components}
-    for cid in order:
+    for cid in (order if dependents is not None else []):
         component = by_id[cid]
         if component["status"] not in (RED, AMBER):
             continue
@@ -440,6 +442,8 @@ def _assemble(components, order, dependents, mode):
             "not_monitored": "components with no configured probe are grey, never green",
             "overall_rule": "red if any component is red, else amber if any is amber, else grey when "
                             "nothing is green, else green; grey components do not vote",
+            "replay_rule": "replayed statuses are reported exactly as recorded; dependency impact is "
+                           "not recomputed for a recording",
             "no_delivery_guarantee": True,
         },
     }
@@ -489,7 +493,7 @@ def _replay_snapshot(env):
             "metrics": item.get("metrics") if isinstance(item.get("metrics"), dict) else {},
             "evidence_ref": "replay:LIVELENS_HEALTH_SNAPSHOT"})
         order.append(cid)
-    result = _assemble(components, order, dict(DEPENDENTS), mode="replay")
+    result = _assemble(components, order, None, mode="replay")
     result["replay"] = {"recorded": recorded is not None, "reason": reason,
                         "scope": "statuses are replayed as recorded, not re-probed"}
     return result

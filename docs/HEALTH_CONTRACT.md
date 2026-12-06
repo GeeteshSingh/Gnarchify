@@ -14,6 +14,13 @@ quarantine digests.
 
 `/health` remains unchanged for existing consumers.
 
+The `api` component reports the request budget as `remaining`, `capacity`, `inflight`, `max_inflight`
+and `rate_rejected`, and turns amber only when the measured `remaining` token count is zero. With no
+budget attached (direct library use) those metrics are absent rather than invented.
+
+`LIVELENS_DATA_MODE=replay` is accepted by the supervisor (`scripts/local_up.py`), so a run can be
+started in replay mode; the snapshot then follows the replay rules below.
+
 ## Document shape
 
 ```json
@@ -132,8 +139,9 @@ With `LIVELENS_DATA_MODE=replay`, the snapshot is built only from the recording 
 `LIVELENS_HEALTH_SNAPSHOT`:
 
 - no probe runs at all;
-- a component present in the recording is reported with its recorded status, `basis: "recorded"`
-  and `evidence_ref: replay:LIVELENS_HEALTH_SNAPSHOT`;
+- a component present in the recording is reported with its recorded status **exactly as recorded**:
+  dependency impact is not recomputed, because recomputing it would present a new judgement as
+  recorded history. `basis: "recorded"` and `evidence_ref: replay:LIVELENS_HEALTH_SNAPSHOT` say so;
 - a component missing from the recording, or every component when no recording is configured,
   is `grey` with reason `not recorded in the replay artifact`;
 - `replay.recorded` and `replay.reason` state what happened, so the UI can label the panel as

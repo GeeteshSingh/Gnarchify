@@ -59,7 +59,26 @@ def main():
             json.dump(health.build_snapshot(base), stream)
         replay_recorded = summary(health.build_snapshot(
             dict(base, LIVELENS_DATA_MODE="replay", LIVELENS_HEALTH_SNAPSHOT=recorded)))
-        rendered = json.dumps([healthy, failed, replay_missing, replay_recorded])
+        recorded_payload = health.build_snapshot(base)
+        for component in recorded_payload["components"]:
+            if component["id"] == "source:wikimedia.recentchange":
+                component["status"] = health.RED
+                component["check"] = {"result": "fail", "reason": "recorded failure"}
+            if component["id"] == "bronze":
+                component["status"] = health.GREEN
+                component["dependency_impact"] = {"affected": [], "reason": None}
+        edited = os.path.join(tmp, "health-edited.json")
+        with open(edited, "w", encoding="utf-8") as stream:
+            json.dump(recorded_payload, stream)
+        replay_verbatim = health.build_snapshot(
+            dict(base, LIVELENS_DATA_MODE="replay", LIVELENS_HEALTH_SNAPSHOT=edited))
+        from livelens.api_limits import RequestBudget
+        budget = RequestBudget(capacity=2, refill_per_second=0, clock=lambda: 0)
+        budget.acquire()
+        budget.acquire()
+        api_budget = health.probe_api(base, budget)
+        rendered = json.dumps([healthy, failed, replay_missing, replay_recorded, replay_verbatim,
+                               api_budget])
         for forbidden in (tmp, "LiveLensBot", "User-Agent"):
             if forbidden in rendered:
                 raise RuntimeError(f"snapshot leaked {forbidden}")
@@ -76,8 +95,20 @@ def main():
         raise RuntimeError("replay without a recording did not read grey")
     if replay_recorded["components"] != healthy["components"]:
         raise RuntimeError("recorded replay did not reproduce the recorded statuses")
+    bronze_replayed = next(component for component in replay_verbatim["components"]
+                           if component["id"] == "bronze")
+    if bronze_replayed["status"] != "green" or bronze_replayed["dependency_impact"]["affected"]:
+        raise RuntimeError("replay recomputed dependency impact instead of reporting it verbatim")
+    if api_budget["metrics"].get("remaining") != 0 or api_budget["data"] != "degraded":
+        raise RuntimeError("API budget metrics do not reflect the measured token count")
     print(json.dumps({"healthy": healthy, "broker_failure": failed, "replay_without_recording": replay_missing,
                       "replay_with_recording": replay_recorded,
+                      "replay_reports_recorded_statuses_verbatim":
+                          {"source": "red", "bronze": bronze_replayed["status"],
+                           "bronze_dependency_impact": bronze_replayed["dependency_impact"]},
+                      "api_budget_metrics": {"remaining": api_budget["metrics"].get("remaining"),
+                                             "capacity": api_budget["metrics"].get("capacity"),
+                                             "data": api_budget["data"]},
                       "scope": "real broker metadata and SQLite probes on loopback; statuses are observations, "
                                "not a delivery guarantee"}, indent=2))
 

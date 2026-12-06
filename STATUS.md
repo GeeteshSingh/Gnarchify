@@ -79,7 +79,9 @@ result and reason, dependency impact, bounded metrics and an evidence reference,
 status and a topology that separates data-flow from control edges. Green requires a fresh passing
 check; red requires a direct failure of that component; dependency impact marks dependants amber and
 never red; unknown, stale or unmonitored components are grey; replay mode reports only recorded
-statuses and is grey otherwise. Contract in `docs/HEALTH_CONTRACT.md`, live capture in
+statuses and is grey otherwise. Replay reports statuses exactly as recorded and never recomputes dependency impact, the `api`
+component reports measured budget tokens (`remaining`/`capacity`) and degrades only at zero, and the
+supervisor accepts `LIVELENS_DATA_MODE=replay`. Contract in `docs/HEALTH_CONTRACT.md`, live capture in
 `evidence/health_snapshot_2026-12-06.log`.
 
 V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the

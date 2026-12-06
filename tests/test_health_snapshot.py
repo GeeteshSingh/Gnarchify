@@ -164,6 +164,45 @@ class SnapshotTests(unittest.TestCase):
         self.assertNotIn("dashboard", {component["id"] for component in recorded["components"]} - {
             component["id"] for component in snapshot["components"]})
 
+    def test_replay_reports_recorded_statuses_without_repropagating(self):
+        recorded = health.build_snapshot(self.env)
+        for component in recorded["components"]:
+            if component["id"] == "source:wikimedia.recentchange":
+                component["status"] = health.RED
+                component["check"] = {"result": "fail", "reason": "recorded failure"}
+            if component["id"] == "bronze":
+                component["status"] = health.GREEN
+                component["dependency_impact"] = {"affected": [], "reason": None}
+        path = os.path.join(self.tmp.name, "recorded.json")
+        with open(path, "w", encoding="utf-8") as stream:
+            json.dump(recorded, stream)
+        with patch.object(health, "probe_broker", side_effect=AssertionError("no probing in replay")):
+            snapshot = health.build_snapshot(dict(self.env, LIVELENS_DATA_MODE="replay",
+                                                 LIVELENS_HEALTH_SNAPSHOT=path))
+        bronze = self.component(snapshot, "bronze")
+        self.assertEqual(bronze["status"], health.GREEN)
+        self.assertEqual(bronze["dependency_impact"], {"affected": [], "reason": None})
+        self.assertEqual(self.component(snapshot, "source:wikimedia.recentchange")["status"], health.RED)
+        self.assertEqual(snapshot["overall"]["status"], health.RED)
+        self.assertIn("not recomputed", snapshot["limits"]["replay_rule"])
+
+    def test_api_budget_metrics_are_measured_not_invented(self):
+        from livelens.api_limits import RequestBudget
+        budget = RequestBudget(capacity=4, refill_per_second=0, clock=lambda: 0)
+        for _ in range(4):
+            self.assertIsNone(budget.acquire())
+        check = health.probe_api(self.env, budget)
+        self.assertEqual(check["result"], "pass")
+        self.assertEqual(check["metrics"]["remaining"], 0)
+        self.assertEqual(check["data"], "degraded")
+        self.assertEqual(budget.snapshot()["remaining"], 0)
+        fresh = health.probe_api(self.env, RequestBudget(capacity=4, refill_per_second=0, clock=lambda: 0))
+        self.assertEqual(fresh["data"], "fresh")
+        self.assertEqual(fresh["metrics"]["remaining"], 4)
+        without_budget = health.probe_api(self.env, None)
+        self.assertEqual(without_budget["result"], "pass")
+        self.assertNotIn("remaining", without_budget["metrics"])
+
     def test_api_endpoint_serves_the_snapshot(self):
         with clean_env({"LIVELENS_DB": self.db, "LIVELENS_SOURCE_DB": self.source_db}):
             os.environ.pop("LIVELENS_KAFKA_BOOTSTRAP", None)
