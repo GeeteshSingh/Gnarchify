@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadProjection } from './projection';
 import type { Projection } from './projection';
-import { loadReplay } from './replay';
+import { loadReplay, ReplayError } from './replay';
+import type { ReplayFailure } from './replay';
 import { useObservation } from './useObservation';
 import { Overview } from './routes/Overview';
 import { Pipeline } from './routes/Pipeline';
@@ -103,18 +104,37 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
   </>;
 }
 
+const REPLAY_FAILURES: Record<ReplayFailure, { title: string; message: string }> = {
+  unavailable: {
+    title: 'Artifact server unavailable',
+    message: 'The local replay artifact server did not answer. Start the stack with scripts/local_up.py, or check that LIVELENS_REPLAY_PORT is free. No replay data is shown.',
+  },
+  missing: {
+    title: 'Artifacts not published',
+    message: 'The replay origin answered, but the verified artifacts are missing. Publish them with scripts/export_demo_replay.py (see docs/LOCAL_RUN_CONTRACT.md), then Retry. No replay data is shown.',
+  },
+  integrity: {
+    title: 'Integrity verification failed',
+    message: 'The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified.',
+  },
+};
+const replayFailure = (error: unknown): ReplayFailure =>
+  error instanceof ReplayError ? error.kind : 'integrity';
+
 function ReplayApp({ onExit }: { onExit: () => void }) {
   const { result, retry } = useObservation('replay', loadReplay);
   const replay = result.status === 'ready' ? result.data : null;
+  const failure = result.status === 'error' ? REPLAY_FAILURES[replayFailure(result.error)] : null;
+  const state = result.status === 'ready' ? 'ready' : result.status === 'error' ? replayFailure(result.error) : 'loading';
   return <>
     <a className="skip" href="#main">Skip to content</a>
     <div className="replaybar">HISTORICAL REPLAY · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>} <button className="link" onClick={onExit}>Return to live projection</button></div>
     <div className="topbar"><div className="brand"><span className="logo" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28"><rect width="30" height="30" rx="8" className="logo-bg" /><path d="M4 15h5l3-8 4 16 4-8h6" className="logo-mark" /></svg></span>LiveLens<span className="muted small brand-sub">Recorded run</span></div><span className="spacer" /><ThemeToggle /></div>
-    <div className="layout"><main id="main" tabIndex={-1} className="replay-main">
+    <div className="layout replay-layout"><main id="main" tabIndex={-1} className="replay-main" data-replay-state={state}>
       <p className="eyebrow">DEMO REPLAY</p><h1>Recorded pipeline run</h1>
       <p className="lead muted">Verified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock.</p>
       {result.status === 'loading' && <Panel title="Checking artifacts"><State kind="loading">Loading and verifying replay artifacts…</State></Panel>}
-      {result.status === 'error' && <Panel title="Artifacts rejected"><State kind="error">Replay artifacts are unavailable or their hash links do not match. No replay data is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+      {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry}>Retry</button></Panel>}
       {replay && <div className="stack">
         <div className="metrics">
           <div className="metric"><div className="muted small">Recorded at</div><div className="num small-num">{replay.recordedAt}</div><div className="muted small">Artifact timestamp</div></div>
@@ -122,6 +142,7 @@ function ReplayApp({ onExit }: { onExit: () => void }) {
           <div className="metric"><div className="muted small">Integrity</div><div className="num healthy"><StatusTag status="healthy" word="Hash links match" /></div><div className="muted small">Integrity only, not authenticity</div></div>
         </div>
         <Panel title="Recorded windows">
+          <div className="table-scroll">
           <table className="data-table">
             <caption className="visually-hidden">Recorded anomaly scores</caption>
             <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">State</th></tr></thead>
@@ -130,8 +151,9 @@ function ReplayApp({ onExit }: { onExit: () => void }) {
               <td>{row.status === 'scored' ? (row.isAnomaly ? <StatusTag status="degraded" word={`Flagged · ${row.score!.toFixed(2)}`} /> : <StatusTag status="healthy" word={`Not flagged · ${row.score!.toFixed(2)}`} />) : <StatusTag status="unknown" word={`Unscored · ${row.status.replaceAll('_', ' ')}`} />}</td>
             </tr>)}</tbody>
           </table>
+          </div>
         </Panel>
-        <Panel title="Provenance"><p className="small">{replay.attribution}</p><p className="small muted num">Pipeline run {replay.runHash}</p><p className="small muted">Hashes establish file integrity. They do not authenticate the source.</p></Panel>
+        <Panel title="Provenance"><p className="small">{replay.attribution}</p><p className="small muted num hash">Pipeline run {replay.runHash}</p><p className="small muted">Hashes establish file integrity. They do not authenticate the source.</p></Panel>
       </div>}
       <footer className="foot">LiveLens · DEMO_REPLAY · Historical recording, not a live connection</footer>
     </main></div>

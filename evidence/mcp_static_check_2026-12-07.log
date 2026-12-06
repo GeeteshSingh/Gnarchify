@@ -1,0 +1,5 @@
+# MCP static read-only check — 2026-12-06T19:46:16Z on opstree-Latitude-3410
+# command: python3 scripts/check_mcp_static.py
+scanned 5 file(s) in src/livelens/mcp
+clean: no write, delete, subprocess, shell or non-loopback network call
+exit=0

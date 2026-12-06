@@ -7,6 +7,40 @@
 Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 13 met, 0 partial,
 1 not met.
 
+
+## V2 foundations (GNAR-21, 2026-12-06, branch `GNAR-21-v2-foundations`)
+
+First V2 slab only: a local Spark Structured Streaming profile beside the Python consumer, plus
+measurement. The V1 path is unchanged; Spark is an extra (`requirements-spark.txt`,
+`scripts/spark_stream.py`, `scripts/spark_verify.py`) and is not imported by `scripts/local_up.py`,
+the tests, or the CI `verify`/`replay` jobs. ADR: `docs/adr/ADR-005-spark-runtime.md`.
+
+Metrics on this 8 vCPU / 15.4 GiB device, 12,000-record Bronze fixture (11,766 distinct events):
+
+| Gate | Result | Evidence |
+|---|---|---|
+| AC-V2-01 event time | 4 = 3 on-time + 1 late + 0 quarantined; −60 s in lateness included, −600 s to late sink | `evidence/spark_event_time_2026-12-06.md` |
+| AC-V2-02 checkpoint | identical Gold SHA-256 after `SIGKILL` + restart; 11,766 Silver rows both, 0 duplicates | `evidence/spark_checkpoint_equivalence_2026-12-06.md` |
+| AC-V2-04 duplicates | 600 injected (5%) incl. restart boundary → 0 duplicate `event_id`s in Silver | `evidence/spark_dedup_2026-12-06.md` |
+| AC-V2-05 lineage | 100 of 100 sampled Gold rows traced to exact Bronze partition/offset | `evidence/spark_lineage_2026-12-06.md` |
+| AC-V2-10 equivalence | Spark Gold == Python Gold, 9 rows, 0 differing, tolerance 0; peak driver RSS 1.17 GiB | `evidence/spark_equivalence_2026-12-06.md` |
+
+Measured: Spark processed 12,000 events in 4 micro-batches in 54.2 s (≈222 events/s), whole run 67.7 s
+including JVM start. Comparative Python-vs-Spark table: `evidence/spark_benchmark_2026-12-06.md`.
+Delivery semantics: `docs/DELIVERY_SEMANTICS.md`. Not done in this slab: schema evolution
+(AC-V2-03), data-quality framework (06), chaos (07), the four full benchmarks (08), limits (09), and
+the Azure mapping (11). Spark is **not deployed** to Azure or Databricks.
+
+Second V2 slab (`GNAR-21-v2-gates`, 2026-12-07) now closes the remaining V2 rows with stored output:
+AC-V2-03 (`evidence/schema_evolution_2026-12-07.md`), AC-V2-06
+(`evidence/data_quality_2026-12-07.md`), AC-V2-07 (`evidence/chaos_v2_2026-12-07.md`; disk-full uses
+`RLIMIT_FSIZE`, not a tmpfs mount, because this device has no root), AC-V2-08
+(`evidence/benchmarks_v2_2026-12-07.md`), AC-V2-09 (`evidence/limits_2026-12-07.md`) and AC-V2-11
+(`docs/ARCHITECTURE_MAPPING.md`). The V2 acceptance rows in `docs/ACCEPTANCE_CRITERIA.md` are all
+**MET** with those files. Nothing is deployed to Azure or Databricks.
+
+## Real-feed validation (V1-09, 2026-12-06)
+
 Release candidate: `a5c2a08388b7fd8ab3c0366ca7f6793d0e7474e8`. CI: run
 [47644649736](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47644649736) on that commit, both
 jobs green (`evidence/ci_github_run_release_2026-12-06.log`). Consolidated report:
@@ -38,11 +72,12 @@ the proof is CI, otherwise the commit or date the file names.
 | Anomaly estimator v2 (frozen `1c6a8834334bf7e0`), held-out: false alarms 0.83 / 1.05 / 0.97 per 1,000 (upper 95% 1.30 / 1.57 / 1.46), +5σ recall 100%, precision 0.84–0.92, delay 0 windows — **target not met** | `f41747f` | `evidence/anomaly_evaluation_heldout_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md` |
 | Overrides: actor/reason enforced, wins over the computed label with it preserved, append-only triggers, `chain_valid: true`, tampered store → 503 and `chain_valid: false` | 2026-12-06 | `evidence/classification_overrides_2026-12-06.log`, `evidence/override_integrity_2026-12-06.log` |
 | **One command** from a fresh clone starts broker, consumer, API and dashboard: `/health/snapshot` 200 at 29 s, dashboard HTTP 200 at 33 s, proxy `/api/health` 200, `--status` reports the dashboard healthy; teardown leaves other projects alone | `GNAR-15-onestart` | `evidence/one_command_dashboard_check_2026-12-06_b.log` |
+| A dashboard that fails is loud: the banner names `dashboard_url`, a dead child prints its own log tail, the command exits `1`, and `--status` reports `dashboard: failed` with the reason instead of an absent field; a deliberately headless run reports `dashboard_url: null` / `state: disabled` and stays exit `0` | `GNAR-15-loud` | `evidence/dashboard_failure_loud_2026-12-07.log`, `evidence/dashboard_disabled_state_2026-12-07.log` |
 | The same one command under a hard 4 GiB cap: `/health` 19 s, dashboard +5 s, 81 s end to end, peak 654 MiB of 4096 | `GNAR-15-onestart` | `evidence/4gb_start_2026-12-06_b.log` |
 | Secret scan: gitleaks over full history and tree, one described exemption, no findings; planted key/PAT caught in a throwaway clone | 2026-12-06 | `evidence/secret_scan_2026-12-06.log` |
 | Dependency audits: `pip-audit` 0 open advisories (triaged, fails on untriaged/stale), `npm audit --audit-level=high` 0 | 2026-12-06 | `evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log` |
 | Pipeline Health snapshot: probe-derived statuses, dependency impact, replay from a recording, no secrets or paths | 2026-12-06 | `evidence/health_snapshot_2026-12-06.log`, `docs/HEALTH_CONTRACT.md` |
-| DEMO_REPLAY: 10 observations through two matching projections, hash chain verifies, sticky NOT LIVE banner | 2026-12-06 | `evidence/demo_replay_verified_capture_2026-12-06.log` |
+| DEMO_REPLAY: 10 observations through two matching projections, hash chain verifies, sticky NOT LIVE banner; default startup supervises the replay origin and renders unavailable/unpublished/integrity states distinctly (GNAR-24) | 2026-12-07 | `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/gnar24-replay_regression_2026-12-07.log` |
 | Override UI: POST captured off the wire with no client timestamp and `from_label` equal to the computed label; the API derives `from_label` itself and refuses a mismatched claim `409` without appending; a store tampered on disk gives `chain_valid: false`, refuses writes `503` and disables the form; `pending` optimistic row replaced by the API entry (same id, stamp, digest); read-only with the store unset; axe 0 and painted contrast 0 at 1440x900 and 390x844 in both appearances | `GNAR-12-override` | `evidence/frontend_override_ui_2026-12-06_b.{log,json}`, `evidence/frontend_override_broken_chain_2026-12-06.json`, `evidence/frontend_override_readonly_2026-12-06_b.json` |
 | CSV spool: 2 rows acknowledged, re-run deduplicated, immutable `0600` spool, no row content in output | 2026-12-06 | `evidence/csv_spool_2026-12-06.log` |
 | Kafka + registry footprint: ≈0.61 GiB idle, 0.75 GiB at 500 events/s, digest-pinned, licence-verified | 2026-12-06 | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
@@ -106,3 +141,38 @@ estimator change needs a new hash, a new dev-run log entry and a regenerated hel
   measured is offset commit/re-delivery around the broker.
 - Single node, replication factor 1, no failover. The API's request budget is per process.
 - No SSE endpoint on the API; no distributed rate limits; no Azure/Databricks mapping (V2).
+
+## V3 web quality and demo (GNAR-23, 2026-12-07, branch `GNAR-23-webquality`)
+
+Measured against main `8d13dfa`. Every figure below maps to a `docs/CLAIMS_LEDGER.md` entry and an
+evidence file; nothing here is estimated.
+
+| Gate | Result | Evidence |
+|---|---|---|
+| AC-V3-05 initial JS | 78,320 B gzip (78.54 kB, one chunk) vs ≤250 KB — met | `evidence/web_quality_2026-12-07.json` |
+| AC-V3-05 accessibility | axe-core 4.11.1, 0 WCAG A/AA violations across 6 states (desktop+mobile × projection/replay-light/replay-dark); painted contrast 5.29:1 / 6.41:1 | `evidence/web_quality_2026-12-07.md` |
+| AC-V3-05 performance | Lighthouse 12.8.2: mobile perf 95 / a11y 100, desktop perf 100 / a11y 100 (installed outside the repo, no repo dependency) | `evidence/lighthouse_2026-12-07.md` |
+| AC-V3-06 demo | real capture, 115 screenshots over 120.2 s of the served DEMO_REPLAY build; on-screen figures traced to the verified artifact | `evidence/demo_2min_frames_2026-12-07.md` |
+| AC-V3-07 claims ledger | `docs/CLAIMS_LEDGER.md`; every `docs/RESUME_ACHIEVEMENTS.md` number cites `CL-nn` + evidence | `docs/CLAIMS_LEDGER.md` |
+
+No scored threshold missed, so no UI change was made; the approved Apple-inspired layout and the
+four-screen architecture are untouched.
+
+## V3 MCP layer (GNAR-22, 2026-12-07)
+
+The read-only MCP server, deterministic investigator, prompt-injection proof and no-LLM check are
+built and proven in the `GNAR-22-mcp` worktree. AC-V3-01..04 are met with stored output indexed in
+`docs/EVIDENCE.md`; `docs/MCP_SERVER.md` documents the eight tools and their guarantees. The V1
+status above is untouched. V3-04..V3-08 (UI polish, demo, resume ledger) are owned by other threads.
+
+## Ingestion control plane (GNAR-25, 2026-12-07, branch `GNAR-25-control`)
+
+Additive control plane so a default run is operable from the browser instead of producing a dead
+pipeline: persisted source registry (`sources.sqlite3`), lifecycle HTTP API
+(`/sources`, `/sources/{id}/{validate,preview,start,pause,resume,disconnect}`, `/uploads/csv`,
+`/ingest/state`), real adapter subprocesses per running source, and startup provisioning that
+creates the registry and Bronze topic and sets `data_mode` explicitly (never `unspecified`).
+Contract: `docs/INGESTION_CONTROL_CONTRACT.md`. Full-cycle evidence (records increase on the
+broker, pause freezes them, resume/ disconnect/remove-with-data-retained) is
+`evidence/ingest_control_http_cycle_2026-12-07.md`. `generic.url` is not implemented (ADR-level
+envelope/source change documented in the contract).

@@ -57,9 +57,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", required=True)
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--allow-unpublished", action="store_true",
+                        help="answer 404 for every artifact instead of refusing to start; the "
+                             "dashboard then reports 'artifacts not published' instead of an "
+                             "unreachable endpoint")
     args = parser.parse_args()
-    files = read_files(Path(args.directory))
-    demo_replay.verify(files)
+    files = {}
+    if args.allow_unpublished:
+        try:
+            files = read_files(Path(args.directory))
+            demo_replay.verify(files)
+        except (ValueError, OSError):
+            files = {}
+    else:
+        files = read_files(Path(args.directory))
+        demo_replay.verify(files)
     Handler = make_handler(files)
     server = BoundedHTTPServer(("127.0.0.1", args.port), Handler)
     try:

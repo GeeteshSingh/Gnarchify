@@ -1,0 +1,15 @@
+# MCP contract tests (tools vs a running uvicorn API) — 2026-12-06T19:46:17Z on opstree-Latitude-3410
+# command: PYTHONPATH=src:tests python3 -m unittest tests.test_mcp_contract -v
+test_dead_letters_and_quality_read_the_projection (tests.test_mcp_contract.McpContractTests.test_dead_letters_and_quality_read_the_projection) ... ok
+test_every_tool_calls_the_running_api (tests.test_mcp_contract.McpContractTests.test_every_tool_calls_the_running_api) ... ok
+test_invalid_arguments_produce_a_stable_error_code (tests.test_mcp_contract.McpContractTests.test_invalid_arguments_produce_a_stable_error_code) ... ok
+test_lag_and_recovery_use_configured_evidence (tests.test_mcp_contract.McpContractTests.test_lag_and_recovery_use_configured_evidence) ... ok
+test_non_loopback_api_base_is_refused (tests.test_mcp_contract.McpContractTests.test_non_loopback_api_base_is_refused) ... ok
+test_stdio_server_round_trip (tests.test_mcp_contract.McpContractTests.test_stdio_server_round_trip) ... ok
+test_tools_list_is_exactly_the_eight_spec_tools (tests.test_mcp_contract.McpContractTests.test_tools_list_is_exactly_the_eight_spec_tools) ... ok
+test_unreachable_api_is_a_reported_error_not_a_crash (tests.test_mcp_contract.McpContractTests.test_unreachable_api_is_a_reported_error_not_a_crash) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.989s
+
+OK

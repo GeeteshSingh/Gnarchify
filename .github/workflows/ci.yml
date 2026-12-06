@@ -89,6 +89,9 @@ jobs:
             echo "Run them locally against a broker (docs/LOCAL_RUN_CONTRACT.md)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: MCP read-only static check
+        run: .venv/bin/python scripts/check_mcp_static.py
+
       - name: Hermetic environment check
         run: |
           set -o pipefail
@@ -107,6 +110,16 @@ jobs:
             echo '```'
             echo 'Same suite with an empty HOME and no LIVELENS_* variables; broker tests skip.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No-LLM credentials check
+        run: |
+          # Prove the app and CI need no model key: unset every known LLM variable and fail if any
+          # is present or if the source reads one. The investigator resolves 5/5 incidents with none.
+          env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u AZURE_OPENAI_API_KEY -u GEMINI_API_KEY \
+              -u GOOGLE_API_KEY -u COHERE_API_KEY -u MISTRAL_API_KEY -u GROQ_API_KEY \
+              -u TOGETHER_API_KEY -u HUGGINGFACE_API_KEY -u HF_TOKEN -u REPLICATE_API_TOKEN \
+              -u PERPLEXITY_API_KEY -u DEEPSEEK_API_KEY -u LLM_API_KEY -u OLLAMA_HOST \
+              .venv/bin/python scripts/verify_no_llm_credentials.py --strict-absent
 
       - name: Design token and accessibility checks
         run: |
@@ -228,4 +241,75 @@ jobs:
             echo '```'
             echo "Synthetic USGS observations only: two records plus one duplicate through a real broker,"
             echo "compared across two independent SQLite projections. Not live-feed completeness."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  spark-profile:
+    name: SPARK_PROFILE (event-time, local Structured Streaming)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      kafka:
+        image: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f
+        ports:
+          - 9092:9092
+        env:
+          CLUSTER_ID: livelens-kraft-0001
+          KAFKA_NODE_ID: "1"
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_LISTENERS: INTERNAL://0.0.0.0:19092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+          KAFKA_ADVERTISED_LISTENERS: INTERNAL://localhost:19092,EXTERNAL://localhost:9092
+          KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+          KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+          KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+          KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+          KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: "1"
+          KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: "1"
+          KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+          KAFKA_NUM_PARTITIONS: "3"
+          KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+          KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+          KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+        options: >-
+          --health-cmd "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"
+          --health-interval 5s --health-timeout 10s --health-retries 24 --health-start-period 15s
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Set up Java 21 (Spark 4 needs 17+)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Python and Spark dependencies (Spark is an extra, never in the default path)
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt -r requirements-spark.txt
+
+      # Spark 4 needs Java 17+; ubuntu-latest ships one. No paid resource, no secret.
+      - name: SPARK_PROFILE event-time check against the real broker
+        env:
+          SPARK_PYTHON: python
+        run: |
+          set -o pipefail
+          PYTHONPATH=src python scripts/spark_verify.py event-time \
+            --topic livelens.bronze.eventtime.ci.v1 | tee spark_event_time.log
+          {
+            echo "### SPARK_PROFILE"
+            echo '```'
+            cat spark_event_time.log
+            echo '```'
+            echo "Local Spark Structured Streaming, single machine. Not a distributed or cloud claim."
           } >> "$GITHUB_STEP_SUMMARY"

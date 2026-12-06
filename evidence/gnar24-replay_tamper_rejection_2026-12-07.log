@@ -1,0 +1,6 @@
+# Tampered-artifact rejection transcript (GNAR-24, 2026-12-07)
+Condition: GET /demo.json intercepted and fulfilled with body {"tampered":true} at HTTP 200; manifest.json and pipeline_run.json served unmodified from the default startup on 127.0.0.1:5281.
+Assertion: replay state is 'integrity', the failure title renders, no data rows render, the NOT LIVE banner stays, and role=alert is present.
+
+tampered rejection {"state":"integrity","title":true,"hash":false,"rows":0,"banner":true,"alert":true}
+PASS 3 tampered artifacts rejected, never rendered

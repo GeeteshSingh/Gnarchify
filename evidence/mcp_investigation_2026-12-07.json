@@ -1,0 +1,253 @@
+{
+  "all_passed": true,
+  "incident_count": 5,
+  "investigator": "deterministic_rules",
+  "passed": 5,
+  "results": [
+    {
+      "actual_type": "lag_buildup",
+      "cited_evidence": [
+        "lag:livelens.bronze.raw.v1:0@12000"
+      ],
+      "expected_evidence": [
+        "lag:livelens.bronze.raw.v1:0@12000"
+      ],
+      "expected_type": "lag_buildup",
+      "incident_id": "INC-LAG-001",
+      "missing_evidence": [],
+      "pass": true,
+      "report": {
+        "candidates": [
+          {
+            "incident_type": "lag_buildup",
+            "score": 3200
+          }
+        ],
+        "evidence": {
+          "partitions": [
+            {
+              "committed_offset": 8800,
+              "end_offset": 12000,
+              "group": "livelens-silver",
+              "lag": 3200,
+              "observed_at": "2026-12-07T02:30:00.000Z",
+              "partition": 0,
+              "topic": "livelens.bronze.raw.v1"
+            }
+          ]
+        },
+        "evidence_ids": [
+          "lag:livelens.bronze.raw.v1:0@12000"
+        ],
+        "incident_type": "lag_buildup",
+        "method": "deterministic_rules",
+        "resolved": true,
+        "summary": "consumer lag of 3200 on livelens.bronze.raw.v1 partition 0",
+        "uses_llm": false
+      },
+      "resolved": true,
+      "type_match": true
+    },
+    {
+      "actual_type": "poison_messages",
+      "cited_evidence": [
+        "dlq:livelens.quarantine.raw.v1:0@145",
+        "dlq:livelens.quarantine.raw.v1:0@146"
+      ],
+      "expected_evidence": [
+        "dlq:livelens.quarantine.raw.v1:0@145",
+        "dlq:livelens.quarantine.raw.v1:0@146"
+      ],
+      "expected_type": "poison_messages",
+      "incident_id": "INC-POISON-001",
+      "missing_evidence": [],
+      "pass": true,
+      "report": {
+        "candidates": [
+          {
+            "incident_type": "poison_messages",
+            "score": 10002
+          }
+        ],
+        "evidence": {
+          "entries": [
+            {
+              "digest": "ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
+              "offset": 145,
+              "partition": 0,
+              "reason": "Q_SCHEMA_INVALID",
+              "source": "wikimedia.recentchange",
+              "topic": "livelens.quarantine.raw.v1"
+            },
+            {
+              "digest": "cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34cd34",
+              "offset": 146,
+              "partition": 0,
+              "reason": "Q_DECODE_ERROR",
+              "source": "wikimedia.recentchange",
+              "topic": "livelens.quarantine.raw.v1"
+            }
+          ]
+        },
+        "evidence_ids": [
+          "dlq:livelens.quarantine.raw.v1:0@145",
+          "dlq:livelens.quarantine.raw.v1:0@146"
+        ],
+        "incident_type": "poison_messages",
+        "method": "deterministic_rules",
+        "resolved": true,
+        "summary": "2 poisoned message(s) quarantined: Q_DECODE_ERROR, Q_SCHEMA_INVALID",
+        "uses_llm": false
+      },
+      "resolved": true,
+      "type_match": true
+    },
+    {
+      "actual_type": "upstream_outage",
+      "cited_evidence": [
+        "health:source:wikimedia.recentchange:red"
+      ],
+      "expected_evidence": [
+        "health:source:wikimedia.recentchange:red"
+      ],
+      "expected_type": "upstream_outage",
+      "incident_id": "INC-OUTAGE-001",
+      "missing_evidence": [],
+      "pass": true,
+      "report": {
+        "candidates": [
+          {
+            "incident_type": "upstream_outage",
+            "score": 9001
+          }
+        ],
+        "evidence": {
+          "components": [
+            {
+              "check": {
+                "reason": "upstream stream closed and reconnects rejected",
+                "result": "fail"
+              },
+              "id": "source:wikimedia.recentchange",
+              "kind": "source",
+              "status": "red"
+            }
+          ]
+        },
+        "evidence_ids": [
+          "health:source:wikimedia.recentchange:red"
+        ],
+        "incident_type": "upstream_outage",
+        "method": "deterministic_rules",
+        "resolved": true,
+        "summary": "upstream source failing: source:wikimedia.recentchange",
+        "uses_llm": false
+      },
+      "resolved": true,
+      "type_match": true
+    },
+    {
+      "actual_type": "classification_flip",
+      "cited_evidence": [
+        "classification:wikimedia.recentchange@2026-12-07T02:30:00.000Z"
+      ],
+      "expected_evidence": [
+        "classification:wikimedia.recentchange@2026-12-07T02:30:00.000Z"
+      ],
+      "expected_type": "classification_flip",
+      "incident_id": "INC-FLIP-001",
+      "missing_evidence": [],
+      "pass": true,
+      "report": {
+        "candidates": [
+          {
+            "incident_type": "classification_flip",
+            "score": 8002
+          }
+        ],
+        "evidence": {
+          "history": [
+            {
+              "at": "2026-12-07T02:00:00.000Z",
+              "evidence_id": "classification:wikimedia.recentchange@2026-12-07T02:00:00.000Z",
+              "label": "STREAMING"
+            },
+            {
+              "at": "2026-12-07T02:30:00.000Z",
+              "evidence_id": "classification:wikimedia.recentchange@2026-12-07T02:30:00.000Z",
+              "label": "MICRO_BATCH"
+            }
+          ]
+        },
+        "evidence_ids": [
+          "classification:wikimedia.recentchange@2026-12-07T02:30:00.000Z",
+          "classification:wikimedia.recentchange@2026-12-07T02:30:00.000Z"
+        ],
+        "incident_type": "classification_flip",
+        "method": "deterministic_rules",
+        "resolved": true,
+        "summary": "classification changed STREAMING -> MICRO_BATCH",
+        "uses_llm": false
+      },
+      "resolved": true,
+      "type_match": true
+    },
+    {
+      "actual_type": "quality_drift",
+      "cited_evidence": [
+        "quality:Q_EVENT_TIME_INVALID",
+        "quality:Q_RANGE_INVALID"
+      ],
+      "expected_evidence": [
+        "quality:Q_RANGE_INVALID"
+      ],
+      "expected_type": "quality_drift",
+      "incident_id": "INC-DRIFT-001",
+      "missing_evidence": [],
+      "pass": true,
+      "report": {
+        "candidates": [
+          {
+            "incident_type": "quality_drift",
+            "score": 7002
+          }
+        ],
+        "evidence": {
+          "quarantine_reasons": {
+            "Q_EVENT_TIME_INVALID": 60,
+            "Q_RANGE_INVALID": 150
+          },
+          "series": [
+            {
+              "events": 100,
+              "minute": "2026-12-07T02:00:00.000Z",
+              "quarantined": 5
+            },
+            {
+              "events": 100,
+              "minute": "2026-12-07T02:10:00.000Z",
+              "quarantined": 60
+            },
+            {
+              "events": 100,
+              "minute": "2026-12-07T02:20:00.000Z",
+              "quarantined": 145
+            }
+          ]
+        },
+        "evidence_ids": [
+          "quality:Q_RANGE_INVALID",
+          "quality:Q_EVENT_TIME_INVALID"
+        ],
+        "incident_type": "quality_drift",
+        "method": "deterministic_rules",
+        "resolved": true,
+        "summary": "quality drift: quarantine rate 0.17, 2 reason code(s), series rising=True",
+        "uses_llm": false
+      },
+      "resolved": true,
+      "type_match": true
+    }
+  ],
+  "uses_llm": false
+}

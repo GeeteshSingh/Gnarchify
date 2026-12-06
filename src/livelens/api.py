@@ -1,4 +1,9 @@
-"""Read-only API; never returns raw source data."""
+"""API: read-only operational views plus the additive ingestion control plane.
+
+The read routes never return raw source data. The control-plane routes (``/sources``,
+``/uploads/csv``, ``/ingest/state``) configure, validate and run adapters; they are documented in
+``docs/INGESTION_CONTROL_CONTRACT.md`` and are the only routes that mutate configuration.
+"""
 
 import os
 import sqlite3
@@ -9,15 +14,31 @@ from typing import Literal
 
 from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 
-from livelens import anomaly, explore, overrides, pipeline
+from livelens import anomaly, explore, ingest_control, overrides, pipeline, sources
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
+from livelens.api_v3 import router as v3_router
 
 app = FastAPI()
 request_budget = RequestBudget()
 app.add_middleware(BoundedRequests, budget=request_budget)
+app.include_router(v3_router)
+
+provisioning_result = {"detail": "not yet provisioned"}
+
+
+@app.on_event("startup")
+def _provision_ingestion():
+    """Ensure the source registry exists and, if reachable, the Bronze topic. Never fatal."""
+    global provisioning_result
+    try:
+        provisioning_result = ingest_control.provision()
+    except Exception as exc:  # noqa: BLE001 - provisioning must never stop the API starting
+        provisioning_result = {"registry_ready": False, "topic_ready": False,
+                               "detail": f"provisioning failed: {type(exc).__name__}"}
 
 
 def measured_at():
@@ -427,3 +448,186 @@ def _explore_call(fn, *args, **kwargs):
         raise HTTPException(status_code=exc.status, detail=exc.detail) from None
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None
+
+
+# ----------------------------------------------------------------- ingestion control plane
+# Contract: docs/INGESTION_CONTROL_CONTRACT.md. Additive routes; every read is no-store.
+
+def _no_store(payload, status=200):
+    response = JSONResponse(payload, status_code=status)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def _error(code, detail, status=409, field=None):
+    body = {"error": {"code": code, "detail": detail}}
+    if field:
+        body["error"]["field"] = field
+    return _no_store(body, status)
+
+
+def _public(source):
+    """Strip the private config dict, exposing only the secret-free summary."""
+    if source is None:
+        return None
+    return {key: value for key, value in source.items() if key != "config"}
+
+
+def _registry():
+    try:
+        return sources.SourceRegistry(sources.default_path())
+    except (OSError, sqlite3.Error):
+        raise HTTPException(status_code=503, detail="source registry unavailable") from None
+
+
+def _require(source_id):
+    reg = _registry()
+    try:
+        source = reg.get(source_id)
+    finally:
+        reg.close()
+    if source is None:
+        raise ingest_control.ControlError("E_NOT_FOUND", f"source {source_id} not found", 404)
+    return source
+
+
+@app.get("/sources")
+def list_sources():
+    ingest_control.reap()
+    reg = _registry()
+    try:
+        return _no_store({"schema": "livelens.ingest-control/1",
+                          "sources": [_public(item) for item in reg.list()]})
+    finally:
+        reg.close()
+
+
+@app.post("/sources", status_code=201)
+def create_source(payload: dict):
+    kind = payload.get("kind")
+    enabled = payload.get("enabled", True)
+    reg = _registry()
+    try:
+        try:
+            source_id, deduplicated = reg.add(kind, payload.get("config"), enabled)
+        except sources.ConfigError as exc:
+            return _error(exc.code, exc.detail, 422, exc.field)
+        source = _public(reg.get(source_id))
+    finally:
+        reg.close()
+    body = {"id": source_id, "source": source}
+    if deduplicated:
+        body["deduplicated"] = True
+        return _no_store(body, 200)
+    return _no_store(body, 201)
+
+
+@app.patch("/sources/{source_id}")
+def patch_source(source_id: str, payload: dict):
+    reg = _registry()
+    try:
+        if reg.get(source_id) is None:
+            return _error("E_NOT_FOUND", f"source {source_id} not found", 404)
+        try:
+            source = reg.update(source_id, config=payload.get("config"), enabled=payload.get("enabled"))
+        except sources.ConfigError as exc:
+            return _error(exc.code, exc.detail, 422, exc.field)
+        return _no_store({"source": _public(source)})
+    finally:
+        reg.close()
+
+
+@app.post("/sources/{source_id}/validate")
+def validate_source(source_id: str):
+    source = _require(source_id)
+    ok, detail = ingest_control.validate(source["kind"], source["config"])
+    return _no_store({"ok": ok, "detail": detail, "checked_at": measured_at()})
+
+
+@app.post("/sources/{source_id}/preview")
+def preview_source(source_id: str):
+    source = _require(source_id)
+    result = ingest_control.preview(source["kind"], source["config"])
+    result.setdefault("schema", "livelens.ingest-control/1")
+    return _no_store(result)
+
+
+def _lifecycle(action, source_id):
+    try:
+        source = action(source_id)
+    except ingest_control.ControlError as exc:
+        return _error(exc.code, exc.detail, exc.status)
+    return _no_store({"source": _public(source)})
+
+
+@app.post("/sources/{source_id}/start")
+def start_source(source_id: str):
+    return _lifecycle(ingest_control.start, source_id)
+
+
+@app.post("/sources/{source_id}/pause")
+def pause_source(source_id: str):
+    return _lifecycle(ingest_control.pause, source_id)
+
+
+@app.post("/sources/{source_id}/resume")
+def resume_source(source_id: str):
+    return _lifecycle(ingest_control.resume, source_id)
+
+
+@app.post("/sources/{source_id}/disconnect")
+def disconnect_source(source_id: str):
+    return _lifecycle(ingest_control.disconnect, source_id)
+
+
+@app.delete("/sources/{source_id}")
+def delete_source(source_id: str, purge_data: bool = False):
+    from livelens import csv_ingest
+
+    if ingest_control.is_running(source_id):
+        if purge_data:
+            return _error("E_SOURCE_RUNNING", "disconnect the source before purging its data", 409)
+    reg = _registry()
+    try:
+        source = reg.get(source_id)
+        if source is None:
+            return _error("E_NOT_FOUND", f"source {source_id} not found", 404)
+        if purge_data and source["kind"] == sources.CSV:
+            try:
+                os.remove(csv_ingest._spool_path(source["config"]["spool_dir"], source["config"]["digest"]))
+            except OSError:
+                pass
+        reg.delete(source_id)
+    finally:
+        reg.close()
+    return _no_store({"removed": True, "id": source_id, "purged": bool(purge_data),
+                      "data_retained": not purge_data})
+
+
+@app.post("/uploads/csv", status_code=201)
+async def upload_csv(request: Request):
+    length = request.headers.get("content-length")
+    if length is not None and (not length.isdigit() or int(length) > ingest_control.MAX_MULTIPART):
+        return _error("E_UPLOAD_TOO_LARGE", "upload exceeds the size limit", 413)
+    body = await request.body()
+    try:
+        filename, raw = ingest_control.parse_multipart_file(request.headers.get("content-type"), body)
+        source_id, deduplicated = ingest_control.store_upload(filename, raw)
+    except ingest_control.ControlError as exc:
+        return _error(exc.code, exc.detail, exc.status)
+    reg = _registry()
+    try:
+        source = _public(reg.get(source_id))
+    finally:
+        reg.close()
+    body = {"id": source_id, "source": source}
+    if deduplicated:
+        body["deduplicated"] = True
+        return _no_store(body, 200)
+    return _no_store(body, 201)
+
+
+@app.get("/ingest/state")
+def ingest_state():
+    ingest_control.reap()
+    return _no_store(ingest_control.ingest_state())

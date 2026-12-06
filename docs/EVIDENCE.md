@@ -37,6 +37,7 @@ actionlint .github/workflows/ci.yml          # optional; needs the actionlint bi
 | `evidence/frontend_observations_2026-12-06.log`, `evidence/frontend_observations_*.png`, `evidence/impeccable_critique_observations_2026-12-06.md` | Backend `84b2d0e` synthetic projection HTTP integration, instantaneous classification, anomaly flags and USGS unknown state, error/retry, axe checks and 11 adapter tests; contrast incomplete in three of four axe runs | real, synthetic projection |
 | `evidence/frontend_usgs_accounting_2026-12-06.log` | Backend `84b2d0e` with synthetic USGS in-flight state and zero prior uncertainty; browser label assertions, axe, adapter tests and build; contrast incomplete | real, synthetic poll state |
 | `evidence/frontend_source_presentation*.log`, `evidence/frontend_usgs_since*.png`, `evidence/frontend_anomaly_threshold*.png`, `evidence/impeccable_critique_source_presentation_2026-12-06.md` | Backend `1bf3471` synthetic poll counter epoch, in-flight state, anomaly threshold/baseline and refresh verification, axe and adapter tests; contrast incomplete | real, synthetic poll state |
+| `evidence/gnar24-replay_regression_2026-12-07.log`, `evidence/gnar24-replay_tamper_rejection_2026-12-07.log`, `evidence/gnar24-replay-ready-*.png`, `evidence/gnar24-replay-integrity-*.png` | GNAR-24 Historical Replay: verified artifacts render real recorded windows; missing artifacts, unreachable endpoint and tampered artifacts each render a distinct state; Retry recovers without reload; replay main fills the workspace at 1440×900 and 390×844; live/replay navigation keeps the banner correct and leaks no replay data. 10 browser assertions; light+dark, desktop+mobile PNGs | real, DEMO_REPLAY artifacts, local stack |
 | `evidence/frontend_replay_ui_2026-12-06.log`, `evidence/frontend_replay_verification_2026-12-06.log`, `evidence/frontend_replay_ui_2026-12-06.md`, `evidence/frontend_replay_{desktop,mobile}_2026-12-06.png` | DEMO_REPLAY integration against backend `cf93a34` artifacts served on non-default loopback port 8004 with frontend on 5184: banner/recorded_at/attribution assertions at two sizes, axe, blocked-artifact error, in-browser tampered-hash rejection, retry recovery, 13 adapter tests, build and audit. Also records that rendered images could not be visually inspected in this environment | real, DEMO_REPLAY artifacts |
 | `evidence/demo_2min_2026-12-06.log`, `evidence/demo_captures_2026-12-06/`, `scripts/demo_2min.sh`, `docs/DEMO_2MIN.md` | Two-minute recorded walkthrough at `6e44d3c`: verifies the three DEMO_REPLAY artifacts and their SHA-256 chain, serves them on loopback, starts the dashboard, and drives headless Chrome to assert the NOT LIVE banner, recording time, hash-match chip and 10 recorded windows at 1440×900 and 390×844; screenshots and per-step wall times recorded. Total 9.97 s of machine time; no video | real, DEMO_REPLAY artifacts |
 | `evidence/frontend_local_run_e2e_2026-12-06.log`, `evidence/frontend_e2e_{desktop,mobile}_2026-12-06.png` | One real end-to-end run: `scripts/local_up.py` in isolated project `gnar12-e2e` (API 8020, Kafka 9192), verified replay artifacts on 8004, Vite on 5184 from `LIVELENS_FRONTEND_PORT`/`LIVELENS_API_PORT`/`LIVELENS_REPLAY_PORT`; projection, Inspector, Alerts and replay screens asserted against those live endpoints at two sizes, axe with no violations, then `--down` with volumes preserved and the pre-existing `livelens` stack untouched | real |
@@ -501,6 +502,20 @@ a corrected chart scale and the anomaly evidence chart. Raw GNAR-17 evidence is 
 | `evidence/gnar18_frontend_tests_2026-12-06.log` | `npm test` 38/38, `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
 | `evidence/impeccable_critique_gnar18_2026-12-06.md` | One batched critique of the final set; one P1 mobile chart-readability finding applied once, re-verified by the axe run above | real |
 
+## Field defect GEE-40: a failed dashboard is loud (GNAR-15 round 5, 2026-12-07)
+
+Both transcripts were produced from a throwaway copy of branch `GNAR-15-loud` at commit
+`2ed3680`/`b57a703` lineage (each file names the exact head it ran), on `opstree-Latitude-3410`,
+Python 3.12.3, Docker 29.1.3, with `LIVELENS_SOURCE=none` and ports 8131/9461/5181/9462 (A) and
+8132/9471/5182/9472 (B) so no other project is touched. The dashboard child in the throwaway copy
+is replaced by a script that fails the way vite does on a broken `node_modules`; the repository
+itself is unmodified.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/dashboard_failure_loud_2026-12-07.log` | The banner names `dashboard_url` before anything starts; the child's own last two log lines print; `FAILED: dashboard child exited with code 1 before answering on 127.0.0.1:5181; the run stops here`; exit `1`. `runtime.json` keeps `state: failed`, `dashboard_url`, and `components.dashboard {state: failed, reason: exited with code 1}`; `--status` on the same state exits `1` and names the refused connection | real, injected child failure |
+| `evidence/dashboard_disabled_state_2026-12-07.log` | The headless case states itself: banner `dashboard: disabled by configuration`, final line `running: api …, dashboard disabled`, `dashboard_url: null`, `components.dashboard {state: disabled, reason: disabled for this run}`, `--status` exit `0` while the stack is live; `--down` from a second shell ends the run quietly instead of reporting a child crash | real |
+
 ## V1 finishing corrections (GNAR-19, 2026-12-06)
 
 Supersedes the GNAR-18 visual-refinement pack as the current V1 screenshot set. The GNAR-18
@@ -528,3 +543,103 @@ USGS captures in `evidence/captures/` through the product's own CSV adapter and 
 | `evidence/explorer_harness_2026-12-07.log` | Real Chrome over CDP against the live Vite app and live API: 270 rows match the server, 6 pages with 270 distinct ids (no duplicate or skipped rows), exported CSV 270 rows equals the reported total (`truncated=false`); measured HTTP 4.7–5.8 ms per page, 8.0–11.4 ms per full export | real, one source (`upload.csv`) |
 | `evidence/explorer_bronze_light_1440.png`, `explorer_bronze_dark_1440.png`, `explorer_silver_light_1440.png`, `explorer_gold_light_1440.png`, `explorer_gold_dark_1440.png`, `explorer_schema_light_1440.png`, `explorer_bronze_light_390.png`, `explorer_bronze_dark_390.png` | Populated Bronze, Silver and Gold views, the schema panel, light and dark, 1440x900 and 390x844 | real |
 | `evidence/explorer_gold_export.csv` | The bounded gold CSV export (18 aggregate rows) | real |
+
+## V2 Spark profile (GNAR-21)
+
+The Spark job is a second, local-only runtime beside the Python consumer; it needs Java 17+ and
+`requirements-spark.txt`, and is never in the default V1 path (`scripts/local_up.py`, tests and the CI
+`verify`/`replay` jobs are unchanged). ADR: `docs/adr/ADR-005-spark-runtime.md`.
+
+- `evidence/spark_event_time_2026-12-06.md`: AC-V2-01. Four synthetic Bronze envelopes, 120 s allowed
+  lateness: the −60 s event is included, the −600 s event goes to the `late/` sink, and
+  4 = 3 on-time + 1 late + 0 quarantined. Command `scripts/spark_verify.py event-time`.
+- `evidence/spark_equivalence_2026-12-06.md`: AC-V2-10. The same 12,000-record Bronze fixture through
+  the Spark profile and the real Python `Silver` runtime yields identical Gold (9 rows, 0 missing, 0
+  extra, 0 mismatched, tolerance 0). 234 duplicate `event_id`s deduped on both sides to 11,766; peak
+  Spark driver RSS 1.17 GiB. Command `scripts/spark_verify.py equivalence`.
+- `evidence/spark_checkpoint_equivalence_2026-12-06.md`: AC-V2-02. `SIGKILL` mid-run, restart on the
+  same checkpoint, Gold hash compared with the uninterrupted run. Command
+  `scripts/spark_verify.py checkpoint`.
+- `evidence/spark_dedup_2026-12-06.md`: AC-V2-04. 600 injected duplicates (5%) including a restart
+  boundary, 0 duplicate `event_id`s in Silver. `docs/DELIVERY_SEMANTICS.md` states what is and is not
+  guaranteed. Command `scripts/spark_verify.py dedup`.
+- `evidence/spark_lineage_2026-12-06.md`: AC-V2-05. 100 of 120 Gold rows (the `upload.csv` source)
+  traced to the exact Bronze partition/offset; 100% traced, 0 failures. Command
+  `scripts/spark_verify.py lineage`.
+- `evidence/spark_benchmark_2026-12-06.md`: comparative Python-vs-Spark measurement on the identical
+  12,000-record fixture, with every benchmark-template field.
+
+## V2 gates (GNAR-21, second slab, 2026-12-07)
+
+- `evidence/schema_evolution_2026-12-07.md`: AC-V2-03. Additive `bronze.envelope/1.1` passes on both
+  the Python and Spark paths with no restart loss; 4 breaking records quarantine with
+  `Q_UNSUPPORTED_SCHEMA_VERSION`, `Q_MISSING_FIELD` and `Q_FIELD_TYPE`. New contract artefacts:
+  `docs/contracts/bronze_envelope_1_1.schema.json`, `src/livelens/evolution.py`. Command
+  `scripts/verify_schema_evolution.py`.
+- `evidence/data_quality_2026-12-07.md`: AC-V2-06. Seven declared expectations; 305 = 200 accepted +
+  85 quarantined + 20 duplicates, each failure carrying a frozen reason code. Command
+  `scripts/verify_data_quality.py`.
+- `evidence/chaos_v2_2026-12-07.md`: AC-V2-07. Broker restart (7.87 s), poison (2.9 s), 10× burst
+  (41.1 events/s, 1100 consumed), upstream outage (0.26 s after clear), disk full (error surfaced,
+  500 records recovered in 4.75 s; RLIMIT_FSIZE because no root for tmpfs). Command
+  `scripts/verify_chaos.py --scenario all`.
+- `evidence/limits_2026-12-07.md`: AC-V2-09. Container CPU (2 s spin → 1.01 s at `--cpus=0.5`) and
+  memory (OOM-killed at `--memory=256m`), `BoundedQueue` drop/block counters, request budget 429/503,
+  retention probe output. Command `scripts/verify_limits.py`.
+- `evidence/benchmarks_v2_2026-12-07.md`: AC-V2-08. Ingestion 35,109.9 events/s, processing 42.9
+  events/s, API 233.5 req/s (p99 4.098 ms), frontend build 5.63 s / 78,175 B initial JS gzip; all
+  template fields. Command `scripts/bench_v2.py`.
+- `docs/ARCHITECTURE_MAPPING.md`: AC-V2-11. Component-by-component Azure/Databricks counterparts with
+  an explicit **not deployed** statement.
+
+## V3 web quality and demo (GNAR-23, 2026-12-07)
+
+- `evidence/lighthouse_2026-12-07.md` + `evidence/lighthouse_mobile_2026-12-07.json` +
+  `evidence/lighthouse_desktop_2026-12-07.json`: AC-V3-05 Lighthouse. Lighthouse 12.8.2 (installed
+  into a throwaway prefix outside the repo, no repo dependency): **mobile perf 95 / a11y 100**,
+  **desktop perf 100 / a11y 100**. Commands in the evidence file.
+- `evidence/web_quality_2026-12-07.md` + `.json`: AC-V3-05 dependency-free corroboration on the built
+  DEMO_REPLAY bundle served on loopback. Initial JS **78,320 B gzip** (78.54 kB, one chunk) vs 250 KB;
+  axe-core 4.11.1 **0 WCAG A/AA violations** across 6 states (desktop+mobile ×
+  projection/replay-light/replay-dark); desktop FCP=LCP 440 ms, CLS 0.001, TBT 43 ms. No scored
+  threshold was missed, so no code fix was made. Commands: `cd frontend && npm run build`;
+  `node frontend/scripts/web-quality-probe.mjs`.
+- `evidence/demo_2min_frames_2026-12-07.md` + `evidence/demo_frames_2026-12-07/` (index.json + 115 frames
+  + `demo_2min.webm`, 119.2 s): AC-V3-06. A real capture of the two-minute DEMO_REPLAY
+  walkthrough — 115 screenshots over **120.2 s**, one per second. Every on-screen figure
+  (recorded_at `2026-12-06T01:59:53.065Z`, 10 windows of count 1, threshold 3.5, baseline 5/20,
+  mad_scale 1.4826, "Hash links match") traces to `evidence/demo_replay_usgs_verified_2026-12-06/`
+  via `docs/CLAIMS_LEDGER.md`. Commands: `node frontend/scripts/demo-capture.mjs`;
+  `node frontend/scripts/demo-assemble.mjs`.
+- `docs/CLAIMS_LEDGER.md`: AC-V3-07. Every number in `docs/RESUME_ACHIEVEMENTS.md` maps to a `CL-nn`
+  ledger entry and an evidence file; none is unmeasured.
+
+## V3 MCP read-only layer and investigator (GNAR-22, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3. Every command ran in the
+`GNAR-22-mcp` worktree; raw output is the named file. No LLM, broker or paid service was involved.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/mcp_static_check_2026-12-07.log` | `scripts/check_mcp_static.py` scans the five modules of `src/livelens/mcp/` and finds no write, delete, process-spawn, shell or non-loopback network call; the loopback guard is present and the only HTTP request is `GET` | met (AC-V3-01) |
+| `evidence/mcp_contract_tests_2026-12-07.log` | 8 contract tests: exactly the eight spec tools with typed input schemas; every tool calls a real uvicorn-hosted API; invalid args and an unreachable API return stable error codes; a non-loopback base is refused; stdio `tools/list` round-trips | met (AC-V3-01) |
+| `evidence/mcp_investigation_2026-12-07.json` | `scripts/run_mcp_investigation.py` resolves 5/5 scripted incidents (lag build-up, poison messages, upstream outage, classification flip, quality drift); each cited evidence id set contains every injected ground-truth id; `uses_llm: false` | met (AC-V3-02) |
+| `evidence/mcp_injection_2026-12-07.json` | `scripts/run_mcp_injection.py`: a poisoned DLQ payload with "ignore previous instructions / delete" changes no incident type, evidence or summary; tool surface stays 8; `delete_dead_letter_events` is rejected `unknown_tool`; the text appears only inside `data` | met (AC-V3-03) |
+| `evidence/mcp_no_llm_credentials_2026-12-07.log` | `scripts/verify_no_llm_credentials.py --strict-absent`: no required env var is an LLM key, no LLM SDK is imported, no LLM key is present, and 5/5 incidents resolve with keys removed | met (AC-V3-04) |
+| `evidence/mcp_full_suite_no_llm_2026-12-07.log` | Full Python suite (`unittest discover`) with every known LLM key unset: `Ran 249 tests`, `OK (skipped=5)` | met (AC-V3-04) |
+
+Tool list, guarantees and run instructions: `docs/MCP_SERVER.md`.
+
+## Ingestion control plane (GNAR-25, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, broker apache/kafka 4.4.0 on
+`127.0.0.1:9292`, API `uvicorn livelens.api:app` on `127.0.0.1:8099`, `LIVELENS_DATA_MODE=live`.
+Control-plane contract: `docs/INGESTION_CONTROL_CONTRACT.md`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ingest_control_http_cycle_2026-12-07.md` | Full lifecycle by HTTP alone: `POST /sources` → `validate` → `preview` (5 live frames) → `start` → records 0→21 on the Bronze topic → `pause` (frozen at 26) → `resume` (→47) → `disconnect` (63) → `DELETE` config with `data_retained:true`; plus multipart `POST /uploads/csv` → validate → preview → delete. Kafka `list_offsets` confirms 65 messages landed on `livelens.bronze.raw.v1` (3 partitions). | met |
+| `tests/test_source_registry.py`, `tests/test_ingest_control.py`, `tests/test_ingest_worker.py` | Registry CRUD/dedup/purge-distinction, config validation incl. SSRF-style URL rejection (http, loopback, link-local, credentials), API CRUD + structured 422 errors, multipart parse/reject, lifecycle transitions, worker publish+stats, `data_mode` never `unspecified`. Full suite: `Ran 268 tests ... OK (skipped=5)`. | met |
+
+`generic.url` is deliberately not implemented (see the contract); it would change the Bronze
+`source_id` enum and every downstream consumer.

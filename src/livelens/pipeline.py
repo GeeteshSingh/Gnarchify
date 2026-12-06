@@ -120,7 +120,7 @@ def quarantine_record(source_id, reason, raw):
 
 
 def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, retry_delay=time.sleep,
-           quarantine_topic=None, source_id=contract.WIKIMEDIA):
+           quarantine_topic=None, source_id=contract.WIKIMEDIA, on_record=None):
     if not user_agent or "\n" in user_agent or "\r" in user_agent:
         raise ValueError("a descriptive operator-contact User-Agent is required")
     instance = str(uuid.uuid4())
@@ -160,6 +160,8 @@ def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, r
                     state.acknowledge(endpoint, topic, next_cursor)
                     failures = 0
                     count += 1
+                    if on_record is not None:
+                        on_record()
                     if limit is not None and count >= limit:
                         return count, next_cursor
         except (ValueError, UnicodeError) as exc:

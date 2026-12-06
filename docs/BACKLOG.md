@@ -30,7 +30,7 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 | V1-16 | Minimal dashboard (Overview, Pipeline Health, Source Inspector, Alerts) | V1-13, V1-13a, V1-16a | PARTIAL | Four screens over the projection and `/health/snapshot`: every Pipeline Health state is probe-derived (no timers or uptime), light/dark/system appearances come from one semantic token set with both measured for contrast, fixture and historical-replay modes, sticky replay banner. Override-with-audit-trail UI shipped under V1-16b. `evidence/health_snapshot_2026-12-06.log`, `evidence/frontend_hig_states_2026-12-06.log`, `evidence/hig-{light,dark}-1440x900-pipeline.png` |
 | V1-16a | Design system: identity, semantic + machine-readable tokens, three-screen IA, style tile | V1-20 | DONE | `design-system/MASTER.md`, `tokens.json`, `tokens.css`, `style-tile.html`; `evidence/design_system_2026-12-06.md` |
 | V1-16b | Classification override with its audit trail in the dashboard | V1-13b, V1-16 | DONE | Source Inspector control on `/classification/override`: POST body `{source, actor, reason, from_label, to_label}` driven end to end (body captured off the wire and asserted), optimistic row replaced by the API's answer, server stamp and entry digest rendered, append-only `history` table newest-first with `chain_valid`, author saved per browser but never the timestamp; the control is offered only when the GET route advertises a writable store and disables itself with the reason when it answers 503. A 503 `override history integrity check failed` reply surfaces as an error and rolls the optimistic row back with the stored history unchanged. axe 0 violations and painted-surface contrast 0 failures in both appearances at 1440x900 and 390x844. `evidence/frontend_override_ui_2026-12-06.json`, `evidence/frontend_override_readonly_2026-12-06.json`, `evidence/override-ui-*.png`, `frontend/scripts/override-check.mjs` |
-| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | Aggregate-only public-USGS artifacts, allowlisted loopback server with SHA-256 chain, sticky `NOT LIVE` banner in the replay view. Missing: a built `dist/` served against the artifacts — only the dev server is verified. `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
+| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | Aggregate-only public-USGS artifacts, allowlisted loopback server with SHA-256 chain, sticky `NOT LIVE` banner in the replay view; GNAR-24 supervises that origin in `local_up.py` (default committed artifacts), fills the replay workspace at 1440x900/390x844, and distinguishes unavailable/unpublished/integrity-failure. Missing: a built `dist/` served against the artifacts — only the dev server is verified. `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
 | V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | DONE | `.github/workflows/ci.yml`: job `verify` (cached `ubuntu-latest`, SHA-pinned actions) runs the Python suite, design/a11y checks, triaged `pip-audit`, `npm ci`/`test`/`build`/`audit`; job `replay` runs `scripts/verify_pipeline_replay.py --runs 2` against a single-node KRaft Kafka service. Green on `main` `2a671db` as Actions run 47612879291 (verify 51 s, replay 40 s). The 5 `LIVELENS_TEST_KAFKA` tests still skip in `verify`; the broker path is the `replay` job. `evidence/ci_github_run_2026-12-06.log` |
 | V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | PARTIAL | `scripts/verify_fresh_clone.sh` clones into a temp dir, builds a venv from `requirements.txt`, starts the isolated stack on free ports with `LIVELENS_SOURCE=none`, gets `/health` 200 and tears down without touching other projects: PASS in 55 s from clone to `/health` on the 2026-12-06 host (venv 31 s, stack reachable at +50 s), checkout left clean, its own container and volume removed and the pre-existing stacks re-verified (`evidence/fresh_clone_2026-12-06.log`); re-verified after merging `origin/main` at `8b4bd91`: PASS in 57 s (`evidence/fresh_clone_2026-12-06_b.log`). 4 GiB memory-capped run of the same script plus the dashboard: `/health` in 23 s, dashboard 200 in 11 s, 94 s end to end, peak 636 MiB of 4096 across three runs at 636–743 MiB (`evidence/4gb_start_2026-12-06.log`); the script aborts rather than reporting if the projection is contaminated, a port already answers `/health`, or a pre-existing container is gone. The dashboard is now a supervised child of the same command, so the timed budget is one command: `/health/snapshot` 29 s and dashboard 200 at 33 s from a fresh clone (`evidence/one_command_dashboard_check_2026-12-06_b.log`), and 81 s with peak 654 MiB of 4096 under the 4 GiB cap (`evidence/4gb_start_2026-12-06_b.log`). Missing: a physical 4 GB machine (a cgroup cap on an 8 vCPU / 15.4 GiB host) and the rest of the gate pack |
 | V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |
@@ -60,16 +60,16 @@ timed fresh clone with the dashboard). Statuses read at `main` `2a671db`.
 
 ## V3: AI-ready and polish
 
-| ID | Task | Depends on |
-|---|---|---|
-| V3-01 | Read-only MCP server with the eight tools | V2-13 |
-| V3-02 | Rule-based investigator over the MCP tools | V3-01 |
-| V3-03 | Prompt-injection and read-only enforcement tests | V3-01 |
-| V3-04 | UI polish list with cost/benefit; skill vetting for impeccable | V2-13 |
-| V3-05 | Decide on deferred features (palette, export, scrub, themes) | V3-04 |
-| V3-06 | Two-minute demo | V3-02, V3-05 |
-| V3-07 | Claims ledger to resume statements | V3-06 |
-| V3-08 | V3 gate | all V3 |
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| V3-01 | Read-only MCP server with the eight tools | V2-13 | TODO | |
+| V3-02 | Rule-based investigator over the MCP tools | V3-01 | TODO | |
+| V3-03 | Prompt-injection and read-only enforcement tests | V3-01 | TODO | |
+| V3-04 | UI polish list with cost/benefit; skill vetting for impeccable | V2-13 | TODO | |
+| V3-05 | Decide on deferred features (palette, export, scrub, themes) | V3-04 | TODO | |
+| V3-06 | Two-minute demo | V3-02, V3-05 | PARTIAL | GNAR-23 captured the demo recording (115 frames / 120.2 s) and the web-quality measurement on the DEMO_REPLAY build; ledger at `docs/CLAIMS_LEDGER.md`. `evidence/demo_2min_frames_2026-12-07.md`, `evidence/web_quality_2026-12-07.md` |
+| V3-07 | Claims ledger to resume statements | V3-06 | DONE | `docs/CLAIMS_LEDGER.md` maps every `docs/RESUME_ACHIEVEMENTS.md` number to evidence; `evidence/demo_2min_frames_2026-12-07.md` |
+| V3-08 | V3 gate | all V3 | TODO | |
 
 ## Dependency graph
 
@@ -126,3 +126,14 @@ flowchart LR
   V1_19 --> V2_01
   V2_13 --> V3_01
 ```
+
+V3 status (GNAR-22, 2026-12-07): V3-01, V3-02 and V3-03 are done in the `GNAR-22-mcp` worktree with
+evidence in `docs/EVIDENCE.md` (`evidence/mcp_*_2026-12-07.*`) and docs in `docs/MCP_SERVER.md`.
+V3-04 onward remain with the Lighthouse/demo threads. No merge was performed.
+
+## Ingestion control plane (GNAR-25, 2026-12-07)
+
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| V2-25a | Persisted source registry + lifecycle HTTP API + startup provisioning (`docs/INGESTION_CONTROL_CONTRACT.md`) | V1 | DONE | `src/livelens/sources.py`, `src/livelens/ingest_control.py`, `src/livelens/ingest_worker.py`, `src/livelens/api.py`; screenshot-free HTTP transcript `evidence/ingest_control_http_cycle_2026-12-07.md`; tests `tests/test_{source_registry,ingest_control,ingest_worker}.py` |
+| V2-25b | `generic.url` source kind | V2-25a | NOT STARTED | Deferred: needs a new Bronze `source_id` in the envelope schema, Silver `derived_ids`, detector and UI filters (ADR-level). |
