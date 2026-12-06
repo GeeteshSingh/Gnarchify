@@ -1,0 +1,28 @@
+# unit: tests.test_analytics
+test_empty_projection_has_no_rate (test_analytics.AggregateTests.test_empty_projection_has_no_rate) ... ok
+test_five_minute_window_sums_counts (test_analytics.AggregateTests.test_five_minute_window_sums_counts) ... ok
+test_hour_window_groups_across_minutes (test_analytics.AggregateTests.test_hour_window_groups_across_minutes) ... ok
+test_missing_minutes_are_not_zero_filled (test_analytics.AggregateTests.test_missing_minutes_are_not_zero_filled) ... ok
+test_one_minute_is_a_passthrough (test_analytics.AggregateTests.test_one_minute_is_a_passthrough) ... ok
+test_rejects_unsupported_window (test_analytics.AggregateTests.test_rejects_unsupported_window) ... ok
+test_route_rejects_an_unsupported_window (test_analytics.AnalyticsRouteTests.test_route_rejects_an_unsupported_window) ... ok
+test_route_reports_stored_counts_and_rate (test_analytics.AnalyticsRouteTests.test_route_reports_stored_counts_and_rate) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.204s
+
+OK
+
+# full suite
+................................................................../home/geeteshsingh/.capy/work/wt-GNAR-29/tests/test_contract.py:460: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/geeteshsingh/.capy/work/wt-GNAR-29/tests/../scripts/roundtrip_demo.py' mode='r' encoding='utf-8'>
+  tree = ast.parse(open(source_path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+................................................/usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.TextIOWrapper name=23 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............................................................................................................................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
+.........sssss.........................
+----------------------------------------------------------------------
+Ran 278 tests in 30.009s
+
+OK (skipped=5)

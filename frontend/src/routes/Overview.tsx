@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { Projection } from '../projection';
-import { Bar, ChartTable, ColumnChart, Kv, Panel, StatusTag, statusFromProbe } from '../components';
-import { sourceName } from '../observations';
+import { Bar, ChartTable, ColumnChart, Kv, Panel, State, StatusTag, statusFromProbe } from '../components';
+import { sourceName, loadAnomalies } from '../observations';
+import type { SourceId } from '../observations';
+import { loadAnalytics, loadSourceKinds, WINDOW_MINUTES } from '../analytics';
+import type { WindowMinutes } from '../analytics';
 import { probeTone } from '../tones.ts';
 import { loadSnapshot } from '../health';
 import type { HealthStatus } from '../health';
@@ -61,6 +64,33 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
   const overall = data.overall === 'ok' ? 'healthy' : 'degraded';
   const rangeText = plottedSpan > 0 ? `last ${plottedSpan} min` : range;
 
+  const sourceOptions = useObservation('analytics-sources', loadSourceKinds);
+  const configured = sourceOptions.result.status === 'ready' ? sourceOptions.result.data : [];
+  const [requestedSource, setRequestedSource] = useState<SourceId | null>(null);
+  const analyticsSource = requestedSource && configured.includes(requestedSource) ? requestedSource : configured[0] ?? null;
+  const [requestedWindow, setRequestedWindow] = useState<WindowMinutes>(WINDOW_MINUTES[0]);
+  const analytics = useObservation(
+    `analytics:${analyticsSource ?? 'none'}:${requestedWindow}`,
+    signal => loadAnalytics(analyticsSource as SourceId, requestedWindow, signal),
+    analyticsSource !== null,
+  );
+  const anomalyResult = useObservation(
+    `overview-anomalies:${analyticsSource ?? 'none'}`,
+    signal => loadAnomalies(analyticsSource as SourceId, signal),
+    analyticsSource !== null,
+  );
+  const analyticsData = analytics.result.status === 'ready' ? analytics.result.data : null;
+  const anomalyRows = anomalyResult.result.status === 'ready' ? anomalyResult.result.data.windows : [];
+  const anomalyScored = anomalyRows.filter(row => row.status === 'scored');
+  const anomalyFlagged = anomalyRows.filter(row => row.isAnomaly === true);
+  const anomalyWarmup = anomalyRows.filter(row => row.status === 'insufficient_baseline').length;
+  const latestAnomaly = anomalyScored[anomalyScored.length - 1] ?? null;
+  const analyticsBars: Bar[] = analyticsData ? analyticsData.windows.map(row => ({
+    label: analyticsData.windowMinutes >= 60 ? row.start.slice(5, 10) : row.start.slice(11, 16),
+    value: row.count,
+  })) : [];
+  const windowText = requestedWindow === 60 ? '1 hour' : `${requestedWindow} min`;
+
   return (
     <div className="stack">
       <div className="metrics">
@@ -94,6 +124,90 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
             ? <p className="state-note empty">No recorded windows fall inside the {range} range.</p>
             : <><ColumnChart bars={bars} unit={rangeText} axisTitle={`Event minute (UTC) · ${rangeText}`} /><ChartTable caption={`Counts per minute, ${rangeText}`} bars={bars} /></>}
         {data.windows.length > 0 && <p className="small muted">Plotting {bars.length.toLocaleString()} recorded minute{bars.length === 1 ? '' : 's'} ({rangeText}) of {total.toLocaleString()} events.</p>}
+      </Panel>
+
+      <Panel title="Analytics configuration">
+        <div className="row">
+          <label className="small muted" htmlFor="analytics-source">Source</label>
+          <select id="analytics-source" value={analyticsSource ?? ''} disabled={configured.length === 0}
+            onChange={e => setRequestedSource((e.target.value || null) as SourceId | null)}>
+            {configured.length === 0 && <option value="">No configured sources</option>}
+            {configured.map(id => <option key={id} value={id}>{sourceName(id)}</option>)}
+          </select>
+          <label className="small muted" htmlFor="analytics-window">Window</label>
+          <select id="analytics-window" value={requestedWindow}
+            onChange={e => setRequestedWindow(Number(e.target.value) as WindowMinutes)}>
+            {WINDOW_MINUTES.map(minutes => <option key={minutes} value={minutes}>{minutes === 60 ? '1 hour' : `${minutes} min`}</option>)}
+          </select>
+        </div>
+        <p className="small muted">Recorded event-time counts aggregated into the chosen window. Stored counts, not current throughput; missing minutes are not treated as zero.</p>
+
+        {sourceOptions.result.status === 'loading' && <State kind="loading">Reading configured sources…</State>}
+        {sourceOptions.result.status === 'error' && <State kind="error">Configured sources could not be read, so analytics cannot be selected.</State>}
+        {sourceOptions.result.status === 'ready' && configured.length === 0 && <State kind="empty">No source is configured. Add one in the Source Inspector, then return here.</State>}
+        {analyticsSource && analytics.result.status === 'loading' && <State kind="loading">Reading recorded analytics for this source…</State>}
+        {analyticsSource && analytics.result.status === 'error' && <State kind="error">Analytics could not be read. This is not a zero-event result.</State>}
+        {analyticsData && <>
+          <div className="metrics">
+            <div className="metric">
+              <div className="muted small">Measured event rate</div>
+              <div className="num" data-testid="analytics-rate">{analyticsData.ratePerMinute === null ? '—' : analyticsData.ratePerMinute.toFixed(2)}</div>
+              <div className="muted small">Recorded events per observed minute</div>
+            </div>
+            <div className="metric">
+              <div className="muted small">Recorded events</div>
+              <div className="num" data-testid="analytics-total">{analyticsData.totalEvents.toLocaleString()}</div>
+              <div className="muted small">Deduplicated Silver records in the stored windows</div>
+            </div>
+            <div className="metric">
+              <div className="muted small">Observed windows</div>
+              <div className="num" data-testid="analytics-windows">{analyticsData.observedWindows.toLocaleString()}</div>
+              <div className="muted small">{analyticsData.observedMinutes.toLocaleString()} recorded minutes, not zero-filled</div>
+            </div>
+          </div>
+          {analyticsBars.length === 0
+            ? <State kind="empty">No recorded minutes exist for this source, so the rate is unknown. This is not a zero-event result.</State>
+            : <><ColumnChart bars={analyticsBars} unit={windowText} axisTitle={`Recorded events per ${windowText} (UTC)`} /><ChartTable caption={`Recorded events per ${windowText}`} bars={analyticsBars} /></>}
+          <p className="small muted">{sourceName(analyticsData.source)} · {windowText} windows · projected from stored 1-minute counts.</p>
+        </>}
+      </Panel>
+
+      <Panel title="Anomaly evidence">
+        {analyticsSource === null
+          ? <State kind="empty">Select a configured source to read anomaly evidence.</State>
+          : anomalyResult.result.status === 'loading'
+            ? <State kind="loading">Reading anomaly scores…</State>
+            : anomalyResult.result.status === 'error'
+              ? <State kind="error">Anomaly evidence unavailable. This is not “no anomalies”.</State>
+              : <>
+                <div className="metrics">
+                  <div className="metric">
+                    <div className="muted small">Latest score</div>
+                    <div className="num" data-testid="anomaly-latest-score">{latestAnomaly === null || latestAnomaly.score === null ? '—' : latestAnomaly.score.toFixed(2)}</div>
+                    <div className="muted small">Absolute score ≥ <span data-testid="anomaly-threshold">{anomalyResult.result.data.threshold}</span> is flagged</div>
+                  </div>
+                  <div className="metric">
+                    <div className="muted small">Flagged windows</div>
+                    <div className={`num ${anomalyFlagged.length ? 'degraded' : 'healthy'}`} data-testid="anomaly-flagged">{anomalyFlagged.length}</div>
+                    <div className="muted small">Of {anomalyScored.length} scored windows</div>
+                  </div>
+                  <div className="metric">
+                    <div className="muted small">Warm-up</div>
+                    <div className="num" data-testid="anomaly-warmup">{anomalyWarmup}</div>
+                    <div className="muted small">First {anomalyResult.result.data.baselineMin} observed windows are unscored</div>
+                  </div>
+                </div>
+                <p className="small muted">The frozen detector scores native 1-minute windows; the window control above changes only the analytics aggregation and never the detector.</p>
+                {analyticsSource && anomalyFlagged.length === 0
+                  ? <State kind="empty">No window is flagged in the recorded data. Absence of a flag is not proof of health.</State>
+                  : <table className="data-table">
+                    <caption className="visually-hidden">Flagged anomaly windows for the selected source</caption>
+                    <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">Score</th><th scope="col">State</th></tr></thead>
+                    <tbody>{anomalyFlagged.slice().reverse().map(row => <tr key={row.minute}>
+                      <th scope="row">{row.minute}</th><td className="num">{row.count}</td><td className="num">{row.score?.toFixed(2)}</td><td><StatusTag status="degraded" word="Flagged" /></td>
+                    </tr>)}</tbody>
+                  </table>}
+              </>}
       </Panel>
 
       <Panel title="Sources">

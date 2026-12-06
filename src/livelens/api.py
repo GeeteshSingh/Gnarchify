@@ -16,7 +16,7 @@ from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from livelens import anomaly, ingest_control, overrides, pipeline, sources
+from livelens import analytics, anomaly, ingest_control, overrides, pipeline, sources
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
@@ -250,6 +250,26 @@ def windows(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary",
     return {"windows": [{"minute": minute, "count": count} for minute, count in rows],
             "window": "1 minute", "time_basis": "source event time", "source": source,
             "attribution": attribution[0], "attribution_url": attribution[1]}
+
+
+@app.get("/metrics/analytics")
+def metrics_analytics(
+    source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange",
+    window_minutes: int = 1,
+):
+    """Recorded counts and measured rate for one source, in a caller-chosen window size."""
+    if window_minutes not in analytics.SUPPORTED_WINDOW_MINUTES:
+        raise HTTPException(status_code=422, detail="window_minutes must be one of 1, 5, 15, 60")
+    observed = windows(source)
+    body = analytics.aggregate(observed["windows"], window_minutes)
+    body.update({
+        "schema": "livelens.analytics/1",
+        "source": source,
+        "basis": "event-time minute counts recorded by the pipeline; stored counts, not current throughput",
+        "attribution": observed["attribution"],
+        "attribution_url": observed["attribution_url"],
+    })
+    return body
 
 
 @app.get("/metrics/anomalies")

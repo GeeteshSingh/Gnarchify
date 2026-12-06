@@ -175,3 +175,17 @@ Contract: `docs/INGESTION_CONTROL_CONTRACT.md`. Full-cycle evidence (records inc
 broker, pause freezes them, resume/ disconnect/remove-with-data-retained) is
 `evidence/ingest_control_http_cycle_2026-12-07.md`. `generic.url` is not implemented (ADR-level
 envelope/source change documented in the contract).
+
+## Analytics and alert configuration (GNAR-29, 2026-12-07, branch `GNAR-29-analytics`)
+
+Overview now has an analytics configuration panel: source from `GET /sources`, window size
+1/5/15/60 minutes, and a measured event rate plus recorded window counts from the additive
+`GET /metrics/analytics` endpoint (server-side aggregation of stored 1-minute counts; missing
+minutes are not zero-filled). An anomaly-evidence panel for the selected source shows the latest
+score against the frozen threshold, flagged windows and the 60-window warm-up from the existing
+`GET /metrics/anomalies`. Alert configuration was not shipped: the backend has no writable alert
+threshold, acknowledgement or history store and the threshold is frozen, so a form could not drive
+anything real. Evidence: `evidence/analytics_tests_2026-12-07.log`,
+`evidence/analytics_harness_2026-12-07.log`, four screenshots and a source-change transcript under
+`evidence/analytics_2026-12-07_*`; indexed in `docs/EVIDENCE.md`. Full suite: `Ran 278 tests ...
+OK (skipped=5)`.

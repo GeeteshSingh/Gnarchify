@@ -629,3 +629,23 @@ Control-plane contract: `docs/INGESTION_CONTROL_CONTRACT.md`.
 
 `generic.url` is deliberately not implemented (see the contract); it would change the Bronze
 `source_id` enum and every downstream consumer.
+
+## Analytics and anomaly-evidence configuration (GNAR-29, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, Node 22.23.1, Google Chrome
+154.0.8037.57. API `uvicorn livelens.api:app` on `127.0.0.1:8129` with a seeded projection
+(`minute_counts` for `wikimedia.recentchange`, `source_counts` for `usgs.earthquake.summary`) and
+Vite on `127.0.0.1:5288`. Additive read-only endpoint: `GET /metrics/analytics`. The frozen
+estimator (threshold 3.5, config `1c6a8834334bf7e0`) and the frozen detector config
+`b8fb072880a5cc1c` are untouched; the full suite's freeze checks pass.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/analytics_tests_2026-12-07.log` | `python -m unittest test_analytics -v` (8 tests: 1/5/15/60-minute aggregation, missing minutes not zero-filled, unobserved rate is `null`, rejection of an unsupported window, HTTP 200 payload and HTTP 422) plus the full suite `Ran 278 tests ... OK (skipped=5)`. | met |
+| `evidence/analytics_harness_2026-12-07.log` | `node scripts/analytics-check.mjs` against the real API: rendered event rate, total, window count, anomaly threshold, latest score, flagged count and warm-up count equal the endpoint values for `wikimedia.recentchange`/1 min and `usgs.earthquake.summary`/15 min; axe reports no WCAG A/AA violations and the painted-contrast probe has no failures in light and dark at 1440x900 and 390x844. | met |
+| `evidence/analytics_2026-12-07_transcript.json` | Panel values before and after switching source and window (`9.80` events/min, 1,274 events, 130 windows → `4.62` events/min, 647 events, 10 windows), showing the panel follows the source change. | met |
+| `evidence/analytics_2026-12-07_{light,dark}_{1440x900,390x844}.png` | Four screenshots from that run, both themes at both viewports. | met |
+
+Alert configuration is **not shipped**: the read API exposes no writable alert threshold,
+acknowledgement or history store, and the anomaly threshold is frozen, so a persisted control
+could not drive anything real. `frontend/src/routes/Alerts.tsx` already states this to the user.

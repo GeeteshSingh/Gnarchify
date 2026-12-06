@@ -136,3 +136,11 @@ V3-04 onward remain with the Lighthouse/demo threads. No merge was performed.
 |---|---|---|---|---|
 | V2-25a | Persisted source registry + lifecycle HTTP API + startup provisioning (`docs/INGESTION_CONTROL_CONTRACT.md`) | V1 | DONE | `src/livelens/sources.py`, `src/livelens/ingest_control.py`, `src/livelens/ingest_worker.py`, `src/livelens/api.py`; screenshot-free HTTP transcript `evidence/ingest_control_http_cycle_2026-12-07.md`; tests `tests/test_{source_registry,ingest_control,ingest_worker}.py` |
 | V2-25b | `generic.url` source kind | V2-25a | NOT STARTED | Deferred: needs a new Bronze `source_id` in the envelope schema, Silver `derived_ids`, detector and UI filters (ADR-level). |
+
+## Analytics and alert configuration (GNAR-29, 2026-12-07)
+
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| V2-29a | Overview analytics configuration: source from `GET /sources`, 1/5/15/60-minute windows, measured event rate and recorded window counts from additive `GET /metrics/analytics` | V2-25a | DONE | `src/livelens/analytics.py`, `src/livelens/api.py`, `frontend/src/analytics.ts`, `frontend/src/routes/Overview.tsx`; tests `tests/test_analytics.py`, `frontend/scripts/analytics.test.mjs`; evidence `evidence/analytics_*_2026-12-07.*` |
+| V2-29b | Anomaly-evidence panel on Overview for the selected source and window size | V2-29a | DONE | Latest score vs threshold, flagged windows and 60-window warm-up from existing `GET /metrics/anomalies`; the frozen detector still scores only native 1-minute windows (shown in the UI). |
+| V2-29c | Persisted alert configuration (threshold, acknowledgement, history) | V2-29b | NOT STARTED | Not shipped: no backend write endpoint and the anomaly threshold is frozen (`1c6a8834334bf7e0`), so a persisted control could not drive anything real. Needs an alert-store ADR. |
