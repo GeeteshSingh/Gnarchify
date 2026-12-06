@@ -79,6 +79,20 @@ class ConfigTests(unittest.TestCase):
                 self.assertIn("dashboard_url", written)
                 self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
+    def test_replay_artifacts_default_to_the_committed_verified_set(self):
+        cfg = local_run.config_from_env({})
+        self.assertTrue(cfg.replay_artifacts.is_absolute())
+        self.assertTrue(local_run.replay_artifacts_published(cfg))
+        described = local_run.describe(cfg)
+        self.assertTrue(described["replay_artifacts_published"])
+        self.assertEqual(described["replay_artifacts"], str(cfg.replay_artifacts))
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = local_run.config_from_env({"LIVELENS_REPLAY_ARTIFACTS": tmp})
+            self.assertFalse(local_run.replay_artifacts_published(missing))
+            self.assertFalse(local_run.blank_status(missing)["replay_artifacts_published"])
+        with self.assertRaises(local_run.ConfigError):
+            local_run.config_from_env({"LIVELENS_REPLAY_ARTIFACTS": "relative/artifacts"})
+
     def test_replay_data_mode_is_accepted(self):
         config = local_run.config_from_env({"LIVELENS_DATA_MODE": "replay", "LIVELENS_PROJECT": "replay-run"})
         self.assertEqual(config.data_mode, "replay")

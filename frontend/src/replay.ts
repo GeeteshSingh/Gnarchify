@@ -1,4 +1,4 @@
-import { readBoundedBytes } from './projection.ts';
+import { readBoundedBytes, RequestError } from './projection.ts';
 import { parseAnomalies } from './observations.ts';
 
 type Window = { minute: string; count: number };
@@ -32,7 +32,33 @@ export async function verifyReplay(manifestBytes: Uint8Array, demoBytes: Uint8Ar
   if (anomalies.windows.length !== windows.length || anomalies.windows.some((row, i) => row.minute !== windows[i].minute || row.count !== windows[i].count)) throw new Error('Replay observations mismatch');
   return { recordedAt: d.recorded_at, windows, anomalies, attribution: d.attribution, runHash };
 }
+export type ReplayFailure = 'unavailable' | 'missing' | 'integrity';
+
+/** Why the replay artifacts could not be shown, kept distinct so the UI can name the real cause. */
+export class ReplayError extends Error {
+  kind: ReplayFailure;
+  constructor(kind: ReplayFailure, message: string) { super(message); this.kind = kind; this.name = 'ReplayError'; }
+}
+
+function failureOf(error: unknown): ReplayFailure {
+  if (error instanceof ReplayError) return error.kind;
+  if (error instanceof RequestError) return error.status === 404 || error.status === 410 ? 'missing' : error.status >= 200 && error.status < 300 ? 'integrity' : 'unavailable';
+  return 'integrity';
+}
+
 export async function loadReplay(signal: AbortSignal): Promise<Replay> {
-  const [manifest, demo, run] = await Promise.all(['/manifest.json', '/demo.json', '/pipeline_run.json'].map(path => readBoundedBytes(path, signal, 1024 * 1024)));
-  return verifyReplay(manifest, demo, run);
+  const paths = ['/manifest.json', '/demo.json', '/pipeline_run.json'];
+  const settled = await Promise.allSettled(paths.map(path => readBoundedBytes(path, signal, 1024 * 1024)));
+  const rejected = settled.filter(item => item.status === 'rejected') as PromiseRejectedResult[];
+  const failures = rejected.map(item => failureOf(item.reason));
+  const message = String(rejected[0]?.reason?.message ?? 'artifact request failed');
+  if (failures.includes('unavailable')) throw new ReplayError('unavailable', message);
+  if (failures.includes('missing')) throw new ReplayError('missing', message);
+  if (failures.length) throw new ReplayError('integrity', message);
+  const [manifest, demo, run] = settled.map(item => (item as PromiseFulfilledResult<Uint8Array>).value);
+  try {
+    return await verifyReplay(manifest, demo, run);
+  } catch {
+    throw new ReplayError('integrity', 'integrity verification failed');
+  }
 }

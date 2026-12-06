@@ -1,0 +1,11 @@
+# GNAR-24 default startup starts the replay origin (2026-12-07)
+Command: LIVELENS_PROJECT=gnar24check LIVELENS_API_PORT=8110 LIVELENS_KAFKA_PORT=9195 LIVELENS_FRONTEND_PORT=5281 LIVELENS_REPLAY_PORT=8111 LIVELENS_SOURCE=none PYTHONPATH=src ~/.capy/work/venvs/gnar21-v1/bin/python scripts/local_up.py
+
+dashboard: http://127.0.0.1:5281 (supervised child of this command)
+replay: http://127.0.0.1:8111 (verified artifacts from /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/demo_replay_usgs_verified_2026-12-06)
+running: api http://127.0.0.1:8110, dashboard http://127.0.0.1:5281
+
+Probes:
+GET http://127.0.0.1:8111/manifest.json -> 200
+GET http://127.0.0.1:5281/manifest.json (frontend proxy) -> 200
+GET http://127.0.0.1:5281/demo.json (frontend proxy) -> 200

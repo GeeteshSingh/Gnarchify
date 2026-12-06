@@ -1,0 +1,75 @@
+# GNAR-24 Historical Replay regression — 2026-12-07 (documented default startup)
+Host: opstree-Latitude-3410 (x86_64); Python 3.12.3; Node v22.23.1; Chrome/154.0.8037.57
+Startup: LIVELENS_PROJECT=gnar24check LIVELENS_API_PORT=8110 LIVELENS_KAFKA_PORT=9195 LIVELENS_FRONTEND_PORT=5281 LIVELENS_REPLAY_PORT=8111 LIVELENS_SOURCE=none PYTHONPATH=src python scripts/local_up.py
+Harness: LIVELENS_FRONTEND_PORT=5281 CHROME_DEVTOOLS=9227 SCREENSHOT_DIR=evidence node frontend/scripts/replay-regression-check.mjs
+No manual replay-server step: local_up.py started scripts/serve_demo_replay.py on 8111.
+
+PASS 1a verified replay renders real data
+verified {"state":"ready","rows":10,"recorded":true,"hash":true,"attribution":true,"banner":true,"unmatch":true}
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-ready-desktop-light.png
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-ready-desktop-dark.png
+PASS 1b ready replay legible in both appearances
+PASS 5a desktop 1440x900 replay fills the workspace
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-ready-mobile-light.png
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-ready-mobile-dark.png
+PASS 5b mobile 390x844 replay fills the workspace
+missing {"state":"missing","title":true,"rows":0,"alert":true,"retry":true}
+PASS 2 missing artifacts render the missing state
+PASS 2b unavailable endpoint renders its own state
+tampered rejection {"state":"integrity","title":true,"hash":false,"rows":0,"banner":true,"alert":true}
+PASS 3 tampered artifacts rejected, never rendered
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-integrity-desktop-light.png
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-integrity-desktop-dark.png
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-integrity-mobile-light.png
+screenshot /home/geeteshsingh/.capy/work/wt-GNAR-24/evidence/gnar24-replay-integrity-mobile-dark.png
+recovery {"state":"ready","marker":"same-document","rows":10,"focus":"Skip to contentHISTORICAL REPLAY · NOT LIVE · recorded 2026-12-06T01:59:53.065Z Return to live projectionLiveLensRecorded run☾DEMO REPLAYRecorded pipeline runVerified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock.Recorded at2026-12-06T01:59:53.065ZArtifact timestampRecorded windows10Event-time minutesIntegrity●Hash links matchIntegrity only, not authenticityRecorded windowsRecorded anomaly scoresWindow (UTC)CountState2026-12-06T01:57:00Z1?Unscored · zero mad2026-12-06T01:56:00Z1?Unscored · zero mad2026-12-06T01:48:00Z1?Unscored · zero mad2026-12-06T01:47:00Z1?Unscored · zero mad2026-12-06T01:42:00Z1?Unscored · zero mad2026-12-06T01:41:00Z1?Unscored · insufficient baseline2026-12-06T01:40:00Z1?Unscored · insufficient baseline2026-12-06T01:37:00Z1?Unscored · insufficient baseline2026-12-06T01:29:00Z1?Unscored · insufficient baseline2026-12-06T01:22:00Z1?Unscored · insufficient baselineProvenanceCredit: U.S. Geological Survey, Department of the Interior/USGSPipeline run efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6Hashes establish file integrity. They do not authenticate the source.LiveLens · DEMO_REPLAY · Historical recording, not a live connection"}
+PASS 4 Retry recovers without a page reload
+live after exit {"rail":true,"replayMain":false,"banner":false,"recorded":false,"recordedWindows":false}
+PASS 6a live view has no replay banner or data
+PASS 6b returning to replay restores the NOT LIVE banner
+{
+  "passed": 10,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "1a verified replay renders real data",
+      "ok": true
+    },
+    {
+      "name": "1b ready replay legible in both appearances",
+      "ok": true
+    },
+    {
+      "name": "5a desktop 1440x900 replay fills the workspace",
+      "ok": true
+    },
+    {
+      "name": "5b mobile 390x844 replay fills the workspace",
+      "ok": true
+    },
+    {
+      "name": "2 missing artifacts render the missing state",
+      "ok": true
+    },
+    {
+      "name": "2b unavailable endpoint renders its own state",
+      "ok": true
+    },
+    {
+      "name": "3 tampered artifacts rejected, never rendered",
+      "ok": true
+    },
+    {
+      "name": "4 Retry recovers without a page reload",
+      "ok": true
+    },
+    {
+      "name": "6a live view has no replay banner or data",
+      "ok": true
+    },
+    {
+      "name": "6b returning to replay restores the NOT LIVE banner",
+      "ok": true
+    }
+  ]
+}

@@ -68,7 +68,8 @@ Every variable is optional except `LIVELENS_USER_AGENT` when `LIVELENS_SOURCE=wi
 | `LIVELENS_LOCAL_ROOT` | `~/.capy/work/livelens-local/<project>` | SQLite state, `runtime.json` and `logs/`. Created `0700`; must be an absolute dedicated directory. |
 | `LIVELENS_API_PORT` | `8000` | FastAPI read-only API (loopback only). |
 | `LIVELENS_KAFKA_PORT` | `9092` | Host port for the broker; also the advertised listener port, so clients must use the same value. |
-| `LIVELENS_REPLAY_PORT` | `8001` | Reserved for the verified static replay server; the supervisor does not start it. |
+| `LIVELENS_REPLAY_PORT` | `8001` | Verified static replay origin; the supervisor starts it as a supervised child. |
+| `LIVELENS_REPLAY_ARTIFACTS` | `evidence/demo_replay_usgs_verified_2026-12-06` | Directory holding exactly `demo.json`, `manifest.json` and `pipeline_run.json`. When it is absent or incomplete the supervisor still starts the origin, which answers 404, and the dashboard shows the distinct "Artifacts not published" state. |
 | `LIVELENS_APICURIO_PORT` | `8081` | Schema registry port if started with the `registry` profile. |
 | `LIVELENS_FRONTEND_PORT` | `5173` | Dashboard (Vite dev server) port, loopback only; must differ from the four above. |
 | `LIVELENS_DASHBOARD` | `on` | `on` starts the dashboard as a supervised child, `off` is the same as `--no-dashboard`. |
@@ -125,5 +126,19 @@ failures are reported by the API's broker probe rather than by message errors.
 | `/api/*` | `http://127.0.0.1:$LIVELENS_API_PORT` (strip `/api`) |
 | `/demo.json`, `/manifest.json`, `/pipeline_run.json` | `http://127.0.0.1:$LIVELENS_REPLAY_PORT` |
 
-The replay server (`scripts/serve_demo_replay.py`) is started separately against a verified
-artifact directory. Both ports are configurable, so a frontend must not hardcode 8000/8001.
+The supervisor starts `scripts/serve_demo_replay.py` against the configured artifact directory
+(default: the committed `evidence/demo_replay_usgs_verified_2026-12-06`) and probes
+`/manifest.json` before it reports the run ready. Historical Replay therefore works from the
+documented one-command startup with no extra step; the artifacts are verified bytes committed to
+the repository, not a live capture. If `LIVELENS_REPLAY_ARTIFACTS` names a directory that is
+missing or incomplete, the origin still answers (404 for every artifact) and the dashboard renders
+"Artifacts not published" with the command to regenerate them; it never reports a hash failure for
+an absence. A user who deletes those bytes can regenerate them with
+`PYTHONPATH=src python3 scripts/export_demo_replay.py --output <dir>` (needs a broker and public
+USGS access) or restore them from git. Both ports are configurable, so a frontend must not hardcode
+8000/8001.
+
+The three replay failure states are rendered from the condition that produced them: an unreachable
+origin (`Artifact server unavailable`), a reachable origin with no published artifacts (`Artifacts
+not published`), and served artifacts whose SHA-256 links or metadata do not match (`Integrity
+verification failed`). Integrity verification is never relaxed; a mismatch shows no replay data.

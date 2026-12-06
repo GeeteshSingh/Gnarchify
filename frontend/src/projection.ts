@@ -16,6 +16,12 @@ export type Projection = {
 };
 const MAX_RESPONSE_BYTES = 200_000;
 
+/** A failed request with the HTTP status that caused it (0 when the fetch itself failed). */
+export class RequestError extends Error {
+  status: number;
+  constructor(status: number, message: string) { super(message); this.status = status; this.name = 'RequestError'; }
+}
+
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid API object');
   return value as Record<string, unknown>;
@@ -64,9 +70,15 @@ export function parseProjection(health: unknown, payload: unknown, provenance: u
 }
 
 export async function readBoundedBytes(path: string, signal: AbortSignal, maxBytes = MAX_RESPONSE_BYTES): Promise<Uint8Array> {
-    const response = await fetch(path, { signal, headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error(`Projection request failed (${response.status})`);
-    if (!response.body) throw new Error('Projection response has no body');
+    let response: Response;
+    try {
+      response = await fetch(path, { signal, headers: { Accept: 'application/json' } });
+    } catch (error) {
+      if (signal.aborted || (error as { name?: string } | null)?.name === 'AbortError') throw error;
+      throw new RequestError(0, `Projection request failed (${path})`);
+    }
+    if (!response.ok) throw new RequestError(response.status, `Projection request failed (${response.status})`);
+    if (!response.body) throw new RequestError(response.status, 'Projection response has no body');
     const reader = response.body.getReader();
     const chunks: Uint8Array[] = [];
     let size = 0;
@@ -77,7 +89,7 @@ export async function readBoundedBytes(path: string, signal: AbortSignal, maxByt
         size += value.byteLength;
         if (size > maxBytes) {
           await reader.cancel().catch(() => {});
-          throw new Error('Projection response too large');
+          throw new RequestError(response.status, 'Projection response too large');
         }
         chunks.push(value);
       }
