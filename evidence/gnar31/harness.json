@@ -1,0 +1,325 @@
+{
+ "base": "http://127.0.0.1:5193",
+ "api": "http://127.0.0.1:8041",
+ "checks": {
+  "stale_wording_truthful": {
+   "pass": true,
+   "detail": {
+    "banner": "STALE · This view has not refreshed since 2026-12-06T20:44:15.550Z; the numbers below are from that response. The API itself may still be answering other panels. Refresh now"
+   }
+  },
+  "computed_label_matches_api": {
+   "pass": true,
+   "detail": {
+    "ui": "UNKNOWN",
+    "api": "UNKNOWN",
+    "override_label": "BATCH",
+    "caption_why": "computed label from /classification, before the active override"
+   }
+  },
+  "only_valid_actions_visible": {
+   "pass": true,
+   "detail": [
+    {
+     "state": "inactive",
+     "actions": [
+      "validate",
+      "preview",
+      "start",
+      "edit",
+      "remove"
+     ],
+     "expected": [
+      "validate",
+      "preview",
+      "start",
+      "edit",
+      "remove"
+     ],
+     "subset": true,
+     "noConnect": true
+    },
+    {
+     "state": "paused",
+     "actions": [
+      "validate",
+      "preview",
+      "resume",
+      "disconnect",
+      "edit",
+      "remove"
+     ],
+     "expected": [
+      "validate",
+      "preview",
+      "resume",
+      "disconnect",
+      "edit",
+      "remove"
+     ],
+     "subset": true,
+     "noConnect": true
+    },
+    {
+     "state": "failed",
+     "actions": [
+      "validate",
+      "preview",
+      "start",
+      "edit",
+      "remove"
+     ],
+     "expected": [
+      "validate",
+      "preview",
+      "start",
+      "edit",
+      "remove"
+     ],
+     "subset": true,
+     "noConnect": true
+    }
+   ]
+  },
+  "real_failure_tail": {
+   "pass": true,
+   "detail": {
+    "state": "failed",
+    "len": 500,
+    "head": "adapter process exited with status 1: g[\"digest\"])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  "
+   }
+  },
+  "updated_at_moves": {
+   "pass": true,
+   "detail": {
+    "created": "2026-12-06T20:39:27.669Z",
+    "updated": "2026-12-06T20:39:30.174Z"
+   }
+  },
+  "lag_measured_or_reason": {
+   "pass": true,
+   "detail": {
+    "projection": {
+     "measured": true,
+     "messages": 0,
+     "group": "preview-consumer",
+     "observed_at": "2026-12-06T20:44:20.219Z",
+     "reason": null
+    },
+    "ui": "Ingested, awaiting projection0consumer-group lag · measured 2026-12-06 20:44:18Z"
+   }
+  },
+  "back_forward_six_screens": {
+   "pass": true,
+   "detail": [
+    {
+     "direct": "overview",
+     "want": "Activity overview",
+     "got": "Activity overview"
+    },
+    {
+     "direct": "pipeline",
+     "want": "Pipeline health",
+     "got": "Pipeline health"
+    },
+    {
+     "direct": "explore",
+     "want": "Data explorer",
+     "got": "Data explorer"
+    },
+    {
+     "direct": "sources",
+     "want": "Source inspector",
+     "got": "Source inspector"
+    },
+    {
+     "direct": "alerts",
+     "want": "Alerts",
+     "got": "Alerts"
+    },
+    {
+     "direct": "replay",
+     "want": "Recorded pipeline run",
+     "got": "Recorded pipeline run"
+    },
+    {
+     "forward": "pipeline",
+     "want": "Pipeline health",
+     "got": "Pipeline health"
+    },
+    {
+     "forward": "explore",
+     "want": "Data explorer",
+     "got": "Data explorer"
+    },
+    {
+     "forward": "sources",
+     "want": "Source inspector",
+     "got": "Source inspector"
+    },
+    {
+     "forward": "alerts",
+     "want": "Alerts",
+     "got": "Alerts"
+    },
+    {
+     "forward": "replay",
+     "want": "Recorded pipeline run",
+     "got": "Recorded pipeline run"
+    },
+    {
+     "back": "alerts",
+     "want": "Alerts",
+     "got": "Alerts"
+    },
+    {
+     "back": "sources",
+     "want": "Source inspector",
+     "got": "Source inspector"
+    },
+    {
+     "back": "explore",
+     "want": "Data explorer",
+     "got": "Data explorer"
+    },
+    {
+     "back": "pipeline",
+     "want": "Pipeline health",
+     "got": "Pipeline health"
+    },
+    {
+     "back": "overview",
+     "want": "Activity overview",
+     "got": "Activity overview"
+    },
+    {
+     "forward_again": "Pipeline health"
+    }
+   ]
+  },
+  "axe_and_contrast_both_themes": {
+   "pass": true,
+   "detail": []
+  }
+ },
+ "shots": [
+  "/home/geeteshsingh/.capy/work/gnar31/shots/01-sources-computed-label.png",
+  "/home/geeteshsingh/.capy/work/gnar31/shots/02-sources-action-sets.png",
+  "/home/geeteshsingh/.capy/work/gnar31/shots/03-failed-source-real-cause.png",
+  "/home/geeteshsingh/.capy/work/gnar31/shots/04-pipeline-lag.png"
+ ],
+ "axeContrast": [
+  {
+   "theme": "light",
+   "route": "overview",
+   "paintMin": 4.74,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": false
+  },
+  {
+   "theme": "light",
+   "route": "pipeline",
+   "paintMin": 4.74,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": false
+  },
+  {
+   "theme": "light",
+   "route": "explore",
+   "paintMin": 4.74,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": false
+  },
+  {
+   "theme": "light",
+   "route": "sources",
+   "paintMin": 4.74,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": false
+  },
+  {
+   "theme": "light",
+   "route": "alerts",
+   "paintMin": 4.74,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": false
+  },
+  {
+   "theme": "light",
+   "route": "replay",
+   "paintMin": 4.74,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  },
+  {
+   "theme": "dark",
+   "route": "overview",
+   "paintMin": 6.41,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  },
+  {
+   "theme": "dark",
+   "route": "pipeline",
+   "paintMin": 6.41,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  },
+  {
+   "theme": "dark",
+   "route": "explore",
+   "paintMin": 6.41,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  },
+  {
+   "theme": "dark",
+   "route": "sources",
+   "paintMin": 5.59,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  },
+  {
+   "theme": "dark",
+   "route": "alerts",
+   "paintMin": 6.41,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  },
+  {
+   "theme": "dark",
+   "route": "replay",
+   "paintMin": 6.41,
+   "contrastFailures": 0,
+   "contrastSamples": [],
+   "axeViolations": [],
+   "axeIncompleteColorContrast": true
+  }
+ ],
+ "summary": {
+  "passed": 8,
+  "total": 8
+ }
+}

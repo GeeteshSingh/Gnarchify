@@ -694,6 +694,20 @@ measure (`lag` is `null` → rendered "Not measured").
 | `evidence/gnar27_workspace_{light,dark}_{1440_900,390_844}.png` | Four operational states rendered from one live API snapshot (one Running, one Connecting/Degraded, one Failed, one Paused/Inactive), light and dark, 1440×900 and 390×844. Axe 0 violations and painted-text contrast 0 failures in every frame (`gnar27_workspace_evidence.json`). | met |
 | `frontend/scripts/operations.test.mjs` | Unit tests: every lifecycle state → distinct tone/word, infrastructure readiness mapping (broker/topic/registry/consumer/api/provisioning, including unknown and failed), lag stays "not measured", diagnostics carry the server error, reconnect issues disconnect then start and refuses an unsafe id or a second action after a failure. `npm test` → 47 passed. | met |
 
+## UAT honesty fixes (GNAR-31, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, broker apache/kafka 4.4.0 on
+`127.0.0.1:9193`, API `uvicorn livelens.api:app` on `127.0.0.1:8041` (`LIVELENS_PROJECT=preview`),
+dashboard Vite on `127.0.0.1:5193`, replay artifacts on `127.0.0.1:8001`. Fixes F1, F2, F3, F4, F5,
+F6 and F8 from the independent UAT; F7 remains a known gap.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar31_uat_honesty_2026-12-07.md` | Per-finding change and test map; commands and real output. Backend `Ran 285 tests ... OK (skipped=5)`; frontend `tsc` clean and `npm test` 71 passed. | met |
+| `evidence/gnar31/harness.json`, `evidence/gnar31/harness.mjs` | Browser harness against the real control plane: 8/8 checks — computed label equals the API `computed_label` (UI `UNKNOWN`, override `BATCH`), truthful stale wording with healthy polls, only valid actions per state, lag `measured:true messages:0`, real failure surfaces a ≤500-char stderr tail, `updated_at` moved, back/forward + direct hash across all six screens. | met |
+| `evidence/gnar31/0{1..5}-*.png` | Failed source with a real cause (`adapter process exited with status 1: ... FileNotFoundError ...`), state-appropriate action sets, computed-label panel, Pipeline lag metric, stale banner. | met |
+| `evidence/gnar31/harness.json` (`axeContrast`) | 12 cases (6 screens × light/dark): axe-core WCAG 2.0/2.1/2.2 A+AA 0 violations; painted-text contrast 0 failures, min 4.74:1 light / 6.41:1 dark. | met |
+
 ## Data Explorer sanitised display fields (GNAR-30, 2026-12-07)
 
 Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, Chrome 154.0.8037.57, node v22.23.1.

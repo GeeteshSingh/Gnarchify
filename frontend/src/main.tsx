@@ -18,6 +18,7 @@ import type { SourceId } from './observations';
 import { dataModeLabel, loadIngestState } from './ingestState';
 import type { IngestState } from './ingestState';
 import { Panel, State, StatusTag } from './components';
+import { viewFreshness } from './freshness';
 import '../../design-system/tokens.css';
 import './style.css';
 
@@ -37,8 +38,10 @@ const TITLES: Record<Route, { eyebrow: string; title: string; lead: string }> = 
   alerts: { eyebrow: 'MONITORING', title: 'Alerts', lead: 'Anomaly evidence from recorded windows.' },
 };
 
-const routeFromHash = (): Route => {
+type Screen = Route | 'replay';
+const routeFromHash = (): Screen => {
   const hash = location.hash.replace('#', '');
+  if (hash === 'replay') return 'replay';
   return (ROUTES.some(r => r.id === hash) ? hash : 'overview') as Route;
 };
 
@@ -51,12 +54,12 @@ function ThemeToggle() {
 
 const STALE_AFTER_MS = 60_000;
 
-function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
-  const [route, setRoute] = useState<Route>(routeFromHash);
+function ProjectionApp({ route, go, onOpenReplay }: { route: Route; go: (id: Screen) => void; onOpenReplay: () => void }) {
   const [source, setSource] = useState<SourceId>('wikimedia.recentchange');
   const { result, retry } = useObservation('projection', loadProjection);
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
-  const [stale, setStale] = useState(false);
+  const [attemptedAt, setAttemptedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [ingest, setIngest] = useState<{ state: IngestState | null; unavailable: boolean }>({ state: null, unavailable: false });
   useEffect(() => {
     let live = true;
@@ -77,20 +80,27 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
     timer = setInterval(load, 15000);
     return () => { live = false; clearInterval(timer); };
   }, []);
-  useEffect(() => { if (result.status === 'ready') setFetchedAt(Date.now()); }, [result]);
   useEffect(() => {
-    const timer = setInterval(() => setStale(fetchedAt !== null && Date.now() - fetchedAt > STALE_AFTER_MS), 5000);
+    setAttemptedAt(Date.now());
+    if (result.status === 'ready') setFetchedAt(Date.now());
+  }, [result]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
     return () => clearInterval(timer);
-  }, [fetchedAt]);
-  useEffect(() => {
-    const onHash = () => setRoute(routeFromHash());
-    addEventListener('hashchange', onHash);
-    return () => removeEventListener('hashchange', onHash);
   }, []);
-  useEffect(() => { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }, []);
-  useEffect(() => { window.scrollTo(0, 0); }, [route]);
-  const go = (id: Route) => { location.hash = id; setRoute(id); };
+  useEffect(() => {
+    setAttemptedAt(Date.now());
+    if (result.status === 'ready') setFetchedAt(Date.now());
+  }, [result]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
   const data: Projection | null = result.status === 'ready' ? result.data : null;
+  const failedReason = result.status === 'error'
+    ? (result.error instanceof Error && result.error.message ? result.error.message : 'the request did not answer')
+    : null;
+  const freshness = viewFreshness({ now, fetchedAt, attemptedAt, failedReason, staleAfterMs: STALE_AFTER_MS });
 
   return <>
     <a className="skip" href="#main">Skip to content</a>
@@ -109,7 +119,8 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
         </button>)}
       </nav>
       <main id="main" tabIndex={-1}>
-        {stale && data && <div className="stalebar" role="status"><strong>STALE</strong> · This view shows the response fetched at <span className="num">{new Date(fetchedAt!).toISOString()}</span>; the API has not answered since. Numbers below are not current. <button className="link" onClick={retry}>Retry now</button></div>}
+        {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry}>Retry now</button></div>}
+        {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry}>Refresh now</button></div>}
         <p className="eyebrow">{TITLES[route].eyebrow}</p>
         <h1>{TITLES[route].title}</h1>
         <p className="lead muted">{TITLES[route].lead}</p>
@@ -185,8 +196,20 @@ function ReplayApp({ onExit }: { onExit: () => void }) {
 }
 
 function App() {
-  const [replay, setReplay] = useState(false);
-  return replay ? <ReplayApp onExit={() => setReplay(false)} /> : <ProjectionApp onOpenReplay={() => setReplay(true)} />;
+  const [route, setRoute] = useState<Screen>(routeFromHash);
+  useEffect(() => {
+    const onHash = () => setRoute(routeFromHash());
+    addEventListener('hashchange', onHash);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    return () => removeEventListener('hashchange', onHash);
+  }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [route]);
+  const go = (id: Screen) => {
+    if (location.hash !== `#${id}`) location.hash = id;
+    setRoute(id);
+  };
+  if (route === 'replay') return <ReplayApp onExit={() => go('overview')} />;
+  return <ProjectionApp route={route} go={go} onOpenReplay={() => go('replay')} />;
 }
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

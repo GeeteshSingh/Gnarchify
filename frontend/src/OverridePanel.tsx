@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Kv, Panel, State } from './components';
-import { LABELS, OverrideError, loadOverrideState, loadReported, submitOverride, overrideErrorText, validateOverride } from './overrides';
+import { LABELS, OverrideError, computedLabelView, loadOverrideState, loadReported, submitOverride, overrideErrorText, validateOverride } from './overrides';
 import type { ActiveOverride, Label, OverrideEntry, OverrideState } from './overrides';
 import { useObservation } from './useObservation';
 
@@ -53,7 +53,8 @@ export function OverridePanel({ source }: { source: string }) {
   useEffect(() => { try { localStorage.setItem(OPERATOR_KEY, actor); } catch { /* private mode keeps it in memory */ } }, [actor]);
 
   const writable = state.result.status === 'ready' && state.result.data.appendOnly && state.result.data.chainValid;
-  const computed: Label | null = reported.result.status === 'ready' ? reported.result.data.computedLabel : null;
+  const computedView = computedLabelView(reported.result);
+  const computed: Label | null = computedView.value;
   const active: ActiveOverride | null = reported.result.status === 'ready' && reported.result.data.overrideApplied ? reported.result.data.override : null;
   const history = state.result.status === 'ready' ? state.result.data.history : [];
   const chainValid = state.result.status === 'ready' ? state.result.data.chainValid : null;
@@ -101,8 +102,8 @@ export function OverridePanel({ source }: { source: string }) {
       </>}
       {state.result.status === 'ready' && <>
         <div className="verdict-row">
-          <span className="verdict" id="override-computed">{computed ?? 'UNKNOWN'}</span>
-          <span className="muted num-small">{computed ? 'reported label from /classification' : 'classification unavailable'}</span>
+          <span className="verdict" id="override-computed" data-testid="override-computed">{computedView.value ?? 'not reported'}</span>
+          <span className="muted num-small" data-testid="override-computed-caption">{computedView.caption}</span>
         </div>
         <Kv label="Active override">{active
           ? <span data-testid="override-active">{`${active.label} · ${active.actor} · ${active.recordedAt} · ${active.reason}`}</span>

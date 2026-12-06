@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from fastapi.testclient import TestClient
 
-from livelens import api, ingest_control
+from livelens import api, ingest_control, sources
 from support import clean_env, reset_request_budget
 
 
@@ -166,6 +166,92 @@ class ControlPlaneTests(unittest.TestCase):
         self.assertEqual(len(body["sources"]), 1)
         self.assertIn("topic", body)
         self.assertIn("consumer", body)
+        self.assertIn("projection", body)
+        # No broker is configured in this test: lag must be an explicit null, not zero.
+        self.assertFalse(body["projection"]["measured"])
+        self.assertIsNone(body["projection"]["messages"])
+        self.assertTrue(body["projection"]["reason"])
+
+    def test_consumer_lag_reports_an_explicit_reason_without_a_broker(self):
+        result = ingest_control._consumer_lag({})
+        self.assertFalse(result["measured"])
+        self.assertIsNone(result["messages"])
+        self.assertIn("LIVELENS_KAFKA_BOOTSTRAP", result["reason"])
+
+    def test_consumer_lag_measures_real_offsets(self):
+        import types
+        from types import SimpleNamespace
+
+        class FakePartition:
+            def __init__(self, topic, partition):
+                self.topic, self.partition = topic, partition
+
+        class FakeFuture:
+            def __init__(self, value):
+                self._value = value
+
+            def result(self, timeout=None):
+                return self._value
+
+        class FakeAdmin:
+            def __init__(self, conf):
+                pass
+
+            def list_topics(self, timeout=None):
+                return SimpleNamespace(topics={"livelens.bronze.raw.v1": SimpleNamespace(partitions={0: None, 1: None})})
+
+            def list_consumer_group_offsets(self, requests, request_timeout=None):
+                group = requests[0].group
+                offsets = SimpleNamespace(topic_partitions=[
+                    SimpleNamespace(topic="livelens.bronze.raw.v1", partition=0, offset=7),
+                    SimpleNamespace(topic="livelens.bronze.raw.v1", partition=1, offset=3)])
+                return {group: FakeFuture(offsets)}
+
+        class FakeConsumer:
+            def __init__(self, conf):
+                pass
+
+            def get_watermark_offsets(self, tp, timeout=None, cached=False):
+                return (0, 10) if tp.partition == 0 else (0, 9)
+
+            def close(self):
+                pass
+
+        fake_kafka = types.ModuleType("confluent_kafka")
+        fake_kafka.Consumer = FakeConsumer
+        fake_kafka.TopicPartition = FakePartition
+        fake_kafka.ConsumerGroupTopicPartitions = lambda group, parts=None: SimpleNamespace(group=group, parts=parts)
+        fake_admin = types.ModuleType("confluent_kafka.admin")
+        fake_admin.AdminClient = FakeAdmin
+        env = {"LIVELENS_KAFKA_BOOTSTRAP": "broker:9092", "LIVELENS_PROJECT": "preview"}
+        with mock.patch.dict("sys.modules", {"confluent_kafka": fake_kafka, "confluent_kafka.admin": fake_admin}):
+            result = ingest_control._consumer_lag(env)
+        self.assertTrue(result["measured"], result)
+        # partition 0: 10-7=3; partition 1: 9-3=6
+        self.assertEqual(result["messages"], 9)
+        self.assertEqual(result["group"], "preview-consumer")
+
+    def test_failed_adapter_records_a_bounded_stderr_tail(self):
+        spool = self.root / "absent-spool"
+        reg = sources.SourceRegistry(self.env["LIVELENS_SOURCES_DB"])
+        try:
+            source_id, _ = reg.add(sources.CSV, {
+                "digest": "a" * 64, "filename": "broken.csv", "rows": 1,
+                "spool_dir": str(spool), "file_mtime": "2026-12-07T00:00:00+00:00"})
+        finally:
+            reg.close()
+        process = ingest_control._spawn(source_id, self.env)
+        process.wait(timeout=30)
+        ingest_control.reap()
+        item = self.client.get("/sources").json()["sources"][0]
+        self.assertEqual(item["state"], "failed", item)
+        self.assertIn("exited with status", item["last_error"])
+        self.assertIn("FileNotFoundError", item["last_error"])
+        self.assertLessEqual(len(item["last_error"]), 500)
+        log_path = self.root / "logs" / f"source-{source_id}.log"
+        self.assertTrue(log_path.exists())
+        log_text = log_path.read_text(errors="replace")
+        self.assertIn("Traceback", log_text)
 
 
 if __name__ == "__main__":

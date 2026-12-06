@@ -13,6 +13,7 @@ import signal
 import socket
 import sys
 import time
+import traceback
 import uuid
 from datetime import datetime, timezone
 
@@ -143,6 +144,8 @@ def main(argv=None):
                 raise ValueError(f"unsupported kind {kind}")
         except Exception as exc:  # noqa: BLE001
             stats.fail(exc)
+            traceback.print_exc()
+            sys.stderr.flush()
             raise
         return 0
     finally:

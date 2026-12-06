@@ -4,7 +4,7 @@ import {
   ADAPTERS, MAX_UPLOAD_BYTES, SourceApiError, createSourcesApi, errorView, formatCount,
   formatTime, removalCopy, sourceActions, sourceRowSummary, stateView, validateUpload,
 } from '../sources';
-import type { ActionKey, AdapterKind, PreviewResult, Source, SourcesData, ValidateResult } from '../sources';
+import type { ActionKey, AdapterKind, PreviewResult, ProjectionLag, Source, SourcesData, ValidateResult } from '../sources';
 
 type Result =
   | { kind: 'validate'; ok: boolean; text: string }
@@ -18,6 +18,7 @@ const adapterLabel = (kind: AdapterKind) => ADAPTERS.find(a => a.kind === kind)?
 export function Sources() {
   const api = useMemo(() => createSourcesApi(), []);
   const [data, setData] = useState<SourcesData | null>(null);
+  const [lag, setLag] = useState<ProjectionLag | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -31,8 +32,9 @@ export function Sources() {
   const load = useCallback(async () => {
     setRefreshing(true);
     try {
-      const next = await api.list();
+      const [next, ingest] = await Promise.all([api.list(), api.ingestState().catch(() => null)]);
       setData(next);
+      if (ingest) setLag(ingest.projection);
       setLoadError(null);
     } catch (error) {
       const status = error instanceof SourceApiError ? error.status : 0;
@@ -74,8 +76,6 @@ export function Sources() {
       } else if (key === 'remove') {
         setRemoving({ source, purge: false, busy: false });
         return;
-      } else if (key === 'connect') {
-        await api.control(source.id, 'start');
       } else {
         await api.control(source.id, key);
       }
@@ -139,7 +139,7 @@ export function Sources() {
           const state = stateView(source);
           const busy = pending?.id === source.id;
           const pendingAction = busy ? pending?.action : undefined;
-          const displayState = pendingAction === 'connect' || pendingAction === 'start' || pendingAction === 'resume'
+          const displayState = pendingAction === 'start' || pendingAction === 'resume'
             ? { word: 'Connecting', tone: 'degraded' as const, reason: `Requesting ${pendingAction}; waiting for the server to confirm.` }
             : state;
           const result = results[source.id];
@@ -155,6 +155,7 @@ export function Sources() {
             <div className="source-meter">
               <div className="small muted">Records ingested</div>
               <div className="num">{formatCount(source.recordsIngested)}</div>
+              {lag?.messages !== null && lag?.messages !== undefined && lag.messages > 0 && <div className="small muted" data-testid="awaiting-projection">ingested, awaiting projection: <span className="num">{lag.messages.toLocaleString()}</span></div>}
               <div className="small muted">Last event</div>
               <div className="num-small">{formatTime(source.lastEventAt)}</div>
             </div>
@@ -163,7 +164,7 @@ export function Sources() {
                 key={action.key}
                 className={`action small ${action.key === 'remove' ? 'danger-ghost' : ''}`}
                 data-action={action.key}
-                disabled={busy || !action.enabled}
+                disabled={busy}
                 aria-label={`${action.label} ${source.name}`}
                 onClick={() => void perform(source, action.key)}
               >{action.label}</button>)}

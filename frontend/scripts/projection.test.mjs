@@ -4,7 +4,7 @@ import { parseProjection, loadProjection } from '../src/projection.ts';
 import { parseClassification, parseAnomalies, parseUsgs } from '../src/observations.ts';
 import { verifyReplay, loadReplay } from '../src/replay.ts';
 import { probeTone } from '../src/tones.ts';
-import { parseOverrideState, parseReported, overrideBody, validateOverride, overrideErrorText } from '../src/overrides.ts';
+import { parseOverrideState, parseReported, computedLabelView, overrideBody, validateOverride, overrideErrorText } from '../src/overrides.ts';
 import { createHash } from 'node:crypto';
 
 const health = { status: 'ok', scope: 'projection only', overall_status: 'degraded', components: { projection: { status: 'readable', checked_at: '2026-12-05T12:00:00Z' }, broker: { status: 'unknown', checked_at: null }, source: { status: 'unknown', checked_at: '2026-12-05T12:00:00Z', rejected_total: 3 } } };
@@ -172,6 +172,23 @@ test('keeps the computed label visible when an override is in force', () => {
   assert.throws(() => parseReported({ ...doc, computed_label: 'BATCH' }, 'usgs.earthquake.summary'), /must differ/);
   const plain = parseReported({ source: 'upload.csv', label: 'UNKNOWN', computed_label: 'UNKNOWN', override_applied: false }, 'upload.csv');
   assert.equal(plain.override, null);
+});
+
+test('the panel caption is the API computed label, never the override or a guess', () => {
+  const doc = { source: 'usgs.earthquake.summary', label: 'BATCH', computed_label: 'STREAMING', override_applied: true, override: overrideDoc.current };
+  const reported = parseReported(doc, 'usgs.earthquake.summary');
+  const view = computedLabelView({ status: 'ready', data: reported });
+  assert.equal(view.value, 'STREAMING');
+  assert.equal(view.value, reported.computedLabel);
+  assert.notEqual(view.value, reported.label);
+  assert.match(view.caption, /computed label/);
+  const failed = computedLabelView({ status: 'error', error: new Error('boom') });
+  assert.equal(failed.value, null);
+  assert.match(failed.caption, /not reported/);
+  assert.doesNotMatch(failed.caption, /UNKNOWN/);
+  const pending = computedLabelView({ status: 'loading' });
+  assert.equal(pending.value, null);
+  assert.match(pending.caption, /not reported/);
 });
 
 test('builds the documented POST body and never sends a timestamp', () => {

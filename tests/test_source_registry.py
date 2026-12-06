@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -56,6 +57,23 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(stats["last_event_at"], "2026-12-07T00:00:02.000Z")
         self.reg.reconcile()
         self.assertEqual(self.reg.stats(source_id)["state"], "unknown")
+
+    def test_updated_at_moves_on_each_lifecycle_transition(self):
+        source_id, _ = self.reg.add(sources.USGS, {"endpoint": sources.DEFAULT_USGS,
+                                                   "poll_interval_seconds": 60})
+        created = self.reg.get(source_id)["created_at"]
+        self.assertEqual(self.reg.get(source_id)["updated_at"], created)
+        stamps = iter(["2026-12-07T00:00:01.000Z", "2026-12-07T00:00:02.000Z", "2026-12-07T00:00:03.000Z"])
+        with mock.patch.object(sources, "now_iso", side_effect=lambda: next(stamps)):
+            self.reg.set_state(source_id, "connecting", pid=4321)
+            connecting = self.reg.get(source_id)["updated_at"]
+            self.reg.set_state(source_id, "running")
+            running = self.reg.get(source_id)["updated_at"]
+            self.reg.set_state(source_id, "inactive")
+            inactive = self.reg.get(source_id)["updated_at"]
+        self.assertEqual([connecting, running, inactive],
+                         ["2026-12-07T00:00:01.000Z", "2026-12-07T00:00:02.000Z", "2026-12-07T00:00:03.000Z"])
+        self.assertNotEqual(inactive, created)
 
     def test_config_validation_rejects_unsafe_endpoints(self):
         cases = [

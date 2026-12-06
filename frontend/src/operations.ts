@@ -27,6 +27,8 @@ export type SourceOperation = {
   configSummary: [string, string][];
 };
 
+export type ProjectionLag = { measured: boolean; messages: number | null; reason: string | null; observedAt: string | null };
+
 export type ComponentOperation = {
   id: string;
   label: string;
@@ -44,6 +46,7 @@ export type Operations = {
   dataMode: 'live' | 'replay' | 'idle';
   modeSource: 'explicit' | 'derived';
   sources: SourceOperation[];
+  projection: ProjectionLag;
   components: ComponentOperation[];
   diagnostics: Diagnostic[];
   counts: Record<Tone, number>;
@@ -155,6 +158,18 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
 
   const components = [brokerOp, topicOp, registryOp, consumerOp, apiOp, provisioningOp];
 
+  const projectionRaw = obj(ingest.projection ?? {});
+  const projectionMeasured = flag(projectionRaw.measured, 'projection lag') === true;
+  const projectionMessages = projectionMeasured && typeof projectionRaw.messages === 'number'
+    && Number.isSafeInteger(projectionRaw.messages) && projectionRaw.messages >= 0
+    ? projectionRaw.messages : null;
+  const projection: ProjectionLag = {
+    measured: projectionMeasured && projectionMessages !== null,
+    messages: projectionMessages,
+    reason: optionalText(projectionRaw.reason, 160),
+    observedAt: instant(projectionRaw.observed_at),
+  };
+
   if (!Array.isArray(sourcesRoot.sources) || sourcesRoot.sources.length > 64) throw new Error('Invalid source list');
   const lagById = new Map<string, number | null>();
   if (Array.isArray(ingest.sources)) {
@@ -212,6 +227,7 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
     dataMode,
     modeSource,
     sources,
+    projection,
     components,
     diagnostics,
     counts,

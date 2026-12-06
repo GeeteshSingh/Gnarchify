@@ -64,10 +64,13 @@ def _worker_env(env):
     return child
 
 
+def _log_path(env, src_id):
+    return _local_root(env) / "logs" / f"source-{src_id}.log"
+
+
 def _spawn(src_id, env):
-    logs = _local_root(env) / "logs"
-    logs.mkdir(parents=True, exist_ok=True, mode=0o700)
-    log_path = logs / f"source-{src_id[:12]}.log"
+    log_path = _log_path(env, src_id)
+    log_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     handle = open(log_path, "ab", buffering=0)
     argv = [sys.executable, "-m", "livelens.ingest_worker", "--source-id", src_id]
     process = subprocess.Popen(argv, env=_worker_env(env), start_new_session=True,
@@ -96,6 +99,18 @@ def _alive(process):
     return process is not None and process.poll() is None
 
 
+def _stderr_tail(path, lines=10, max_chars=500):
+    """Last ``lines`` of an adapter's log, control characters stripped and bounded."""
+    try:
+        data = Path(path).read_bytes()[-16384:]
+    except OSError:
+        return ""
+    text = data.decode("utf-8", "replace")
+    clean = "".join(ch if ch in "\n\t" or ord(ch) >= 0x20 else " " for ch in text)
+    tail = "\n".join(line.rstrip() for line in clean.splitlines() if line.strip())[-max_chars:]
+    return "\n".join(tail.splitlines()[-lines:]).strip()
+
+
 def reap():
     """Reflect exited worker processes honestly instead of leaving a stale 'running'."""
     reg = sources.SourceRegistry()
@@ -105,9 +120,13 @@ def reap():
             if code is None:
                 continue
             _RUNNING.pop(src_id, None)
-            state = "inactive" if code == 0 else "failed"
-            detail = None if code == 0 else f"adapter process exited with status {code}"
-            reg.set_state(src_id, state, last_error=detail)
+            if code == 0:
+                reg.set_state(src_id, "inactive")
+                continue
+            headline = f"adapter process exited with status {code}"
+            tail = _stderr_tail(_log_path(os.environ, src_id))
+            detail = f"{headline}: {tail}" if tail else headline
+            reg.set_state(src_id, "failed", last_error=detail[:500])
     finally:
         reg.close()
 
@@ -374,6 +393,73 @@ def _broker_probe(env):
                 "scope": "broker metadata only", "checked_at": _now()}
 
 
+def _consumer_group(env):
+    return env.get("LIVELENS_CONSUMER_GROUP") or f"{env.get('LIVELENS_PROJECT', 'livelens-local')}-consumer"
+
+
+def _unmeasured(env, reason):
+    return {"measured": False, "messages": None, "group": _consumer_group(env),
+            "observed_at": _now(), "reason": reason}
+
+
+def _consumer_lag(env):
+    """Real broker lag for the projection consumer: latest offset minus committed offset.
+
+    Returns ``measured: true`` with a message count, or ``measured: false`` with an explicit
+    reason. It never invents a number: no broker, no group offsets or no topic all read as
+    unavailable, not as zero.
+    """
+    bootstrap = env.get("LIVELENS_KAFKA_BOOTSTRAP")
+    if not bootstrap:
+        return _unmeasured(env, "broker not configured (LIVELENS_KAFKA_BOOTSTRAP)")
+    group = _consumer_group(env)
+    topic = env.get("LIVELENS_TOPIC", pipeline.BRONZE)
+    try:
+        from confluent_kafka import Consumer, ConsumerGroupTopicPartitions, TopicPartition
+        from confluent_kafka.admin import AdminClient
+    except Exception:
+        return _unmeasured(env, "confluent_kafka is not installed; lag cannot be measured")
+    admin = AdminClient({"bootstrap.servers": bootstrap, "socket.timeout.ms": 1500})
+    try:
+        metadata = admin.list_topics(timeout=3)
+        topic_meta = metadata.topics.get(topic)
+        partitions = sorted(topic_meta.partitions) if topic_meta is not None else []
+    except Exception as exc:
+        return _unmeasured(env, f"broker metadata unavailable: {type(exc).__name__}")
+    if not partitions:
+        return _unmeasured(env, f"topic {topic} is not present on the broker")
+    try:
+        request = ConsumerGroupTopicPartitions(group, [TopicPartition(topic, p) for p in partitions])
+        committed = admin.list_consumer_group_offsets([request], request_timeout=3)[group].result(timeout=4)
+        committed_by_partition = {tp.partition: tp.offset for tp in committed.topic_partitions
+                                  if tp.topic == topic}
+    except Exception as exc:
+        return _unmeasured(env, f"consumer-group offsets unavailable for {group}: {type(exc).__name__}")
+    probe = Consumer({"bootstrap.servers": bootstrap, "group.id": "livelens-lag-probe",
+                      "enable.auto.commit": False})
+    lag = 0
+    measured = 0
+    try:
+        for partition in partitions:
+            try:
+                low, high = probe.get_watermark_offsets(TopicPartition(topic, partition), timeout=2, cached=False)
+            except Exception:
+                continue
+            offset = committed_by_partition.get(partition)
+            if offset is None or offset < 0:
+                offset = low
+            if high < 0:
+                continue
+            lag += max(0, high - offset)
+            measured += 1
+    finally:
+        probe.close()
+    if measured == 0:
+        return _unmeasured(env, "broker watermarks unavailable; lag cannot be measured")
+    return {"measured": True, "messages": lag, "group": group,
+            "observed_at": _now(), "reason": None}
+
+
 def _registry_probe(env):
     url = env.get("LIVELENS_APICURIO_URL")
     if not url:
@@ -435,8 +521,11 @@ def ingest_state(env=None):
         "topic": {"name": topic, "present": bool(broker.get("topic_present"))},
         "registry": _registry_probe(env),
         "consumer": _consumer_probe(env),
+        "projection": _consumer_lag(env),
         "sources": [{"id": item["id"], "kind": item["kind"], "state": item["state"],
-                     "records_ingested": item["records_ingested"], "lag": None} for item in listed],
+                     "records_ingested": item["records_ingested"], "lag": None,
+                     "lag_reason": "per-source lag is not separable from pipeline-wide offsets; see projection.lag"
+                     } for item in listed],
         "provisioning": {"registry_ready": True, "topic_ready": bool(broker.get("topic_present")),
                          "detail": provision_detail},
         "generated_at": _now(),
