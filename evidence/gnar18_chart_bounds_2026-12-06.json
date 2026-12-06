@@ -1,0 +1,152 @@
+{
+  "base": "http://127.0.0.1:8530",
+  "results": [
+    {
+      "viewport": "1440x900",
+      "route": "overview",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 79,
+          "tallest": 174,
+          "plotH": 174,
+          "topTick": 2288
+        }
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "route": "pipeline",
+      "topology": {
+        "count": 9,
+        "overlap": 0,
+        "labelOverflow": [],
+        "h1Top": 178,
+        "h1Bottom": 218,
+        "navTop": 64,
+        "innerHeight": 900
+      }
+    },
+    {
+      "viewport": "1440x900",
+      "route": "sources",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 60,
+          "tallest": 174,
+          "plotH": 174,
+          "topTick": 2244
+        }
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "route": "alerts",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 27,
+          "tallest": 116.97329406995684,
+          "plotH": 154,
+          "topTick": 8
+        }
+      ]
+    },
+    {
+      "viewport": "1024x768",
+      "route": "overview",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 79,
+          "tallest": 174,
+          "plotH": 174,
+          "topTick": 2288
+        }
+      ]
+    },
+    {
+      "viewport": "1024x768",
+      "route": "pipeline",
+      "topology": {
+        "count": 9,
+        "overlap": 0,
+        "labelOverflow": [],
+        "h1Top": 205,
+        "h1Bottom": 245,
+        "navTop": 64,
+        "innerHeight": 768
+      }
+    },
+    {
+      "viewport": "1024x768",
+      "route": "sources",
+      "charts": []
+    },
+    {
+      "viewport": "1024x768",
+      "route": "alerts",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 27,
+          "tallest": 128.20290273228363,
+          "plotH": 154,
+          "topTick": 6
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "route": "overview",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 79,
+          "tallest": 174,
+          "plotH": 174,
+          "topTick": 2288
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "route": "pipeline",
+      "topology": {
+        "count": 9,
+        "overlap": 0,
+        "labelOverflow": [],
+        "h1Top": 326,
+        "h1Bottom": 357,
+        "navTop": 64,
+        "innerHeight": 844
+      }
+    },
+    {
+      "viewport": "390x844",
+      "route": "sources",
+      "charts": []
+    },
+    {
+      "viewport": "390x844",
+      "route": "alerts",
+      "charts": [
+        {
+          "ok": true,
+          "escaped": 0,
+          "bars": 27,
+          "tallest": 141.86810789910743,
+          "plotH": 154,
+          "topTick": 4
+        }
+      ]
+    }
+  ]
+}

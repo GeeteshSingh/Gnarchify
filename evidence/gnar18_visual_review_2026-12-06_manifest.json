@@ -1,0 +1,1414 @@
+[
+ {
+  "heading": "Activity overview",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u2600\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n143,605\nDeduplicated Silver records\nEvent windows\n77\nSpanning 76 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n572\n1,144\n1,716\n2,288\n10:02\n10:12\n10:22\n10:32\n10:42\n10:52\n11:02\n11:12\nEvent minute (UTC) \u00b7 last 77 min\nData table: Counts per minute, last 77 min\n\nPlotting 77 recorded minutes (last 77 min) of 143,605 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n\u25b2\ndegraded\nLast ingest\n2026-12-06T11:18:53.410Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nProvenance and data mode\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1255,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Event activity",
+    "top": 320,
+    "bottom": 819,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Sources",
+    "top": 831,
+    "bottom": 1121,
+    "left": 256,
+    "right": 1400
+   }
+  ],
+  "chartBars": 77,
+  "graphScrollWidth": null,
+  "graphClientWidth": null,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-01-overview-light-1440x900",
+  "route": "overview",
+  "url": "http://127.0.0.1:8530/#overview",
+  "theme": "light",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-01-overview-light-1440x900.png",
+  "bytes": 90531,
+  "sha256": "115cd1f36bc18157ce174bab25004577a6143afcc1260909373c6dd4d4d3851f",
+  "capturedAt": "2026-12-06T11:18:55.173Z"
+ },
+ {
+  "heading": "Activity overview",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u263e\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n143,646\nDeduplicated Silver records\nEvent windows\n77\nSpanning 76 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n572\n1,144\n1,716\n2,288\n10:02\n10:12\n10:22\n10:32\n10:42\n10:52\n11:02\n11:12\nEvent minute (UTC) \u00b7 last 77 min\nData table: Counts per minute, last 77 min\n\nPlotting 77 recorded minutes (last 77 min) of 143,646 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n\u25b2\ndegraded\nLast ingest\n2026-12-06T11:18:56.110Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nProvenance and data mode\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1255,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Event activity",
+    "top": 320,
+    "bottom": 819,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Sources",
+    "top": 831,
+    "bottom": 1121,
+    "left": 256,
+    "right": 1400
+   }
+  ],
+  "chartBars": 77,
+  "graphScrollWidth": null,
+  "graphClientWidth": null,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-02-overview-dark-1440x900",
+  "route": "overview",
+  "url": "http://127.0.0.1:8530/#overview",
+  "theme": "dark",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-02-overview-dark-1440x900.png",
+  "bytes": 89687,
+  "sha256": "bd8decaa500f9fc3416e71a7fe32f2eb5dc37445fcefd2983d0e95ee80b09222",
+  "capturedAt": "2026-12-06T11:18:57.574Z"
+ },
+ {
+  "heading": "Pipeline health",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u2600\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n7\nFresh passing checks\nRed / amber / grey\n0 0 2\nFailed \u00b7 degraded \u00b7 unknown\nData architecture\nSelect a component \u00b7 snapshot 2026-12-06T11:08:48.806Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n\u25cf Healthy\nkafka\n\u25cf Healthy\nbronze\n\u25cf Healthy\ndlq\n\u25cf Healthy\nsilver\n\u25cf Healthy\ngold\n\u25cf Healthy\nschema_registry\n? Unknown\napi\n\u25cf Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow \u00b7 dashed: control dependency\nsilver\nStatus\n\u25cf\nHealthy\nKind\nprojection\nBasis\nProbe executed for this snapshot\nCheck\npass \u00b7 projection readable\nObserved at\n2026-12-06T11:08:48.804Z\nFresh until\n2026-12-06T11:09:48.804Z\nEvidence\nprobe:sqlite:LIVELENS_DB\nevent count\n780\nquarantine count\n0\nconsumer consecutive retriable errors\n0\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1294,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green selected"
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey "
+   }
+  ],
+  "nodeRects": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green ",
+    "top": 522,
+    "bottom": 573,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 484,
+    "right": 629
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green ",
+    "top": 522,
+    "bottom": 573,
+    "left": 484,
+    "right": 629
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green selected",
+    "top": 435,
+    "bottom": 493,
+    "left": 661,
+    "right": 814
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 846,
+    "right": 991
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey ",
+    "top": 605,
+    "bottom": 656,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 1027,
+    "right": 1172
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey ",
+    "top": 438,
+    "bottom": 490,
+    "left": 1208,
+    "right": 1353
+   }
+  ],
+  "panelRects": [
+   {
+    "title": "Data architecture",
+    "top": 320,
+    "bottom": 780,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "silver",
+    "top": 792,
+    "bottom": 1215,
+    "left": 256,
+    "right": 906
+   },
+   {
+    "title": "Dependency impact",
+    "top": 792,
+    "bottom": 1215,
+    "left": 918,
+    "right": 1400
+   }
+  ],
+  "chartBars": 0,
+  "graphScrollWidth": 1096,
+  "graphClientWidth": 1096,
+  "links": [
+   "http://127.0.0.1:8535/#main"
+  ],
+  "name": "gnar18-03-pipeline-healthy-light-1440x900",
+  "route": "pipeline",
+  "url": "http://127.0.0.1:8535/#pipeline",
+  "theme": "light",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-03-pipeline-healthy-light-1440x900.png",
+  "bytes": 107152,
+  "sha256": "f76764c8dec76f5bb75418db23460dd20b97ab6ab586e61d1d866201d9cc3bfc",
+  "capturedAt": "2026-12-06T11:08:50.415Z"
+ },
+ {
+  "heading": "Pipeline health",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u263e\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n7\nFresh passing checks\nRed / amber / grey\n0 0 2\nFailed \u00b7 degraded \u00b7 unknown\nData architecture\nSelect a component \u00b7 snapshot 2026-12-06T11:08:51.825Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n\u25cf Healthy\nkafka\n\u25cf Healthy\nbronze\n\u25cf Healthy\ndlq\n\u25cf Healthy\nsilver\n\u25cf Healthy\ngold\n\u25cf Healthy\nschema_registry\n? Unknown\napi\n\u25cf Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow \u00b7 dashed: control dependency\nsilver\nStatus\n\u25cf\nHealthy\nKind\nprojection\nBasis\nProbe executed for this snapshot\nCheck\npass \u00b7 projection readable\nObserved at\n2026-12-06T11:08:51.824Z\nFresh until\n2026-12-06T11:09:51.824Z\nEvidence\nprobe:sqlite:LIVELENS_DB\nevent count\n851\nquarantine count\n0\nconsumer consecutive retriable errors\n0\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1294,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green selected"
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey "
+   }
+  ],
+  "nodeRects": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green ",
+    "top": 522,
+    "bottom": 573,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 484,
+    "right": 629
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green ",
+    "top": 522,
+    "bottom": 573,
+    "left": 484,
+    "right": 629
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green selected",
+    "top": 435,
+    "bottom": 493,
+    "left": 661,
+    "right": 814
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 846,
+    "right": 991
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey ",
+    "top": 605,
+    "bottom": 656,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green ",
+    "top": 438,
+    "bottom": 490,
+    "left": 1027,
+    "right": 1172
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey ",
+    "top": 438,
+    "bottom": 490,
+    "left": 1208,
+    "right": 1353
+   }
+  ],
+  "panelRects": [
+   {
+    "title": "Data architecture",
+    "top": 320,
+    "bottom": 780,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "silver",
+    "top": 792,
+    "bottom": 1215,
+    "left": 256,
+    "right": 906
+   },
+   {
+    "title": "Dependency impact",
+    "top": 792,
+    "bottom": 1215,
+    "left": 918,
+    "right": 1400
+   }
+  ],
+  "chartBars": 0,
+  "graphScrollWidth": 1096,
+  "graphClientWidth": 1096,
+  "links": [
+   "http://127.0.0.1:8535/#main"
+  ],
+  "name": "gnar18-04-pipeline-healthy-dark-1440x900",
+  "route": "pipeline",
+  "url": "http://127.0.0.1:8535/#pipeline",
+  "theme": "dark",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-04-pipeline-healthy-dark-1440x900.png",
+  "bytes": 107345,
+  "sha256": "8d95ccd6a3e27cdfc41802fe1bee94b7dcdce272f85928fb61c775ed283dccbe",
+  "capturedAt": "2026-12-06T11:08:53.327Z"
+ },
+ {
+  "heading": "Pipeline health",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u2600\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nFailed\nWorst direct status\nHealthy\n2\nFresh passing checks\nRed / amber / grey\n1 3 3\nFailed \u00b7 degraded \u00b7 unknown\nData architecture\nSelect a component \u00b7 snapshot 2026-12-06T11:09:48.214Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n\u2715 Failed\nkafka\n\u25cf Healthy\nbronze\n\u25b2 Degraded\ndlq\n\u25cf Healthy\nsilver\n\u25b2 Degraded\ngold\n? Unknown\nschema_registry\n? Unknown\napi\n\u25b2 Degraded\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow \u00b7 dashed: control dependency\nbronze\nStatus\n\u25b2\nDegraded\nKind\ntopic\nBasis\nProbe executed for this snapshot\nCheck\npass \u00b7 topic present\nObserved at\n2026-12-06T11:09:48.207Z\nFresh until\n2026-12-06T11:10:48.207Z\nEvidence\nprobe:kafka:topic\npresent\ntrue\npartitions\n3\nDependency impact\n\ndepends on source:wikimedia.recentchange, which is red\n\nAffected: source:wikimedia.recentchange\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1261,
+  "innerHeight": 900,
+  "scrollY": 330,
+  "nodeStatuses": [
+   {
+    "label": "Wikimedia recent changes: Failed",
+    "cls": "node red "
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "bronze: Degraded",
+    "cls": "node amber selected"
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "silver: Degraded",
+    "cls": "node amber "
+   },
+   {
+    "label": "gold: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "api: Degraded",
+    "cls": "node amber "
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey "
+   }
+  ],
+  "nodeRects": [
+   {
+    "label": "Wikimedia recent changes: Failed",
+    "cls": "node red ",
+    "top": 108,
+    "bottom": 160,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green ",
+    "top": 192,
+    "bottom": 243,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "bronze: Degraded",
+    "cls": "node amber selected",
+    "top": 105,
+    "bottom": 163,
+    "left": 480,
+    "right": 633
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green ",
+    "top": 192,
+    "bottom": 243,
+    "left": 484,
+    "right": 629
+   },
+   {
+    "label": "silver: Degraded",
+    "cls": "node amber ",
+    "top": 108,
+    "bottom": 160,
+    "left": 665,
+    "right": 810
+   },
+   {
+    "label": "gold: Unknown",
+    "cls": "node grey ",
+    "top": 108,
+    "bottom": 160,
+    "left": 846,
+    "right": 991
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey ",
+    "top": 275,
+    "bottom": 326,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "api: Degraded",
+    "cls": "node amber ",
+    "top": 108,
+    "bottom": 160,
+    "left": 1027,
+    "right": 1172
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey ",
+    "top": 108,
+    "bottom": 160,
+    "left": 1208,
+    "right": 1353
+   }
+  ],
+  "panelRects": [
+   {
+    "title": "Data architecture",
+    "top": -10,
+    "bottom": 450,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "bronze",
+    "top": 462,
+    "bottom": 852,
+    "left": 256,
+    "right": 906
+   },
+   {
+    "title": "Dependency impact",
+    "top": 462,
+    "bottom": 852,
+    "left": 918,
+    "right": 1400
+   }
+  ],
+  "chartBars": 0,
+  "graphScrollWidth": 1096,
+  "graphClientWidth": 1096,
+  "links": [
+   "http://127.0.0.1:8537/#main"
+  ],
+  "name": "gnar18-05-pipeline-failure-amber-light-1440x900",
+  "route": "pipeline",
+  "url": "http://127.0.0.1:8537/#pipeline",
+  "theme": "light",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-05-pipeline-failure-amber-light-1440x900.png",
+  "bytes": 109189,
+  "sha256": "5b7a14901aa874d094bf14bca77bba46b0254b6cc878d24b3ac481e0dd3abeac",
+  "capturedAt": "2026-12-06T11:09:50.798Z"
+ },
+ {
+  "heading": "Pipeline health",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u263e\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nFailed\nWorst direct status\nHealthy\n2\nFresh passing checks\nRed / amber / grey\n1 3 3\nFailed \u00b7 degraded \u00b7 unknown\nData architecture\nSelect a component \u00b7 snapshot 2026-12-06T11:09:52.406Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n\u2715 Failed\nkafka\n\u25cf Healthy\nbronze\n\u25b2 Degraded\ndlq\n\u25cf Healthy\nsilver\n\u25b2 Degraded\ngold\n? Unknown\nschema_registry\n? Unknown\napi\n\u25b2 Degraded\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow \u00b7 dashed: control dependency\nbronze\nStatus\n\u25b2\nDegraded\nKind\ntopic\nBasis\nProbe executed for this snapshot\nCheck\npass \u00b7 topic present\nObserved at\n2026-12-06T11:09:52.338Z\nFresh until\n2026-12-06T11:10:52.338Z\nEvidence\nprobe:kafka:topic\npresent\ntrue\npartitions\n3\nDependency impact\n\ndepends on source:wikimedia.recentchange, which is red\n\nAffected: source:wikimedia.recentchange\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1261,
+  "innerHeight": 900,
+  "scrollY": 330,
+  "nodeStatuses": [
+   {
+    "label": "Wikimedia recent changes: Failed",
+    "cls": "node red "
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "bronze: Degraded",
+    "cls": "node amber selected"
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "silver: Degraded",
+    "cls": "node amber "
+   },
+   {
+    "label": "gold: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "api: Degraded",
+    "cls": "node amber "
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey "
+   }
+  ],
+  "nodeRects": [
+   {
+    "label": "Wikimedia recent changes: Failed",
+    "cls": "node red ",
+    "top": 108,
+    "bottom": 160,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green ",
+    "top": 192,
+    "bottom": 243,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "bronze: Degraded",
+    "cls": "node amber selected",
+    "top": 105,
+    "bottom": 163,
+    "left": 480,
+    "right": 633
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green ",
+    "top": 192,
+    "bottom": 243,
+    "left": 484,
+    "right": 629
+   },
+   {
+    "label": "silver: Degraded",
+    "cls": "node amber ",
+    "top": 108,
+    "bottom": 160,
+    "left": 665,
+    "right": 810
+   },
+   {
+    "label": "gold: Unknown",
+    "cls": "node grey ",
+    "top": 108,
+    "bottom": 160,
+    "left": 846,
+    "right": 991
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey ",
+    "top": 275,
+    "bottom": 326,
+    "left": 303,
+    "right": 448
+   },
+   {
+    "label": "api: Degraded",
+    "cls": "node amber ",
+    "top": 108,
+    "bottom": 160,
+    "left": 1027,
+    "right": 1172
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey ",
+    "top": 108,
+    "bottom": 160,
+    "left": 1208,
+    "right": 1353
+   }
+  ],
+  "panelRects": [
+   {
+    "title": "Data architecture",
+    "top": -10,
+    "bottom": 450,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "bronze",
+    "top": 462,
+    "bottom": 852,
+    "left": 256,
+    "right": 906
+   },
+   {
+    "title": "Dependency impact",
+    "top": 462,
+    "bottom": 852,
+    "left": 918,
+    "right": 1400
+   }
+  ],
+  "chartBars": 0,
+  "graphScrollWidth": 1096,
+  "graphClientWidth": 1096,
+  "links": [
+   "http://127.0.0.1:8537/#main"
+  ],
+  "name": "gnar18-06-pipeline-failure-amber-dark-1440x900",
+  "route": "pipeline",
+  "url": "http://127.0.0.1:8537/#pipeline",
+  "theme": "dark",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-06-pipeline-failure-amber-dark-1440x900.png",
+  "bytes": 110474,
+  "sha256": "da2ea67f18de2c7dff826722309dd90fc1cb5e6e9dadfca2e03876211abe1ad9",
+  "capturedAt": "2026-12-06T11:09:55.023Z"
+ },
+ {
+  "heading": "Source inspector",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u2600\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nSOURCE INSPECTOR\n\nSource inspector\n\nHow this source delivers data, and what has been inferred from arrivals.\n\nSource\nWikimedia recent changes\nUSGS earthquakes\nCSV upload\nwikimedia.recentchange\nWorkload classification\n?\nInstantaneous sample\nSTREAMING\nconfidence 0.24 \u00b7 uncalibrated heuristic\nReason\nContinuous arrivals (continuous_arrivals)\nEvaluated at\n2026-12-06T11:27:25.881Z\nSample\n1000 of 1000 deduplicated ingest timestamps\n\nA single instantaneous sample with no hysteresis or history. It is not a source-health signal and does not control connections.\n\nDelivery\nTransport\nServer-sent events (SSE)\nObserved arrival pattern\nNot established by this API\nConnection state\nUnknown: no transport probe is exposed\n\nTransport is a documented adapter fact, not a live connection check.\n\nEvent-time window counts\nCounts grouped by each event's own timestamp\n0\n561\n1,122\n1,683\n2,244\n10:28\n10:36\n10:44\n10:52\n11:00\n11:08\n11:16\n11:24\nEvent minute (UTC) \u00b7 event-time counts\nData table: Recorded counts per event-time minute\n\nEach bar counts events by the minute of their own event time. This is not an ingest-arrival or inter-arrival measurement; arrival timing is not exposed by this API.\n\nClassification history is not available: the API exposes only the current sample.\n\nClassification override\nappend-only audit trail\nSTREAMING\nreported label from /classification\nActive override\nNone in force: the reported label is the computed label\nChain\nEvery entry re-hashes to its predecessor (0 checked)\nLog\n0 of 200 entries\nAuthor\nReport as\nSTREAMING\nMICRO_BATCH\nBATCH\nUNKNOWN\nReason\nRecord override \u2192 STREAMING\n\nThe API stamps the time, derives the label being replaced from its own computed answer, links each entry to the previous digest and never rewrites history. An author is required: the audit trail records who made the change.\n\nAppend-only override history for wikimedia.recentchange, newest first\nRECORDED\tAUTHOR\tCHANGE\tREASON\tENTRY DIGEST\nNo override has ever been recorded for this source. The reported label is the detector's own.\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1890,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Workload classification",
+    "top": 266,
+    "bottom": 576,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Delivery",
+    "top": 588,
+    "bottom": 801,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Event-time window counts",
+    "top": 813,
+    "bottom": 1301,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Classification override",
+    "top": 1313,
+    "bottom": 1811,
+    "left": 256,
+    "right": 1400
+   }
+  ],
+  "chartBars": 60,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-07-source-inspector-light-1440x900",
+  "route": "sources",
+  "url": "http://127.0.0.1:8530/#sources",
+  "theme": "light",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-07-source-inspector-light-1440x900.png",
+  "bytes": 101081,
+  "sha256": "d3f217fc13cb0a07d5d6a04698232f19fe4b369641a14dcef621669227b10869",
+  "capturedAt": "2026-12-06T11:27:27.537Z"
+ },
+ {
+  "heading": "Source inspector",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u263e\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nSOURCE INSPECTOR\n\nSource inspector\n\nHow this source delivers data, and what has been inferred from arrivals.\n\nSource\nWikimedia recent changes\nUSGS earthquakes\nCSV upload\nwikimedia.recentchange\nWorkload classification\n?\nInstantaneous sample\nSTREAMING\nconfidence 0.00 \u00b7 uncalibrated heuristic\nReason\nContinuous arrivals (continuous_arrivals)\nEvaluated at\n2026-12-06T11:28:23.011Z\nSample\n1000 of 1000 deduplicated ingest timestamps\n\nA single instantaneous sample with no hysteresis or history. It is not a source-health signal and does not control connections.\n\nDelivery\nTransport\nServer-sent events (SSE)\nObserved arrival pattern\nNot established by this API\nConnection state\nUnknown: no transport probe is exposed\n\nTransport is a documented adapter fact, not a live connection check.\n\nEvent-time window counts\nCounts grouped by each event's own timestamp\n0\n561\n1,122\n1,683\n2,244\n10:29\n10:37\n10:45\n10:53\n11:01\n11:09\n11:17\n11:25\nEvent minute (UTC) \u00b7 event-time counts\nData table: Recorded counts per event-time minute\n\nEach bar counts events by the minute of their own event time. This is not an ingest-arrival or inter-arrival measurement; arrival timing is not exposed by this API.\n\nClassification history is not available: the API exposes only the current sample.\n\nClassification override\nappend-only audit trail\nSTREAMING\nreported label from /classification\nActive override\nNone in force: the reported label is the computed label\nChain\nEvery entry re-hashes to its predecessor (0 checked)\nLog\n0 of 200 entries\nAuthor\nReport as\nSTREAMING\nMICRO_BATCH\nBATCH\nUNKNOWN\nReason\nRecord override \u2192 STREAMING\n\nThe API stamps the time, derives the label being replaced from its own computed answer, links each entry to the previous digest and never rewrites history. An author is required: the audit trail records who made the change.\n\nAppend-only override history for wikimedia.recentchange, newest first\nRECORDED\tAUTHOR\tCHANGE\tREASON\tENTRY DIGEST\nNo override has ever been recorded for this source. The reported label is the detector's own.\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1890,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Workload classification",
+    "top": 266,
+    "bottom": 576,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Delivery",
+    "top": 588,
+    "bottom": 801,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Event-time window counts",
+    "top": 813,
+    "bottom": 1301,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Classification override",
+    "top": 1313,
+    "bottom": 1811,
+    "left": 256,
+    "right": 1400
+   }
+  ],
+  "chartBars": 60,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-08-source-inspector-dark-1440x900",
+  "route": "sources",
+  "url": "http://127.0.0.1:8530/#sources",
+  "theme": "dark",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-08-source-inspector-dark-1440x900.png",
+  "bytes": 102446,
+  "sha256": "2281ab67f204dfedd3ba21319a593f8a589443b719f3a0e54e7c62e3e9013f18",
+  "capturedAt": "2026-12-06T11:28:23.696Z"
+ },
+ {
+  "heading": "Alerts",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u2600\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nMONITORING\n\nAlerts\n\nAnomaly evidence from recorded windows.\n\nSource\nWikimedia recent changes\nUSGS earthquakes\nCSV upload\nwikimedia.recentchange\nFlagged windows\n1\nAbsolute score \u2265 3.5\nScored windows\n7\nOf 67 observed\nUnscored\n60\nInsufficient baseline or zero MAD\nAnomaly score against the threshold\nFlagged windows marked in the failure colour\n0\n3\n6\n9\n12\nthreshold 3.5\n11:02\n11:03\n11:04\n11:05\n11:06\n11:07\n11:08\nEvent minute (UTC) \u00b7 anomaly score\nData table: Anomaly score per scored window\n\nBars are the anomaly score of each scored window; the line is the absolute-score threshold. Observed counts are in the flagged table below and in each bar's tooltip. Missing minutes are not treated as zero.\n\nFlagged windows\nFlagged anomaly windows\nWINDOW (UTC)\tCOUNT\tSCORE\tSTATE\n2026-12-06T11:08:00Z\t147\t-11.28\t\n\u25b2\nFlagged\nMethod and what this screen cannot show\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1097,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Anomaly score against the threshold",
+    "top": 368,
+    "bottom": 788,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Flagged windows",
+    "top": 800,
+    "bottom": 963,
+    "left": 256,
+    "right": 1400
+   }
+  ],
+  "chartBars": 7,
+  "graphScrollWidth": null,
+  "graphClientWidth": null,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-09-alerts-light-1440x900",
+  "route": "alerts",
+  "url": "http://127.0.0.1:8530/#alerts",
+  "theme": "light",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-09-alerts-light-1440x900.png",
+  "bytes": 89125,
+  "sha256": "3b6bb675f9c67ec708652f569759aa8d7751aa9d3ba40877c0a5f6d5fe1d299e",
+  "capturedAt": "2026-12-06T11:08:07.381Z"
+ },
+ {
+  "heading": "Alerts",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE \u00b7 operator asserted\nHistorical replay\n\u263e\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nMONITORING\n\nAlerts\n\nAnomaly evidence from recorded windows.\n\nSource\nWikimedia recent changes\nUSGS earthquakes\nCSV upload\nwikimedia.recentchange\nFlagged windows\n1\nAbsolute score \u2265 3.5\nScored windows\n7\nOf 67 observed\nUnscored\n60\nInsufficient baseline or zero MAD\nAnomaly score against the threshold\nFlagged windows marked in the failure colour\n0\n3\n6\n9\n12\nthreshold 3.5\n11:02\n11:03\n11:04\n11:05\n11:06\n11:07\n11:08\nEvent minute (UTC) \u00b7 anomaly score\nData table: Anomaly score per scored window\n\nBars are the anomaly score of each scored window; the line is the absolute-score threshold. Observed counts are in the flagged table below and in each bar's tooltip. Missing minutes are not treated as zero.\n\nFlagged windows\nFlagged anomaly windows\nWINDOW (UTC)\tCOUNT\tSCORE\tSTATE\n2026-12-06T11:08:00Z\t214\t-10.84\t\n\u25b2\nFlagged\nMethod and what this screen cannot show\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "scrollHeight": 1097,
+  "innerHeight": 900,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Anomaly score against the threshold",
+    "top": 368,
+    "bottom": 788,
+    "left": 256,
+    "right": 1400
+   },
+   {
+    "title": "Flagged windows",
+    "top": 800,
+    "bottom": 963,
+    "left": 256,
+    "right": 1400
+   }
+  ],
+  "chartBars": 7,
+  "graphScrollWidth": null,
+  "graphClientWidth": null,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-10-alerts-dark-1440x900",
+  "route": "alerts",
+  "url": "http://127.0.0.1:8530/#alerts",
+  "theme": "dark",
+  "viewport": "1440x900",
+  "pixel": {
+   "width": 1440,
+   "height": 900
+  },
+  "file": "gnar18-10-alerts-dark-1440x900.png",
+  "bytes": 89364,
+  "sha256": "4ab1417a34b2fef7b27f2be0f85621cca9c8eb0985ab3935c3149694e5a1d3f0",
+  "capturedAt": "2026-12-06T11:08:09.654Z"
+ },
+ {
+  "heading": "Activity overview",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nHistorical replay\n\u2600\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n140,328\nDeduplicated Silver records\nEvent windows\n75\nSpanning 74 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n572\n1,144\n1,716\n2,288\n10:02\n10:12\n10:22\n10:32\n10:42\n10:52\n11:02\n11:12\nEvent minute (UTC) \u00b7 last 75 min\nData table: Counts per minute, last 75 min\n\nPlotting 75 recorded minutes (last 75 min) of 140,328 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n\u25b2\ndegraded\nLast ingest\n2026-12-06T11:16:57.852Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nProvenance and data mode\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 1427,
+  "innerHeight": 844,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Event activity",
+    "top": 584,
+    "bottom": 957,
+    "left": 16,
+    "right": 374
+   },
+   {
+    "title": "Sources",
+    "top": 969,
+    "bottom": 1285,
+    "left": 16,
+    "right": 374
+   }
+  ],
+  "chartBars": 75,
+  "graphScrollWidth": null,
+  "graphClientWidth": null,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-11-overview-light-390x844",
+  "route": "overview",
+  "url": "http://127.0.0.1:8530/#overview",
+  "theme": "light",
+  "viewport": "390x844",
+  "pixel": {
+   "width": 390,
+   "height": 844
+  },
+  "file": "gnar18-11-overview-light-390x844.png",
+  "bytes": 47316,
+  "sha256": "f1676845d1d414fa7ab8aef3c759e1cf00dcbcab69d65639e50ab0fc320444cc",
+  "capturedAt": "2026-12-06T11:16:59.340Z"
+ },
+ {
+  "heading": "Activity overview",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nHistorical replay\n\u263e\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n140,447\nDeduplicated Silver records\nEvent windows\n76\nSpanning 75 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n572\n1,144\n1,716\n2,288\n10:02\n10:12\n10:22\n10:32\n10:42\n10:52\n11:02\n11:12\nEvent minute (UTC) \u00b7 last 76 min\nData table: Counts per minute, last 76 min\n\nPlotting 76 recorded minutes (last 76 min) of 140,447 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n\u25b2\ndegraded\nLast ingest\n2026-12-06T11:17:00.385Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nProvenance and data mode\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 1427,
+  "innerHeight": 844,
+  "scrollY": 0,
+  "nodeStatuses": [],
+  "nodeRects": [],
+  "panelRects": [
+   {
+    "title": "Event activity",
+    "top": 584,
+    "bottom": 957,
+    "left": 16,
+    "right": 374
+   },
+   {
+    "title": "Sources",
+    "top": 969,
+    "bottom": 1285,
+    "left": 16,
+    "right": 374
+   }
+  ],
+  "chartBars": 76,
+  "graphScrollWidth": null,
+  "graphClientWidth": null,
+  "links": [
+   "http://127.0.0.1:8530/#main"
+  ],
+  "name": "gnar18-12-overview-dark-390x844",
+  "route": "overview",
+  "url": "http://127.0.0.1:8530/#overview",
+  "theme": "dark",
+  "viewport": "390x844",
+  "pixel": {
+   "width": 390,
+   "height": 844
+  },
+  "file": "gnar18-12-overview-dark-390x844.png",
+  "bytes": 46557,
+  "sha256": "dd7ec112cdbbfe266845340ba80294287c999cc71b48c05db5f52824cb482e78",
+  "capturedAt": "2026-12-06T11:17:01.884Z"
+ },
+ {
+  "heading": "Pipeline health",
+  "h1Count": 1,
+  "themeAttribute": "light",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nHistorical replay\n\u2600\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n7\nFresh passing checks\nRed / amber / grey\n0 0 2\nFailed \u00b7 degraded \u00b7 unknown\nData architecture\nSelect a component \u00b7 snapshot 2026-12-06T11:08:54.702Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n\u25cf Healthy\nkafka\n\u25cf Healthy\nbronze\n\u25cf Healthy\ndlq\n\u25cf Healthy\nsilver\n\u25cf Healthy\ngold\n\u25cf Healthy\nschema_registry\n? Unknown\napi\n\u25cf Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow \u00b7 dashed: control dependency\nsource:wikimedia.recentchange\nStatus\n\u25cf\nHealthy\nKind\nsource\nBasis\nProbe executed for this snapshot\nCheck\npass \u00b7 last acknowledgement recorded\nObserved at\n2026-12-06T11:08:54.472Z\nFresh until\n2026-12-06T11:10:54.472Z\nEvidence\nprobe:sqlite:LIVELENS_SOURCE_DB\nrejected total\n0\nlast rejection reason\nnull\nlast rejection at\nnull\nlast acknowledged at\n2026-12-06T11:08:54.472Z\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 1929,
+  "innerHeight": 844,
+  "scrollY": 0,
+  "nodeStatuses": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green selected"
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey "
+   }
+  ],
+  "nodeRects": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green selected",
+    "top": 748,
+    "bottom": 786,
+    "left": 45,
+    "right": 145
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green ",
+    "top": 805,
+    "bottom": 838,
+    "left": 47,
+    "right": 143
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 166,
+    "right": 262
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green ",
+    "top": 805,
+    "bottom": 838,
+    "left": 166,
+    "right": 262
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 285,
+    "right": 380
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 404,
+    "right": 499
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey ",
+    "top": 859,
+    "bottom": 893,
+    "left": 47,
+    "right": 143
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 522,
+    "right": 618
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey ",
+    "top": 750,
+    "bottom": 784,
+    "left": 641,
+    "right": 737
+   }
+  ],
+  "panelRects": [
+   {
+    "title": "Data architecture",
+    "top": 584,
+    "bottom": 1158,
+    "left": 16,
+    "right": 374
+   },
+   {
+    "title": "source:wikimedia.recentchange",
+    "top": 1170,
+    "bottom": 1610,
+    "left": 16,
+    "right": 374
+   },
+   {
+    "title": "Dependency impact",
+    "top": 1622,
+    "bottom": 1841,
+    "left": 16,
+    "right": 374
+   }
+  ],
+  "chartBars": 0,
+  "graphScrollWidth": 720,
+  "graphClientWidth": 326,
+  "links": [
+   "http://127.0.0.1:8535/#main"
+  ],
+  "name": "gnar18-13-pipeline-health-light-390x844",
+  "route": "pipeline",
+  "url": "http://127.0.0.1:8535/#pipeline",
+  "theme": "light",
+  "viewport": "390x844",
+  "pixel": {
+   "width": 390,
+   "height": 844
+  },
+  "file": "gnar18-13-pipeline-health-light-390x844.png",
+  "bytes": 52842,
+  "sha256": "3637157a4f70fdd8742b36c1fa74a664ef2680776cd6dddb3833f91cc7777a7c",
+  "capturedAt": "2026-12-06T11:08:55.617Z"
+ },
+ {
+  "heading": "Pipeline health",
+  "h1Count": 1,
+  "themeAttribute": "dark",
+  "badge": "LIVE \u00b7 operator asserted",
+  "bodyText": "Skip to content\nLiveLens\nHistorical replay\n\u263e\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n7\nFresh passing checks\nRed / amber / grey\n0 0 2\nFailed \u00b7 degraded \u00b7 unknown\nData architecture\nSelect a component \u00b7 snapshot 2026-12-06T11:08:56.844Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n\u25cf Healthy\nkafka\n\u25cf Healthy\nbronze\n\u25cf Healthy\ndlq\n\u25cf Healthy\nsilver\n\u25cf Healthy\ngold\n\u25cf Healthy\nschema_registry\n? Unknown\napi\n\u25cf Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow \u00b7 dashed: control dependency\nsource:wikimedia.recentchange\nStatus\n\u25cf\nHealthy\nKind\nsource\nBasis\nProbe executed for this snapshot\nCheck\npass \u00b7 last acknowledgement recorded\nObserved at\n2026-12-06T11:08:56.811Z\nFresh until\n2026-12-06T11:10:56.811Z\nEvidence\nprobe:sqlite:LIVELENS_SOURCE_DB\nrejected total\n0\nlast rejection reason\nnull\nlast rejection at\nnull\nlast acknowledged at\n2026-12-06T11:08:56.811Z\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens \u00b7 Local read-only API \u00b7 live mode (operator asserted) \u00b7 Replay status unknown",
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "scrollHeight": 1929,
+  "innerHeight": 844,
+  "scrollY": 0,
+  "nodeStatuses": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green selected"
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey "
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green "
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey "
+   }
+  ],
+  "nodeRects": [
+   {
+    "label": "Wikimedia recent changes: Healthy",
+    "cls": "node green selected",
+    "top": 748,
+    "bottom": 786,
+    "left": 45,
+    "right": 145
+   },
+   {
+    "label": "kafka: Healthy",
+    "cls": "node green ",
+    "top": 805,
+    "bottom": 838,
+    "left": 47,
+    "right": 143
+   },
+   {
+    "label": "bronze: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 166,
+    "right": 262
+   },
+   {
+    "label": "dlq: Healthy",
+    "cls": "node green ",
+    "top": 805,
+    "bottom": 838,
+    "left": 166,
+    "right": 262
+   },
+   {
+    "label": "silver: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 285,
+    "right": 380
+   },
+   {
+    "label": "gold: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 404,
+    "right": 499
+   },
+   {
+    "label": "schema_registry: Unknown",
+    "cls": "node grey ",
+    "top": 859,
+    "bottom": 893,
+    "left": 47,
+    "right": 143
+   },
+   {
+    "label": "api: Healthy",
+    "cls": "node green ",
+    "top": 750,
+    "bottom": 784,
+    "left": 522,
+    "right": 618
+   },
+   {
+    "label": "dashboard: Unknown",
+    "cls": "node grey ",
+    "top": 750,
+    "bottom": 784,
+    "left": 641,
+    "right": 737
+   }
+  ],
+  "panelRects": [
+   {
+    "title": "Data architecture",
+    "top": 584,
+    "bottom": 1158,
+    "left": 16,
+    "right": 374
+   },
+   {
+    "title": "source:wikimedia.recentchange",
+    "top": 1170,
+    "bottom": 1610,
+    "left": 16,
+    "right": 374
+   },
+   {
+    "title": "Dependency impact",
+    "top": 1622,
+    "bottom": 1841,
+    "left": 16,
+    "right": 374
+   }
+  ],
+  "chartBars": 0,
+  "graphScrollWidth": 720,
+  "graphClientWidth": 326,
+  "links": [
+   "http://127.0.0.1:8535/#main"
+  ],
+  "name": "gnar18-14-pipeline-health-dark-390x844",
+  "route": "pipeline",
+  "url": "http://127.0.0.1:8535/#pipeline",
+  "theme": "dark",
+  "viewport": "390x844",
+  "pixel": {
+   "width": 390,
+   "height": 844
+  },
+  "file": "gnar18-14-pipeline-health-dark-390x844.png",
+  "bytes": 53337,
+  "sha256": "dd5f5eca18b48291e7f257b1a16858ec9dcc1f5c92edeb9f22c54120aa385b10",
+  "capturedAt": "2026-12-06T11:08:57.739Z"
+ }
+]

@@ -213,3 +213,5 @@ details.secondary .kv { border-bottom-color: var(--color-rule-hairline); }
 details.secondary .bullets { color: var(--color-ink-secondary); }
 .legend-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--color-rule-strong); vertical-align: middle; margin: 0 var(--space-xs); }
 .legend-line.control { border-top-style: dashed; border-top-color: var(--color-rule-control); }
+.chart-scroll { overflow-x: auto; }
+.chart-scroll .chart { min-width: 620px; }

@@ -60,6 +60,7 @@ export function ColumnChart({ bars, unit, height = 220, axisTitle }: { bars: Bar
   const labelEvery = Math.max(1, Math.ceil(bars.length / 8));
   const clip = usePlotClip(height);
   return (
+    <div className="chart-scroll" role="group" aria-label="Scrollable chart" tabIndex={0}>
     <svg className="chart" viewBox={`0 0 ${CHART_WIDTH} ${height}`} role="img" aria-label={`Event-time counts per window, ${unit}`} preserveAspectRatio="xMidYMid meet">
       <defs>{clip.rect}</defs>
       {ticks.map(t => {
@@ -80,6 +81,7 @@ export function ColumnChart({ bars, unit, height = 220, axisTitle }: { bars: Bar
       ))}
       <text className="axis-title" x={PAD.left} y={height - 1} textAnchor="start">{axisTitle ?? 'Event minute (UTC)'}</text>
     </svg>
+    </div>
   );
 }
 
@@ -95,6 +97,7 @@ export function AnomalyChart({ points, threshold, height = 200 }: { points: Scor
   const thresholdY = PAD.top + plotH - (threshold / top) * plotH;
   const clip = usePlotClip(height);
   return (
+    <div className="chart-scroll" role="group" aria-label="Scrollable chart" tabIndex={0}>
     <svg className="chart" viewBox={`0 0 ${CHART_WIDTH} ${height}`} role="img" aria-label={`Anomaly score per scored window against a threshold of ${threshold}`} preserveAspectRatio="xMidYMid meet">
       <defs>{clip.rect}</defs>
       {ticks.map(t => {
@@ -117,6 +120,7 @@ export function AnomalyChart({ points, threshold, height = 200 }: { points: Scor
       ))}
       <text className="axis-title" x={PAD.left} y={height - 1} textAnchor="start">Event minute (UTC) · anomaly score</text>
     </svg>
+    </div>
   );
 }
 

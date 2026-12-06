@@ -479,3 +479,17 @@ skipped in the `verify` job; the broker path in CI is the `replay` job, not thos
   process. The tests now assert the status code and the presence of each field instead of indexing
   the document blindly.
 | `evidence/frontend_override_ui_2026-12-06_b.{log,json}`, `evidence/frontend_override_broken_chain_2026-12-06.json`, `evidence/frontend_override_readonly_2026-12-06_b.json`, `evidence/override2-{light,dark}-{1440x900,390x844}.png`, `evidence/override2-{readonly,broken-chain}.png` | V1-16b / AC-V1-11, second run after review: three modes against a real local API. **Writable** — one POST isolated with the Fetch domain, body `{source, actor, reason, from_label, to_label}` with `from_label` equal to the computed label and no timestamp, `pending` optimistic row observed mid-flight and replaced by the API entry (matching id, stamp, digest), `override_applied: true` with `computed_label` kept; a client post claiming `from_label: BATCH` while the computed label was `UNKNOWN` is refused `409` and appends nothing. **Broken** — the store is tampered on disk (append-only trigger dropped, entry rewritten): GET reports `chain_valid: false`, POST answers `503 override history integrity check failed` and appends nothing, and the form is present but every control is disabled with the cause named. **Read-only** — with `LIVELENS_OVERRIDE_DB` unset there is no form and no submit control. axe 0 violations and painted-surface contrast 0 failures (lowest pair 5.54:1 light, 6.41:1 dark) at 1440x900 and 390x844 | real, local stack |
+
+## V1 visual refinement (GNAR-18, 2026-12-06)
+
+Supersedes the GNAR-17 visual-review pack (branch `GNAR-17-visual-review`, never merged):
+same routes and themes, but with populated Overview ranges, status-coloured topology,
+a corrected chart scale and the anomaly evidence chart. Raw GNAR-17 evidence is untouched.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar18_visual_review_2026-12-06.md`, `evidence/gnar18_visual_review_2026-12-06_manifest.json`, `evidence/gnar18_visual_review_2026-12-06_verify.json`, `evidence/gnar18-*.png` | 14 fresh captures: Overview, Source Inspector and Alerts on live Wikimedia (66 observed minutes, 123k records) light/dark at 1440x900 plus mobile Overview 390x844; Pipeline healthy 7 green/2 grey light/dark at 1440x900 and 390x844; Pipeline failure 1 red source with amber bronze→silver→api and recorded dependency reasons light/dark. Decode, size, heading, theme, no-overflow and node-status checks: 14/14 | real, live data; isolated failure |
+| `evidence/gnar18_chart_bounds_2026-12-06.json`, `frontend/scripts/chart-bounds-check.mjs`, `frontend/scripts/chart.test.mjs` | Every bar rect inside the clipPath plot and tallest bar <= plot at 1440x900/1024x768/390x844; scale unit test across magnitudes 0–100,000 and plot heights | real |
+| `evidence/gnar18_a11y_2026-12-06.json` | 32 populated axe 4.11.1 cases, 0 violations, 0 painted-surface contrast failures (lowest 5.29:1 light, 7.52:1 dark); probe self-test repaints node boxes and detects the break. Flagged path exercised with a deterministic 80-window fixture because the live flagged window aged out of the rolling baseline | real |
+| `evidence/gnar18_frontend_tests_2026-12-06.log` | `npm test` 38/38, `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
+| `evidence/impeccable_critique_gnar18_2026-12-06.md` | One batched critique of the final set; one P1 mobile chart-readability finding applied once, re-verified by the axe run above | real |
