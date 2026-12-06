@@ -13,6 +13,12 @@ LIVELENS_SOURCE=none \
 ~/.capy/work/venvs/livelens-b/bin/python scripts/local_up.py
 ```
 
+That single command brings up the broker, the consumer, the read-only API **and the dashboard**: the
+supervisor starts `frontend/node_modules/.bin/vite` as one more child, waits for the dashboard port to
+answer, prints its URL, and stops it with everything else. On a checkout without `frontend/node_modules`
+it runs `npm ci` first (logged to `logs/npm-ci.log`). Pass `--no-dashboard` (or `LIVELENS_DASHBOARD=off`)
+for a headless run, which is what CI and the fresh-clone check use.
+
 The supervisor runs every child with its own interpreter, so it must be started with the virtualenv
 python that has `requirements.txt` installed; otherwise it refuses to start and names the missing
 modules.
@@ -22,9 +28,10 @@ inspect with `--status`, remove with `--down`. `scripts/local_up.py --help` list
 
 | Flag | Effect |
 |---|---|
-| *(none)* | start broker, consumer, optional source, API; run until Ctrl-C |
+| *(none)* | start broker, consumer, optional source, API and the dashboard; run until Ctrl-C |
+| `--no-dashboard` | headless: broker, consumer, optional source and API only (no node toolchain needed) |
 | `--keep-broker` | leave Kafka running when the supervisor exits |
-| `--status` | print recorded state plus live API/Kafka probes; exit 0 only when running and reachable |
+| `--status` | print recorded state plus live API/Kafka/dashboard probes; exit 0 only when running and reachable |
 | `--down` | stop recorded child PIDs and `docker compose down`; volumes are preserved |
 | `--remove-volumes` | with `--down`, also delete this project's Kafka volume |
 
@@ -40,6 +47,8 @@ Every variable is optional except `LIVELENS_USER_AGENT` when `LIVELENS_SOURCE=wi
 | `LIVELENS_KAFKA_PORT` | `9092` | Host port for the broker; also the advertised listener port, so clients must use the same value. |
 | `LIVELENS_REPLAY_PORT` | `8001` | Reserved for the verified static replay server; the supervisor does not start it. |
 | `LIVELENS_APICURIO_PORT` | `8081` | Schema registry port if started with the `registry` profile. |
+| `LIVELENS_FRONTEND_PORT` | `5173` | Dashboard (Vite dev server) port, loopback only; must differ from the four above. |
+| `LIVELENS_DASHBOARD` | `on` | `on` starts the dashboard as a supervised child, `off` is the same as `--no-dashboard`. |
 | `LIVELENS_BOOTSTRAP` | `127.0.0.1:<kafka port>` | Must be loopback and must agree with `LIVELENS_KAFKA_PORT`. |
 | `LIVELENS_TOPIC` | `livelens.bronze.raw.v1` | Bronze topic. |
 | `LIVELENS_SOURCE` | `none` | `none`, `wikimedia` (long-running SSE) or `usgs` (one poll, then reported `completed`). |
