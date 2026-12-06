@@ -36,3 +36,4 @@ node scripts/sources-shots.mjs             # 16 screenshots
 
 Status: real, isolated local stack. The reference server is not the production backend; it is a
 contract fixture and is named as such here so no result claims the GNAR-25 implementation.
+
