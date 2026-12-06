@@ -1,0 +1,146 @@
+{
+ "checked": 14,
+ "failures": [],
+ "images": [
+  {
+   "file": "gnar19-01-overview-light-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 7369,
+   "stddev": 55.6,
+   "bytes": 91898
+  },
+  {
+   "file": "gnar19-02-overview-dark-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 6942,
+   "stddev": 46.7,
+   "bytes": 91434
+  },
+  {
+   "file": "gnar19-03-source-inspector-light-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 7007,
+   "stddev": 25.6,
+   "bytes": 101467
+  },
+  {
+   "file": "gnar19-04-source-inspector-dark-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 6910,
+   "stddev": 23.9,
+   "bytes": 99657
+  },
+  {
+   "file": "gnar19-05-overview-light-390x844.png",
+   "size": [
+    390,
+    844
+   ],
+   "colors": 2129,
+   "stddev": 58.1,
+   "bytes": 45069
+  },
+  {
+   "file": "gnar19-06-overview-dark-390x844.png",
+   "size": [
+    390,
+    844
+   ],
+   "colors": 1952,
+   "stddev": 51.1,
+   "bytes": 44827
+  },
+  {
+   "file": "gnar19-07-pipeline-healthy-light-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 9957,
+   "stddev": 27.2,
+   "bytes": 108710
+  },
+  {
+   "file": "gnar19-08-pipeline-healthy-dark-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 9699,
+   "stddev": 22.7,
+   "bytes": 109212
+  },
+  {
+   "file": "gnar19-09-pipeline-light-390x844.png",
+   "size": [
+    390,
+    844
+   ],
+   "colors": 2898,
+   "stddev": 35.0,
+   "bytes": 53384
+  },
+  {
+   "file": "gnar19-10-pipeline-dark-390x844.png",
+   "size": [
+    390,
+    844
+   ],
+   "colors": 2795,
+   "stddev": 32.0,
+   "bytes": 53466
+  },
+  {
+   "file": "gnar19-11-pipeline-failure-light-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 10682,
+   "stddev": 25.5,
+   "bytes": 107598
+  },
+  {
+   "file": "gnar19-12-pipeline-failure-dark-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 10424,
+   "stddev": 22.7,
+   "bytes": 108270
+  },
+  {
+   "file": "gnar19-alerts-fixture-light-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 8429,
+   "stddev": 26.8,
+   "bytes": 100585
+  },
+  {
+   "file": "gnar19-alerts-fixture-dark-1440x900.png",
+   "size": [
+    1440,
+    900
+   ],
+   "colors": 7920,
+   "stddev": 24.0,
+   "bytes": 100914
+  }
+ ]
+}

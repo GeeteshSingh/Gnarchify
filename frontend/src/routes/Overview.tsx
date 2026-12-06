@@ -3,6 +3,9 @@ import type { Projection } from '../projection';
 import { Bar, ChartTable, ColumnChart, Kv, Panel, StatusTag, statusFromProbe } from '../components';
 import { sourceName } from '../observations';
 import { probeTone } from '../tones.ts';
+import { loadSnapshot } from '../health';
+import type { HealthStatus } from '../health';
+import { useObservation } from '../useObservation';
 
 const RANGES = [{ label: '1H', minutes: 60 }, { label: '6H', minutes: 360 }, { label: '24H', minutes: 1440 }];
 
@@ -24,7 +27,18 @@ function availableRanges(span: number): typeof RANGES {
   return partial ? [...full, partial] : full;
 }
 
+const TONE: Record<HealthStatus, { status: 'healthy' | 'degraded' | 'failed' | 'unknown'; word: string }> = {
+  green: { status: 'healthy', word: 'healthy' },
+  amber: { status: 'degraded', word: 'degraded' },
+  red: { status: 'failed', word: 'failed' },
+  grey: { status: 'unknown', word: 'unknown' },
+};
+
 export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPipeline: () => void }) {
+  const { result: health } = useObservation('snapshot', loadSnapshot);
+  const snapshot = health.status === 'ready' ? health.data : null;
+  const probe = useMemo(() => snapshot?.components.filter(c => c.basis === 'probe') ?? [], [snapshot]);
+  const probeCounts = useMemo(() => probe.reduce((acc, component) => { acc[component.status] += 1; return acc; }, { green: 0, amber: 0, red: 0, grey: 0 } as Record<HealthStatus, number>), [probe]);
   const span = useMemo(() => {
     if (data.windows.length === 0) return 0;
     const times = data.windows.map(w => Date.parse(w.minute));
@@ -91,6 +105,17 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
         <Kv label="Overall probe status"><StatusTag status={overall} word={data.overall} /></Kv>
         <Kv label="Last ingest">{data.latestIngest ?? 'Never recorded'}</Kv>
         <p className="small muted">Source liveness is not established by these probes; see <button className="link" onClick={onOpenPipeline}>Pipeline Health</button>.</p>
+      </Panel>
+
+      <Panel title="Pipeline health" aside={<button className="link small" onClick={onOpenPipeline}>Open Pipeline Health</button>}>
+        {probe.length > 0
+          ? <>
+            <div className="health-summary">
+              {(['green', 'amber', 'red', 'grey'] as HealthStatus[]).map(status => <StatusTag key={status} status={TONE[status].status} word={`${probeCounts[status].toLocaleString()} ${TONE[status].word}`} />)}
+            </div>
+            <p className="small muted">Probe-derived component states from the current health snapshot. Grey means unknown or not monitored, never failure.</p>
+          </>
+          : <p className="small muted">{health.status === 'error' ? 'The health snapshot could not be read.' : health.status === 'loading' ? 'Reading the health snapshot…' : 'This snapshot has no probe-derived component states.'}</p>}
       </Panel>
 
       <details className="secondary">

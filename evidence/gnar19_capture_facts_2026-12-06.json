@@ -1,0 +1,392 @@
+[
+  {
+    "file": "gnar19-01-overview-light-1440x900.png",
+    "viewport": "1440x900",
+    "route": "overview",
+    "theme": "light",
+    "bytes": 91898,
+    "sha256": "fff32d33d0b3a7e4cb269cff784fe7c2eae1c3ff120466f3f9b61a589508e004",
+    "heading": "Activity overview",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☀\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n33,629\nDeduplicated Silver records\nEvent windows\n16\nSpanning 15 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n652\n1,304\n1,956\n2,608\n17:27\n17:29\n17:31\n17:33\n17:35\n17:37\n17:39\n17:41\nEvent minute (UTC) · last 16 min\nData table: Counts per minute, last 16 min\n\nPlotting 16 recorded minutes (last 16 min) of 33,629 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n●\nok\nLast ingest\n2026-12-06T17:42:08.031Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nPipeline health\nOpen Pipeline Health\n●\n6 healthy\n▲\n0 degraded\n✕\n0 failed\n?\n3 unknown\n\nProbe-derived component states from the current health snapshot. Grey means unknown or not monitored, never failure.\n\nProvenance and data mode\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-02-overview-dark-1440x900.png",
+    "viewport": "1440x900",
+    "route": "overview",
+    "theme": "dark",
+    "bytes": 91434,
+    "sha256": "02dab49a904a061e25298d9c7b8f6b9a28579362ed8149c3a595abe34e944dd7",
+    "heading": "Activity overview",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☾\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n33,682\nDeduplicated Silver records\nEvent windows\n16\nSpanning 15 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n652\n1,304\n1,956\n2,608\n17:27\n17:29\n17:31\n17:33\n17:35\n17:37\n17:39\n17:41\nEvent minute (UTC) · last 16 min\nData table: Counts per minute, last 16 min\n\nPlotting 16 recorded minutes (last 16 min) of 33,682 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n●\nok\nLast ingest\n2026-12-06T17:42:09.348Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nPipeline health\nOpen Pipeline Health\n●\n6 healthy\n▲\n0 degraded\n✕\n0 failed\n?\n3 unknown\n\nProbe-derived component states from the current health snapshot. Grey means unknown or not monitored, never failure.\n\nProvenance and data mode\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-03-source-inspector-light-1440x900.png",
+    "viewport": "1440x900",
+    "route": "sources",
+    "theme": "light",
+    "bytes": 101467,
+    "sha256": "38c81bc18129b0a37c414e3aea1664f6b604f300a268d49552f134ff7ad68157",
+    "heading": "Source inspector",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☀\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nSOURCE INSPECTOR\n\nSource inspector\n\nHow this source delivers data, and what has been inferred from arrivals.\n\nSource\nWikimedia recent changes\nUSGS earthquakes\nCSV upload\nwikimedia.recentchange\nWorkload classification\n?\nInstantaneous sample\nMICRO_BATCH\nconfidence 0.09 · uncalibrated heuristic\nReason\nPeriodic bursts (periodic_bursts)\nEvaluated at\n2026-12-06T17:42:11.104Z\nSample\n1000 of 1000 deduplicated ingest timestamps\n\nA single instantaneous sample with no hysteresis or history. It is not a source-health signal and does not control connections.\n\nDelivery\nTransport\nServer-sent events (SSE)\nObserved arrival pattern\nNot established by this API\nConnection state\nUnknown: no transport probe is exposed\n\nTransport is a documented adapter fact, not a live connection check.\n\nEvent-time window counts\nCounts grouped by each event's own timestamp\n0\n652\n1,304\n1,956\n2,608\n17:27\n17:29\n17:31\n17:33\n17:35\n17:37\n17:39\n17:41\nEvent minute (UTC) · event-time counts\nData table: Recorded counts per event-time minute\n\nEach bar counts events by the minute of their own event time. This is not an ingest-arrival or inter-arrival measurement; arrival timing is not exposed by this API.\n\nClassification history is not available: the API exposes only the current sample.\n\nClassification override\nread-only\n\nOverrides are read-only here: override store not configured (LIVELENS_OVERRIDE_DB). No override can be written or verified from this screen.\n\nRetry\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-04-source-inspector-dark-1440x900.png",
+    "viewport": "1440x900",
+    "route": "sources",
+    "theme": "dark",
+    "bytes": 99657,
+    "sha256": "1d8e2fb3c243438b10b4feb93fc5e0e860f17fa33ab3c45f1b9c30bff355a6a5",
+    "heading": "Source inspector",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☾\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nSOURCE INSPECTOR\n\nSource inspector\n\nHow this source delivers data, and what has been inferred from arrivals.\n\nSource\nWikimedia recent changes\nUSGS earthquakes\nCSV upload\nwikimedia.recentchange\nWorkload classification\n?\nInstantaneous sample\nUNKNOWN\nconfidence n/a\nReason\nIrregular bursts (irregular_bursts)\nEvaluated at\n2026-12-06T17:42:53.417Z\nSample\n1000 of 1000 deduplicated ingest timestamps\n\nA single instantaneous sample with no hysteresis or history. It is not a source-health signal and does not control connections.\n\nDelivery\nTransport\nServer-sent events (SSE)\nObserved arrival pattern\nNot established by this API\nConnection state\nUnknown: no transport probe is exposed\n\nTransport is a documented adapter fact, not a live connection check.\n\nEvent-time window counts\nCounts grouped by each event's own timestamp\n0\n652\n1,304\n1,956\n2,608\n17:27\n17:29\n17:31\n17:33\n17:35\n17:37\n17:39\n17:41\nEvent minute (UTC) · event-time counts\nData table: Recorded counts per event-time minute\n\nEach bar counts events by the minute of their own event time. This is not an ingest-arrival or inter-arrival measurement; arrival timing is not exposed by this API.\n\nClassification history is not available: the API exposes only the current sample.\n\nClassification override\nread-only\n\nOverrides are read-only here: override store not configured (LIVELENS_OVERRIDE_DB). No override can be written or verified from this screen.\n\nRetry\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-05-overview-light-390x844.png",
+    "viewport": "390x844",
+    "route": "overview",
+    "theme": "light",
+    "bytes": 45069,
+    "sha256": "e23e439b259f0ebe785d37b9372614d102f4d40aa8329c7949dd6fd3fee9e619",
+    "heading": "Activity overview",
+    "h1Count": 1,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "nodeStatuses": [],
+    "bodyText": "Skip to content\nLiveLens\nHistorical replay\n☀\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n35,484\nDeduplicated Silver records\nEvent windows\n16\nSpanning 15 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n652\n1,304\n1,956\n2,608\n17:27\n17:29\n17:31\n17:33\n17:35\n17:37\n17:39\n17:41\nEvent minute (UTC) · last 16 min\nData table: Counts per minute, last 16 min\n\nPlotting 16 recorded minutes (last 16 min) of 35,484 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n●\nok\nLast ingest\n2026-12-06T17:42:54.419Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nPipeline health\nOpen Pipeline Health\n●\n6 healthy\n▲\n0 degraded\n✕\n0 failed\n?\n3 unknown\n\nProbe-derived component states from the current health snapshot. Grey means unknown or not monitored, never failure.\n\nProvenance and data mode\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-06-overview-dark-390x844.png",
+    "viewport": "390x844",
+    "route": "overview",
+    "theme": "dark",
+    "bytes": 44827,
+    "sha256": "25639fc710c5611cb409bff28148fdfd5162896abf1675d2adb5d0b251ddcf78",
+    "heading": "Activity overview",
+    "h1Count": 1,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "nodeStatuses": [],
+    "bodyText": "Skip to content\nLiveLens\nHistorical replay\n☾\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nWORKSPACE\n\nActivity overview\n\nRecorded pipeline activity and what the probes currently report.\n\nStored observations\n35,515\nDeduplicated Silver records\nEvent windows\n16\nSpanning 15 min of event time\nQuarantined\n0\nRecords rejected before Silver\nEvent activity\n1H\n6H\n24H\n\nEvent-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.\n\n0\n652\n1,304\n1,956\n2,608\n17:27\n17:29\n17:31\n17:33\n17:35\n17:37\n17:39\n17:41\nEvent minute (UTC) · last 16 min\nData table: Counts per minute, last 16 min\n\nPlotting 16 recorded minutes (last 16 min) of 35,515 events.\n\nSources\nWikimedia recent changes\nsource id: wikimedia.recentchange\nTransport\nNot reported by this API\nOverall probe status\n●\nok\nLast ingest\n2026-12-06T17:42:54.805Z\n\nSource liveness is not established by these probes; see Pipeline Health.\n\nPipeline health\nOpen Pipeline Health\n●\n6 healthy\n▲\n0 degraded\n✕\n0 failed\n?\n3 unknown\n\nProbe-derived component states from the current health snapshot. Grey means unknown or not monitored, never failure.\n\nProvenance and data mode\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-07-pipeline-healthy-light-1440x900.png",
+    "viewport": "1440x900",
+    "route": "pipeline",
+    "theme": "light",
+    "bytes": 108710,
+    "sha256": "3f5f26e54777b6a92f1bd128ce66a14dcec07e1a245b44b439cd2a9255f99920",
+    "heading": "Pipeline health",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [
+      {
+        "label": "Wikimedia recent changes: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "kafka: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "bronze: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dlq: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "silver: Healthy",
+        "cls": "node green selected"
+      },
+      {
+        "label": "gold: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "Schema registry: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "API: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dashboard: Unknown",
+        "cls": "node grey "
+      }
+    ],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☀\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n6\nFresh passing checks\nRed / amber / grey\n0 0 3\nFailed · degraded · unknown\nData architecture\nSelect a component · snapshot 2026-12-06T17:42:56.657Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n● Healthy\nkafka\n● Healthy\nbronze\n● Healthy\ndlq\n? Unknown\nsilver\n● Healthy\ngold\n● Healthy\nSchema registry\n? Unknown\nAPI\n● Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow · dashed: control dependency\nsilver\nStatus\n●\nHealthy\nKind\nStored projection (projection)\nBasis\nProbe executed for this snapshot\nCheck\npass · projection readable\nObserved at\n2026-12-06T17:42:56.656Z\nFresh until\n2026-12-06T17:43:56.656Z\nEvidence\nprobe:sqlite:LIVELENS_DB\nevent count\n35554\nquarantine count\n0\nconsumer consecutive retriable errors\n0\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-08-pipeline-healthy-dark-1440x900.png",
+    "viewport": "1440x900",
+    "route": "pipeline",
+    "theme": "dark",
+    "bytes": 109212,
+    "sha256": "75f9f91f60fe9ac1ebd292dfeb045a341226fff03d4af59ac6f6ac7615ca86ec",
+    "heading": "Pipeline health",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [
+      {
+        "label": "Wikimedia recent changes: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "kafka: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "bronze: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dlq: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "silver: Healthy",
+        "cls": "node green selected"
+      },
+      {
+        "label": "gold: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "Schema registry: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "API: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dashboard: Unknown",
+        "cls": "node grey "
+      }
+    ],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☾\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n6\nFresh passing checks\nRed / amber / grey\n0 0 3\nFailed · degraded · unknown\nData architecture\nSelect a component · snapshot 2026-12-06T17:42:58.219Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n● Healthy\nkafka\n● Healthy\nbronze\n● Healthy\ndlq\n? Unknown\nsilver\n● Healthy\ngold\n● Healthy\nSchema registry\n? Unknown\nAPI\n● Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow · dashed: control dependency\nsilver\nStatus\n●\nHealthy\nKind\nStored projection (projection)\nBasis\nProbe executed for this snapshot\nCheck\npass · projection readable\nObserved at\n2026-12-06T17:42:58.218Z\nFresh until\n2026-12-06T17:43:58.218Z\nEvidence\nprobe:sqlite:LIVELENS_DB\nevent count\n35614\nquarantine count\n0\nconsumer consecutive retriable errors\n0\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-09-pipeline-light-390x844.png",
+    "viewport": "390x844",
+    "route": "pipeline",
+    "theme": "light",
+    "bytes": 53384,
+    "sha256": "73183cead2c8e962d37ef0b98164dda525ae017477468f8a1c3bac755614bdf7",
+    "heading": "Pipeline health",
+    "h1Count": 1,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "nodeStatuses": [
+      {
+        "label": "Wikimedia recent changes: Healthy",
+        "cls": "node green selected"
+      },
+      {
+        "label": "kafka: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "bronze: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dlq: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "silver: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "gold: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "Schema registry: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "API: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dashboard: Unknown",
+        "cls": "node grey "
+      }
+    ],
+    "bodyText": "Skip to content\nLiveLens\nHistorical replay\n☀\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n6\nFresh passing checks\nRed / amber / grey\n0 0 3\nFailed · degraded · unknown\nData architecture\nSelect a component · snapshot 2026-12-06T17:42:59.805Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n● Healthy\nkafka\n● Healthy\nbronze\n● Healthy\ndlq\n? Unknown\nsilver\n● Healthy\ngold\n● Healthy\nSchema registry\n? Unknown\nAPI\n● Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow · dashed: control dependency\nsource:wikimedia.recentchange\nStatus\n●\nHealthy\nKind\nData source (source)\nBasis\nProbe executed for this snapshot\nCheck\npass · last acknowledgement recorded\nObserved at\n2026-12-06T17:42:59.515Z\nFresh until\n2026-12-06T17:44:59.515Z\nEvidence\nprobe:sqlite:LIVELENS_SOURCE_DB\nrejected total\n0\nlast rejection reason\nnull\nlast rejection at\nnull\nlast acknowledged at\n2026-12-06T17:42:59.515Z\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-10-pipeline-dark-390x844.png",
+    "viewport": "390x844",
+    "route": "pipeline",
+    "theme": "dark",
+    "bytes": 53466,
+    "sha256": "6e253e89ff15d979c41eb951ec2902f8e21759dfef1191bb3885fbd708d6025b",
+    "heading": "Pipeline health",
+    "h1Count": 1,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "nodeStatuses": [
+      {
+        "label": "Wikimedia recent changes: Healthy",
+        "cls": "node green selected"
+      },
+      {
+        "label": "kafka: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "bronze: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dlq: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "silver: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "gold: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "Schema registry: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "API: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "dashboard: Unknown",
+        "cls": "node grey "
+      }
+    ],
+    "bodyText": "Skip to content\nLiveLens\nHistorical replay\n☾\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nHealthy\nWorst direct status\nHealthy\n6\nFresh passing checks\nRed / amber / grey\n0 0 3\nFailed · degraded · unknown\nData architecture\nSelect a component · snapshot 2026-12-06T17:43:01.114Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n● Healthy\nkafka\n● Healthy\nbronze\n● Healthy\ndlq\n? Unknown\nsilver\n● Healthy\ngold\n● Healthy\nSchema registry\n? Unknown\nAPI\n● Healthy\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow · dashed: control dependency\nsource:wikimedia.recentchange\nStatus\n●\nHealthy\nKind\nData source (source)\nBasis\nProbe executed for this snapshot\nCheck\npass · last acknowledgement recorded\nObserved at\n2026-12-06T17:43:00.617Z\nFresh until\n2026-12-06T17:45:00.617Z\nEvidence\nprobe:sqlite:LIVELENS_SOURCE_DB\nrejected total\n0\nlast rejection reason\nnull\nlast rejection at\nnull\nlast acknowledged at\n2026-12-06T17:43:00.617Z\nDependency impact\n\nNo dependency impact is recorded for this component.\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-11-pipeline-failure-light-1440x900.png",
+    "viewport": "1440x900",
+    "route": "pipeline",
+    "theme": "light",
+    "bytes": 107598,
+    "sha256": "f5af2707c087762154ba41d86897c61fe7af01fc85f82c330824cda8cfd9ec86",
+    "heading": "Pipeline health",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [
+      {
+        "label": "Wikimedia recent changes: Failed",
+        "cls": "node red "
+      },
+      {
+        "label": "kafka: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "bronze: Degraded",
+        "cls": "node amber selected"
+      },
+      {
+        "label": "dlq: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "silver: Degraded",
+        "cls": "node amber "
+      },
+      {
+        "label": "gold: Degraded",
+        "cls": "node amber "
+      },
+      {
+        "label": "Schema registry: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "API: Degraded",
+        "cls": "node amber "
+      },
+      {
+        "label": "dashboard: Unknown",
+        "cls": "node grey "
+      }
+    ],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☀\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nFailed\nWorst direct status\nHealthy\n1\nFresh passing checks\nRed / amber / grey\n1 4 3\nFailed · degraded · unknown\nData architecture\nSelect a component · snapshot 2026-12-06T17:43:02.648Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n✕ Failed\nkafka\n● Healthy\nbronze\n▲ Degraded\ndlq\n? Unknown\nsilver\n▲ Degraded\ngold\n▲ Degraded\nSchema registry\n? Unknown\nAPI\n▲ Degraded\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow · dashed: control dependency\nbronze\nStatus\n▲\nDegraded\nKind\nKafka topic (topic)\nBasis\nProbe executed for this snapshot\nCheck\npass · topic present\nObserved at\n2026-12-06T17:43:02.584Z\nFresh until\n2026-12-06T17:44:02.584Z\nEvidence\nprobe:kafka:topic\npresent\ntrue\npartitions\n3\nDependency impact\n\ndepends on source:wikimedia.recentchange, which is red\n\nAffected: source:wikimedia.recentchange\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  },
+  {
+    "file": "gnar19-12-pipeline-failure-dark-1440x900.png",
+    "viewport": "1440x900",
+    "route": "pipeline",
+    "theme": "dark",
+    "bytes": 108270,
+    "sha256": "835c185c444a8cd68c67f16092680afc763929d0ef4e0d53c9a4453e33f76e93",
+    "heading": "Pipeline health",
+    "h1Count": 1,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "nodeStatuses": [
+      {
+        "label": "Wikimedia recent changes: Failed",
+        "cls": "node red "
+      },
+      {
+        "label": "kafka: Healthy",
+        "cls": "node green "
+      },
+      {
+        "label": "bronze: Degraded",
+        "cls": "node amber selected"
+      },
+      {
+        "label": "dlq: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "silver: Degraded",
+        "cls": "node amber "
+      },
+      {
+        "label": "gold: Degraded",
+        "cls": "node amber "
+      },
+      {
+        "label": "Schema registry: Unknown",
+        "cls": "node grey "
+      },
+      {
+        "label": "API: Degraded",
+        "cls": "node amber "
+      },
+      {
+        "label": "dashboard: Unknown",
+        "cls": "node grey "
+      }
+    ],
+    "bodyText": "Skip to content\nLiveLens\nPipeline intelligence\nLIVE · operator asserted\nHistorical replay\n☾\nWORKSPACE\nOverview\nPipeline Health\nSource Inspector\nAlerts\n\nARCHITECTURE\n\nPipeline health\n\nEvery component the API can check, with the evidence behind its state.\n\nOverall\nFailed\nWorst direct status\nHealthy\n1\nFresh passing checks\nRed / amber / grey\n1 4 3\nFailed · degraded · unknown\nData architecture\nSelect a component · snapshot 2026-12-06T17:43:04.259Z\n\nGrey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.\n\nWikimedia recent changes\n✕ Failed\nkafka\n● Healthy\nbronze\n▲ Degraded\ndlq\n? Unknown\nsilver\n▲ Degraded\ngold\n▲ Degraded\nSchema registry\n? Unknown\nAPI\n▲ Degraded\ndashboard\n? Unknown\nHealthy\nDegraded or dependency-affected\nFailed check\nUnknown or not monitored\nsolid: data flow · dashed: control dependency\nbronze\nStatus\n▲\nDegraded\nKind\nKafka topic (topic)\nBasis\nProbe executed for this snapshot\nCheck\npass · topic present\nObserved at\n2026-12-06T17:43:04.198Z\nFresh until\n2026-12-06T17:44:04.198Z\nEvidence\nprobe:kafka:topic\npresent\ntrue\npartitions\n3\nDependency impact\n\ndepends on source:wikimedia.recentchange, which is red\n\nAffected: source:wikimedia.recentchange\n\na red or amber dependency marks dependants amber and names it; it never marks them red\n\nNo end-to-end delivery guarantee is established.\n\nNo restart or repair control is offered: the dashboard is read-only.\n\nLiveLens · Local read-only API · live mode (operator asserted) · Replay status unknown"
+  }
+]
