@@ -266,3 +266,14 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
   .source-result, .source-preview, .source-pending { grid-column: auto; }
   .dlg { padding: var(--space-xl); }
 }
+/* ---- pipeline operations workspace ---- */
+.section-heading { margin: var(--space-4xl) 0 0; font-size: var(--font-size-title-sm); letter-spacing: var(--font-letter-spacing-tight); }
+.tag.inactive { color: var(--color-state-stale-fg); background: var(--color-state-stale-bg); border-color: var(--color-state-stale-border); }
+.metric .num.inactive { color: var(--color-state-stale-fg); }
+.ops-legend { list-style: none; padding: 0; margin: var(--space-lg) 0 var(--space-md); display: grid; gap: var(--space-sm); }
+.ops-legend li { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
+.ops-actions { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
+.small-action { padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-rule-control); border-radius: var(--radius-control); background: var(--color-surface-panel); font-size: var(--font-size-caption); font-weight: 550; white-space: nowrap; }
+.small-action:hover:not(:disabled) { background: var(--color-surface-raised); }
+.ops-sources th[scope="row"] { min-width: 180px; }
+.ops-sources td.small { max-width: 280px; overflow-wrap: anywhere; }
