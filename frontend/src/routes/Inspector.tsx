@@ -1,4 +1,4 @@
-import { loadAnomalies, loadClassification, loadUsgs, sources } from '../observations';
+import { loadClassification, loadUsgs, sources, sourceName, reasonLabel } from '../observations';
 import type { SourceId } from '../observations';
 import { loadProjection } from '../projection';
 import { useObservation } from '../useObservation';
@@ -19,36 +19,44 @@ export function Inspector({ source, setSource }: { source: SourceId; setSource: 
       <div className="row">
         <label className="small muted" htmlFor="source-select">Source</label>
         <select id="source-select" value={source} onChange={e => setSource(e.target.value as SourceId)}>
-          {sources.map(s => <option key={s} value={s}>{s}</option>)}
+          {sources.map(s => <option key={s} value={s}>{sourceName(s)}</option>)}
         </select>
+        <span className="small muted">{source}</span>
       </div>
 
-      <div className="split">
-        <Panel title="Delivery">
+      <Panel title="Workload classification" aside={<StatusTag status="unknown" word="Instantaneous sample" />}>
+        {classification.result.status === 'loading' && <State kind="loading">Loading classification…</State>}
+        {classification.result.status === 'error' && <><State kind="error">Classification unavailable.</State><button className="action" onClick={classification.retry}>Retry</button></>}
+        {classification.result.status === 'ready' && <>
+          <div className="verdict-row">
+            <span className="verdict verdict-xl">{classification.result.data.label}</span>
+            <span className="muted num-small">{classification.result.data.label === 'UNKNOWN' ? 'confidence n/a' : `confidence ${classification.result.data.score.toFixed(2)} · uncalibrated heuristic`}</span>
+          </div>
+          <div className="verdict-facts">
+            <Kv label="Reason">{reasonLabel(classification.result.data.reason)} <span className="small muted">({classification.result.data.reason})</span></Kv>
+            <Kv label="Evaluated at">{classification.result.data.evaluatedAt}</Kv>
+            <Kv label="Sample">{`${classification.result.data.sampleSize} of 1000 deduplicated ingest timestamps`}</Kv>
+          </div>
+          <p className="small muted">A single instantaneous sample with no hysteresis or history. It is not a source-health signal and does not control connections.</p>
+        </>}
+      </Panel>
+
+      <Panel title="Delivery">
+        <div className="dense">
           <Kv label="Transport">{source === 'wikimedia.recentchange' ? 'Server-sent events (SSE)' : source === 'usgs.earthquake.summary' ? 'HTTP polling (USGS GeoJSON)' : 'File upload (CSV spool)'}</Kv>
           <Kv label="Observed arrival pattern">{'Not established by this API'}</Kv>
           <Kv label="Connection state">{'Unknown: no transport probe is exposed'}</Kv>
           <p className="small muted">Transport is a documented adapter fact, not a live connection check.</p>
-        </Panel>
-        <Panel title="Workload classification" aside={<StatusTag status="unknown" word="Instantaneous sample" />}>
-          {classification.result.status === 'loading' && <State kind="loading">Loading classification…</State>}
-          {classification.result.status === 'error' && <><State kind="error">Classification unavailable.</State><button className="action" onClick={classification.retry}>Retry</button></>}
-          {classification.result.status === 'ready' && <>
-            <div className="verdict-row"><span className="verdict">{classification.result.data.label}</span><span className="muted num-small">{classification.result.data.label === 'UNKNOWN' ? 'confidence n/a' : `confidence ${classification.result.data.score.toFixed(2)} · uncalibrated heuristic`}</span></div>
-            <Kv label="Reason">{classification.result.data.reason}</Kv>
-            <Kv label="Evaluated at">{classification.result.data.evaluatedAt}</Kv>
-            <Kv label="Sample">{`${classification.result.data.sampleSize} of 1000 deduplicated ingest timestamps`}</Kv>
-            <p className="small muted">A single instantaneous sample with no hysteresis or history. It is not a source-health signal and does not control connections.</p>
-          </>}
-        </Panel>
-      </div>
+        </div>
+      </Panel>
 
-      <Panel title="Observed arrival pattern" aside={<span className="small muted">Event-time counts recorded by the pipeline</span>}>
+      <Panel title="Event-time window counts" aside={<span className="small muted">Counts grouped by each event&apos;s own timestamp</span>}>
         {windows.result.status === 'loading' && <State kind="loading">Loading windows…</State>}
-        {windows.result.status === 'error' && <><State kind="error">Arrival windows unavailable.</State><button className="action" onClick={windows.retry}>Retry</button></>}
+        {windows.result.status === 'error' && <><State kind="error">Window counts unavailable.</State><button className="action" onClick={windows.retry}>Retry</button></>}
         {windows.result.status === 'ready' && (bars.length === 0
           ? <State kind="empty">No recorded windows for this source, so no histogram can be drawn.</State>
-          : <><ColumnChart bars={bars} unit="recorded minutes" /><ChartTable caption="Recorded counts per minute" bars={bars} /></>)}
+          : <><ColumnChart bars={bars} unit="recorded minutes" axisTitle="Event minute (UTC) · event-time counts" /><ChartTable caption="Recorded counts per event-time minute" bars={bars} /></>)}
+        <p className="small muted">Each bar counts events by the minute of their own event time. This is not an ingest-arrival or inter-arrival measurement; arrival timing is not exposed by this API.</p>
         <p className="small muted">Classification history is not available: the API exposes only the current sample.</p>
       </Panel>
 

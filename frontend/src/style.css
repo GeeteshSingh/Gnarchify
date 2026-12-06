@@ -39,7 +39,7 @@ p { margin: var(--space-md) 0; }
 .link:hover { text-decoration: underline; }
 
 .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: calc(100vh - 64px); }
-.rail { background: var(--color-surface-raised); border-right: 1px solid var(--color-rule-hairline); padding: var(--space-3xl) var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xs); }
+.rail { background: var(--color-surface-raised); border-right: 1px solid var(--color-rule-hairline); padding: var(--space-3xl) var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xs); position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 64px); overflow-y: auto; }
 .rail-label { font-size: var(--font-size-micro); font-weight: 650; letter-spacing: var(--font-letter-spacing-label); color: var(--color-ink-tertiary); margin: var(--space-lg) var(--space-md) var(--space-md); }
 .nav { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg); border-radius: var(--radius-control); text-align: left; color: var(--color-ink-secondary); min-height: var(--size-row-lg); }
 .nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; }
@@ -94,6 +94,9 @@ main { padding: var(--space-4xl) var(--space-5xl); max-width: 1450px; width: 100
 .axis-text, .axis-title { fill: var(--color-chart-axis); font-size: 11px; }
 .bar { fill: var(--color-chart-series-1); }
 .bar:hover { opacity: 0.7; }
+.bar-flagged { fill: var(--color-state-failed-fg); }
+.threshold-line { stroke: var(--color-chart-threshold); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.threshold-label { fill: var(--color-chart-threshold); font-size: 11px; font-weight: 600; }
 .chart-table { margin-top: var(--space-xl); font-size: var(--font-size-caption); }
 .chart-table summary { cursor: pointer; color: var(--color-focus-ring); }
 .chart-table table { width: 100%; border-collapse: collapse; margin-top: var(--space-md); }
@@ -101,17 +104,21 @@ main { padding: var(--space-4xl) var(--space-5xl); max-width: 1450px; width: 100
 .chart-table th { color: var(--color-ink-tertiary); font-weight: 600; }
 
 /* ---- graph ---- */
-.graph { overflow-x: auto; padding: var(--space-md) 0; }
+.graph { overflow-x: auto; padding: var(--space-md) 0; min-height: 320px; }
 .graph svg { width: 100%; min-width: 720px; display: block; }
 .edge { stroke-width: 1.5; }
-.edge.flow { stroke: var(--color-rule-strong); }
-.edge.control { stroke: var(--color-rule-control); stroke-dasharray: 4 4; }
+.edge.data { stroke: var(--color-rule-strong); stroke-width: 1.8; }
+.edge.control { stroke: var(--color-rule-control); stroke-width: 1.6; stroke-dasharray: 5 4; }
 .arrowhead { fill: var(--color-rule-strong); }
 .node { cursor: pointer; }
-.node-box { fill: var(--color-surface-raised); stroke: var(--color-rule-hairline); stroke-width: 1; }
-.node.selected .node-box { stroke: var(--color-focus-ring); stroke-width: 2; }
-.node-name { fill: var(--color-ink-primary); font-size: 12px; font-weight: 600; }
-.node-status { font-size: 11px; }
+.node-box { fill: var(--color-surface-raised); stroke: var(--color-rule-hairline); stroke-width: 1.25; }
+.node-selection { fill: none; stroke: var(--color-focus-ring); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.node.green .node-box { fill: var(--color-state-healthy-bg); stroke: var(--color-state-healthy-border); }
+.node.amber .node-box { fill: var(--color-state-degraded-bg); stroke: var(--color-state-degraded-border); }
+.node.red .node-box { fill: var(--color-state-failed-bg); stroke: var(--color-state-failed-border); }
+.node.grey .node-box { fill: var(--color-state-unknown-bg); stroke: var(--color-state-unknown-border); }
+.node-name { fill: var(--color-ink-primary); font-size: 12.5px; font-weight: 600; }
+.node-status { font-size: 10.5px; font-weight: 500; }
 .node.healthy .node-status { fill: var(--color-state-healthy-fg); }
 .node.failed .node-status { fill: var(--color-state-failed-fg); }
 .node.degraded .node-status { fill: var(--color-state-degraded-fg); }
@@ -140,7 +147,7 @@ main { padding: var(--space-4xl) var(--space-5xl); max-width: 1450px; width: 100
 /* ---- responsive ---- */
 @media (max-width: 1023px) {
   .layout { grid-template-columns: 1fr; }
-  .rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--color-rule-hairline); padding: var(--space-sm) var(--space-md); }
+  .rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--color-rule-hairline); padding: var(--space-sm) var(--space-md); position: static; max-height: none; }
   .rail-label { display: none; }
   .nav { white-space: nowrap; flex: none; }
   .nav svg { display: none; }
@@ -191,3 +198,18 @@ main { padding: var(--space-4xl) var(--space-5xl); max-width: 1450px; width: 100
 .override-form .row { gap: var(--space-md); }
 tr.pending { background: var(--color-surface-raised); font-style: italic; }
 tr.pending td, tr.pending th { color: var(--color-ink-secondary); }
+
+/* ---- denser diagnostics, secondary sections, classification focus ---- */
+.dense .kv { padding: var(--space-sm) 0; }
+.dense p { margin: var(--space-sm) 0; }
+.verdict-xl { font-size: var(--font-size-metric-lg); line-height: var(--font-line-height-metric-lg); letter-spacing: -0.02em; }
+.verdict-facts { display: grid; gap: 0; margin-bottom: var(--space-md); }
+.src-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-md); margin-bottom: var(--space-sm); }
+.src-name { font-weight: 650; font-size: var(--font-size-title-sm); }
+details.secondary { background: var(--color-surface-raised); border-radius: var(--radius-panel); padding: var(--space-lg) var(--space-3xl); }
+details.secondary > summary { cursor: pointer; color: var(--color-focus-ring); font-weight: 600; font-size: var(--font-size-ui); }
+details.secondary > .secondary-body { margin-top: var(--space-md); }
+details.secondary .kv { border-bottom-color: var(--color-rule-hairline); }
+details.secondary .bullets { color: var(--color-ink-secondary); }
+.legend-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--color-rule-strong); vertical-align: middle; margin: 0 var(--space-xs); }
+.legend-line.control { border-top-style: dashed; border-top-color: var(--color-rule-control); }
