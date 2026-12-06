@@ -2,14 +2,93 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## Phase B in progress
+
+An experimental bounded Wikimedia SSE → Kafka → SQLite Silver/minute Gold → FastAPI slice
+has passed a three-event live smoke check and a local mock-SSE/broker test. SQLite commits
+Silver and Gold together; consumer offsets are committed only after durable projection or
+sanitized quarantine metadata. See `evidence/phase_b_live_final_2026-12-06.log` and
+`evidence/phase_b_integration_final_2026-12-06.log`; the checkpoint rerun is in
+`evidence/phase_b_checkpoint_tests_2026-12-06.log` and `evidence/phase_b_checkpoint_live_2026-12-06.log`.
+This is not a production-ready service:
+no pre-Bronze raw quarantine, classifier integration, verified source process liveness,
+or automatic state expiry; fixed capacity stops ingestion rather than evicting.
+There is no end-to-end at-least-once or effectively-once claim.
+
+The review fixes add an acknowledged, durable SSE cursor with bounded retry, semantic collision
+quarantine, and null-value quarantine. Cursor replay is upstream-dependent and incomplete-frame
+failures stop at the last checkpoint; see `docs/PHASE_B_RUN.md`. Review-fix evidence is
+`evidence/phase_b_review_fixes_2026-12-06.log` and `evidence/phase_b_review_live_2026-12-06.log`.
+
+The API now reports timestamped broker metadata reachability, acknowledgement freshness,
+capacity and explicitly unknown liveness/replay, plus operator-asserted (not verified) provenance.
+Tests include process exit after SQLite projection before broker commit, then idempotent redelivery.
+See `evidence/phase_b_api_checkpoint_2026-12-06.log`; this is not an end-to-end crash proof.
+
+Phase C adds one-shot, 60-second-gated USGS polling and source-separated Silver/Gold counts;
+five real USGS → Kafka → Silver → Gold → API smoke runs are recorded in
+`evidence/phase_c_usgs_live_2026-12-06.log`, `evidence/phase_c_usgs_checkpoint_2026-12-06.log`,
+`evidence/phase_c_verified_usgs_2026-12-06.log`, `evidence/phase_c_final_usgs_2026-12-06.log`,
+and `evidence/phase_c_head_usgs_2026-12-06.log`.
+USGS update-time meaning and the one-minute feed refresh were checked against provider documentation,
+but a real revision was not observed. A failed or partially produced poll can miss a source snapshot.
+See `evidence/phase_c_head_tests_2026-12-06.log` and `docs/PHASE_B_RUN.md`.
+
+Review fixes reject FIFO, device and symlink CSV paths without blocking, and durably record bounded
+USGS failure/uncertainty metadata before the next poll attempt. `/sources/usgs` reports uncertain
+batches and potentially unacknowledged observed records, not an actual lost-event count. Process
+death remains unresolved until restart accounting, and upstream/historical loss remains unknown.
+See `evidence/phase_c_review_checkpoint_tests_2026-12-06.log` and
+`evidence/phase_c_review_head_2026-12-06.log`.
+
+CSV publication is disabled pending enforceable local-only transport; loopback metadata preflight
+was insufficient and network namespace creation was refused. Local validation remains available.
+Cooperating CSV batch-state owners are serialized by a crash-released host-local advisory lock.
+Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent projections, not a live
+completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
+
+An internal-Docker-network canary reached a host-gateway listener; this does not establish a
+safe CSV egress boundary, so publication remains disabled. The API now exposes an explicitly
+instantaneous frozen-detector sample and an uncalibrated rolling-MAD heuristic over observed
+windows. There is no classifier hysteresis/history or anomaly alerting; results are not source
+health, calibrated confidence or real-world accuracy claims. See
+`evidence/csv_internal_network_probe_2026-12-06.md` and
+`evidence/phase_c_classifier_anomaly_2026-12-06.log`.
+
+The API now has a constant-memory, per-process request/concurrency budget and an indexed
+classification query. A one-command synthetic-only API preview is explicitly **not live** and
+is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disabled. See
+`docs/PHASE_B_RUN.md`, `evidence/api_rate_tests_2026-12-06.log`,
+`evidence/api_query_2026-12-06.log` and `evidence/synthetic_preview_2026-12-06.log`;
+current rate limits are not distributed and the synthetic query measurement does not establish
+production throughput or an SLA.
+
+An aggregate-only `DEMO_REPLAY` artifact now records one actual public USGS snapshot and two
+matching independent Kafka→Silver/Gold replays. It is explicitly historical, includes receipt
+time, attribution and hash links, and can be served as verified fixed bytes without an analytics
+backend. Hashes verify integrity, not source authenticity; raw input may expire from Kafka.
+The replay UI and persistent banner are not implemented. See
+`evidence/demo_replay_verified_capture_2026-12-06.log` and
+`evidence/demo_replay_review_checkpoint_2026-12-06.log`.
+
 ## Done and verified (commands run, output stored)
-- V1-00 to V1-04: capability audit, skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass.
+- V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
+- V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).
 - V1-04a adversarial round (GNAR-5): written labelling rule (`docs/DETECTOR_LABELLING_RULE.md`, committed before any fixture), 27 fixtures in 8 categories by a separate author, frozen config `b8fb072880a5cc1c` unchanged. 30/30 strict, no confusions, UNKNOWN 10/10 correct, transport invariance proven (SSE = HTTP poll = file tail on one pattern). Margin audit shows the fixtures sit inside the decision regions, so this is a conformance check, not a generalisation claim. 47 unit tests pass. `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md`.
+- V1-05: ADR-001 accepted for implementation: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0 with licence hashes, measured at ~0.61 GiB idle / 0.75 GiB at 500 events/s. Approval at merge.
+- V1-06: Wikimedia SSE, USGS GeoJSON and USGS CSV verified live (status, headers, timings, payload schema, licence, User-Agent, attribution, personal-data fields). `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md`.
+- V1-07: `docker-compose.yml` (Kafka 4.4.0 + Apicurio 3.3.6, digest-pinned, healthchecked, resource-limited, loopback-bound) boots from empty volumes; a real client registered the envelope schema, produced and consumed 234 real Wikimedia events (2× for duplicate injection) with offset/commit evidence. `evidence/compose_roundtrip_2026-12-06.md`.
+- Review round 2 (GNAR-9 re-review of `e48a699`): admission now runs the frozen schema plus semantics at the producing boundary, with raw-CSV dispatch by source and regressions for nested extras, negative sequence and empty media type; contradictory 24 h/at-least-once claims removed from the contract, STATUS and ADR; 92 tests pass.
+- Review round (GNAR-9): retention restated as a measured window with no deletion deadline (`evidence/retention_mechanism_2026-12-06.md`); real admission enforcement on every record (`contract.validate_record`, exercised through the producer with injected invalid records); USGS equal-timestamp collision closed by a content digest in `event_id`; delivery claims narrowed to measured offset behaviour. 31 contract tests, 78 total.
+- V1-10 (contract half): Bronze envelope contract and JSON Schema frozen (`docs/contracts/`), with two-level identity per source (`entity_id` vs revision-scoped `event_id`, so USGS corrections are preserved), a retention window that claims no deletion deadline, closed quarantine reason codes, and a delivery section that separates design rules from measured behaviour. Identity rules in `src/livelens/contract.py`, enforcement in `tests/test_contract.py` (18 tests; 65 total). Adapter and DLQ wiring still TODO.
 - V1-20: three skills vetted, two installed and pinned (ui-ux-pro-max, impeccable), ponytail folded into project `AGENTS.md`; see `docs/SKILL_VETTING.md`.
+- V1-16a: design system produced once, before any frontend code: `design-system/MASTER.md` (identity, semantic state tokens, data-visualisation rules, three-screen IA, accessibility), `tokens.json`/`tokens.css` (146 tokens, parity-checked both ways), `style-tile.html` (self-contained render). Measured contrast and rendered geometry in `evidence/design_system_2026-12-06.md`. No application code exists yet.
 - Planning artefacts: `docs/MASTER_SPEC.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `ACCEPTANCE_CRITERIA.md`, `CONTRADICTIONS.md`, `CAPABILITIES.md`, `EVIDENCE.md`, `adr/ADR-002`.
 
-## Blocked by environment (needs Docker, network or packages)
-V1-05 ADR-001 licences and RAM, V1-06 data-source verification, V1-07 compose, V1-09 real captures and real-feed validation, V1-10 schemas and DLQ, V1-13 API, V1-16 dashboard, V1-18 CI run.
+## Blocked by environment
+Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone, so the only remaining blockers are
+dependency chains between tasks (see `docs/BACKLOG.md`): V1-09 needs V1-08, V1-10 wiring needs V1-08, V1-13 needs
+V1-12, V1-16 implementation needs V1-13 (its design input V1-16a is done), V1-18 needs V1-15.
 
 ## Executable next, in order
 1. V1-11 Silver: parse, validate, dedup on deterministic `event_id`, quarantine (stdlib, unit-testable).
@@ -18,7 +97,8 @@ V1-05 ADR-001 licences and RAM, V1-06 data-source verification, V1-07 compose, V
 4. V1-15 PIPELINE_REPLAY harness with a determinism hash test.
 
 ## Decisions awaiting a human
-ADR-001 broker and registry choice. The adversarial fixtures are now in (V1-04a) and needed no config change; the open question they raise is the next round's design: labelling rule v2 with labels from producer semantics, plus boundary fixtures at duty 0.25, CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (see `docs/DETECTOR_EVAL.md` section 9).
+- ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
+- Detector: the adversarial fixtures are in (V1-04a) and needed no config change; the open question they raise is the next round's design: labelling rule v2 with labels from producer semantics, plus boundary fixtures at duty 0.25, CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (see `docs/DETECTOR_EVAL.md` section 9).
 
 ## Config freeze
 Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, a new dev run log entry, and a regenerated held-out suite.

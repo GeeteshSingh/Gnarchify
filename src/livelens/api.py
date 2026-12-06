@@ -1,0 +1,241 @@
+"""Read-only API; never returns raw source data."""
+
+import os
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Literal
+
+from confluent_kafka.admin import AdminClient
+from fastapi import FastAPI, HTTPException
+
+from livelens import anomaly
+from livelens.api_limits import BoundedRequests, RequestBudget
+from livelens.detect.workload import WorkloadDetector
+
+app = FastAPI()
+request_budget = RequestBudget()
+app.add_middleware(BoundedRequests, budget=request_budget)
+
+
+def measured_at():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+@app.get("/limits")
+def limits():
+    return request_budget.snapshot()
+
+
+def database():
+    path = os.environ.get("LIVELENS_DB")
+    if not path or not os.path.isfile(path):
+        raise HTTPException(status_code=503, detail="projection unavailable")
+    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+
+
+def source_status():
+    checked_at = measured_at()
+    path = os.environ.get("LIVELENS_SOURCE_DB")
+    if not path or not os.path.isfile(path):
+        return {"status": "unknown", "reason": "source state unavailable", "checked_at": checked_at}
+    try:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+            rows = db.execute(
+                "SELECT acknowledged_at, rejected, last_reason, rejected_at FROM source_state LIMIT 2"
+            ).fetchall()
+    except sqlite3.Error:
+        return {"status": "unknown", "reason": "source state unavailable or requires migration", "checked_at": checked_at}
+    if len(rows) != 1:
+        return {"status": "unknown", "reason": "expected exactly one source state", "checked_at": checked_at}
+    acknowledged_at, rejected, last_reason, rejected_at = rows[0]
+    status = "unknown"
+    if acknowledged_at:
+        try:
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(acknowledged_at.replace("Z", "+00:00"))).total_seconds()
+            status = "recent_ack" if 0 <= age <= 120 else "unknown"
+        except (TypeError, ValueError):
+            pass
+    if rejected_at and (not acknowledged_at or rejected_at >= acknowledged_at):
+        try:
+            rejected_age = (datetime.now(timezone.utc) - datetime.fromisoformat(rejected_at.replace("Z", "+00:00"))).total_seconds()
+            status = "rejected" if 0 <= rejected_age <= 120 else "unknown"
+        except (TypeError, ValueError):
+            status = "unknown"
+    return {"status": status, "last_acknowledged_at": acknowledged_at, "rejected_total": rejected,
+            "last_rejection_reason": last_reason, "last_rejected_at": rejected_at,
+            "process_liveness": "unknown", "checked_at": checked_at}
+
+
+def broker_status():
+    bootstrap = os.environ.get("LIVELENS_KAFKA_BOOTSTRAP")
+    if not bootstrap:
+        return {"status": "unknown", "reason": "broker probe not configured", "checked_at": None}
+    checked_at = measured_at()
+    try:
+        metadata = AdminClient({"bootstrap.servers": bootstrap, "socket.timeout.ms": 1000}).list_topics(timeout=2)
+        return {"status": "reachable" if metadata.brokers else "unavailable",
+                "scope": "broker metadata only", "checked_at": checked_at}
+    except Exception:
+        return {"status": "unavailable", "scope": "broker metadata only", "checked_at": checked_at}
+
+
+@app.get("/health")
+def health():
+    try:
+        with closing(database()) as db:
+            count, latest = db.execute("SELECT count(*), max(ingest_time) FROM events").fetchone()
+            quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail="projection unavailable") from None
+    broker = broker_status()
+    source = source_status()
+    status = ("ok" if broker["status"] == "reachable" and source["status"] == "recent_ack"
+              and count < 100_000 and quarantined < 100_000 else "degraded")
+    return {"status": "ok", "scope": "projection only", "overall_status": status,
+            "overall_status_basis": "recent acknowledgement and broker metadata only; liveness and completeness unknown",
+            "components": {
+        "projection": {"status": "readable", "event_count": count, "quarantine_count": quarantined,
+                       "event_capacity": 100_000, "quarantine_capacity": 100_000,
+                       "retention": "no automatic expiry; consumption stops at capacity",
+                       "latest_ingest_time": latest, "checked_at": measured_at()},
+        "broker": broker, "source": source,
+    }, "limitations": ["source process liveness and completeness are unknown",
+                       "broker probe does not verify topic delivery"]}
+
+
+@app.get("/metrics/windows")
+def windows(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    try:
+        with closing(database()) as db:
+            if source == "wikimedia.recentchange":
+                rows = db.execute("SELECT minute, count FROM minute_counts ORDER BY minute DESC LIMIT 1440").fetchall()
+            else:
+                rows = db.execute("SELECT minute, count FROM source_counts WHERE source=? ORDER BY minute DESC LIMIT 1440",
+                                  (source,)).fetchall()
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail="projection unavailable") from None
+    attribution = {
+        "wikimedia.recentchange": ("Source: Wikimedia projects, CC BY-SA 4.0", "https://www.wikimedia.org/"),
+        "usgs.earthquake.summary": ("Credit: U.S. Geological Survey, Department of the Interior/USGS",
+                                    "https://earthquake.usgs.gov/"),
+        "upload.csv": ("Source: user-provided CSV", None),
+    }[source]
+    return {"windows": [{"minute": minute, "count": count} for minute, count in rows],
+            "window": "1 minute", "time_basis": "source event time", "source": source,
+            "attribution": attribution[0], "attribution_url": attribution[1]}
+
+
+@app.get("/metrics/anomalies")
+def anomalies(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    observed = windows(source)
+    return {
+        "source": source,
+        "method": "rolling_mad_observed_windows",
+        "baseline_min": anomaly.MIN_BASELINE,
+        "baseline_limit": anomaly.BASELINE_LIMIT,
+        "threshold": anomaly.THRESHOLD,
+        "calibration": "uncalibrated heuristic, not a probability",
+        "limitations": ["missing minutes are not treated as zero", "late events can change prior scores",
+                        "zero MAD and insufficient baseline are unscored"],
+        "windows": anomaly.score_windows(observed["windows"]),
+    }
+
+
+@app.get("/classification")
+def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    try:
+        with closing(database()) as db:
+            rows = db.execute("""SELECT ingest_time FROM events WHERE source_id=?
+                ORDER BY julianday(ingest_time) DESC, event_id DESC LIMIT 1000""", (source,)).fetchall()
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail="projection unavailable") from None
+    detector = WorkloadDetector()
+    try:
+        for (timestamp,) in reversed(rows):
+            parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("timezone missing")
+            detector.observe(parsed.timestamp())
+    except (TypeError, ValueError, OverflowError):
+        raise HTTPException(status_code=503, detail="projection time invalid") from None
+    now = datetime.now(timezone.utc)
+    decision = detector.evaluate(now.timestamp())
+    return {
+        "source": source, "label": decision.label, "reason": decision.reason,
+        "classification_kind": "instantaneous_sample", "stability": "not_established",
+        "raw_confidence": decision.raw_confidence,
+        "confidence_basis": "uncalibrated heuristic; not a probability",
+        "evaluated_at": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "sample_size": len(rows), "sample_limit": 1000,
+        "observation_basis": "deduplicated Silver ingest timestamps",
+        "limitations": ["not a source-health signal", "bounded-input EOF not inferred",
+                        "no hysteresis or classification history", "source arrivals omitted by dedup are not observed"],
+    }
+
+
+@app.get("/provenance")
+def provenance():
+    configured = os.environ.get("LIVELENS_DATA_MODE", "unspecified")
+    if configured not in ("live", "synthetic", "unspecified"):
+        configured = "unspecified"
+    return {
+        "source": "wikimedia.recentchange",
+        "mode": configured,
+        "mode_basis": "operator configured; not verified from records",
+        "replay": {"status": "unknown", "reason": "upstream replay coverage and completeness not verified"},
+        "delivery": "no end-to-end delivery guarantee established",
+        "attribution": "Source: Wikimedia projects, CC BY-SA 4.0",
+        "attribution_url": "https://www.wikimedia.org/",
+    }
+
+
+@app.get("/sources/usgs")
+def usgs_source():
+    checked_at = measured_at()
+    path = os.environ.get("LIVELENS_USGS_POLL_DB")
+    if not path or not os.path.isfile(path):
+        return {"status": "unknown", "checked_at": checked_at, "reason": "poll state unavailable"}
+    try:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+            rows = db.execute("""SELECT attempts, completed, unknown_loss_batches, potential_unacknowledged,
+                invalid_features, stage, batch_total, acknowledged, last_reason, accounting_since FROM polls LIMIT 2""").fetchall()
+    except sqlite3.Error:
+        return {"status": "unknown", "checked_at": checked_at, "reason": "poll state unavailable or requires migration"}
+    if len(rows) != 1:
+        return {"status": "unknown", "checked_at": checked_at, "reason": "expected exactly one poll state"}
+    attempts, completed, unknown, potential, invalid, stage, total, acked, reason, since = rows[0]
+    return {"status": "observed", "checked_at": checked_at, "attempts": attempts, "completed": completed,
+            "unknown_loss_batches": unknown, "potential_unacknowledged_observations": potential,
+            "invalid_features": invalid, "last_stage": stage, "last_reason": reason,
+            "inflight_unresolved": stage in ("fetching", "publishing"),
+            "last_batch_total": total, "last_batch_acknowledged": acked,
+            "counters_since": since, "historical_loss": "unknown",
+            "counter_meaning": "unknown_loss_batches counts uncertain batches, not lost events; "
+                               "potential_unacknowledged_observations is an upper bound within observed failed batches; "
+                               "invalid_features counts identifiable features only, not malformed documents",
+            "scope": "local poll accounting only; upstream completeness is unknown"}
+
+
+@app.get("/sources/csv")
+def csv_source():
+    checked_at = measured_at()
+    path = os.environ.get("LIVELENS_CSV_STATE_DB")
+    if not path or not os.path.isfile(path):
+        return {"status": "unknown", "checked_at": checked_at, "reason": "CSV batch state unavailable"}
+    try:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+            row = db.execute("""SELECT count(*),
+                coalesce(sum(stage='complete'), 0), coalesce(sum(stage='failed'), 0),
+                coalesce(sum(stage='publishing'), 0), coalesce(sum(uncertain_runs), 0),
+                coalesce(sum(CASE WHEN stage!='complete' THEN total-acknowledged ELSE 0 END), 0)
+                FROM csv_batches""").fetchone()
+    except sqlite3.Error:
+        return {"status": "unknown", "checked_at": checked_at, "reason": "CSV batch state unavailable"}
+    total, completed, failed, unresolved, uncertain_runs, potential = row
+    return {"status": "observed", "checked_at": checked_at, "batches": total,
+            "completed_batches": completed, "failed_batches": failed,
+            "inflight_unresolved_batches": unresolved, "uncertain_runs": uncertain_runs,
+            "potential_unacknowledged_rows": potential, "batch_capacity": 1000,
+            "scope": "local CSV batch metadata; uncertain rows are not proven lost"}

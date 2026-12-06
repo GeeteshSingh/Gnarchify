@@ -7,30 +7,31 @@ Status legend: DONE (executed, evidence stored) | TODO | BLOCKED(reason) = canno
 
 | ID | Task | Depends on | Status | Evidence / note |
 |---|---|---|---|---|
-| V1-00 | Capability audit | none | DONE (sandbox only) | `docs/CAPABILITIES.md`; must be re-run on the real agent platform |
+| V1-00 | Capability audit | none | DONE | re-run on the real platform 2026-12-06: `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md` |
 | V1-01 | Repo skeleton, docs scaffolding, git init | V1-00 | DONE | this repository |
 | V1-02 | Transport detector | V1-01 | DONE | `tests/test_detect.py` |
 | V1-03 | Workload detector, hysteresis tracker, audit log, calibrator | V1-01 | DONE (synthetic) | tests, `evidence/detector_eval_*.md` |
 | V1-04 | Fixtures, eval harness, stress sweep, detector micro-benchmark | V1-03 | DONE | `evidence/` |
 | V1-04a | Adversarial detector round: written labelling rule, independently authored fixtures (8 categories), frozen-config evaluation | V1-04 | DONE (synthetic) | `docs/DETECTOR_LABELLING_RULE.md`, `docs/DETECTOR_EVAL.md`, `evidence/detector_adversarial_2026-12-06.md` |
-| V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | BLOCKED(no network to verify licences; no Docker to measure RAM) | human approval point |
-| V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | BLOCKED(no network) | |
-| V1-07 | docker compose: broker + registry, resource limits | V1-05 | BLOCKED(no Docker) | |
-| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | TODO | unit-testable against stdlib mock servers offline; broker integration blocked |
-| V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | BLOCKED(no network) | closes the synthetic-ground-truth gap |
-| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | BLOCKED(no broker) | |
-| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | TODO | offline-testable |
-| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | TODO | offline-testable |
-| V1-13 | API (REST + SSE) | V1-12 | BLOCKED(dependencies unavailable offline) | |
+| V1-05 | ADR-001: broker, registry, licences, RAM | V1-00 | DONE (awaiting human approval at merge) | `docs/adr/ADR-001-broker-and-registry.md`; Apache Kafka 4.4.0 + Apicurio 3.3.6, both Apache-2.0, 0.61 GiB idle |
+| V1-06 | `DATA_SOURCES.md`: verify endpoints, terms, rate limits, attribution | V1-00 | DONE | `docs/DATA_SOURCES.md`, `evidence/data_sources_2026-12-06.md` |
+| V1-07 | docker compose: broker + registry, resource limits | V1-05 | DONE | `docker-compose.yml`, `scripts/roundtrip_demo.py`, `evidence/compose_roundtrip_2026-12-06.md` |
+| V1-08 | Adapters (SSE, HTTP poll, CSV/file); Bronze append before classification | V1-06 | PARTIAL | Wikimedia SSE, one-shot USGS, CSV local validation; CSV publication disabled pending network isolation |
+| V1-09 | Record real captures; written labelling rule; real-feed classification validation | V1-06, V1-08 | TODO (network available; needs V1-08) | closes the synthetic-ground-truth gap |
+| V1-10 | Schemas, DLQ, producer/consumer | V1-07, V1-08 | PARTIAL | producer/consumer and SQLite metadata quarantine; pre-Bronze quarantine and DLQ pending |
+| V1-11 | Silver: parse, validate, dedup on deterministic `event_id`, quarantine | V1-08 | PARTIAL | three-source projection, USGS deterministic latest, metadata quarantine; bounded capacity, no expiry |
+| V1-12 | Gold: windows, source health, anomaly detection (EWMA/MAD) | V1-11 | PARTIAL | observed-window MAD heuristic and source-separated counts; EWMA, alerts and source liveness pending |
+| V1-13 | API (REST + SSE) | V1-12 | PARTIAL | bounded per-process request budget; REST diagnostics, synthetic query measurement; API SSE/distributed limits pending |
 | V1-14 | Invariant test: forced label flips cause no loss, no duplicates, no reconnects | V1-08, V1-10, V1-11 | TODO | the proof behind the control/data-plane claim |
-| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | TODO | |
-| V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) + design tokens | V1-13 | BLOCKED(npm deps offline) | |
-| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | TODO | |
-| V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO | cannot be run here |
+| V1-15 | PIPELINE_REPLAY harness + determinism hash test | V1-08, V1-11, V1-12 | PARTIAL | synthetic and one recorded USGS snapshot through Kafka and independent projections; no full-source replay proof |
+| V1-16 | Minimal dashboard (Overview, Source Inspector, Alerts) | V1-13, V1-16a | TODO (needs V1-13; npm available) | consumes `design-system/`; no dashboard code exists yet |
+| V1-16a | Design system: identity, semantic + machine-readable tokens, three-screen IA, style tile | V1-20 | DONE | `design-system/MASTER.md`, `tokens.json`, `tokens.css`, `style-tile.html`; `evidence/design_system_2026-12-06.md` |
+| V1-17 | DEMO_REPLAY export + static build | V1-15, V1-16 | PARTIAL | public-USGS aggregate-only static artifacts and loopback serve; persistent frontend banner pending |
+| V1-18 | CI workflow running PIPELINE_REPLAY | V1-15 | TODO (Actions available; no workflow yet) | |
 | V1-19 | V1 gate: evidence pack, fresh-clone test | all V1 | NOT STARTED | |
 | V1-20 | Vet and pin the three approved skills; project `AGENTS.md` | V1-01 | DONE | `docs/SKILL_VETTING.md`, `docs/SKILL_EFFECTIVENESS.md`, `evidence/skill_pin_2026-12-06.md` |
 
-**Next executable in this environment, in order:** V1-11, V1-12, V1-08 (offline parts), V1-15 (against mock sources).
+**Next executable, in order:** V1-11 (contract is frozen), V1-12, V1-08 (adapters against the real feeds and the running broker), V1-10 (wiring), V1-15.
 
 ## V2: Production engineering
 

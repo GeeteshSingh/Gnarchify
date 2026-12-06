@@ -1,11 +1,22 @@
 # Evidence index and claims ledger
 
-Everything below was produced by commands run in this repository on the host described in `docs/CAPABILITIES.md` (1 vCPU, ~4 GB, Python 3.12.3, no network, no Docker).
+Everything below was produced by a command run in this repository. Two hosts are involved and are named per row:
+
+- **2026-12-05, sandbox** — 1 vCPU, ~4 GB, Python 3.12.3, no network, no Docker. All detector evidence predates the
+  move and keeps its original numbers; it is not re-run or restated.
+- **2026-12-06, real platform** — `opstree-Latitude-3410`, 8 vCPU, 15.7 GiB RAM, Python 3.12.3, Node 22, Java 21,
+  Docker 29.1.3, open network, GitHub access (`docs/CAPABILITIES.md`). Infrastructure and source evidence below is from
+  this host.
 
 ## Reproduce
 
 ```
-python3 -m unittest discover -s tests -v          # 47 tests
+| "Froze a Bronze envelope contract with two-level identity per source (entity vs revision, so USGS corrections are kept while redeliveries collapse), a retention window that claims no deletion deadline and no anonymisation, closed quarantine/DLQ reason codes, and a delivery section that separates design intent from measured offset behaviour, backed by an admission validator that runs the frozen JSON Schema (with a format checker) plus decoded-size/hash/time/identity checks on every record at the producing boundary, dispatched per source so raw CSV rows are admitted, with schema-only defects (nested extras, negative sequence, empty media type) covered by regressions and `produce()` refusing anything unadmitted — 45 contract tests, 92 total" | `docs/contracts/bronze_envelope.md`, `docs/contracts/bronze_envelope.schema.json`, `src/livelens/contract.py`, `tests/test_contract.py`, `evidence/admission_roundtrip_2026-12-06.md`, `evidence/retention_mechanism_2026-12-06.md` |
+| "Stood up a two-container Kafka + registry stack that boots from empty volumes on a laptop and round-trips real feed records, with measured offset-commit behaviour (a session that stops before committing re-delivers, committing after the sink write reaches log end, a restart after the commit re-delivers nothing). Not claimed: adapter-to-broker loss behaviour or end-to-end at-least-once — those need V1-08/V1-14" | `evidence/admission_roundtrip_2026-12-06.md`, `scripts/roundtrip_demo.py` |
+| "Chose and measured a zero-cost, all-Apache-2.0 broker + schema-registry stack (Kafka 4.4.0 KRaft + Apicurio 3.3.6) inside a 6 GiB budget: ~0.61 GiB idle, 0.75 GiB at 500 events/s, both images digest-pinned, licences verified from the image and the tagged source" | `docs/adr/ADR-001-broker-and-registry.md`, `evidence/compose_roundtrip_2026-12-06.md` |
+| "Verified the Wikimedia RecentChanges SSE stream and the USGS GeoJSON/CSV feeds against their published terms — content licence, attribution, User-Agent policy, cache and rate guidance, payload schema and personal-data fields — and measured the live Wikimedia stream at 40.6 events/s (1,828 events in 45.1 s)" | `evidence/data_sources_2026-12-06.md`, `docs/DATA_SOURCES.md` |
+| "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
+| "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
 python3 scripts/evaluate_detector.py --split dev
 python3 scripts/evaluate_detector.py --split heldout   # logged in evidence/heldout_runs.log
 python3 scripts/stress_detector.py
@@ -24,9 +35,22 @@ python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if 
 | `evidence/stress_sweep.md` | Where the detector degrades (7 one-parameter sweeps, 8 seeds each) | real, synthetic |
 | `evidence/bench_detector.md` | Detector-only throughput | real, **not a pipeline benchmark** |
 | `evidence/calibrator.json` | Isotonic calibrator fitted on dev | real |
+| `evidence/capability_audit_2026-12-06.md` | V1-00: every capability probe with command and raw output, on the real platform | real (2026-12-06 host) |
+| `docs/contracts/bronze_envelope.schema.json` | V1-10: machine-readable Bronze envelope; every one of the 234 round-trip records validated against it, and its enforcement is covered by `tests/test_contract.py` | real (validated in the round trip) |
+| `evidence/compose_roundtrip_2026-12-06.md` | V1-05/V1-07: clean boot, first round trip, broker/registry state, idle and load RAM. Its §5–§6 delivery and validation claims are superseded by `admission_roundtrip_2026-12-06.md`; kept unedited as run history | real (2026-12-06 host) |
+| `evidence/admission_roundtrip_2026-12-06.md` | V1-07 (final): admission gate refusing injected invalid records, asserted produce/consume/commit behaviour, topic policy verified at run time | real (2026-12-06 host) |
+| `evidence/admission_schema_coverage_2026-12-06.md` | V1-10 (final): admission now runs the frozen schema plus semantics; the re-review's reproductions (nested extra, negative sequence, empty media type) refused, CSV admitted by source dispatch, 16 assertions pass | real (2026-12-06 host) |
+| `evidence/retention_mechanism_2026-12-06.md` | V1-05/V1-10: what `retention.ms` actually does — records alive at t+30 s with a 2 s retention, deleted as a whole segment at the 60 s check | real (2026-12-06 host) |
+| `evidence/data_sources_2026-12-06.md` | V1-06: live HTTP status, headers, timings, payload schemas, licence/terms excerpts for Wikimedia SSE, USGS GeoJSON and USGS CSV, plus the measured 45 s event rate | real (2026-12-06 host) |
 | `evidence/skill_pin_2026-12-06.md` | Skill vetting: remote-head pins, licence files as read, offline run of ui-ux-pro-max `search.py` and its pytest suite, impeccable launcher audit | real |
 | `evidence/skill_pin_2026-12-06.json` | sha256 of every installed skill file plus a tree hash per skill | real |
 | `evidence/detector_adversarial_2026-12-06.md` / `.json` | Adversarial round: 27 independently authored fixtures, 8 categories, frozen config, per-category UNKNOWN rates, confusion matrix, perturbation stability, boundary margin audit | real, synthetic |
+| `evidence/design_system_2026-12-06.md` | Design system verification: token parity both ways, measured WCAG 2.2 AA contrast for every pair the design uses, CIEDE2000 separation of the chart ramp under protan/deutan/tritanopia, rendered DOM geometry read back from headless Chrome at 1440/1024/768/500 px, horizontal-overflow measurement, sha256 of every deliverable | real |
+| `evidence/design_system_skill_raw_2026-12-06.md` | Raw `ui-ux-pro-max` output for both generator runs (prescribed command, then corrected query with density dials), showing the landing-page pattern and what replaced it | real |
+| `evidence/design_system_review_2026-12-06.md` | Self-review of PR #1 head `f2b4c73`: brief coverage (37/37 items present), quoted numbers versus recomputed numbers (0 mismatches), token-reference audit (20 shorthand references, finding F1), external-request audit (0), structural accessibility audit of the style tile, and findings F1–F5 with limitations. **Single-agent review, not independent** | real |
+| `evidence/design_system_review_fixes_2026-12-06.md` | The F1–F5 fixes with the two new guards and their negative tests (both fail correctly, exit 1), re-rendered geometry, responsive measurements and hashes. Supersedes the token count of the reviewed head (146 → 148 tokens) | real |
+| `evidence/design_system_style_tile_v2_2026-12-06.png` | Re-render after the fixes at 1440 px and 768 px | real, static page |
+| `evidence/design_system_style_tile_*.png` | Headless Chrome renders of `design-system/style-tile.html` at 1440 px and 768 px; a render of a static specification page, not a product screenshot | real, static page |
 
 ## What the numbers say, read honestly
 
@@ -47,8 +71,6 @@ Allowed today (each tied to a file):
 | "Evaluated it on separate dev and held-out synthetic suites (104 held-out scenarios) with a published confusion matrix, per-class precision and recall, latency and a boundary stress map that lists its failure regions" | `evidence/detector_eval_heldout.md`, `evidence/stress_sweep.md` |
 | "Implemented auditable manual overrides with a hash-chained audit log and hysteresis against label flapping" | `tests/test_detect.py` |
 | "Detector sustains roughly 320k events/s per core in isolation (Python, in-process)" | `evidence/bench_detector.md`; must be labelled detector-only |
-| "Scored the frozen detector against 27 adversarial fixtures written by a different author from a pre-committed labelling rule covering periodic-but-event-driven streams, irregular micro-batches, overlapping redelivery, sparse and idle streams, runtime behaviour changes, duplicates and delays, and three transports; published per-category results and UNKNOWN rates" | `evidence/detector_adversarial_2026-12-06.md`, `docs/DETECTOR_EVAL.md` |
-| "Showed the workload classifier gives identical decisions for one arrival pattern delivered by SSE, HTTP poll and file tail" | `tests/test_detector_adversarial.py`, `evidence/detector_adversarial_2026-12-06.md` |
 
 **Not allowed yet:** any adversarial-round accuracy figure presented as evidence of generalisation (the rule and the detector share their cut-offs; the fixtures sit inside the decision regions -- see `docs/DETECTOR_EVAL.md` section 7); any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
 
@@ -61,6 +83,124 @@ Allowed today (each tied to a file):
 - No genuine defect found, so `src/livelens/detect/` is untouched. Flap counts (mean 1.111, max 8 on a decaying flush schedule) are recorded as design behaviour, not patched.
 - Full reasoning and limits: `docs/DETECTOR_EVAL.md`.
 
+## Phase B offline building blocks
+
+- `evidence/wikimedia_envelope_offline_2026-12-06.log`: envelope tests and full suite, 95 passed.
+- `evidence/phase_b_offline_2026-12-06.log`: envelope and SQLite projection tests and full suite,
+  96 passed. The existing contract test emits a `ResourceWarning`; the detector freeze refusal
+  is expected test output. These are offline tests, not a live-pipeline proof.
+- `evidence/phase_b_integration_2026-12-06.log`, `evidence/phase_b_integration_final_2026-12-06.log`,
+  and `evidence/phase_b_checkpoint_tests_2026-12-06.log`:
+  103 tests passed including mock SSE → local Kafka → SQLite → API and failure cases.
+- `evidence/phase_b_live_2026-12-06.log`, `evidence/phase_b_live_final_2026-12-06.log`,
+  and `evidence/phase_b_checkpoint_live_2026-12-06.log`:
+  three separate live three-event Wikimedia → local Kafka → SQLite → API smoke checks. Output
+  contains aggregate counts only. These do not prove stream completeness, reconnect recovery,
+  sustained operation, full classification, or end-to-end delivery guarantees.
+- `evidence/phase_b_review_fixes_2026-12-06.log`: 110 tests passed, including local Kafka and
+  mocked disconnect/restart, acknowledgement failure, checkpoint failure, identity collision,
+  tombstone quarantine, and quarantine failure. An earlier test run failed on a newly introduced
+  indentation error; it was corrected before this run.
+- `evidence/phase_b_review_live_2026-12-06.log`: a fresh three-event live smoke after the review
+  fixes; it does not exercise live Wikimedia replay or prove gap-free recovery.
+- `evidence/phase_b_api_health_tests_2026-12-06.log`, `evidence/phase_b_api_contract_2026-12-06.log`
+  and `evidence/phase_b_api_checkpoint_2026-12-06.log`: local Kafka suite (latest 114 tests),
+  API health/provenance cases, capacity stop and a process exit after SQLite projection before
+  a mocked broker commit followed by idempotent redelivery. Uvicorn HTTP verification used
+  synthetic state and a real local broker metadata probe.
+- `evidence/phase_b_api_http_2026-12-06.log`: the initial local Uvicorn HTTP check with synthetic
+  state; its inline Python command was later made reproducible as `scripts/verify_api_http.py`.
+
+## Phase C source admission and USGS smoke
+
+- `evidence/phase_c_usgs_policy_2026-12-06.log`: official USGS documentation describes the past-hour
+  feed as updated every minute and `updated` as most-recent update time in epoch milliseconds. No
+  numeric hard rate limit was established from those pages; the local 60-second gate is our policy.
+- `evidence/phase_c_bounded_tests_2026-12-06.log`, `evidence/phase_c_sources_checkpoint_2026-12-06.log`
+  `evidence/phase_c_final_tests_2026-12-06.log`, `evidence/phase_c_verified_tests_2026-12-06.log`,
+  `evidence/phase_c_release_tests_2026-12-06.log`, `evidence/phase_c_final_checkpoint_2026-12-06.log`,
+  and `evidence/phase_c_head_tests_2026-12-06.log`:
+  latest 123 tests passed, including real local
+  Kafka, synthetic USGS and CSV records, bounded malformed CSV, identity and poll restart limits.
+  An earlier run failed due to a test import-order error; it was corrected.
+- `evidence/phase_c_usgs_live_2026-12-06.log`, `evidence/phase_c_usgs_checkpoint_2026-12-06.log`,
+  `evidence/phase_c_verified_usgs_2026-12-06.log`, `evidence/phase_c_final_usgs_2026-12-06.log`,
+  and `evidence/phase_c_head_usgs_2026-12-06.log`: five separate live one-request USGS snapshots,
+  with seven features in each of the first three and six in each of the last two, acknowledged by Kafka,
+  projected into Silver and source-specific Gold, and returned as an API aggregate. No actual
+  live revision, completeness, recovery across a changed snapshot, or long-running polling was proven.
+- `evidence/phase_c_review_fixes_tests_2026-12-06.log` and
+  `evidence/phase_c_review_checkpoint_tests_2026-12-06.log`: latest 130 tests passed, including
+  FIFO/device/symlink rejection, invalid snapshot accounting, a real local broker acknowledgement
+  followed by an injected second failure, failure to persist accounting, and process exit/restart.
+  One interim test run failed after a test was accidentally nested; it was fixed before these runs.
+- `evidence/phase_c_review_fixes_live_2026-12-06.log` and
+  `evidence/phase_c_review_checkpoint_live_2026-12-06.log`: two further live USGS smoke runs,
+  seven events each. They do not prove feed completeness.
+- `evidence/phase_c_review_api_http_2026-12-06.log`: Uvicorn served the new read-only accounting
+  endpoint with synthetic failure state and a real local broker metadata check; counts are
+  uncertain local-batch accounting, not measured lost events.
+- `evidence/phase_c_review_head_2026-12-06.log`: after the accounting-description update,
+  130 tests passed and the synthetic-state Uvicorn HTTP check passed again.
+- `evidence/phase_c_csv_replay_tests_2026-12-06.log` and
+  `evidence/phase_c_csv_ingest_final_2026-12-06.log`: latest 138 tests passed, including synthetic
+  CSV through local Kafka, retry after a real acknowledgement plus injected failure, broker-address
+  rejection, explicit confirmation, privacy-safe error output and local HTTP status checks. This
+  is historical evidence from before CSV publishing was disabled after independent review.
+- `evidence/phase_c_csv_replay_head_2026-12-06.log`: 138 tests and two synthetic `PIPELINE_REPLAY`
+  runs passed with internally matching SHA-256 digests; no digest values or CSV rows are printed.
+  The test replays Kafka records into two independent SQLite projections, including one duplicate.
+  This historical run predates CSV publication being disabled. It is not live-source completeness,
+  replay beyond retention, or crash-proof exactly-once.
+- `evidence/phase_c_csv_final_review_2026-12-06.log`: 138 tests passed after adding a
+  loopback-hostname spoofing regression; local Uvicorn and synthetic pipeline replay passed.
+  This is historical evidence from before the fail-closed correction.
+- `evidence/phase_c_csv_fail_closed_2026-12-06.log` and
+  `evidence/phase_c_csv_review_checkpoint_2026-12-06.log`: namespace creation was refused,
+  and the latest 141 tests passed with CSV producer calls blocked, no-message checks against
+  local Kafka, concurrent CSV-state ownership rejection, and process-exit recovery. Test-only
+  direct producer calls use synthetic CSV fixtures to retain consumer/projection coverage; the
+  application CSV publishing path is disabled. Synthetic USGS pipeline replay and local Uvicorn
+  checks passed; none establishes a live-feed no-loss or local-only network guarantee.
+- `evidence/phase_c_csv_ownership_final_2026-12-06.log`: after adding a fork-ownership guard,
+  142 tests passed, including live competing processes, inherited-state rejection and process-exit
+  recovery. Network namespace creation still failed with `Operation not permitted`.
+- `evidence/csv_internal_network_probe_2026-12-06.md`: one disposable Docker internal-network
+  probe sent a synthetic canary to a host-gateway listener. This is a direct connectivity probe,
+  not a Kafka metadata spoof test; the Captain directed that it not be repeated.
+- `evidence/phase_c_classifier_anomaly_2026-12-06.log`: 147 tests passed, including local Kafka
+  and synthetic classifier/anomaly cases, followed by local Uvicorn and synthetic USGS replay
+  checks. Detector source files were unchanged from `b2e5540`; this does not validate detector
+  accuracy on live feeds, stable classification, or anomaly calibration.
+- `evidence/api_rate_tests_2026-12-06.log`: 153 tests passed, including rate-refill, spoofed
+  forwarded headers, concurrent saturation/recovery, failure cleanup and a legacy SQLite index
+  migration. This is not a distributed limiter or a load/throughput benchmark.
+- `evidence/api_query_2026-12-06.log`: one process, one synthetic client, 100,000 synthetic
+  rows, five warmups and 50 measured classification requests via FastAPI TestClient after index
+  creation. Recorded p50 9.503 ms, p95 22.095 ms and p99 23.135 ms on the measured Linux x86_64
+  device; the query plan used `events_source_ingest`. These are not production latency claims,
+  cold-migration timings, concurrent throughput, SSE fan-out or the full benchmark suite.
+- `evidence/synthetic_preview_2026-12-06.log`: the documented one-command synthetic preview
+  started using a newly created external virtualenv; HTTP checks verified explicit not-live
+  labels, deterministic fixture windows and no broker connection. This is not DEMO_REPLAY or
+  a full V1 fresh-clone launch.
+- `evidence/demo_replay_verified_capture_2026-12-06.log`: one actual USGS HTTPS snapshot was
+  recorded to Kafka and replayed into two matching independent Silver/Gold projections: ten
+  observations and ten unique records. The generated `evidence/demo_replay_usgs_verified_2026-12-06/`
+  files contain public aggregate data and hash links, not raw events or identifying editor data.
+- `evidence/demo_replay_release_verification_2026-12-06.log`: 159 tests passed, including
+  deterministic artifact rebuild, size/allowlist and tamper checks, and static-server burst
+  limiting. The final artifact verified and was served unchanged over local HTTP. Its receipt time
+  is `2026-12-06T01:59:53.065Z`; hashes verify integrity, not source authenticity, and Kafka
+  raw retention can prevent later independent input reconstruction.
+- `evidence/demo_replay_head_verification_2026-12-06.log`: 160 tests passed after pinning the
+  replay artifact's version-1 anomaly calculation independently of later live-anomaly changes;
+  the recorded artifact again verified and served unchanged over local HTTP.
+- `evidence/demo_replay_checkpoint_verification_2026-12-06.log`: 160 tests passed after expanding
+  the artifact's recursive private-field check; the verified static HTTP check passed again.
+- `evidence/demo_replay_review_checkpoint_2026-12-06.log`: 160 tests passed after adding a direct
+  static-server rejection test for tampered files; the verified local HTTP serve passed again.
+
 ## Skills
 
 | What | Evidence |
@@ -69,6 +209,41 @@ Allowed today (each tied to a file):
 | Resident cost measured (metadata + `AGENTS.md`), per-load cost measured with `tiktoken` 0.14.0 | `docs/SKILL_EFFECTIVENESS.md` |
 | No token saving claimed for any skill: no treatment/baseline pair has been run | `docs/SKILL_EFFECTIVENESS.md` §4 |
 
+## Not run (and why)
+
+- Pipeline invariant test (V1-14), PIPELINE_REPLAY (V1-15), adapters (V1-08), Silver/Gold (V1-11/V1-12), API (V1-13),
+  dashboard (V1-16): not built yet.
+- CI (V1-18): no workflow exists; nothing has run on GitHub Actions.
+- `pip-audit` / `npm audit`, secret scan: not installed yet (V1-18).
+- Browser-driven UI tests: headless Chrome works on this host (see the capability audit), but there is no UI to drive.
+- A real-feed *pipeline* run (source → Bronze → Silver → Gold): the broker round trip in
+  `evidence/compose_roundtrip_2026-12-06.md` moves real feed records through Kafka, but downstream layers do not exist
+  yet, so no end-to-end pipeline claim is made.
+
+## Design system (V1-16a)
+
+Reproduce: `python3 scripts/build_tokens.py --check && python3 scripts/design_check.py` (both must
+exit 0; the second prints the measured report stored in `evidence/design_system_2026-12-06.md`).
+
+- 148 tokens (146 at the reviewed head), one theme, named identically in `design-system/tokens.json` (DTCG) and
+  `design-system/tokens.css`; parity verified in both directions, so no token can exist in one
+  file and not the other. `tokens.css` and the token block in `style-tile.html` are generated.
+- Every text pair the design uses measures >= 4.50:1 (lowest: failed-state text on its chip,
+  6.95:1; tertiary/axis text on panel, 5.74:1; body text 15.25:1). Every non-text pair measures
+  >= 3.00:1 (lowest: stale chip border 3.02:1, input boundary 3.08:1, chart series 5 at 4.95:1).
+- The six-hue categorical ramp keeps a minimum pairwise CIEDE2000 of 20.1 under normal vision and
+  8.9 under simulated tritanopia (12.3 protanopia, 13.7 deuteranopia). Because 8.9 is
+  "distinguishable, not comfortable", the system forbids identifying a series by hue alone.
+- The style tile renders as specified: 24 px state chips (32 px large), 28 px table rows, 1 px
+  hairline panels at 4 px radius with no shadow, a 10-segment confidence bar with 6 segments
+  filled for score 0.62, and zero horizontal overflow at 1440/1024/768/500 px.
+- The specification is checked against the tokens by machine: every token name quoted in
+  MASTER.md must resolve in tokens.json, and the style tile may not contain a literal type value,
+  a dead in-page link, a second `<main>` or an unlabelled graphic (`design_check.py` sections 5–6,
+  with negative tests proving both guards fail when they should).
+- Not verified: any rendered application UI, focus order and live regions in a running page,
+  screen-reader output, and cross-browser font metrics. Those belong to Phase D.
+
 ## Not run in this session
 
-Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests, CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
+Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.

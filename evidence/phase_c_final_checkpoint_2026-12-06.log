@@ -1,0 +1,16 @@
+$ date -u
+Sat Dec  5 21:51:07 UTC 2026
+$ uname -sm
+Linux x86_64
+$ python --version
+Python 3.12.3
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests
+.........................../home/geeteshsingh/.capy/work/wt-GNAR-11/tests/test_contract.py:460: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/geeteshsingh/.capy/work/wt-GNAR-11/tests/../scripts/roundtrip_demo.py' mode='r' encoding='utf-8'>
+  tree = ast.parse(open(source_path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................................................................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
+..............
+----------------------------------------------------------------------
+Ran 123 tests in 6.484s
+
+OK
