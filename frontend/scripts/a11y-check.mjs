@@ -24,7 +24,34 @@ const CONTRAST_PROBE = `(() => {
   const parse = value => (value.match(/[\\d.]+/g) || []).map(Number);
   const channel = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   const lum = rgb => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  // SVG text paints on the shape behind it, not on the page background: resolve the
+  // nearest enclosing <g>'s rect fill first, then fall back to the HTML ancestors.
+  // Only a <g class="node"> paints a filled box under its own text; chart labels sit on the
+  // panel behind the chart, and <title>/<desc> are never painted at all.
+  const svgSurface = el => {
+    if (!el.ownerSVGElement) return null;
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (node.tagName.toLowerCase() === 'g' && node.classList.contains('node')) {
+        for (const child of node.children) {
+          if (child.tagName.toLowerCase() === 'rect') {
+            const fill = parse(getComputedStyle(child).fill);
+            if (fill.length >= 3) return fill.slice(0, 3);
+          }
+        }
+      }
+      if (node.tagName.toLowerCase() === 'svg') {
+        for (let host = node.parentElement; host; host = host.parentElement) {
+          const bg = parse(getComputedStyle(host).backgroundColor);
+          if (bg.length >= 3 && (bg[3] === undefined || bg[3] > 0.95)) return bg.slice(0, 3);
+        }
+        return null;
+      }
+    }
+    return null;
+  };
   const background = el => {
+    const painted = svgSurface(el);
+    if (painted) return painted;
     for (let node = el; node; node = node.parentElement) {
       const bg = getComputedStyle(node).backgroundColor;
       const parts = parse(bg);
@@ -37,6 +64,7 @@ const CONTRAST_PROBE = `(() => {
     if (!el.childNodes.length) continue;
     const text = Array.from(el.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent).join(' ').trim();
     if (!text) continue;
+    if (['title', 'desc', 'style', 'script'].includes(el.tagName.toLowerCase())) continue;
     const style = getComputedStyle(el);
     if (style.visibility === 'hidden' || style.display === 'none' || style.opacity === '0') continue;
     const size = parseFloat(style.fontSize);
@@ -91,7 +119,7 @@ for (const theme of ['light', 'dark']) {
       const audit = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>({id:v.id,target:v.nodes[0]?.target})),incomplete:r.incomplete.map(v=>v.id)}))`, true);
       if (vp === '1440x900' || vp === '375x812') {
         const shot = await c('Page.captureScreenshot', { format: 'png' });
-        await writeFile(`${out}/hig-${theme}-${vp}-${route}.png`, Buffer.from(shot.data, 'base64'));
+        await writeFile(`${out}/hig2-${theme}-${vp}-${route}.png`, Buffer.from(shot.data, 'base64'));
       }
       summary.push({ theme, viewport: vp, route, ...facts, contrastFailures: contrast, axeViolations: audit.violations, axeIncomplete: audit.incomplete });
     }
@@ -105,9 +133,10 @@ const focus = [];
 for (let i = 0; i < 8; i++) {
   await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
   await c('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-  focus.push(await ev(`(()=>{const el=document.activeElement;const s=getComputedStyle(el);return {name:(el.getAttribute('aria-label')||el.textContent||'').trim().slice(0,40), visible:el.matches(':focus-visible'), outline:s.outlineStyle, width:s.outlineWidth};})()`));
+  focus.push(await ev(`(()=>{const el=document.activeElement;const s=getComputedStyle(el);const box=el.querySelector && el.querySelector('rect');return {name:(el.getAttribute('aria-label')||el.textContent||'').trim().slice(0,40), visible:el.matches(':focus-visible'), outline:s.outlineStyle, width:s.outlineWidth, svgRing: box ? getComputedStyle(box).strokeWidth : null};})()`));
 }
-const ringless = focus.filter(f => f.visible && (f.outline === 'none' || f.width === '0px'));
+// SVG nodes paint their focus ring as a 3px stroke on the node box, not an outline.
+const ringless = focus.filter(f => f.visible && (f.outline === 'none' || f.width === '0px') && !(f.svgRing && parseFloat(f.svgRing) >= 2));
 assert.equal(ringless.length, 0, `focus invisible on ${JSON.stringify(ringless)}`);
 
 // Keyboard activation of a pipeline node.

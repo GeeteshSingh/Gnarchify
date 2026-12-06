@@ -1,5 +1,5 @@
 {
- "base": "http://127.0.0.1:5190",
+ "base": "http://127.0.0.1:5193",
  "totals": {
   "cases": 32,
   "axeViolationCases": 0,
@@ -10,52 +10,60 @@
  },
  "focus": [
   {
-   "name": "Skip to content",
+   "name": "wikimedia.recentchange: Unknown",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Historical replay",
+   "name": "usgs.earthquake.summary: Unknown",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Theme: dark. Switch to system.",
+   "name": "upload.csv: Unknown",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Overview",
+   "name": "kafka: Healthy",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Pipeline Health",
+   "name": "bronze: Degraded",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Source Inspector",
+   "name": "dlq: Unknown",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Alerts",
+   "name": "silver: Degraded",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   },
   {
-   "name": "Retry now",
+   "name": "gold: Unknown",
    "visible": true,
-   "outline": "solid",
-   "width": "2px"
+   "outline": "none",
+   "width": "3px",
+   "svgRing": "3px"
   }
  ],
  "keyboard": {

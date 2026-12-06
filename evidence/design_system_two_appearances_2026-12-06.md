@@ -25,8 +25,8 @@ Text pairs, required >= 4.50:1 (1.4.3)
 | Body text on overlay | #1d1d1f | #ffffff | 16.83:1 | pass |
 | Secondary label on panel | #4c4c53 | #ffffff | 8.52:1 | pass |
 | Secondary label on raised row | #4c4c53 | #ebedef | 7.26:1 | pass |
-| Tertiary / axis text on panel | #68686e | #ffffff | 5.54:1 | pass |
-| Tertiary / axis text on raised row | #68686e | #ebedef | 4.72:1 | pass |
+| Tertiary / axis text on panel | #5f5f66 | #ffffff | 6.33:1 | pass |
+| Tertiary / axis text on raised row | #5f5f66 | #ebedef | 5.40:1 | pass |
 | Inverse text on focus ring | #ffffff | #0066cc | 5.57:1 | pass |
 | healthy state text on its own chip | #1e6f3f | #E5F0EA | 5.29:1 | pass |
 | healthy state text on panel | #1e6f3f | #ffffff | 6.18:1 | pass |
