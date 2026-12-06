@@ -1,0 +1,19 @@
+# gitleaks configuration — extends the default rule set, adds nothing to it.
+#
+# Every entry under [[allowlists]] must carry a `description` saying why the match is not a secret.
+# scripts/verify_secrets.py refuses to run when any entry lacks one, so an exemption can never be
+# added silently and each one is reviewable in the diff that added it.
+#
+# Runs: `gitleaks git . --log-opts="--all"` over the full history and `gitleaks dir .` over the
+# working tree, both with --redact, so a match prints a rule id and a path and never the value.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "sha256 manifest of installed skill files: the generic-api-key heuristic fires on a 64-hex digest whose neighbouring key contains 'api' (e.g. .../catalogs/google-api.json). Digests of public skill files, not credentials; evidence/skill_pin_2026-12-06.json predates this gate and is not edited."
+paths = ['''evidence/skill_pin_2026-12-06\.json$''']
+
+[[allowlists]]
+description = "installed build and dependency trees (npm ci, venv, vite dist). Nothing here is committed, and a secret in them would be a supply-chain problem the scanner cannot attribute to this repository."
+paths = ['''^node_modules/''', '''^frontend/node_modules/''', '''^\.venv/''', '''^frontend/dist/''']
