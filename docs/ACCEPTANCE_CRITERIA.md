@@ -10,7 +10,7 @@ green). "Met" always means met within the stated scope, never "proven in product
 
 | ID | Criterion | Status (2026-12-06) | Evidence |
 |---|---|---|---|
-| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **met within a measured 4 GiB cap** — from a fresh clone inside a `systemd` scope with `MemoryMax=4G` and swap disabled: `scripts/local_up.py` answered `/health` in 23 s, the dashboard (`npm ci`, `npm run dev`) answered HTTP 200 11 s later, 94 s end to end; peak 636 MiB (129 MiB host stack + 181 MiB vite tree + 325 MiB broker capped at 1024 MiB), 16% of the budget; three runs of the same script peaked at 636–743 MiB and 80–94 s. The run aborts instead of reporting if the projection holds events with no source started, if a port already answers `/health`, or if any pre-existing container disappears. The host is 8 vCPU / 15.4 GiB, so this is a hard memory-bounded run, not a physical 4 GB box; the dashboard is still the second documented command | `evidence/4gb_start_2026-12-06.log`, `evidence/fresh_clone_2026-12-06.log` |
+| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **met in scope — one command** — from a fresh clone, one `scripts/local_up.py` invocation started broker, consumer, API and dashboard (Vite as a supervised child) and answered `/health/snapshot` after 29 s with the dashboard at HTTP 200 after 33 s; teardown took the whole run down and the container and volume were removed. Under a hard 4 GiB cap (`systemd` scope `MemoryMax=4G`, swap disabled, broker capped at 1024 MiB) the same single command answered `/health` in 19 s, the dashboard 5 s later, 81 s end to end, **peak 654 MiB of 4096** (326 MiB whole command tree + 328 MiB broker). Remaining limitation: the host is 8 vCPU / 15.4 GiB, so this is a memory-bounded run, not a physical 4 GB box | `evidence/one_command_dashboard_check_2026-12-06_b.log`, `evidence/4gb_start_2026-12-06_b.log` |
 | AC-V1-02 | All unit and integration tests pass in CI, output stored | **met**, with a stated scope — GitHub Actions run 47612879291 on `2a671db` is green: job `verify` (Python suite, design/a11y checks, triaged `pip-audit`, `npm ci`/`test`/`build`/`audit`) and job `replay` (PIPELINE_REPLAY against a real KRaft broker). 210 Python tests and 15 frontend tests pass in that run; the 5 `LIVELENS_TEST_KAFKA` tests are **skipped** in `verify` by design, and the broker path is the replay job | `evidence/ci_github_run_2026-12-06.log`, `evidence/ci_final_state_2026-12-06_c.log` |
 | AC-V1-03 | Detector, held-out synthetic suite: strict accuracy at least 0.95, macro-F1 at least 0.90, no class recall below 0.85; confusion matrix, per-class precision and recall, classification latency, flap count and change-detection delay published | **met**, synthetic only — 1.000 strict/lenient, all recalls 1.000, latency, flaps and change detection published. The suite is easy by its own admission | `evidence/detector_eval_heldout.md`, `docs/DETECTOR_EVAL.md` |
 | AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions listed in the README's known limitations | `evidence/stress_sweep.md` |
@@ -44,8 +44,9 @@ green). "Met" always means met within the stated scope, never "proven in product
 
 ### V1 gate summary (this branch)
 
-**9 met** (AC-V1-02, 03, 04, 05, 06, 07, 08, 12, 14 — of which 03 and 04 are synthetic-scope and
-06/07 are conformance/harness-scope), **4 partial** (AC-V1-01, 09, 11, 13), **1 not met** (AC-V1-10).
+**10 met** (AC-V1-01, 02, 03, 04, 05, 06, 07, 08, 12, 14 — 01 is met on a memory-capped 8 vCPU host
+rather than a physical 4 GB box, 03/04 are synthetic-scope, 06/07 are conformance/harness-scope),
+**3 partial** (AC-V1-09, 11, 13), **1 not met** (AC-V1-10).
 
 ### What blocks a V1 release
 
