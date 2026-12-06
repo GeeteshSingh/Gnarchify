@@ -59,16 +59,16 @@ timed fresh clone with the dashboard). Statuses read at `main` `2a671db`.
 
 ## V3: AI-ready and polish
 
-| ID | Task | Depends on |
-|---|---|---|
-| V3-01 | Read-only MCP server with the eight tools | V2-13 |
-| V3-02 | Rule-based investigator over the MCP tools | V3-01 |
-| V3-03 | Prompt-injection and read-only enforcement tests | V3-01 |
-| V3-04 | UI polish list with cost/benefit; skill vetting for impeccable | V2-13 |
-| V3-05 | Decide on deferred features (palette, export, scrub, themes) | V3-04 |
-| V3-06 | Two-minute demo | V3-02, V3-05 |
-| V3-07 | Claims ledger to resume statements | V3-06 |
-| V3-08 | V3 gate | all V3 |
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| V3-01 | Read-only MCP server with the eight tools | V2-13 | TODO | |
+| V3-02 | Rule-based investigator over the MCP tools | V3-01 | TODO | |
+| V3-03 | Prompt-injection and read-only enforcement tests | V3-01 | TODO | |
+| V3-04 | UI polish list with cost/benefit; skill vetting for impeccable | V2-13 | TODO | |
+| V3-05 | Decide on deferred features (palette, export, scrub, themes) | V3-04 | TODO | |
+| V3-06 | Two-minute demo | V3-02, V3-05 | PARTIAL | GNAR-23 captured the demo recording (115 frames / 120.2 s) and the web-quality measurement on the DEMO_REPLAY build; ledger at `docs/CLAIMS_LEDGER.md`. `evidence/demo_2min_frames_2026-12-07.md`, `evidence/web_quality_2026-12-07.md` |
+| V3-07 | Claims ledger to resume statements | V3-06 | DONE | `docs/CLAIMS_LEDGER.md` maps every `docs/RESUME_ACHIEVEMENTS.md` number to evidence; `evidence/demo_2min_frames_2026-12-07.md` |
+| V3-08 | V3 gate | all V3 | TODO | |
 
 ## Dependency graph
 
