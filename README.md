@@ -4,11 +4,11 @@ An adaptive real-time data engineering and observability platform for public eve
 be judged on evidence rather than adjectives: every claim below names the command that produced it
 and the file holding its raw output.
 
-**Status: V1 release candidate, gate not reached — 10 met, 3 partial, 1 not met** at
-`15e878f` ([CI run 47615996935](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47615996935),
-both jobs, including a secret scan and a replay against a real broker). What still blocks a release:
-the anomaly evaluation, the label-flip invariant at full scale, the override control in the dashboard,
-and a start that is one command on a physical 4 GB machine. The
+**Status: V1 release candidate, gate not reached — 11 met, 2 partial, 1 not met** at
+`f41747f` (built on CI run [47615996935](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47615996935),
+both jobs, including a secret scan and a replay against a real broker). What still blocks a release: the
+anomaly false-alarm target is measured and missed, the dashboard has no override control, and a release
+start is two commands on a physical 4 GB machine. The
 [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-gate) has the per-criterion status and the ordered
 blocker list.
 
@@ -307,7 +307,8 @@ Every row is a command that ran in this repository; the file holds its raw outpu
 | A fresh clone reaches a live API in 57 s with one command | `bash scripts/verify_fresh_clone.sh` | [`fresh_clone_2026-12-06_b.log`](evidence/fresh_clone_2026-12-06_b.log) |
 | The frozen detector agrees with the pre-committed labels on 9 real windows | `python3 scripts/evaluate_real_feeds.py --date 2026-12-06` | [`real_feed_classification_2026-12-06.md`](evidence/real_feed_classification_2026-12-06.md), [`REAL_FEED_VALIDATION.md`](docs/REAL_FEED_VALIDATION.md) |
 | Three replay runs produce one digest | `scripts/verify_pipeline_replay.py --runs 3` | [`replay_determinism_2026-12-06.log`](evidence/replay_determinism_2026-12-06.log), [`pipeline_replay_determinism_2026-12-06.log`](evidence/pipeline_replay_determinism_2026-12-06.log) |
-| Label flips during live ingest cause no loss, duplicate or rebalance | `scripts/verify_label_flip_invariants.py` | [`label_flip_invariants_2026-12-06.log`](evidence/label_flip_invariants_2026-12-06.log) |
+| Label flips cause no loss, duplicate or rebalance at 10,000 events | `scripts/verify_label_flip_invariants_10k.py` | [`label_flip_invariants_10k_2026-12-06.log`](evidence/label_flip_invariants_10k_2026-12-06.log) |
+| The anomaly estimator misses its false-alarm target, measured and published | `scripts/evaluate_anomaly_heldout.py` | [`anomaly_evaluation_heldout_2026-12-06.md`](evidence/anomaly_evaluation_heldout_2026-12-06.md) |
 | Pre-Bronze rejects land in a bounded DLQ with a reason code, not raw bytes | `scripts/verify_pre_bronze_quarantine.py` | [`pre_bronze_quarantine_2026-12-06.log`](evidence/pre_bronze_quarantine_2026-12-06.log) |
 | The API emits a typed, probe-derived health snapshot | `scripts/verify_health_snapshot.py` | [`health_snapshot_2026-12-06.log`](evidence/health_snapshot_2026-12-06.log) |
 
@@ -346,16 +347,19 @@ production benchmark.
 
 This section is the point of the README. Anything here is a **no**, not a "should work".
 
-- **The V1 gate.** Not reached: 10 criteria met (two only within a synthetic scope, one only as
-  conformance, one only at API scope, one for a single recorded snapshot), 3 partial, 1 not met. The
-  ordered blocker list is in
+- **The V1 gate.** Not reached: 11 criteria met (two only within a synthetic scope, one only as
+  conformance, one only within the label-flip harness, one only at API scope, one for a single recorded
+  snapshot), 2 partial, 1 not met. The ordered blocker list is in
   [ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md#what-blocks-a-v1-release).
-- **Anomaly detection targets (AC-V1-10).** No injected ≥5σ spike sweep, no false-alarm rate over
-  1,000 clean windows, no detection delay. The rolling-MAD score is an uncalibrated heuristic; alerts
-  are neither persisted nor delivered.
-- **The label-flip invariant at the criterion's scale (AC-V1-07).** It holds for 85 events across
-  three label changes with zero duplicates and one assignment, not the required 20 forced flips over
-  10,000 events, and no SSE adapter was live during it. Consequently there is **no end-to-end
+- **Anomaly detection targets (AC-V1-10).** Measured against a frozen estimator and **missed**: 0.83 /
+  1.05 / 0.97 false alarms per 1,000 held-out windows at means 25 / 250 / 2500 (upper 95% bounds 1.30 /
+  1.57 / 1.46), +5σ recall 100%, precision 0.84–0.92, delay 0 windows, first 60 windows unscored. The
+  legacy 20-window MAD was far worse on the same data. No tuning after the freeze; alerts are neither
+  persisted nor delivered.
+- **The label-flip invariant, and what it does not prove (AC-V1-07).** It holds at the criterion's
+  scale — 10,000 events through the real SSE adapter and a real broker with 21 audited forced label
+  changes, 0 duplicates, 1 adapter connection, 1 assignment — but the flips are forced overrides rather
+  than organic arrival inference, and the events are synthetic. There is still **no end-to-end
   at-least-once, effectively-once or no-loss claim** anywhere in this repo; the only measured delivery
   behaviour is offset commit/re-delivery around the broker in `admission_roundtrip_2026-12-06.md`.
 - **The override in the dashboard (AC-V1-11).** The override itself is real: the API enforces
