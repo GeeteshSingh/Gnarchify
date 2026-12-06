@@ -1,18 +1,20 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 12 met, 1 partial,
+Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 13 met, 0 partial,
 1 not met.
 
-Read at `main` `f41747f` plus this branch's documentation commits. CI on the merged tree: see the
-branch's latest run. History lives in `CHANGELOG.md`; per-criterion detail in
-`docs/ACCEPTANCE_CRITERIA.md`; evidence index in `docs/EVIDENCE.md`.
+Release candidate: `a5c2a08388b7fd8ab3c0366ca7f6793d0e7474e8`. CI: run
+[47644649736](https://github.com/GeeteshSingh/Gnarchify/actions/runs/47644649736) on that commit, both
+jobs green (`evidence/ci_github_run_release_2026-12-06.log`). Consolidated report:
+`docs/RELEASE_CANDIDATE_V1.md`. History: `CHANGELOG.md`. Per-criterion detail:
+`docs/ACCEPTANCE_CRITERIA.md`. Evidence index: `docs/EVIDENCE.md`.
 
 ## Gate
 
 | | Criteria |
 |---|---|
-| **Met (12)** | 02 CI · 03 detector (synthetic) · 04 stress map (synthetic) · 05 calibration "not demonstrated" · 06 real-feed conformance · 07 label-flip invariant (harness scope) · 08 replay determinism · 09 override with audit chain (API) · 11 override-with-audit-trail UI · 12 DEMO_REPLAY (one snapshot) · 13 security basics · 14 docs |
-| **Partial (1)** | 01 one-command start on a 4 GB machine |
+| **Met (13)** | 01 one-command start (memory-capped) · 02 CI · 03 detector (synthetic) · 04 stress map (synthetic) · 05 calibration "not demonstrated" · 06 real-feed conformance · 07 label-flip invariant (harness scope) · 08 replay determinism · 09 override with audit chain (API) · 11 override UI · 12 DEMO_REPLAY (one snapshot) · 13 security basics · 14 docs |
+| **Partial (0)** | — |
 | **Not met (1)** | 10 anomaly false-alarm target, after a frozen estimator fix |
 
 ## Verified results
@@ -22,7 +24,7 @@ the proof is CI, otherwise the commit or date the file names.
 
 | Result | Run / commit | Evidence |
 |---|---|---|
-| CI green, both jobs: secret scan, 229 Python tests (5 broker tests skipped by design), hermetic re-run, design/a11y checks, triaged `pip-audit`, 15 frontend tests, build, `npm audit`; `replay` job runs PIPELINE_REPLAY on a real KRaft broker | 47615996935 @ `15e878f` | `evidence/ci_github_run_2026-12-06.log` |
+| CI green, both jobs: secret scan, 235 Python tests (5 broker tests skipped by design), hermetic re-run, design/a11y checks, triaged `pip-audit`, 38 frontend tests, build, `npm audit`; replay job runs PIPELINE_REPLAY on a real KRaft broker, one digest from two projections | 47644649736 @ `a5c2a08` | `evidence/ci_github_run_release_2026-12-06.log` |
 | Detector: held-out synthetic 1.000 strict/lenient, all recalls 1.000, latency and flap counts published | 2026-12-05 | `evidence/detector_eval_heldout.md` |
 | Detector degrades in named regions (jitter ≥0.6, 2-event batches, spread/period 0.25, rate ratio ≥64, sparse ≤0.1/s, 900 s boundary) | 2026-12-05 | `evidence/stress_sweep.md` |
 | Real feeds: 9 labelled windows on three captures, frozen detector agrees 9/9 — conformance, not accuracy | 2026-12-06 | `evidence/real_feed_classification_2026-12-06.md` |
@@ -42,21 +44,19 @@ the proof is CI, otherwise the commit or date the file names.
 
 ## Open blockers
 
-1. **AC-V1-10** — the anomaly false-alarm target is not met (v2 0.83–1.05, v3 0.70–0.88 per 1,000,
-   both with upper bounds above 1). Either accept it as not met or revise the criterion; no more
-   tuning without a new freeze.
-2. **AC-V1-01** — met in scope: a release start is one command (`scripts/local_up.py`, dashboard
-   included). Still open: no physical 4 GB machine has run it; the 4 GiB figure is a cgroup cap on an
-   8 vCPU / 15.4 GiB host.
-3. **V1-19** — the gate pack: those runs, then one final reconciliation of this file,
+1. **AC-V1-10** — the only not-met criterion. Frozen v2 measures 0.83–1.05 false alarms per 1,000
+   held-out windows with upper bounds above 1 (v3: 0.70–0.88, upper 1.14–1.36, rejected); recall 100%,
+   precision 0.84–0.92, delay 0. Accept as not met or revise the target; no more tuning without a new
+   freeze.
+2. **V1-19** — the gate pack: `docs/RELEASE_CANDIDATE_V1.md`, then a final reconciliation of this file,
    `docs/BACKLOG.md` and `docs/ACCEPTANCE_CRITERIA.md` against the release head.
 
 ## Next actions
 
 1. Decide the anomaly criterion (`AC-V1-10`): accept the measured result as not met, or revise the
    target, with a new freeze and held-out run if the estimator changes.
-2. `AC-V1-01` is decided and implemented on `GNAR-15-onestart` (`npm run dev` is now a supervised
-   child of `scripts/local_up.py`); what remains is a run on a real 4 GB host.
+2. Run the one command on a physical 4 GB host if that bar is wanted; the cgroup-capped run is the
+   current evidence.
 3. Re-read the gate and close V1-19.
 
 ## Decisions awaiting a human
