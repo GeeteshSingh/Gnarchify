@@ -86,6 +86,25 @@ overridden stays observable.
 The label also carries a limitation line stating that the reported label is an operator override and
 not a detector output.
 
+## `/classification` document fields
+
+A `200` response always carries the same fields, in every state including an empty projection:
+
+| field | meaning |
+|---|---|
+| `label` | the reported label (the override label when one is active) |
+| `computed_label` | the detector's own answer, always present |
+| `sample_size` | number of deduplicated observations the detector saw; `0` when there are too few or none |
+| `sample_limit` | ceiling on observations read (`1000`) |
+| `override_applied` | `true` only when an override is in force |
+| `override` | the active override entry; present only when `override_applied` is `true` |
+| `reason`, `raw_confidence`, `confidence_basis`, `evaluated_at`, `classification_kind`, `stability`, `observation_basis`, `limitations` | unchanged detector reporting |
+
+Non-`200` responses carry only `{"detail": "..."}`: `503` when the projection or the override store is
+unavailable or its history does not verify, and `429`/`503` from the request budget. A client must
+check the status code before reading fields, because a budget denial has no classification document
+at all. This is why tests assert the field is present rather than indexing it blindly.
+
 ## Bounds
 
 - 200 entries per source, 8 sources; the write that would exceed either limit is refused with `409`

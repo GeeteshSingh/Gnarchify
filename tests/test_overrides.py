@@ -9,6 +9,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from livelens import api, bounded_sources, overrides, silver
+from support import reset_request_budget
 from test_contract import USGS_FEATURE
 
 SOURCE = "usgs.earthquake.summary"
@@ -53,6 +54,7 @@ class OverrideTests(unittest.TestCase):
         self.saved = {key: os.environ.pop(key) for key in [k for k in os.environ if k.startswith("LIVELENS_")]}
         self.addCleanup(self._restore_env)
         os.environ.update({"LIVELENS_DB": self.db, "LIVELENS_OVERRIDE_DB": self.log})
+        reset_request_budget()
         self.client = TestClient(api.app)
 
     def _restore_env(self):
@@ -194,6 +196,33 @@ class OverrideTests(unittest.TestCase):
         with sqlite3.connect(self.log) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM classification_overrides").fetchone()[0], 0)
         self.assertFalse(self.client.get(f"/classification?source={SOURCE}").json()["override_applied"])
+
+    def test_classification_document_always_carries_sample_size_and_override_fields(self):
+        empty = os.path.join(self.tmp.name, "empty.db")
+        silver.Silver(empty).close()
+        os.environ["LIVELENS_DB"] = empty
+        with_override_free = self.client.get(f"/classification?source={SOURCE}")
+        self.assertEqual(with_override_free.status_code, 200)
+        body = with_override_free.json()
+        for field in ("sample_size", "sample_limit", "override_applied", "computed_label", "label"):
+            self.assertIn(field, body)
+        self.assertEqual(body["sample_size"], 0)
+        self.assertFalse(body["override_applied"])
+
+        os.environ["LIVELENS_DB"] = self.db
+        self.post()
+        overridden = self.client.get(f"/classification?source={SOURCE}").json()
+        for field in ("sample_size", "sample_limit", "override_applied", "computed_label", "label", "override"):
+            self.assertIn(field, overridden)
+        self.assertTrue(overridden["override_applied"])
+        self.assertEqual(overridden["sample_size"], 85)
+
+        self.post(reason="cleared", from_label="STREAMING", to_label=None)
+        cleared = self.client.get(f"/classification?source={SOURCE}").json()
+        for field in ("sample_size", "sample_limit", "override_applied", "computed_label", "label"):
+            self.assertIn(field, cleared)
+        self.assertFalse(cleared["override_applied"])
+        self.assertEqual(cleared["label"], cleared["computed_label"])
 
     def test_unconfigured_store_is_unavailable_not_silently_ignored(self):
         del os.environ["LIVELENS_OVERRIDE_DB"]
