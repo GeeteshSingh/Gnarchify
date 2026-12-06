@@ -328,6 +328,12 @@ def up(cfg, keep_broker):
 
 def down(cfg, remove_volumes):
     previous = local_run.read_status(cfg.runtime_file) or {}
+    # Record the stop before signalling anyone: a supervisor still attached to these children
+    # reads this file to tell "someone ended the run" from "a child crashed".
+    previous["state"] = "stopped"
+    for component in (previous.get("components") or {}).values():
+        component["state"] = "stopped"
+    local_run.write_status(cfg.runtime_file, previous or local_run.blank_status(cfg))
     for name, component in (previous.get("components") or {}).items():
         pid = component.get("pid")
         if isinstance(pid, int) and pid_is_ours(pid, cfg):
