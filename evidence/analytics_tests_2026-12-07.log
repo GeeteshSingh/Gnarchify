@@ -9,7 +9,7 @@ test_route_rejects_an_unsupported_window (test_analytics.AnalyticsRouteTests.tes
 test_route_reports_stored_counts_and_rate (test_analytics.AnalyticsRouteTests.test_route_reports_stored_counts_and_rate) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.204s
+Ran 8 tests in 0.182s
 
 OK
 
@@ -23,6 +23,6 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .............................................................................................................................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
 .........sssss.........................
 ----------------------------------------------------------------------
-Ran 278 tests in 30.009s
+Ran 278 tests in 27.859s
 
 OK (skipped=5)

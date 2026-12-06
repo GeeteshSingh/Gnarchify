@@ -214,22 +214,22 @@
  "accessibility": {
   "light_1440x900": {
    "contrastMin": 5.54,
-   "measured": 426,
+   "measured": 422,
    "axe": []
   },
   "light_390x844": {
    "contrastMin": 5.54,
-   "measured": 423,
+   "measured": 419,
    "axe": []
   },
   "dark_1440x900": {
    "contrastMin": 6.41,
-   "measured": 426,
+   "measured": 422,
    "axe": []
   },
   "dark_390x844": {
    "contrastMin": 6.41,
-   "measured": 423,
+   "measured": 419,
    "axe": []
   }
  },

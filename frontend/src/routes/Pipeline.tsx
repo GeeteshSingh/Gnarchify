@@ -3,6 +3,9 @@ import { kindLabel, loadSnapshot } from '../health';
 import type { Component, HealthStatus, Snapshot } from '../health';
 import { edgeEndpoints } from '../chart.ts';
 import { useObservation } from '../useObservation';
+import { useOperations } from '../useOperations';
+import { reconnectSource, TONE_GLYPH, TONE_WORD } from '../operations';
+import type { ComponentOperation, Operations, SourceOperation, Tone } from '../operations';
 import { Kv, Panel, State } from '../components';
 import { sourceName } from '../observations';
 
@@ -73,7 +76,149 @@ function wrapLabel(name: string, maxChars = 24, maxLines = 2): string[] {
   return lines.slice(0, maxLines);
 }
 
-export function Pipeline() {
+function OpsTag({ tone, word }: { tone: Tone; word: string }) {
+  return <span className={`tag ${tone}`}><span aria-hidden="true" className="tag-icon">{TONE_GLYPH[tone]}</span>{word}</span>;
+}
+
+function when(value: string | null): string {
+  return value ? value.replace('T', ' ').replace(/\.\d+Z$/, 'Z') : 'Not measured';
+}
+
+const OPERATION_LEGEND: { tone: Tone; description: string }[] = [
+  { tone: 'degraded', description: 'Up but not fully working (connecting, or a reachable broker with its topic missing)' },
+  { tone: 'failed', description: 'The server recorded a failed check or adapter cycle' },
+  { tone: 'inactive', description: 'Stopped on purpose: inactive or paused, resumable' },
+  { tone: 'unknown', description: 'The server has no measurement for this component' },
+];
+
+function ToneLegend() {
+  return (
+    <ul className="ops-legend" aria-label="Operation state legend">
+      {OPERATION_LEGEND.map(item => <li key={item.tone}>
+        <span className={`tag ${item.tone}`}><span aria-hidden="true" className="tag-icon">{TONE_GLYPH[item.tone]}</span>{TONE_WORD[item.tone]}</span>
+        <span className="small muted">{item.description}</span>
+      </li>)}
+    </ul>
+  );
+}
+
+function ReadinessTable({ components }: { components: ComponentOperation[] }) {
+  return (
+    <div className="table-scroll" role="group" aria-label="Infrastructure readiness" tabIndex={0}>
+      <table className="data-table">
+        <caption className="visually-hidden">Infrastructure readiness from the control plane</caption>
+        <thead><tr><th scope="col">Component</th><th scope="col">State</th><th scope="col">Reason</th><th scope="col">Checked / measured</th></tr></thead>
+        <tbody>
+          {components.map(component => <tr key={component.id}>
+            <th scope="row">{component.label}</th>
+            <td><OpsTag tone={component.tone} word={component.word} /></td>
+            <td className="small">{component.reason ?? 'No reason reported'}</td>
+            <td className="small num">{when(component.checkedAt)}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SourceTable({ sources, acting, onReconnect, onOpenSource }: {
+  sources: SourceOperation[];
+  acting: string | null;
+  onReconnect: (id: string) => void;
+  onOpenSource: (kind: string) => void;
+}) {
+  if (sources.length === 0) return <State kind="empty">No source is configured. Add one in the Source Inspector; nothing is invented here.</State>;
+  return (
+    <div className="table-scroll" role="group" aria-label="Configured sources" tabIndex={0}>
+      <table className="data-table ops-sources">
+        <caption className="visually-hidden">Configured sources and their server-reported lifecycle</caption>
+        <thead><tr>
+          <th scope="col">Source</th><th scope="col">Lifecycle</th><th scope="col">Records</th>
+          <th scope="col">Last event</th><th scope="col">Lag</th><th scope="col">Last error</th><th scope="col">Actions</th>
+        </tr></thead>
+        <tbody>
+          {sources.map(source => <tr key={source.id}>
+            <th scope="row">
+              <div className="src-name small">{source.label}</div>
+              <div className="hash small muted">{source.id}</div>
+            </th>
+            <td><OpsTag tone={source.tone} word={source.word} /></td>
+            <td className="num">{source.records.toLocaleString()}</td>
+            <td className="small num">{source.lastEventAt ?? 'None recorded'}</td>
+            <td className="small">{source.lagMeasured && source.lagSeconds !== null ? `${source.lagSeconds} s` : <span className="muted">Not measured</span>}</td>
+            <td className="small">{source.lastError ? <span className="hash">{source.lastError}</span> : <span className="muted">None recorded</span>}</td>
+            <td>
+              <div className="ops-actions">
+                <button className="action small-action" disabled={acting !== null} onClick={() => onReconnect(source.id)}>
+                  {acting === source.id ? 'Reconnecting…' : 'Reconnect'}
+                </button>
+                <button className="link small" onClick={() => onOpenSource(source.kind)}>Open in Sources</button>
+              </div>
+            </td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function OperationsWorkspace({ onOpenSource }: { onOpenSource: (kind: string) => void }) {
+  const { result, updatedAt, paused, retry } = useOperations();
+  const [acting, setActing] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const operations: Operations | null = result.status === 'ready' ? result.data : null;
+
+  async function reconnect(id: string) {
+    setActing(id);
+    setActionError(null);
+    try { await reconnectSource(id); retry(); }
+    catch (error) { setActionError(error instanceof Error ? error.message : 'Reconnect failed'); }
+    finally { setActing(null); }
+  }
+
+  const status = paused ? 'Polling paused (tab hidden)' : updatedAt ? `Polled · last updated ${new Date(updatedAt).toISOString()}` : 'Polling every 3 s';
+
+  return <>
+    <Panel title="Pipeline operations" aside={<span className="small muted" role="status">{status}</span>}>
+      {result.status === 'loading' && <State kind="loading">Reading the control plane…</State>}
+      {result.status === 'error' && <><State kind="error">The control plane did not answer, so no operational state is shown. Nothing is guessed.</State><button className="action" onClick={retry}>Retry now</button></>}
+      {operations && <>
+        <div className="metrics">
+          <div className="metric"><div className="muted small">Data mode</div><div className="num small-num">{operations.dataMode}</div><div className="muted small">{operations.modeSource === 'explicit' ? 'Set explicitly' : 'Derived from sources'}</div></div>
+          <div className="metric"><div className="muted small">Sources</div><div className="num small-num">{operations.sources.length}</div><div className="muted small">{operations.counts.healthy} running · {operations.counts.failed} failed</div></div>
+          <div className="metric"><div className="muted small">Degraded / inactive / unknown</div><div className="num small-num"><span className="degraded">{operations.counts.degraded}</span> <span className="inactive">{operations.counts.inactive}</span> <span className="unknown">{operations.counts.unknown}</span></div><div className="muted small">Distinct states, not colours alone</div></div>
+        </div>
+        <p className="small muted">Snapshot generated by the server at <span className="num">{when(operations.generatedAt)}</span>. Polls run every 3 s and pause while this tab is hidden.</p>
+        <ToneLegend />
+        {actionError && <p className="state-note error" role="alert">Action failed: {actionError}</p>}
+        <h3>Infrastructure readiness</h3>
+        <ReadinessTable components={operations.components} />
+        <h3>Sources</h3>
+        <SourceTable sources={operations.sources} acting={acting} onReconnect={reconnect} onOpenSource={onOpenSource} />
+        <p className="small muted">Reconnect performs the control plane&apos;s disconnect → start cycle only. Broker, registry, topic and offset reset are not offered because the API exposes no such action; nothing destructive is hidden behind a button.</p>
+      </>}
+    </Panel>
+
+    {operations && operations.diagnostics.length > 0 && <Panel title="Failure diagnostics" aside={<span className="small muted">From server-reported state</span>}>
+      <div className="table-scroll" role="group" aria-label="Failure diagnostics" tabIndex={0}>
+        <table className="data-table">
+          <caption className="visually-hidden">Components and sources reporting a problem</caption>
+          <thead><tr><th scope="col">Component</th><th scope="col">State</th><th scope="col">Reason</th><th scope="col">Last error</th></tr></thead>
+          <tbody>
+            {operations.diagnostics.map((item, index) => <tr key={`${item.component}-${index}`}>
+              <th scope="row">{item.component}</th>
+              <td><OpsTag tone={item.tone} word={TONE_WORD[item.tone]} /></td>
+              <td className="small">{item.reason}</td>
+              <td className="small">{item.error ? <span className="hash">{item.error}</span> : <span className="muted">No error text recorded</span>}</td>
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+    </Panel>}
+  </>;
+}
+
+export function Pipeline({ onOpenSource }: { onOpenSource: (kind: string) => void }) {
   const { result, retry } = useObservation('snapshot', loadSnapshot);
   const snapshot = result.status === 'ready' ? result.data : null;
   const [selected, setSelected] = useState<string | null>(null);
@@ -83,6 +228,9 @@ export function Pipeline() {
 
   return (
     <div className="stack">
+      <OperationsWorkspace onOpenSource={onOpenSource} />
+
+      <h2 className="section-heading">Architecture and typed health</h2>
       {result.status === 'loading' && <Panel title="Health snapshot"><State kind="loading">Loading the typed health snapshot…</State></Panel>}
       {result.status === 'error' && <Panel title="Health snapshot"><State kind="error">The health snapshot could not be read or failed validation. No component status is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
       {snapshot && geometry && <>

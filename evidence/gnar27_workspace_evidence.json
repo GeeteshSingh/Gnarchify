@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-06T20:07:42.953Z",
+  "states": [
+    {
+      "id": "10d8893723174c39a043729460dbf219",
+      "state": "running"
+    },
+    {
+      "id": "8912f9e236a3485f95dc759b9e11ac16",
+      "state": "paused"
+    },
+    {
+      "id": "a2371bb7879c4a538c8430cd95ba1bea",
+      "state": "failed"
+    },
+    {
+      "id": "39056cc9468c4ea3a0eb5ec260a75621",
+      "state": "connecting"
+    }
+  ],
+  "summary": [
+    {
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "../evidence/gnar27_workspace_light_1440_900.png",
+      "axeViolations": 0,
+      "contrastMeasured": 215,
+      "contrastFailures": 0
+    },
+    {
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "../evidence/gnar27_workspace_light_390_844.png",
+      "axeViolations": 0,
+      "contrastMeasured": 212,
+      "contrastFailures": 0
+    },
+    {
+      "theme": "dark",
+      "viewport": "1440x900",
+      "screenshot": "../evidence/gnar27_workspace_dark_1440_900.png",
+      "axeViolations": 0,
+      "contrastMeasured": 215,
+      "contrastFailures": 0
+    },
+    {
+      "theme": "dark",
+      "viewport": "390x844",
+      "screenshot": "../evidence/gnar27_workspace_dark_390_844.png",
+      "axeViolations": 0,
+      "contrastMeasured": 212,
+      "contrastFailures": 0
+    }
+  ]
+}
