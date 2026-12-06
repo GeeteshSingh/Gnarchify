@@ -170,8 +170,9 @@ LOG="$WORK/supervisor.log"
 SUPERVISOR_PID=$!
 echo "supervisor pid=$SUPERVISOR_PID log=$LOG"
 
-for _ in $(seq 1 120); do
-    if grep -q "state: running" "$LOG" 2>/dev/null; then break; fi
+READY=0
+for _ in $(seq 1 90); do
+    if .venv/bin/python scripts/local_up.py --status >/dev/null 2>&1; then READY=1; break; fi
     if ! kill -0 "$SUPERVISOR_PID" 2>/dev/null; then
         echo "--- supervisor log"; cat "$LOG"
         fail "supervisor exited before reaching state: running"
@@ -179,6 +180,11 @@ for _ in $(seq 1 120); do
     fi
     sleep 2
 done
+if [ "$READY" -ne 1 ]; then
+    echo "--- supervisor log"; cat "$LOG"
+    fail "supervisor did not report running and reachable within 180 s"
+    exit 1
+fi
 
 step "supervisor status"
 .venv/bin/python scripts/local_up.py --status || true

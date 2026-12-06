@@ -1,0 +1,135 @@
+# Fresh-clone verification — 2026-12-06
+
+Command (from the worktree):
+
+    bash scripts/verify_fresh_clone.sh --source /home/geeteshsingh/Downloads/Gnarchify --ref GNAR-15-ci
+
+What it does: `git clone` of the repository into a fresh temporary directory (not this worktree, not a
+cached venv), `python3 -m venv` + `pip install -r requirements.txt` inside that clone, then the README
+quickstart full-stack command (`scripts/local_up.py`) with `LIVELENS_SOURCE=none` on ports this script
+picked because they were free (`api=8358 kafka=9426 replay=9792 apicurio=9866`), a poll of `/health`,
+then teardown. Step markers show the elapsed offset in seconds.
+
+Scope of the claim: this is the broker + consumer + API stack, timed end to end from clone to a
+`/health` answer. It is **not** the dashboard and **not** a 4 GB machine: the host is 8 vCPU / 15.4 GiB
+(AC-V1-01 stays partial for those two reasons). `/health` reads `overall_status: degraded` with
+`source: unknown` and `consumer: retrying` because no source was started — that is the documented,
+correct answer for `LIVELENS_SOURCE=none`, not a fault.
+
+Two earlier revisions of the script failed and are not hidden: one ran teardown without
+`LIVELENS_PROJECT` (it left its own `fresh-*-kafka` container behind and stopped nothing else —
+`livelens-kafka`/`livelens-apicurio` stayed up), the next wrapped the supervisor launch in a shell
+function so the supervisor got a signal it read as Ctrl-C. Both fixes are in the branch history
+(`9aa9ada`, `3142180`), and each teardown verifies the pre-existing compose projects are still running.
+
+---
+
+
+== [+0s] host and versions
+Linux 6.8.0-151-generic x86_64
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+Python 3.12.3
+git version 2.43.0
+project=fresh-1796530722 api=8189 kafka=9306 replay=9778 apicurio=9878
+source=/home/geeteshsingh/Downloads/Gnarchify ref=GNAR-15-ci
+
+== [+0s] clone into a temporary directory
+3142180 fix(fresh-clone): export the run's LIVELENS_* environment instead of wrapping the launch
+files: 426, tracked size: 12M
+
+== [+1s] virtualenv from the committed requirements (README quickstart)
+imports ok
+
+== [+32s] docker availability before starting
+29.1.3 (16518012928 bytes)
+
+== [+32s] start the isolated stack (LIVELENS_SOURCE=none)
+supervisor pid=2955590 log=/tmp/livelens-fresh-2NHKhK/supervisor.log
+
+== [+50s] supervisor status
+{
+  "api_port": 8189,
+  "bootstrap": "127.0.0.1:9306",
+  "components": {
+    "api": {
+      "pid": 2958225,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 2958222,
+      "state": "running"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "data_mode": "unspecified",
+  "kafka_port": 9306,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "kafka_reachable": true
+  },
+  "project": "fresh-1796530722",
+  "replay_port": 9778,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T04:19:15.719Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T04:19:30.895Z"
+}
+
+== [+51s] /health from the fresh clone
+{"status":"ok","scope":"projection only","overall_status":"degraded","overall_status_basis":"recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":0,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":null,"checked_at":"2026-12-06T04:19:33.281Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T04:19:33.215Z"},"source":{"status":"unknown","reason":"source state unavailable","checked_at":"2026-12-06T04:19:33.281Z"},"consumer":{"status":"retrying","reason":"retriable consume errors below threshold","scope":"consumer loop only; no end-to-end delivery claim","consecutive_retriable_errors":1,"total_retriable_errors":1,"last_retriable_code":3,"last_retriable_at":"2026-12-06T04:19:30.767Z","last_message_at":null,"last_heartbeat_at":"2026-12-06T04:19:32.810Z","heartbeat_age_seconds":0.5,"degrade_threshold":5,"stale_after_seconds":30,"checked_at":"2026-12-06T04:19:33.281Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery","consumer counters are written by the consumer process and are only as fresh as its last write","a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
+parsed keys: ['components', 'limitations', 'overall_status', 'overall_status_basis', 'scope', 'status']
+
+== [+51s] supervisor log after start
+starting isolated project fresh-1796530722 (state: /tmp/livelens-fresh-2NHKhK/state)
+{
+  "api_url": "http://127.0.0.1:8189",
+  "data_mode": "unspecified",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8189",
+    "/demo.json": "http://127.0.0.1:9778"
+  },
+  "kafka_bootstrap": "127.0.0.1:9306",
+  "project": "fresh-1796530722",
+  "replay_url": "http://127.0.0.1:9778",
+  "secrets_included": false,
+  "source": "none",
+  "state_dir": "/tmp/livelens-fresh-2NHKhK/state",
+  "topic": "livelens.bronze.raw.v1"
+}
+
+== [+51s] no stack state written into the fresh checkout
+checkout clean
+
+== [+51s] teardown: supervisor --down (project fresh-1796530722, volumes preserved)
+stopped project fresh-1796530722 (volumes preserved)
+
+== [+54s] teardown: scoped compose down for project fresh-1796530722
+no containers from project fresh-1796530722 remain
+removed volume fresh-1796530722-kafka-data
+
+== [+55s] other compose projects untouched
+gnar12-hig-kafka livelens-apicurio livelens-kafka threadwise117-runtime-mattermost threadwise117-runtime-postgres threadwise-integration-threadwise-1 threadwise-mattermost threadwise-postgres 
+/gnar12-hig-kafka running
+/livelens-apicurio running
+/livelens-kafka running
+/threadwise117-runtime-mattermost running
+/threadwise117-runtime-postgres running
+/threadwise-integration-threadwise-1 running
+/threadwise-mattermost running
+/threadwise-postgres running
+
+== elapsed 55s
+RESULT: PASS
