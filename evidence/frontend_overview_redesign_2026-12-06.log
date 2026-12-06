@@ -1,0 +1,310 @@
+$ uname -a
+Linux opstree-Latitude-3410 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+$ node --version
+v22.23.1
+$ google-chrome --version
+Google Chrome 154.0.8037.57 
+$ backend head
+56bc95f2dd473662064860311dd2a9b93549e038
+
+$ mockup geometry measured from inputs (python3 ~/.capy/work/gnar12-design/regions.py, panel/ink modes; 2x PNG)
+  desktop dark: content x176-1264 (1088 CSS), pair 536+16+536 @ y248-376, main 696+32+360 @ y408-712, full-width 1088x160 @ y744, 1088x216 @ y936
+  desktop light: bg #fcfcfc, panel #f4f4f8, rules ~#e8e8e8, secondary ink #586070
+  mobile dark/light: single column, ~20px gutters, stacked cards
+
+$ LIVELENS_PROJECT=gnar12-e2e2 LIVELENS_API_PORT=8022 LIVELENS_KAFKA_PORT=9194 LIVELENS_SOURCE=none python scripts/local_up.py   # backend checkout
+  (an earlier attempt on 8021/9193 refused to start: LIVELENS_KAFKA_PORT=9193 already in use by another process)
+$ curl http://127.0.0.1:5186/api/health  # consumer component
+{"status":"ok","scope":"projection only","overall_status":"degraded","overall_status_basis":"recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":0,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":null,"checked_at":"2026-12-06T03:26:36.290Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T03:26:36.221Z"},"source":{"status":"unknown","reason":"source state unavailable","checked_at":"2026-12-06T03:26:36.290Z"},"consumer":{"status":"retrying","reason":"retriable consume errors below threshold","scope":"consumer loop only; no end-to-end delivery claim","consecutive_retriable_errors":1,"total_retriable_errors":1,"last_retriable_code":3,"last_retriable_at":"2026-12-06T03:24:52.358Z","last_message_at":null,"last_heartbeat_at":"2026-12-06T03:26:36.091Z","heartbeat_age_seconds":0.2,"degrade_threshold":5,"stale_after_seconds":30,"checked_at":"2026-12-06T03:26:36.290Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery","consumer counters are written by the consumer process and are only as fresh as its last write","a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
+$ LIVELENS_FRONTEND_PORT=5186 LIVELENS_API_PORT=8022 LIVELENS_REPLAY_PORT=8004 npm run dev
+$ LIVELENS_FRONTEND_PORT=5186 node scripts/e2e-check.mjs
+{
+ "base": "http://127.0.0.1:5186",
+ "checks": {
+  "geometry": {
+   "content": 1088,
+   "pairGap": 16,
+   "left": 696,
+   "right": 360,
+   "mainGap": 32
+  },
+  "desktop": {
+   "projection": {
+    "degraded": true,
+    "consumer": true,
+    "consumerStatus": true,
+    "paired": true,
+    "overflow": false
+   },
+   "inspector": true,
+   "alerts": true,
+   "replay": {
+    "historical": true,
+    "recorded": true,
+    "integrity": true,
+    "sticky": true,
+    "overflow": false
+   },
+   "audit": {
+    "violations": [],
+    "incomplete": [
+     "color-contrast"
+    ]
+   }
+  },
+  "mobile": {
+   "projection": {
+    "degraded": true,
+    "consumer": true,
+    "consumerStatus": true,
+    "paired": true,
+    "overflow": false
+   },
+   "inspector": true,
+   "alerts": true,
+   "replay": {
+    "historical": true,
+    "recorded": true,
+    "integrity": true,
+    "sticky": true,
+    "overflow": false
+   },
+   "audit": {
+    "violations": [],
+    "incomplete": []
+   }
+  }
+ },
+ "requests": {
+  "health": 4,
+  "windows": 4,
+  "provenance": 4,
+  "classification": 4,
+  "anomalies": 4,
+  "demo": 4,
+  "manifest": 4
+ }
+}
+
+$ cd frontend && npm test && npm run build && npm audit
+npm notice run livelens-frontend@0.1.0 test
+npm notice run node --experimental-strip-types --test scripts/projection.test.mjs
+TAP version 13
+# Subtest: accepts empty and populated Phase B windows
+ok 1 - accepts empty and populated Phase B windows
+  ---
+  duration_ms: 5.758
+  type: 'test'
+  ...
+# Subtest: rejects invalid health, shape and counts
+ok 2 - rejects invalid health, shape and counts
+  ---
+  duration_ms: 1.261876
+  type: 'test'
+  ...
+# Subtest: propagates failed requests
+ok 3 - propagates failed requests
+  ---
+  duration_ms: 55.231698
+  type: 'test'
+  ...
+# Subtest: decodes normal split UTF-8 responses
+ok 4 - decodes normal split UTF-8 responses
+  ---
+  duration_ms: 33.343454
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 1 chunk(s)
+ok 5 - cancels oversized response in 1 chunk(s)
+  ---
+  duration_ms: 6.780074
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 2 chunk(s)
+ok 6 - cancels oversized response in 2 chunk(s)
+  ---
+  duration_ms: 2.228174
+  type: 'test'
+  ...
+# Subtest: reads consumer counters and keeps missing counters unknown
+ok 7 - reads consumer counters and keeps missing counters unknown
+  ---
+  duration_ms: 0.758142
+  type: 'test'
+  ...
+# Subtest: rejects malformed UTF-8
+ok 8 - rejects malformed UTF-8
+  ---
+  duration_ms: 5.742441
+  type: 'test'
+  ...
+# Subtest: propagates abort without accepting a partial response
+ok 9 - propagates abort without accepting a partial response
+  ---
+  duration_ms: 2.360223
+  type: 'test'
+  ...
+# Subtest: validates instantaneous classification and source identity
+ok 10 - validates instantaneous classification and source identity
+  ---
+  duration_ms: 1.035595
+  type: 'test'
+  ...
+# Subtest: validates scored and unscored anomalies and bounded rows
+ok 11 - validates scored and unscored anomalies and bounded rows
+  ---
+  duration_ms: 0.925897
+  type: 'test'
+  ...
+# Subtest: preserves unknown USGS state and uncertain loss counters
+ok 12 - preserves unknown USGS state and uncertain loss counters
+  ---
+  duration_ms: 0.791223
+  type: 'test'
+  ...
+# Subtest: checks replay byte hashes, metadata and tampering
+ok 13 - checks replay byte hashes, metadata and tampering
+  ---
+  duration_ms: 32.134923
+  type: 'test'
+  ...
+# Subtest: caps replay artifact bytes while streaming
+ok 14 - caps replay artifact bytes while streaming
+  ---
+  duration_ms: 2.276811
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506.518859
+npm notice run livelens-frontend@0.1.0 build
+npm notice run tsc --noEmit && vite build
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 33 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.36 kB │ gzip:  0.26 kB
+dist/assets/index-6aRCc0OV.css   14.94 kB │ gzip:  3.66 kB
+dist/assets/index-DGR2bP2m.js   228.04 kB │ gzip: 69.58 kB
+✓ built in 4.77s
+found 0 vulnerabilities
+$ python3 scripts/build_tokens.py --check
+tokens.css and style-tile.html match tokens.json (430c81234b0b)
+$ python3 scripts/design_check.py
+# LiveLens design token report
+
+Generated by `python3 scripts/design_check.py`. Source: `design-system/tokens.json`.
+Identity: Instrument Slate. One theme (dark). Contrast per WCAG 2.2 AA; CVD per Machado 2009.
+
+## 1. Token parity (tokens.json -> tokens.css)
+
+- tokens with a value in tokens.json: 148
+- custom properties in tokens.css:   148 (+ --motion-reduced)
+- in JSON but missing from CSS: 0 
+- in CSS but not in JSON: 0 
+- value mismatches: 0 
+
+## 2. Measured contrast — WCAG 2.2 AA
+
+### Text pairs, required >= 4.50:1 (1.4.3)
+
+| Pair | Foreground | Background | Ratio | Verdict |
+|---|---|---|---|---|
+| Body text on canvas | #E6ECEE | #0C0F10 | 16.12:1 | pass |
+| Body text on panel | #E6ECEE | #121618 | 15.25:1 | pass |
+| Body text on raised row | #E6ECEE | #171C1F | 14.40:1 | pass |
+| Body text on overlay | #E6ECEE | #13181A | 15.00:1 | pass |
+| Secondary label on panel | #AAB6BB | #121618 | 8.77:1 | pass |
+| Secondary label on raised row | #AAB6BB | #171C1F | 8.28:1 | pass |
+| Tertiary / axis text on panel | #84939A | #121618 | 5.74:1 | pass |
+| Tertiary / axis text on raised row | #84939A | #171C1F | 5.42:1 | pass |
+| Inverse text on focus ring | #0C0F10 | #E6ECEE | 16.12:1 | pass |
+| healthy state text on its own chip | #5FD08A | #10241C | 8.42:1 | pass |
+| healthy state text on panel | #5FD08A | #121618 | 9.43:1 | pass |
+| degraded state text on its own chip | #F2B53D | #2A2109 | 8.68:1 | pass |
+| degraded state text on panel | #F2B53D | #121618 | 9.93:1 | pass |
+| stale state text on its own chip | #A3B4BC | #161C1F | 8.04:1 | pass |
+| stale state text on panel | #A3B4BC | #121618 | 8.50:1 | pass |
+| replaying state text on its own chip | #7FB2FF | #0F1A2B | 8.08:1 | pass |
+| replaying state text on panel | #7FB2FF | #121618 | 8.42:1 | pass |
+| failed state text on its own chip | #FF7A76 | #2A1213 | 6.95:1 | pass |
+| failed state text on panel | #FF7A76 | #121618 | 7.19:1 | pass |
+| unknown state text on its own chip | #C6D0D4 | #191D20 | 10.80:1 | pass |
+| unknown state text on panel | #C6D0D4 | #121618 | 11.59:1 | pass |
+
+### Non-text pairs, required >= 3.00:1 (1.4.11)
+
+| Pair | Foreground | Background | Ratio | Verdict |
+|---|---|---|---|---|
+| Focus ring on canvas | #E6ECEE | #0C0F10 | 16.12:1 | pass |
+| Focus ring on panel | #E6ECEE | #121618 | 15.25:1 | pass |
+| Input boundary on panel | #5A666C | #121618 | 3.08:1 | pass |
+| Input boundary on canvas | #5A666C | #0C0F10 | 3.25:1 | pass |
+| healthy chip border on panel | #3E8A5C | #121618 | 4.33:1 | pass |
+| degraded chip border on panel | #997213 | #121618 | 4.14:1 | pass |
+| stale chip border on panel | #57656B | #121618 | 3.02:1 | pass |
+| replaying chip border on panel | #45709F | #121618 | 3.53:1 | pass |
+| failed chip border on panel | #A84345 | #121618 | 3.08:1 | pass |
+| unknown chip border on panel | #5A666C | #121618 | 3.08:1 | pass |
+| Chart series 1 on panel | #B7CFE0 | #121618 | 11.28:1 | pass |
+| Chart series 2 on panel | #C28A3C | #121618 | 6.06:1 | pass |
+| Chart series 3 on panel | #4DAC8D | #121618 | 6.59:1 | pass |
+| Chart series 4 on panel | #D7C931 | #121618 | 10.65:1 | pass |
+| Chart series 5 on panel | #C4659F | #121618 | 4.95:1 | pass |
+| Chart series 6 on panel | #9383E1 | #121618 | 5.70:1 | pass |
+
+Exempt and therefore not asserted: `color-ink-disabled` (4.00:1) is only used on
+inactive controls, which WCAG 1.4.3/1.4.11 exempt; `color-chart-grid` (decorative
+gridlines) and `color-rule-hairline` (1px panel separation, where the panel fill and
+the label carry the structure) are not information-bearing. Neither is used for any
+enabled text, icon that encodes meaning, or control boundary.
+
+## 3. Categorical ramp under simulated colour-vision deficiency
+
+Machado (2009) severity-1.0 matrices applied in linear sRGB; distance is CIEDE2000.
+Reference point: CIEDE2000 between black and white is 100.00 (sanity check of the implementation).
+
+- normal vision: minimum pairwise DE00 = 20.1 (series 1 vs series 6)
+- protanopia: minimum pairwise DE00 = 12.3 (series 5 vs series 6)
+- deuteranopia: minimum pairwise DE00 = 13.7 (series 3 vs series 5)
+- tritanopia: minimum pairwise DE00 = 8.9 (series 2 vs series 5)
+
+Minimum across all four simulations: **8.9** (tritanopia, series 2 vs 5).
+The system's rule is that no series is identified by hue alone: every series carries a
+direct text label, a marker shape and a dash pattern. The DE00 floor of 8 is the
+condition under which that redundancy is mandatory, not optional.
+
+## 4. Structural checks
+
+- six operational states, each with fg/bg/border: ok
+- space scale (12 steps): 2px, 4px, 6px, 8px, 12px, 16px, 20px, 24px, 32px, 40px, 48px, 64px
+- font weights: [400, 500, 600, 700]
+- problems: none
+
+## 5. Token names quoted in MASTER.md
+
+- distinct token references: 65 (3 with a per-state wildcard)
+- references that do not resolve in tokens.json: 0 
+
+## 6. Style tile structure (design-system/style-tile.html)
+
+- one <main>, one h1, no heading jumps: True
+- 19 svg elements, all labelled or aria-hidden: True
+- 1 in-page links, all resolving to an id: True
+- 1 <details> + 1 <summary> (chart text alternative), 3 tables
+- no literal font-size/letter-spacing outside tokens: True
+- no positive tabindex: True
+- problems: none
+
+## Verdict
+
+PASS: tokens are in parity, every asserted pair meets its WCAG 2.2 AA threshold,
+the categorical ramp keeps a DE00 floor of 8 under protan/deutan/tritanopia, and the
+scales are monotone.
