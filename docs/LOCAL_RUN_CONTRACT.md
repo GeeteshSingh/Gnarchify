@@ -46,6 +46,23 @@ Every variable is optional except `LIVELENS_USER_AGENT` when `LIVELENS_SOURCE=wi
 | `LIVELENS_USER_AGENT` | none | Required for `wikimedia`. Single line, ≤256 chars. Never written to status or logs by the supervisor. |
 | `LIVELENS_DATA_MODE` | `unspecified` | `live` or `unspecified`; passed to the API's provenance endpoint as an operator assertion only. |
 
+## CSV state and health signals
+
+`csv-ingest` resolves its state database to `LIVELENS_CSV_STATE_DB` when set, otherwise
+`LIVELENS_LOCAL_ROOT/csv-state.sqlite3`, and its spool to `LIVELENS_LOCAL_ROOT/csv-spool`. Relative
+paths, paths inside the working directory and paths inside a git work tree are refused before
+anything is written, so a default run leaves no CSV bytes in the checkout. Directories are `0700`;
+the spool file and state database are `0600`.
+
+`/health` reports a `consumer` component from counters the consumer writes into the projection
+database: `last_heartbeat_at` on every poll, `last_message_at` on every consumed and committed
+message, and `consecutive_retriable_errors` for retriable broker errors. `overall_status` becomes
+`degraded` once consecutive retriable errors reach 5 or the heartbeat is older than 30 seconds, so a
+consumer that died or is looping on errors cannot read `ok`. Statuses are `quiet`, `progressing`,
+`retrying`, `degraded` and `unknown`; an absent counter row is `unknown`, not healthy. A quiet
+consumer with a fresh heartbeat is **not** evidence that records are arriving, and transport
+failures are reported by the API's broker probe rather than by message errors.
+
 ## What the supervisor guarantees, and what it does not
 
 - Ports are checked free before anything starts; a collision exits 2 and starts nothing.

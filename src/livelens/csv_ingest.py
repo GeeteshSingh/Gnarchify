@@ -10,6 +10,7 @@ re-derives deterministic envelopes before publishing.
 import fcntl
 import hashlib
 import os
+import re
 import sqlite3
 import stat
 from datetime import datetime, timezone
@@ -19,6 +20,8 @@ from livelens import bounded_sources, pipeline
 
 MAX_BATCHES = 1000
 MAX_SPOOL_FILES = MAX_BATCHES
+DEFAULT_ROOT = "~/.capy/work/livelens-local"
+PROJECT_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,30}")
 REASONS = ("Q_PAYLOAD_TOO_LARGE", "Q_ENCODING_INVALID", "Q_SCHEMA_INVALID", "Q_FIELD_TOO_LARGE",
            "Q_FIELD_TYPE", "Q_EVENT_TIME_INVALID", "Q_SOURCE_SCHEMA_UNKNOWN")
 
@@ -27,11 +30,13 @@ class CsvState:
     def __init__(self, path):
         self.owner_pid = os.getpid()
         self.active_digest = None
+        Path(path).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         lock_dir = os.path.expanduser("~/.capy/work")
         self.lock_fd = os.open(lock_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         try:
             fcntl.flock(self.lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.db = sqlite3.connect(path)
+            os.chmod(path, 0o600)
             try:
                 self.db.execute("PRAGMA synchronous=FULL")
                 self.db.executescript("""
@@ -133,6 +138,55 @@ class CsvState:
             self.db.close()
         finally:
             os.close(self.lock_fd)
+
+
+def _local_root(env):
+    if env.get("LIVELENS_LOCAL_ROOT"):
+        root = Path(os.path.expanduser(env["LIVELENS_LOCAL_ROOT"]))
+    else:
+        project = env.get("LIVELENS_PROJECT", "livelens-local")
+        if not PROJECT_RE.fullmatch(project):
+            raise ValueError("LIVELENS_PROJECT must match ^[a-z0-9][a-z0-9_-]{0,30}$")
+        root = Path(os.path.expanduser(DEFAULT_ROOT)) / project
+    if not root.is_absolute():
+        raise ValueError("LIVELENS_LOCAL_ROOT must be absolute")
+    if root == Path("/") or root == Path.home():
+        raise ValueError("LIVELENS_LOCAL_ROOT must be a dedicated directory")
+    return root
+
+
+def _repository_of(path):
+    for candidate in (path, *path.parents):
+        if (candidate / ".git").exists():
+            return candidate
+    return None
+
+
+def resolve_paths(state_arg=None, spool_arg=None, env=None):
+    """Absolute CSV state and spool paths that never land in a bare cwd or a repository.
+
+    Defaults live under LIVELENS_LOCAL_ROOT; explicit paths must still be absolute and outside
+    the working directory and any git work tree, so a default run cannot dirty the checkout.
+    """
+    env = os.environ if env is None else env
+    root = _local_root(env)
+    if state_arg is None and env.get("LIVELENS_CSV_STATE_DB"):
+        state_arg = env["LIVELENS_CSV_STATE_DB"]
+    chosen = {"state": root / "csv-state.sqlite3" if state_arg is None else Path(state_arg),
+              "spool": root / "csv-spool" if spool_arg is None else Path(spool_arg)}
+    cwd = Path.cwd().resolve()
+    resolved = {}
+    for name, path in chosen.items():
+        path = Path(os.path.expanduser(str(path)))
+        if not path.is_absolute():
+            raise ValueError(f"CSV {name} path must be absolute")
+        path = Path(os.path.abspath(path))
+        if path == cwd or cwd in path.parents:
+            raise ValueError(f"CSV {name} path must not be inside the working directory")
+        if _repository_of(path if path.exists() else path.parent) is not None:
+            raise ValueError(f"CSV {name} path must not be inside a git repository")
+        resolved[name] = path
+    return resolved["state"], resolved["spool"]
 
 
 def _digest(raw):

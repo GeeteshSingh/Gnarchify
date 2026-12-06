@@ -1,0 +1,7 @@
+$ date -u
+Sun Dec  6 03:17:26 UTC 2026
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=wikimedia LIVELENS_PYTHON=<project venv> bash scripts/verify_local_up.sh
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=wikimedia python scripts/local_up.py
+api_ready=1
+--- GET /health
+curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms: Couldn't connect to server

@@ -17,6 +17,8 @@ from livelens import contract, wikimedia
 
 BRONZE = "livelens.bronze.raw.v1"
 MAX_FRAME = contract.MAX_PAYLOAD_BYTES
+RETRIABLE_DEGRADE_THRESHOLD = 5
+CONSUMER_STALE_SECONDS = 30
 
 
 class SourceState:
@@ -127,11 +129,18 @@ def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, r
                 for raw, next_cursor in frames(stream):
                     if not next_cursor or "\r" in next_cursor or "\n" in next_cursor:
                         raise ValueError("Q_SOURCE_SCHEMA_UNKNOWN")
-                    record = wikimedia.envelope(
-                        raw, instance_id=instance, host=socket.gethostname(), sequence=count,
-                        cursor=next_cursor, received_at=datetime.now(timezone.utc), endpoint=endpoint,
-                    )
-                    send(producer, topic, record)
+                    try:
+                        record = wikimedia.envelope(
+                            raw, instance_id=instance, host=socket.gethostname(), sequence=count,
+                            cursor=next_cursor, received_at=datetime.now(timezone.utc), endpoint=endpoint,
+                        )
+                        send(producer, topic, record)
+                    except (ValueError, UnicodeError) as exc:
+                        reason = str(exc)
+                        if reason not in contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"]:
+                            reason = "Q_SOURCE_SCHEMA_UNKNOWN"
+                        state.reject(endpoint, topic, reason)
+                        continue
                     state.acknowledge(endpoint, topic, next_cursor)
                     failures = 0
                     count += 1
@@ -166,6 +175,9 @@ def consumer(bootstrap, group, topic=BRONZE):
 
 
 def consume_one(client, store, timeout=1.0):
+    heartbeat = getattr(store, "consumer_heartbeat", None)
+    if heartbeat is not None:
+        heartbeat()
     message = client.poll(timeout)
     if message is None:
         return None
@@ -173,6 +185,9 @@ def consume_one(client, store, timeout=1.0):
         error = message.error()
         unknown_topic = getattr(KafkaError, "UNKNOWN_TOPIC_OR_PART", None)
         if error.retriable() or (unknown_topic is not None and error.code() == unknown_topic):
+            record = getattr(store, "consumer_retriable_error", None)
+            if record is not None:
+                record(error.code())
             return None
         raise RuntimeError("Kafka consumer error")
     record = None
@@ -194,4 +209,7 @@ def consume_one(client, store, timeout=1.0):
     offsets = client.commit(message=message, asynchronous=False)
     if any(offset.error for offset in offsets):
         raise RuntimeError("Kafka offset commit failed")
+    progress = getattr(store, "consumer_progress", None)
+    if progress is not None:
+        progress()
     return inserted

@@ -1,0 +1,23 @@
+$ date -u
+Sun Dec  6 03:16:14 UTC 2026
+$ PYTHONPATH=src python scripts/verify_consumer_health.py
+{
+  "consumer_running": {
+    "status": "quiet",
+    "heartbeat_age_seconds": 0.4,
+    "consecutive_retriable_errors": 0
+  },
+  "consumer_stopped": {
+    "status": "degraded",
+    "reason": "consumer loop has not polled recently",
+    "heartbeat_age_seconds": 32.5,
+    "overall_status": "degraded"
+  },
+  "retriable_threshold": {
+    "status": "degraded",
+    "consecutive_retriable_errors": 5,
+    "degrade_threshold": 5,
+    "overall_status": "degraded"
+  },
+  "scope": "local broker unreachable on purpose; consumer process and API handler are real; transport failures are reported by the API broker probe, not by message errors"
+}

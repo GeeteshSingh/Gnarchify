@@ -1,0 +1,22 @@
+$ date -u
+Sun Dec  6 03:16:13 UTC 2026
+$ uname -sm
+Linux x86_64
+$ PYTHONPATH=src python scripts/verify_csv_default_paths.py
+{
+  "default_run_exit": 0,
+  "default_run_stdout": "csv_acknowledged=2 published=1",
+  "resolved_state": "LIVELENS_LOCAL_ROOT/csv-state.sqlite3",
+  "resolved_spool": "LIVELENS_LOCAL_ROOT/csv-spool",
+  "modes": {
+    "state": "0o600",
+    "spool_dir": "0o700",
+    "spool_file": "0o600"
+  },
+  "spool_files": 1,
+  "checkout_files_created": [],
+  "refusal_exit": 2,
+  "refusal_reason_present": true,
+  "checkout_unchanged_after_refusal": true,
+  "scope": "local broker, synthetic public-shape CSV; default paths proven outside the checkout"
+}

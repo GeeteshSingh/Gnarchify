@@ -4,3 +4,8 @@ __pycache__/
 .venv/
 node_modules/
 .impeccable/
+
+# Local run state: pipeline output must never be written into the checkout
+livelens*.sqlite3
+livelens*.sqlite3-*
+csv-spool/

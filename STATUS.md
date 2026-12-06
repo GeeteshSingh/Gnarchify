@@ -72,6 +72,19 @@ egress-isolation guarantee, so publish only to a broker the operator controls. B
 bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
 a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
 
+CSV writes are path-guarded: state and spool resolve under `LIVELENS_LOCAL_ROOT` by default, and
+any relative path, working-directory path or repository path is refused before a byte is written,
+so a default run cannot dirty the checkout (`evidence/csv_default_paths_2026-12-06.log`).
+
+A rejected source frame is now counted and skipped instead of aborting the source process, so one
+malformed upstream event cannot kill a live run (`evidence/local_orchestration_rejected_frame_2026-12-06.log`);
+the earlier failure it fixes is kept at `evidence/local_orchestration_followup_2026-12-06.log`.
+
+`/health` now carries a `consumer` component with a poll heartbeat and a retriable-error counter, and
+`overall_status` degrades after 5 consecutive retriable errors or 30 seconds without a poll
+(`evidence/consumer_health_2026-12-06.log`). This is a liveness and error signal only: a quiet
+consumer is not evidence of delivery.
+
 A one-command isolated local run now exists (`scripts/local_up.py`, contract in
 `docs/LOCAL_RUN_CONTRACT.md`): parameterised loopback ports, per-project containers/volumes,
 `runtime.json` health, graceful stop and non-destructive `--down`. Verified live: broker+consumer+

@@ -207,14 +207,22 @@ Publish a public-data CSV with the consumer running:
 
 ```sh
 PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens csv-ingest \
-  --file /path/to/public.csv --confirm-publish \
-  --csv-state "$HOME/.capy/work/livelens-data/csv-state.sqlite3"
+  --file /path/to/public.csv --confirm-publish
 ```
+
+With no path arguments the state database resolves to `LIVELENS_LOCAL_ROOT/csv-state.sqlite3`
+(default root `~/.capy/work/livelens-local/<project>`), the spool to
+`LIVELENS_LOCAL_ROOT/csv-spool`, and `LIVELENS_CSV_STATE_DB` is honoured for the state file when it
+is set. Defaults are therefore absolute and outside the checkout. Any path — default or explicit —
+that is relative, inside the working directory or inside a git work tree is refused before anything
+is written, and the checkout keeps no CSV bytes (`scripts/verify_csv_default_paths.py`,
+`evidence/csv_default_paths_2026-12-06.log`). The spool directory is `0700`, the spool file and the
+state database `0600`.
 
 Bounds are enforced before anything is written: 1 MiB file, 1,000 rows, 64 columns, 4,096-character
 fields, strict CSV quoting, consistent column counts, UTF-8 only, and no NUL, BOM or disallowed
 control bytes. A rejected file never creates a spool file or a batch; the reason code is counted in
-`csv_rejects` and the CLI prints only a generic message (no path, row or content). Zip or other
+`csv_rejects` and the CLI prints only a bounded reason (never a path, row or content). Zip or other
 binary input fails the encoding/control-byte checks.
 
 The spool is the only input to publishing. If the original file is edited or replaced after
@@ -222,6 +230,13 @@ spooling, the publisher still sends the spooled bytes under the pinned file mtim
 conflicts surface as a spool integrity error instead of silently changing IDs. Retrying the same
 file re-sends the same rows and Silver deduplicates by stable row identity. Only the spool publisher
 can emit `upload.csv`; every other caller of the shared producer is refused.
+
+A rejected Wikimedia frame is counted in `source_state` (`rejected`, `last_reason`) and skipped so a
+single malformed upstream event does not stop the source process; the cursor continues at the next
+successfully sent frame, so a dropped frame is visible only through those counters and `/health`'s
+`source.rejected_total`. `/health` also reports a `consumer` component (poll heartbeat, last message,
+consecutive retriable errors) and degrades past 5 consecutive retriable errors or 30 s without a
+poll.
 
 `/sources/csv` reports aggregate batch counts only. The batch-state object holds an exclusive
 advisory `flock` for its lifetime, serializing cooperating owners on this host; kernel exit releases

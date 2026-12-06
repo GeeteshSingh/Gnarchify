@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -99,3 +100,74 @@ class SpoolTests(unittest.TestCase):
             csv_ingest.publish_spool("0" * 64, state=self.state, spool_dir=self.spool,
                                      producer=object(), topic="test",
                                      received_at=NOW, instance_id=ARGS["instance_id"], host=ARGS["host"])
+
+
+class CsvPathTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = os.path.join(self.tmp.name, "local-root")
+
+    def paths(self, env):
+        return csv_ingest.resolve_paths(None, None, env)
+
+    def test_defaults_are_absolute_and_outside_any_repository(self):
+        state, spool = self.paths({"LIVELENS_LOCAL_ROOT": self.root})
+        for path in (state, spool):
+            self.assertTrue(path.is_absolute())
+            self.assertTrue(str(path).startswith(os.path.abspath(self.root)))
+        repository = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.assertFalse(str(state).startswith(repository))
+        self.assertEqual(state.name, "csv-state.sqlite3")
+        self.assertEqual(spool.name, "csv-spool")
+
+    def test_default_root_is_user_scoped_when_unset(self):
+        state, spool = self.paths({})
+        self.assertTrue(state.is_absolute())
+        self.assertTrue(str(state).startswith(os.path.expanduser("~/.capy/work/livelens-local")))
+        self.assertNotEqual(state.parent, Path.cwd())
+
+    def test_relative_paths_and_local_root_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "absolute"):
+            csv_ingest.resolve_paths("state.db", None, {"LIVELENS_LOCAL_ROOT": self.root})
+        with self.assertRaisesRegex(ValueError, "absolute"):
+            csv_ingest.resolve_paths(None, None, {"LIVELENS_LOCAL_ROOT": "relative/root"})
+
+    def test_paths_inside_the_working_directory_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "working directory"):
+            csv_ingest.resolve_paths(os.path.join(os.getcwd(), "state.db"), None,
+                                     {"LIVELENS_LOCAL_ROOT": self.root})
+        with self.assertRaisesRegex(ValueError, "working directory"):
+            csv_ingest.resolve_paths(None, None, {"LIVELENS_LOCAL_ROOT": os.path.join(os.getcwd(), "local")})
+
+    def test_paths_inside_a_repository_are_refused(self):
+        repo = os.path.join(self.tmp.name, "checkout")
+        os.makedirs(os.path.join(repo, ".git"))
+        with self.assertRaisesRegex(ValueError, "git repository"):
+            csv_ingest.resolve_paths(None, None, {"LIVELENS_LOCAL_ROOT": repo})
+        with self.assertRaisesRegex(ValueError, "git repository"):
+            csv_ingest.resolve_paths(os.path.join(repo, "csv", "state.db"), None,
+                                     {"LIVELENS_LOCAL_ROOT": self.root})
+
+    def test_root_and_home_are_refused_as_local_root(self):
+        with self.assertRaisesRegex(ValueError, "dedicated directory"):
+            csv_ingest.resolve_paths(None, None, {"LIVELENS_LOCAL_ROOT": "/"})
+        with self.assertRaisesRegex(ValueError, "dedicated directory"):
+            csv_ingest.resolve_paths(None, None, {"LIVELENS_LOCAL_ROOT": "~"})
+
+    def test_supervisor_state_variable_is_honoured(self):
+        state, _ = csv_ingest.resolve_paths(None, None, {"LIVELENS_LOCAL_ROOT": self.root,
+                                                        "LIVELENS_CSV_STATE_DB": os.path.join(self.root, "csv.sqlite3")})
+        self.assertEqual(state, Path(os.path.join(os.path.abspath(self.root), "csv.sqlite3")))
+
+    def test_cli_refuses_a_repository_default_without_writing(self):
+        env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"),
+                   LIVELENS_LOCAL_ROOT=os.getcwd())
+        source = os.path.join(self.tmp.name, "rows.csv")
+        with open(source, "wb") as stream:
+            stream.write(RAW)
+        result = subprocess.run([sys.executable, "-m", "livelens", "csv-ingest", "--file", source,
+                                 "--confirm-publish"], env=env, capture_output=True, text=True, timeout=15)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("working directory", result.stderr)
+        self.assertFalse([name for name in os.listdir(os.getcwd()) if name.startswith("livelens-csv")])
