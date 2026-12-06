@@ -12,6 +12,7 @@ import { Alerts } from './routes/Alerts';
 import { Explore } from './routes/Explore';
 import { applyTheme, readTheme } from './theme';
 import type { Theme } from './theme';
+import { sources } from './observations';
 import type { SourceId } from './observations';
 import { Panel, State, StatusTag } from './components';
 import '../../design-system/tokens.css';
@@ -93,7 +94,7 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
           {result.status === 'loading' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
           {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
           {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
-          {route === 'pipeline' && <Pipeline />}
+          {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
           {data && route === 'explore' && <Explore />}
           {data && route === 'sources' && <Inspector source={source} setSource={setSource} />}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}

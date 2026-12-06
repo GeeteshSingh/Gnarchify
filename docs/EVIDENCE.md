@@ -643,3 +643,17 @@ Control-plane contract: `docs/INGESTION_CONTROL_CONTRACT.md`.
 
 `generic.url` is deliberately not implemented (see the contract); it would change the Bronze
 `source_id` enum and every downstream consumer.
+
+## Pipeline Health operational workspace (GNAR-27, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, broker apache/kafka 4.4.0 on
+`127.0.0.1:9092`, API `uvicorn livelens.api:app` on `127.0.0.1:8099` (`LIVELENS_DATA_MODE=live`),
+dashboard Vite dev server on `127.0.0.1:5190`, headless Chrome on CDP `9227`. The workspace reads
+only `GET /ingest/state` and `GET /sources`; no number is invented for a field the server does not
+measure (`lag` is `null` → rendered "Not measured").
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar27_failure_recovery_2026-12-07.md` | Real API: create a source, start it, point it at a dead endpoint (`https://example.com/not-a-stream`) → server records `failed` with `last_error`; the workspace shows Failed with that error and Lag "Not measured"; config fixed to the live Wikimedia stream and the UI's **Reconnect** button (disconnect → start) drives it back to `running` (records 0→61→95); poll shows "Polling paused (tab hidden)" while hidden and resumes. Assertions in `frontend/scripts/health-workspace-check.mjs`. | met |
+| `evidence/gnar27_workspace_{light,dark}_{1440_900,390_844}.png` | Four operational states rendered from one live API snapshot (one Running, one Connecting/Degraded, one Failed, one Paused/Inactive), light and dark, 1440×900 and 390×844. Axe 0 violations and painted-text contrast 0 failures in every frame (`gnar27_workspace_evidence.json`). | met |
+| `frontend/scripts/operations.test.mjs` | Unit tests: every lifecycle state → distinct tone/word, infrastructure readiness mapping (broker/topic/registry/consumer/api/provisioning, including unknown and failed), lag stays "not measured", diagnostics carry the server error, reconnect issues disconnect then start and refuses an unsafe id or a second action after a failure. `npm test` → 47 passed. | met |

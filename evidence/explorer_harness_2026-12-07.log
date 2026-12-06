@@ -1,4 +1,4 @@
-# Data Explorer browser harness — 2026-12-07 (layout fix)
+# Data Explorer browser harness — 2026-12-07 (layout fix, after merging origin/main)
 # host: opstree-Latitude-3410, chrome 154.0.8037.57, node v22.23.1
 # api: LIVELENS_DB=~/.capy/work/explorer-demo.sqlite3 seeded by scripts/seed_explorer_demo.py
 # command: node scripts/explorer.browser.mjs --cdp http://127.0.0.1:9222 --app http://127.0.0.1:5173 --out ../evidence
@@ -63,9 +63,9 @@ explorer_bronze_dark_390.png {"theme":"system","tier":"Bronze 270"}
 }
 
 ## measured HTTP latency
-page 0.008117s
-page 0.008342s
-page 0.006987s
-export 0.014687s
-export 0.018536s
-export 0.014409s
+page 0.003738s
+page 0.002862s
+page 0.002843s
+export 0.004859s
+export 0.004973s
+export 0.004654s
