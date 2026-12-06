@@ -47,8 +47,11 @@ def main():
     parser.add_argument("--db", default="livelens.sqlite3")
     parser.add_argument("--group", default="livelens-phase-b")
     parser.add_argument("--file")
-    parser.add_argument("--csv-state", default="livelens-csv-state.sqlite3")
-    parser.add_argument("--confirm-local-csv", action="store_true")
+    parser.add_argument("--csv-state", help="CSV state database (default: under LIVELENS_LOCAL_ROOT)")
+    parser.add_argument("--spool-dir", help="CSV spool directory (default: under LIVELENS_LOCAL_ROOT)")
+    parser.add_argument("--confirm-local-csv", "--confirm-publish", dest="confirm_publish",
+                        action="store_true",
+                        help="confirm publishing validated CSV to the operator-configured broker")
     args = parser.parse_args()
     if args.mode == "source":
         if args.limit is not None and args.limit < 1:
@@ -77,11 +80,8 @@ def main():
     elif args.mode in ("csv-check", "csv-ingest"):
         if not args.file:
             parser.error("CSV mode requires --file")
-        if args.mode == "csv-ingest" and not args.confirm_local_csv:
-            parser.error("csv-ingest requires --confirm-local-csv")
-        if args.mode == "csv-ingest":
-            print("CSV publishing is disabled: local-only transport cannot be enforced.", file=sys.stderr)
-            return 1
+        if args.mode == "csv-ingest" and not args.confirm_publish:
+            parser.error("csv-ingest requires --confirm-publish")
         with open_regular_csv(args.file) as stream:
             before = os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):
@@ -96,6 +96,22 @@ def main():
         if args.mode == "csv-check":
             records = bounded_sources.csv_records(raw, **options)
             print(f"csv_admitted={len(records)} published=0")
+        else:
+            try:
+                csv_state, spool_dir = csv_ingest.resolve_paths(args.csv_state, args.spool_dir)
+            except ValueError as exc:
+                parser.error(str(exc))
+            state = csv_ingest.CsvState(csv_state)
+            try:
+                try:
+                    count = csv_ingest.publish_csv(raw, state=state, spool_dir=spool_dir, producer=pipeline.producer(args.bootstrap),
+                                                   topic=args.topic, **options)
+                except ValueError as exc:
+                    state.reject(str(exc))
+                    raise
+                print(f"csv_acknowledged={count} published=1")
+            finally:
+                state.close()
     else:
         db = Silver(args.db)
         client = pipeline.consumer(args.bootstrap, args.group, args.topic)
@@ -110,8 +126,9 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception:
+    except Exception as exc:
         if len(sys.argv) > 1 and sys.argv[1] in ("csv-check", "csv-ingest"):
-            print("CSV operation failed; inspect configuration and local batch status.", file=sys.stderr)
+            reason = " ".join(str(exc).split())[:200]
+            print(f"CSV operation failed: {reason or type(exc).__name__}", file=sys.stderr)
             sys.exit(1)
         raise

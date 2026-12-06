@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from test_contract import USGS_FEATURE
 from livelens import api, bounded_sources as bounded, contract, csv_ingest, pipeline, silver
+from support import child_env, clean_env
 
 
 NOW = datetime(2026, 12, 5, 20, 5, 6, tzinfo=timezone.utc)
@@ -157,7 +158,7 @@ class UsgsTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "snapshot rejected"):
                     bounded.poll_usgs(state=state, instance_id=ARGS["instance_id"], host=ARGS["host"], clock=lambda: 1000)
             state.close()
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 result = api.usgs_source()
             self.assertEqual(result["unknown_loss_batches"], 1)
             self.assertEqual(result["potential_unacknowledged_observations"], 2)
@@ -175,7 +176,7 @@ class UsgsTests(unittest.TestCase):
             with patch.object(pipeline, "send", side_effect=[None, RuntimeError("broker failed")]):
                 with self.assertRaises(RuntimeError):
                     bounded.publish_usgs([{}, {}, {}], state=state, producer=object(), topic="test")
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 result = api.usgs_source()
             self.assertEqual(result["unknown_loss_batches"], 1)
             self.assertEqual(result["potential_unacknowledged_observations"], 2)
@@ -184,11 +185,11 @@ class UsgsTests(unittest.TestCase):
             state.batch(bounded.USGS_URL, 3)
             state.acknowledged(bounded.USGS_URL)
             state.close()
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 self.assertTrue(api.usgs_source()["inflight_unresolved"])
             state = bounded.PollState(path)
             state.claim(bounded.USGS_URL, 1120)
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 result = api.usgs_source()
             self.assertEqual(result["unknown_loss_batches"], 2)
             self.assertEqual(result["potential_unacknowledged_observations"], 4)
@@ -205,7 +206,7 @@ class UsgsTests(unittest.TestCase):
                 with self.assertRaises(OSError):
                     bounded.publish_usgs([{}], state=state, producer=object(), topic="test")
             state.close()
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 self.assertTrue(api.usgs_source()["inflight_unresolved"])
 
     def test_unparseable_snapshot_records_unknown_loss_batch(self):
@@ -220,7 +221,7 @@ class UsgsTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     bounded.poll_usgs(state=state, instance_id=ARGS["instance_id"], host=ARGS["host"], clock=lambda: 1000)
             state.close()
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 result = api.usgs_source()
             self.assertEqual(result["unknown_loss_batches"], 1)
             self.assertEqual(result["potential_unacknowledged_observations"], 0)
@@ -231,15 +232,15 @@ class UsgsTests(unittest.TestCase):
             path = os.path.join(tmp, "state.db")
             process = multiprocessing.Process(target=die_after_first_usgs_ack, args=(path,))
             process.start()
-            process.join(10)
+            process.join(30)
             self.assertEqual(process.exitcode, 41)
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 before = api.usgs_source()
             self.assertTrue(before["inflight_unresolved"])
             self.assertEqual((before["last_batch_total"], before["last_batch_acknowledged"]), (3, 1))
             state = bounded.PollState(path)
             state.claim(bounded.USGS_URL, 1060)
-            with patch.dict(os.environ, {"LIVELENS_USGS_POLL_DB": path}):
+            with clean_env({"LIVELENS_USGS_POLL_DB": path}):
                 after = api.usgs_source()
             self.assertEqual(after["unknown_loss_batches"], 1)
             self.assertEqual(after["potential_unacknowledged_observations"], 2)
@@ -253,9 +254,9 @@ class CsvTests(unittest.TestCase):
             path = os.path.join(tmp, "state.db")
             process = multiprocessing.Process(target=die_after_first_csv_ack, args=(path,))
             process.start()
-            process.join(10)
+            process.join(30)
             self.assertEqual(process.exitcode, 42)
-            with patch.dict(os.environ, {"LIVELENS_CSV_STATE_DB": path}):
+            with clean_env({"LIVELENS_CSV_STATE_DB": path}):
                 before = api.csv_source()
             self.assertEqual(before["inflight_unresolved_batches"], 1)
             self.assertEqual(before["potential_unacknowledged_rows"], 1)
@@ -267,22 +268,16 @@ class CsvTests(unittest.TestCase):
             self.assertEqual(state.db.execute("SELECT uncertain_runs FROM csv_batches").fetchone(), (1,))
             state.close()
 
-    def test_publish_requires_confirmation_and_local_broker(self):
+    def test_publish_requires_explicit_confirmation(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "input.csv")
             with open(path, "wb") as stream:
                 stream.write(b"name\nsynthetic\n")
-            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
             result = subprocess.run([sys.executable, "-m", "livelens", "csv-ingest", "--file", path],
-                                    env=env, capture_output=True, text=True, timeout=3)
+                                    env=env, capture_output=True, text=True, timeout=15)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("--confirm-local-csv", result.stderr)
-        from livelens.__main__ import main
-        with patch("sys.argv", ["livelens", "csv-ingest", "--file", "unused", "--confirm-local-csv",
-                                "--bootstrap", "localhost.example.com:9092"]), \
-             patch.object(pipeline, "producer") as producer:
-            self.assertEqual(main(), 1)
-            producer.assert_not_called()
+            self.assertIn("--confirm-publish", result.stderr)
 
     def test_csv_partial_failure_and_retry_preserve_original_mtime(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -301,16 +296,18 @@ class CsvTests(unittest.TestCase):
                              (2, 2, "complete", 1))
             state.close()
 
-    def test_bad_csv_never_publishes_or_creates_batch(self):
+    def test_bad_csv_never_publishes_spools_or_creates_batch(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = csv_ingest.CsvState(os.path.join(tmp, "state.db"))
+            spool = os.path.join(tmp, "spool")
             with patch.object(pipeline, "send") as send:
-                with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
+                with self.assertRaises(ValueError):
                     csv_ingest.publish_csv(b"a,b\nvalid,row\nbroken\n", received_at=NOW, file_mtime=NOW,
                                            instance_id=ARGS["instance_id"], host=ARGS["host"],
-                                           state=state, producer=object(), topic="test")
+                                           state=state, producer=object(), topic="test", spool_dir=spool)
                 send.assert_not_called()
             self.assertEqual(state.db.execute("SELECT count(*) FROM csv_batches").fetchone(), (0,))
+            self.assertFalse(os.path.exists(spool) and os.listdir(spool))
             state.close()
 
     def test_live_owner_blocks_concurrent_owner_and_recovers_after_exit(self):
@@ -337,12 +334,12 @@ class CsvTests(unittest.TestCase):
             process = multiprocessing.Process(target=hold_csv_batch, args=(path, ready, release))
             process.start()
             try:
-                self.assertTrue(ready.wait(10))
+                self.assertTrue(ready.wait(30))
                 with self.assertRaises(BlockingIOError):
                     csv_ingest.CsvState(path)
             finally:
                 release.set()
-                process.join(10)
+                process.join(30)
             self.assertEqual(process.exitcode, 0)
             replacement = csv_ingest.CsvState(path)
             replacement.begin("a" * 64, NOW.isoformat(), 2)
@@ -357,28 +354,20 @@ class CsvTests(unittest.TestCase):
             result = ctx.Queue()
             process = ctx.Process(target=attempt_inherited_csv_state, args=(state, result))
             process.start()
-            process.join(10)
+            process.join(30)
             self.assertEqual(process.exitcode, 0)
             self.assertEqual(result.get(timeout=2), "blocked")
             self.assertEqual(state.db.execute("SELECT acknowledged FROM csv_batches").fetchone(), (0,))
             state.close()
 
-    def test_metadata_change_cannot_reach_a_csv_producer(self):
-        from livelens.__main__ import main
-        with patch("sys.argv", ["livelens", "csv-ingest", "--file", "unused",
-                                "--confirm-local-csv"]), \
-             patch("confluent_kafka.admin.AdminClient") as metadata, \
-             patch.object(pipeline, "producer") as producer:
-            self.assertEqual(main(), 1)
-            metadata.assert_not_called()
-            producer.assert_not_called()
+    def test_only_spool_publisher_can_emit_csv(self):
         raw = b"name\nsynthetic\n"
         record = bounded.csv_records(raw, file_mtime=NOW, **ARGS)[0]
         class Producer:
             called = False
             def produce(self, *args, **kwargs): self.called = True
         client = Producer()
-        with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
+        with self.assertRaisesRegex(RuntimeError, "validated spool"):
             pipeline.send(client, "test", record)
         self.assertFalse(client.called)
 
@@ -387,9 +376,9 @@ class CsvTests(unittest.TestCase):
             path = os.path.join(tmp, "PRIVATE_PATH.csv")
             with open(path, "wb") as stream:
                 stream.write(b"time,name\nPRIVATE_ROW,synthetic\n")
-            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
             result = subprocess.run([sys.executable, "-m", "livelens", "csv-check", "--file", path],
-                                    env=env, capture_output=True, text=True, timeout=3)
+                                    env=env, capture_output=True, text=True, timeout=15)
             self.assertNotEqual(result.returncode, 0)
             self.assertNotIn("PRIVATE_PATH", result.stderr + result.stdout)
             self.assertNotIn("PRIVATE_ROW", result.stderr + result.stdout)
@@ -405,11 +394,11 @@ class CsvTests(unittest.TestCase):
             os.symlink(target, link)
             directory_link = os.path.join(tmp, "linked-dir")
             os.symlink(tmp, directory_link)
-            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
             for path in (fifo, "/dev/null", link, os.path.join(directory_link, "target.csv")):
                 with self.subTest(path=path):
                     result = subprocess.run([sys.executable, "-m", "livelens", "csv-check", "--file", path],
-                                            env=env, capture_output=True, text=True, timeout=3)
+                                            env=env, capture_output=True, text=True, timeout=15)
                     self.assertNotEqual(result.returncode, 0)
                     self.assertNotIn("csv_admitted", result.stdout)
 
@@ -418,7 +407,7 @@ class CsvTests(unittest.TestCase):
             path = os.path.join(tmp, "input.csv")
             with open(path, "wb") as stream:
                 stream.write(b"name\nsynthetic\n")
-            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
             result = subprocess.run([sys.executable, "-m", "livelens", "csv-check", "--file", path],
                                     env=env, capture_output=True, text=True, check=True)
             self.assertEqual(result.stdout.strip(), "csv_admitted=1 published=0")

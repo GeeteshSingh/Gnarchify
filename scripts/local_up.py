@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""One-command isolated local run: broker, consumer, optional source, read-only API.
+
+Design rules: never touch another project's containers, volumes or ports; no secrets in
+status output; a failed component is reported and the run fails visibly instead of
+appearing healthy. See docs/LOCAL_RUN_CONTRACT.md.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BASE / "src"))
+from livelens import local_run  # noqa: E402
+
+STOP = False
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def compose(cfg, *args, timeout=180):
+    env = dict(os.environ, **local_run.compose_env(cfg))
+    return subprocess.run(local_run.compose_command(cfg, *args), env=env, cwd=BASE,
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def wait_for(predicate, timeout, interval=0.5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        if STOP:
+            return False
+        time.sleep(interval)
+    return False
+
+
+def api_ok(cfg):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{cfg.api_port}/health", timeout=2) as response:
+            return response.status == 200
+    except (OSError, urllib.error.URLError):
+        return False
+
+
+def container_healthy(cfg):
+    result = subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}",
+                             f"{cfg.project}-kafka"], capture_output=True, text=True, timeout=20)
+    return result.returncode == 0 and result.stdout.strip() == "healthy"
+
+
+def start(cfg, name, argv, logs, status):
+    log_path = logs / f"{name}.log"
+    handle = open(log_path, "ab", buffering=0)
+    process = subprocess.Popen(argv, cwd=BASE, env=dict(os.environ, **cfg.child_env()),
+                               stdout=handle, stderr=subprocess.STDOUT, start_new_session=True)
+    status["components"][name] = {"state": "running", "pid": process.pid}
+    local_run.write_status(cfg.runtime_file, status)
+    return process, handle
+
+
+def terminate(process, timeout=10):
+    if process is None or process.poll() is not None:
+        return
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=timeout)
+
+
+def pid_is_ours(pid, cfg):
+    try:
+        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
+    except OSError:
+        return False
+    return ("livelens" in cmdline or "uvicorn" in cmdline) and str(cfg.root) in cmdline
+
+
+def preflight():
+    missing = []
+    for module in ("confluent_kafka", "fastapi", "uvicorn", "jsonschema"):
+        try:
+            __import__(module)
+        except ImportError:
+            missing.append(module)
+    return missing
+
+
+def up(cfg, keep_broker):
+    missing = preflight()
+    if missing:
+        log(f"refusing to start: interpreter {sys.executable} is missing {', '.join(missing)}; "
+            "run this script with the project virtualenv python")
+        return 2
+    root, logs = cfg.root, cfg.logs_dir
+    previous = local_run.read_status(cfg.runtime_file)
+    if previous and previous.get("state") == "running" and api_ok(cfg):
+        log(f"already running: project={cfg.project} api=http://127.0.0.1:{cfg.api_port}")
+        return 0
+    for label, port in (("LIVELENS_API_PORT", cfg.api_port), ("LIVELENS_KAFKA_PORT", cfg.kafka_port)):
+        if not local_run.port_available(port):
+            log(f"refusing to start: {label}={port} is already in use by another process")
+            return 2
+    if shutil.which("docker") is None:
+        log("refusing to start: docker is not available")
+        return 2
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    logs.mkdir(parents=True, exist_ok=True, mode=0o700)
+    status = local_run.blank_status(cfg)
+    local_run.write_status(cfg.runtime_file, status)
+    children = {}
+    broker_started = False
+
+    def fail(message):
+        status["state"] = "failed"
+        status["last_error"] = message
+        for process, _ in children.values():
+            terminate(process)
+        for name in children:
+            status["components"][name]["state"] = "stopped"
+        if broker_started:
+            compose(cfg, "stop", "kafka", timeout=90)
+            status["components"]["broker"]["state"] = "stopped"
+        local_run.write_status(cfg.runtime_file, status)
+        log(f"FAILED: {message}")
+        return 1
+
+    log(f"starting isolated project {cfg.project} (state: {root})")
+    result = compose(cfg, "up", "-d", "kafka")
+    status["components"]["broker"] = {"state": "starting", "pid": None}
+    local_run.write_status(cfg.runtime_file, status)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip().splitlines()
+        return fail("broker start failed" + (f": {detail[-1]}" if detail else ""))
+    broker_started = True
+    if not wait_for(lambda: container_healthy(cfg) and local_run.tcp_reachable("127.0.0.1", cfg.kafka_port), 120):
+        return fail("broker did not become healthy")
+    status["components"]["broker"] = {"state": "healthy", "pid": None}
+
+    consumer_args = [sys.executable, "-m", "livelens", "consumer", "--db", str(root / "silver.sqlite3"),
+                     "--bootstrap", cfg.bootstrap, "--topic", cfg.topic, "--group", f"{cfg.project}-consumer"]
+    children["consumer"] = start(cfg, "consumer", consumer_args, logs, status)
+
+    if cfg.source == "wikimedia":
+        argv = [sys.executable, "-m", "livelens", "source", "--source-db", str(root / "source.sqlite3"),
+                "--bootstrap", cfg.bootstrap, "--topic", cfg.topic]
+    elif cfg.source == "usgs":
+        argv = [sys.executable, "-m", "livelens", "usgs", "--poll-db", str(root / "usgs-poll.sqlite3"),
+                "--bootstrap", cfg.bootstrap, "--topic", cfg.topic]
+    else:
+        argv = None
+    if argv:
+        children["source"] = start(cfg, "source", argv, logs, status)
+    else:
+        status["components"]["source"] = {"state": "disabled", "pid": None}
+
+    api_args = [sys.executable, "-m", "uvicorn", "livelens.api:app", "--host", "127.0.0.1",
+                "--port", str(cfg.api_port), "--log-level", "warning"]
+    children["api"] = start(cfg, "api", api_args, logs, status)
+    if not wait_for(lambda: api_ok(cfg), 60):
+        return fail("API did not become readable")
+    status["components"]["api"]["state"] = "healthy"
+    status["state"] = "running"
+    local_run.write_status(cfg.runtime_file, status)
+    log(json.dumps(local_run.describe(cfg), indent=2, sort_keys=True))
+
+    while not STOP:
+        time.sleep(1)
+        for name in list(children):
+            process = children[name][0]
+            code = process.poll()
+            if code is None:
+                continue
+            if name == "source" and cfg.source == "usgs" and code == 0:
+                children.pop(name)
+                status["components"]["source"] = {"state": "completed", "pid": None}
+                local_run.write_status(cfg.runtime_file, status)
+                continue
+            return fail(f"{name} exited with code {code}; see {logs.name}/{name}.log")
+
+    for name, (process, _) in children.items():
+        terminate(process)
+        status["components"][name]["state"] = "stopped"
+    if broker_started and not keep_broker:
+        compose(cfg, "stop", "kafka", timeout=90)
+        status["components"]["broker"]["state"] = "stopped"
+    elif broker_started:
+        status["components"]["broker"]["state"] = "left_running"
+    status["state"] = "stopped"
+    local_run.write_status(cfg.runtime_file, status)
+    log(f"stopped project {cfg.project}")
+    return 0
+
+
+def down(cfg, remove_volumes):
+    previous = local_run.read_status(cfg.runtime_file) or {}
+    for name, component in (previous.get("components") or {}).items():
+        pid = component.get("pid")
+        if isinstance(pid, int) and pid_is_ours(pid, cfg):
+            try:
+                os.killpg(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+    time.sleep(1)
+    args = ["down"] + (["-v"] if remove_volumes else [])
+    result = compose(cfg, *args, timeout=120)
+    previous["state"] = "stopped"
+    for component in (previous.get("components") or {}).values():
+        component["state"] = "stopped"
+    local_run.write_status(cfg.runtime_file, previous or local_run.blank_status(cfg))
+    if result.returncode != 0:
+        log("docker compose down failed; containers may remain")
+        return 1
+    log(f"stopped project {cfg.project}" + (" and removed its volume" if remove_volumes else " (volumes preserved)"))
+    return 0
+
+
+def status(cfg):
+    data = local_run.read_status(cfg.runtime_file)
+    if data is None:
+        log(json.dumps({"project": cfg.project, "state": "not_started"}, indent=2))
+        return 1
+    data["probes"] = {"api_reachable": api_ok(cfg),
+                      "kafka_reachable": local_run.tcp_reachable("127.0.0.1", cfg.kafka_port),
+                      "broker_container_healthy": container_healthy(cfg)}
+    log(json.dumps(data, indent=2, sort_keys=True))
+    return 0 if data.get("state") == "running" and data["probes"]["api_reachable"] else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description="LiveLens isolated local run")
+    parser.add_argument("--down", action="store_true", help="stop this project; volumes are preserved")
+    parser.add_argument("--remove-volumes", action="store_true", help="with --down, delete the Kafka volume")
+    parser.add_argument("--status", action="store_true", help="print recorded state plus live probes")
+    parser.add_argument("--keep-broker", action="store_true", help="leave the broker running on Ctrl-C")
+    args = parser.parse_args()
+    try:
+        cfg = local_run.config_from_env(os.environ)
+    except local_run.ConfigError as exc:
+        log(f"invalid configuration: {exc}")
+        return 2
+    if args.remove_volumes and not args.down:
+        log("--remove-volumes requires --down")
+        return 2
+    if args.status:
+        return status(cfg)
+    if args.down:
+        return down(cfg, args.remove_volumes)
+
+    def handle(signum, frame):
+        global STOP
+        STOP = True
+    signal.signal(signal.SIGINT, handle)
+    signal.signal(signal.SIGTERM, handle)
+    return up(cfg, args.keep_broker)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

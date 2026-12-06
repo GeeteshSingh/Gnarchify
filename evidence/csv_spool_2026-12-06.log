@@ -1,0 +1,14 @@
+$ date -u
+Sun Dec  6 03:11:05 UTC 2026
+$ uname -sm
+Linux x86_64
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests
+.......................................................................................................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
+....................
+----------------------------------------------------------------------
+Ran 173 tests in 18.893s
+
+OK
+$ PYTHONPATH=src python scripts/verify_csv_publish.py
+runs=2 rows_acknowledged=2 inserted=2 duplicates=2 gold_count=2 batches_complete=1 spool_files=1 source_rows_exported=0
+scope=local broker, synthetic public-shape CSV; spool path only; no egress guarantee

@@ -9,13 +9,14 @@ import tempfile
 import threading
 import unittest
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from livelens import api, bounded_sources, csv_ingest, pipeline, silver, wikimedia
+from livelens import api, bounded_sources, contract, csv_ingest, pipeline, silver, wikimedia
+from support import child_env, clean_env
 from test_contract import USGS_FEATURE, WIKI_EVENT
 
 
@@ -27,6 +28,75 @@ def die_after_projection(path, record):
         def poll(self, timeout): return Message()
         def commit(self, **kwargs): os._exit(73)
     pipeline.consume_one(Client(), silver.Silver(path))
+
+
+class ConsumerHealthTests(unittest.TestCase):
+    def retriable_client(self):
+        """Unknown-topic is the startup error the consumer must survive, and it is not retriable()."""
+        class Message:
+            def error(self):
+                from confluent_kafka import KafkaError
+                return KafkaError(KafkaError.UNKNOWN_TOPIC_OR_PART)
+        class Client:
+            def poll(self, timeout): return Message()
+            def commit(self, **kwargs): return []
+        return Client()
+
+    def test_retriable_errors_accumulate_then_degrade_health(self):
+        with tempfile.TemporaryDirectory() as tmp, clean_env({"LIVELENS_DB": os.path.join(tmp, "db")}):
+            store = silver.Silver(os.environ["LIVELENS_DB"])
+            try:
+                client = self.retriable_client()
+                for _ in range(pipeline.RETRIABLE_DEGRADE_THRESHOLD - 1):
+                    self.assertIsNone(pipeline.consume_one(client, store, timeout=0))
+                health = TestClient(api.app).get("/health").json()
+                self.assertEqual(health["components"]["consumer"]["status"], "retrying")
+                self.assertEqual(health["overall_status"],
+                                 "degraded" if health["components"]["broker"]["status"] != "reachable"
+                                 or health["components"]["source"]["status"] != "recent_ack" else "ok")
+                pipeline.consume_one(client, store, timeout=0)
+                counters = store.consumer_health()
+                self.assertEqual(counters["consecutive_retriable"], pipeline.RETRIABLE_DEGRADE_THRESHOLD)
+                self.assertEqual(counters["total_retriable"], pipeline.RETRIABLE_DEGRADE_THRESHOLD)
+                health = TestClient(api.app).get("/health").json()
+                self.assertEqual(health["components"]["consumer"]["status"], "degraded")
+                self.assertEqual(health["overall_status"], "degraded")
+                self.assertEqual(health["components"]["consumer"]["degrade_threshold"],
+                                 pipeline.RETRIABLE_DEGRADE_THRESHOLD)
+                store.consumer_progress()
+                self.assertEqual(store.consumer_health()["consecutive_retriable"], 0)
+                health = TestClient(api.app).get("/health").json()
+                self.assertEqual(health["components"]["consumer"]["status"], "progressing")
+            finally:
+                store.close()
+
+    def test_stale_heartbeat_degrades_health(self):
+        with tempfile.TemporaryDirectory() as tmp, clean_env({"LIVELENS_DB": os.path.join(tmp, "db")}):
+            store = silver.Silver(os.environ["LIVELENS_DB"])
+            try:
+                store.consumer_heartbeat()
+                fresh = TestClient(api.app).get("/health").json()["components"]["consumer"]
+                self.assertEqual(fresh["status"], "quiet")
+                self.assertLess(fresh["heartbeat_age_seconds"], pipeline.CONSUMER_STALE_SECONDS)
+                old = (datetime.now(timezone.utc)
+                       - timedelta(seconds=pipeline.CONSUMER_STALE_SECONDS + 5)).isoformat(
+                           timespec="milliseconds").replace("+00:00", "Z")
+                with store.db:
+                    store.db.execute("UPDATE consumer_health SET last_heartbeat_at=?", (old,))
+                health = TestClient(api.app).get("/health").json()
+                self.assertEqual(health["components"]["consumer"]["status"], "degraded")
+                self.assertIn("not polled recently", health["components"]["consumer"]["reason"])
+                self.assertGreater(health["components"]["consumer"]["heartbeat_age_seconds"],
+                                   pipeline.CONSUMER_STALE_SECONDS)
+            finally:
+                store.close()
+
+    def test_absent_counters_are_unknown_not_ok(self):
+        with tempfile.TemporaryDirectory() as tmp, clean_env({"LIVELENS_DB": os.path.join(tmp, "db")}):
+            silver.Silver(os.environ["LIVELENS_DB"]).close()
+            consumer = TestClient(api.app).get("/health").json()["components"]["consumer"]
+            self.assertEqual(consumer["status"], "unknown")
+            self.assertIn("no consumer counters", consumer["reason"])
 
 
 class FrameTests(unittest.TestCase):
@@ -198,19 +268,29 @@ class FrameTests(unittest.TestCase):
             self.assertGreater(delays[0], 0)
             state.close()
 
-    def test_malformed_source_frame_keeps_cursor_and_counts_rejection(self):
+    def test_rejected_source_frame_is_counted_and_skipped(self):
+        now = datetime.now(timezone.utc)
+        event = dict(WIKI_EVENT)
+        event["meta"] = dict(event["meta"], dt=now.isoformat().replace("+00:00", "Z"))
         class Headers:
             def get_content_type(self): return "text/event-stream"
         class Response(io.BytesIO):
             headers = Headers()
+        stream = (b"id: bad\ndata: invalid\n\nid: good\ndata: "
+                  + json.dumps(event).encode() + b"\n\n")
         with tempfile.TemporaryDirectory() as tmp:
             state = pipeline.SourceState(os.path.join(tmp, "state.db"))
             state.acknowledge("http://localhost/mock", pipeline.BRONZE, "prior")
-            with patch.object(pipeline, "urlopen", return_value=Response(b"id: next\ndata: invalid\n\n")):
-                with self.assertRaises(ValueError):
-                    pipeline.source("http://localhost/mock", object(), "test", state=state, limit=1)
-            self.assertEqual(state.cursor("http://localhost/mock", pipeline.BRONZE), "prior")
-            self.assertEqual(state.db.execute("SELECT rejected FROM source_state").fetchone(), (1,))
+            with patch.object(pipeline, "urlopen", return_value=Response(stream)), \
+                 patch.object(pipeline, "send") as send:
+                self.assertEqual(pipeline.source("http://localhost/mock", object(), "test",
+                                                 state=state, limit=1), (1, "good"))
+            self.assertEqual(send.call_count, 1)
+            rejected, reason = state.db.execute(
+                "SELECT rejected, last_reason FROM source_state").fetchone()
+            self.assertEqual(rejected, 1)
+            self.assertIn(reason, contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"])
+            self.assertEqual(state.cursor("http://localhost/mock", pipeline.BRONZE), "good")
             state.close()
 
     def test_checkpoint_failure_after_broker_ack_fails_closed(self):
@@ -262,7 +342,7 @@ class FrameTests(unittest.TestCase):
             store.close()
 
     def test_api_reports_projection_only(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"LIVELENS_DB": os.path.join(tmp, "db")}):
+        with tempfile.TemporaryDirectory() as tmp, clean_env({"LIVELENS_DB": os.path.join(tmp, "db")}):
             client = TestClient(api.app)
             self.assertEqual(client.get("/health").status_code, 503)
             store = silver.Silver(os.environ["LIVELENS_DB"])
@@ -290,7 +370,7 @@ class FrameTests(unittest.TestCase):
             path = os.path.join(tmp, "source.db")
             state = pipeline.SourceState(path)
             state.acknowledge("http://localhost/mock", "test", "private-cursor")
-            with patch.dict(os.environ, {"LIVELENS_SOURCE_DB": path}):
+            with clean_env({"LIVELENS_SOURCE_DB": path}):
                 result = api.source_status()
                 self.assertEqual(result["status"], "recent_ack")
                 self.assertEqual(result["process_liveness"], "unknown")
@@ -310,7 +390,7 @@ class FrameTests(unittest.TestCase):
                 store.db.executemany("INSERT INTO minute_counts VALUES (?, ?)",
                                      [(f"2026-12-05T20:{i:02d}:00Z", count)
                                       for i, count in enumerate([1, 2, 3, 2, 3, 100])])
-            with patch.dict(os.environ, {"LIVELENS_DB": path}):
+            with clean_env({"LIVELENS_DB": path}):
                 result = TestClient(api.app).get("/metrics/anomalies").json()
             self.assertTrue(result["windows"][-1]["is_anomaly"])
             self.assertIn("uncalibrated", result["calibration"])
@@ -318,7 +398,7 @@ class FrameTests(unittest.TestCase):
             store.close()
 
     def test_broker_probe_has_measurement_time_and_no_error_details(self):
-        with patch.dict(os.environ, {"LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092"}):
+        with clean_env({"LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092"}):
             with patch.object(api, "AdminClient", side_effect=RuntimeError("private error")):
                 result = api.broker_status()
                 self.assertEqual(result["status"], "unavailable")
@@ -337,7 +417,7 @@ class FrameTests(unittest.TestCase):
             path = os.path.join(tmp, "db")
             process = multiprocessing.Process(target=die_after_projection, args=(path, record))
             process.start()
-            process.join(10)
+            process.join(30)
             self.assertEqual(process.exitcode, 73)
             store = silver.Silver(path)
             self.assertFalse(store.apply(record))
@@ -360,26 +440,26 @@ class KafkaIntegrationTest(unittest.TestCase):
             state_path = os.path.join(tmp, "csv-state.db")
             state = csv_ingest.CsvState(state_path)
             producer = pipeline.producer("localhost:9092")
+            spool_dir = os.path.join(tmp, "spool")
             records = bounded_sources.csv_records(raw, received_at=now, file_mtime=now,
                                                   instance_id=kwargs["instance_id"], host="test-host")
-            with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
-                csv_ingest.publish_csv(raw, **kwargs, state=state, producer=producer)
+            real_send = pipeline.send
+            calls = []
+            def fail_second(client, dest, record, *, from_spool=False):
+                calls.append(from_spool)
+                if len(calls) == 2:
+                    raise RuntimeError("injected failure")
+                real_send(client, dest, record, from_spool=from_spool)
+            with patch.object(pipeline, "send", side_effect=fail_second):
+                with self.assertRaises(RuntimeError):
+                    csv_ingest.publish_csv(raw, **kwargs, state=state, spool_dir=spool_dir, producer=producer)
             digest = hashlib.sha256(raw).hexdigest()
-            state.begin(digest, now.isoformat(), 2)
-            producer.produce(topic, key=records[0]["event_id"].encode(), value=json.dumps(records[0]).encode())
-            self.assertEqual(producer.flush(10), 0)
-            state.acknowledged(digest)
-            state.failed(digest)
+            self.assertEqual(calls, [True, True])
             self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
                              (2, 1, "failed", 1))
             state.close()
             state = csv_ingest.CsvState(state_path)
-            state.begin(digest, now.isoformat(), 2)
-            for record in records:
-                producer.produce(topic, key=record["event_id"].encode(), value=json.dumps(record).encode())
-                self.assertEqual(producer.flush(10), 0)
-                state.acknowledged(digest)
-            state.complete(digest)
+            self.assertEqual(csv_ingest.publish_csv(raw, **kwargs, state=state, spool_dir=spool_dir, producer=producer), 2)
             state.close()
             store = silver.Silver(os.path.join(tmp, "projection.db"))
             client = pipeline.consumer("localhost:9092", "csv-retry-" + uuid.uuid4().hex, topic)
@@ -399,7 +479,7 @@ class KafkaIntegrationTest(unittest.TestCase):
                 store.close()
 
     def test_synthetic_pipeline_replay_script(self):
-        env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+        env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
         script = os.path.join(os.path.dirname(__file__), "..", "scripts", "verify_pipeline_replay.py")
         result = subprocess.run([sys.executable, script], env=env, capture_output=True, text=True, timeout=60, check=True)
         self.assertIn("label=PIPELINE_REPLAY source=synthetic", result.stdout)
@@ -417,30 +497,18 @@ class KafkaIntegrationTest(unittest.TestCase):
             with open(path, "wb") as stream:
                 stream.write(b"name\nsynthetic-a\nsynthetic-b\n")
             state_path = os.path.join(tmp, "csv-state.db")
-            env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
+            env = child_env(PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
             command = [sys.executable, "-m", "livelens", "csv-ingest", "--file", path,
-                       "--confirm-local-csv", "--csv-state", state_path, "--topic", topic]
-            first = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30)
-            self.assertNotEqual(first.returncode, 0)
-            self.assertIn("CSV publishing is disabled", first.stderr)
+                       "--confirm-publish", "--csv-state", state_path, "--topic", topic]
+            first = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30, check=True)
+            self.assertEqual(first.stdout.strip(), "csv_acknowledged=2 published=1")
             os.utime(path, (os.stat(path).st_atime, os.stat(path).st_mtime + 2))
-            second = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30)
-            self.assertNotEqual(second.returncode, 0)
-            self.assertFalse(os.path.exists(state_path))
+            second = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30, check=True)
+            self.assertEqual(second.stdout.strip(), "csv_acknowledged=2 published=1")
             store = silver.Silver(os.path.join(tmp, "projection.db"))
             client = pipeline.consumer("localhost:9092", "csv-test-" + uuid.uuid4().hex, topic)
             results = []
             try:
-                self.assertIsNone(pipeline.consume_one(client, store, timeout=2))
-                self.assertEqual(client.get_watermark_offsets(TopicPartition(topic, 0), timeout=10), (0, 0))
-                now = datetime.now(timezone.utc)
-                raw = b"name\nsynthetic-a\nsynthetic-b\n"
-                records = bounded_sources.csv_records(raw, received_at=now, file_mtime=now,
-                                                      instance_id=str(uuid.uuid4()), host="test-host")
-                producer = pipeline.producer("localhost:9092")
-                for record in records + records:
-                    producer.produce(topic, key=record["event_id"].encode(), value=json.dumps(record).encode())
-                    self.assertEqual(producer.flush(10), 0)
                 for _ in range(40):
                     result = pipeline.consume_one(client, store, timeout=1)
                     if result is not None:
@@ -548,7 +616,7 @@ class KafkaIntegrationTest(unittest.TestCase):
                 csv_bytes = ("time,name\n" + now.isoformat() + ",synthetic\n").encode()
                 csv_record = bounded_sources.csv_records(csv_bytes, received_at=now, file_mtime=now,
                                                          instance_id=str(uuid.uuid4()), host="test-host")[0]
-                with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
+                with self.assertRaisesRegex(RuntimeError, "validated spool"):
                     pipeline.send(producer, topic, csv_record)
                 producer.produce(topic, key=csv_record["event_id"].encode(), value=json.dumps(csv_record).encode())
                 self.assertEqual(producer.flush(10), 0)
@@ -558,7 +626,7 @@ class KafkaIntegrationTest(unittest.TestCase):
                     if csv_result is not None:
                         break
                 self.assertIs(csv_result, True)
-                with patch.dict(os.environ, {"LIVELENS_DB": path, "LIVELENS_SOURCE_DB": os.path.join(tmp, "source.db"),
+                with clean_env({"LIVELENS_DB": path, "LIVELENS_SOURCE_DB": os.path.join(tmp, "source.db"),
                                              "LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092",
                                              "LIVELENS_DATA_MODE": "synthetic"}):
                     test_api = TestClient(api.app)

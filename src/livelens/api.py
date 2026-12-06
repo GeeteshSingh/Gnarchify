@@ -10,7 +10,7 @@ from typing import Literal
 from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
 
-from livelens import anomaly
+from livelens import anomaly, pipeline
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
 
@@ -81,28 +81,68 @@ def broker_status():
         return {"status": "unavailable", "scope": "broker metadata only", "checked_at": checked_at}
 
 
+def consumer_status(row):
+    """Counters written by the consumer process; absence is unknown, not healthy."""
+    checked_at = measured_at()
+    if row is None:
+        return {"status": "unknown", "reason": "no consumer counters recorded", "checked_at": checked_at}
+    consecutive, total, code, at, message_at, heartbeat = row
+    age = None
+    if heartbeat:
+        try:
+            age = (datetime.now(timezone.utc)
+                   - datetime.fromisoformat(heartbeat.replace("Z", "+00:00"))).total_seconds()
+        except (TypeError, ValueError):
+            age = None
+    if consecutive >= pipeline.RETRIABLE_DEGRADE_THRESHOLD:
+        status, reason = "degraded", "consecutive retriable consume errors"
+    elif age is None or age > pipeline.CONSUMER_STALE_SECONDS:
+        status, reason = "degraded", "consumer loop has not polled recently"
+    elif consecutive:
+        status, reason = "retrying", "retriable consume errors below threshold"
+    else:
+        status = "progressing" if message_at else "quiet"
+        reason = "last message consumed and committed" if message_at else "polling, no message yet"
+    return {"status": status, "reason": reason, "scope": "consumer loop only; no end-to-end delivery claim",
+            "consecutive_retriable_errors": consecutive, "total_retriable_errors": total,
+            "last_retriable_code": code, "last_retriable_at": at, "last_message_at": message_at,
+            "last_heartbeat_at": heartbeat, "heartbeat_age_seconds": None if age is None else round(age, 1),
+            "degrade_threshold": pipeline.RETRIABLE_DEGRADE_THRESHOLD,
+            "stale_after_seconds": pipeline.CONSUMER_STALE_SECONDS, "checked_at": checked_at}
+
+
 @app.get("/health")
 def health():
     try:
         with closing(database()) as db:
             count, latest = db.execute("SELECT count(*), max(ingest_time) FROM events").fetchone()
             quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
+            try:
+                consumer_row = db.execute("""SELECT consecutive_retriable, total_retriable,
+                    last_retriable_code, last_retriable_at, last_message_at, last_heartbeat_at
+                    FROM consumer_health WHERE id=1""").fetchone()
+            except sqlite3.Error:
+                consumer_row = None
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None
     broker = broker_status()
     source = source_status()
+    consumer = consumer_status(consumer_row)
     status = ("ok" if broker["status"] == "reachable" and source["status"] == "recent_ack"
+              and consumer["status"] != "degraded"
               and count < 100_000 and quarantined < 100_000 else "degraded")
     return {"status": "ok", "scope": "projection only", "overall_status": status,
-            "overall_status_basis": "recent acknowledgement and broker metadata only; liveness and completeness unknown",
+            "overall_status_basis": "recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown",
             "components": {
         "projection": {"status": "readable", "event_count": count, "quarantine_count": quarantined,
                        "event_capacity": 100_000, "quarantine_capacity": 100_000,
                        "retention": "no automatic expiry; consumption stops at capacity",
                        "latest_ingest_time": latest, "checked_at": measured_at()},
-        "broker": broker, "source": source,
+        "broker": broker, "source": source, "consumer": consumer,
     }, "limitations": ["source process liveness and completeness are unknown",
-                       "broker probe does not verify topic delivery"]}
+                       "broker probe does not verify topic delivery",
+                       "consumer counters are written by the consumer process and are only as fresh as its last write",
+                       "a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
 
 
 @app.get("/metrics/windows")
