@@ -300,7 +300,7 @@ separated by hairline dividers in tables and by a 24px gap in panels.
 
 ### 7.1 Register 1 — Transport (neutral, not a judgement)
 
-A **pipe chip**: 24px tall, `radius.xs`, `color.rule.hairline` border, `color.surface.raised`
+A **pipe chip**: 24px tall, `radius.chip`, `color.rule.hairline` border, `color.surface.raised`
 fill, 11px mono uppercase code, 12px direction glyph on the left (`▸` push/stream, `↻` poll,
 `▣` file). It carries no state colour and no confidence, ever. It is a statement about bytes on
 the wire, so it is styled as a mechanism, not a verdict.

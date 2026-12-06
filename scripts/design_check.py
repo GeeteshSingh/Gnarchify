@@ -176,44 +176,75 @@ def _leaves(node, path):
             yield from _leaves(child, path + (key,))
 
 
-def resolve(flat, name: str) -> str:
+APPEARANCES = ("light", "dark")
+
+
+def raw_value(flat, name: str, appearance: str):
     value = flat[name]["$value"]
+    if isinstance(value, dict) and set(value) == {"light", "dark"}:
+        value = value[appearance]
     if isinstance(value, str) and value.startswith("{") and value.endswith("}"):
-        return resolve(flat, value[1:-1].replace(".", "-"))
+        return raw_value(flat, value[1:-1].replace(".", "-"), appearance)
     return value
+
+
+def resolve(flat, name: str, appearance: str = "light") -> str:
+    return raw_value(flat, name, appearance)
 
 
 # ---------------------------------------------------------------- checks
 
 
+def css_blocks():
+    """Return (root, dark) declaration maps from the generated stylesheet."""
+    css = TOKENS_CSS.read_text()
+    def grab(selector):
+        body = css.split(selector, 1)[1].split("}", 1)[0]
+        return {m.group(1): m.group(2).strip() for m in re.finditer(r"^\s*(--[a-z0-9-]+):\s*(.+);$", body, re.M)}
+    return grab(":root {"), grab('[data-theme="dark"] {')
+
+
 def check_parity(flat):
-    css = TOKENS_CSS.read_text().split("@media (prefers-reduced-motion")[0]
-    declared = {m.group(1): m.group(2).strip() for m in re.finditer(r"^\s*(--[a-z0-9-]+):\s*(.+);$", css, re.M)}
-    expected = {"--" + name: resolve(flat, name) for name in flat}
-    missing = sorted(set(expected) - set(declared))
-    extra = sorted(set(declared) - set(expected) - {"--motion-reduced"})
-    mismatched = []
-    for name, value in expected.items():
-        if name in declared:
-            css_value = declared[name]
-            if css_value.startswith("var("):
-                css_value = expected[css_value[4:-1]]
-            if str(value).lower() != str(css_value).lower():
-                mismatched.append((name, value, declared[name]))
-    print("## 1. Token parity (tokens.json -> tokens.css)\n")
-    print(f"- tokens with a value in tokens.json: {len(expected)}")
-    print(f"- custom properties in tokens.css:   {len(declared) - 1} (+ --motion-reduced)")
-    print(f"- in JSON but missing from CSS: {len(missing)} {missing if missing else ''}")
+    root, dark = css_blocks()
+    print("## 1. Token parity (tokens.json -> tokens.css, both appearances)\n")
+    problems = []
+    for appearance, declared in (("light", root), ("dark", dark)):
+        missing = extra = mismatched = 0
+        for name, token in flat.items():
+            value = token["$value"]
+            dual = isinstance(value, dict) and set(value) == {"light", "dark"}
+            css_name = "--" + name
+            if not dual:
+                if css_name not in root:
+                    problems.append(f"{appearance}: missing {css_name}")
+                continue
+            if css_name not in root or css_name not in dark:
+                problems.append(f"{appearance}: dual token not emitted twice: {css_name}")
+                continue
+            for scope, expected in ((root, "light"), (dark, "dark")):
+                want = str(raw_value(flat, name, expected)).lower()
+                got = scope[css_name]
+                if got.startswith("var("):
+                    got = scope[got[4:-1]].lower()
+                if want != got.lower():
+                    problems.append(f"{scope is dark and 'dark' or 'light'}: {css_name} {got} != {want}")
+        print(f"- {appearance}: declared {len(declared)} custom properties")
+    jsons = len(flat)
+    duals = sum(1 for t in flat.values() if isinstance(t["$value"], dict) and set(t["$value"]) == {"light", "dark"})
+    extra = sorted(set(root) - {"--" + n for n in flat} - {"--motion-reduced"})
+    print(f"- tokens with a value in tokens.json: {jsons} ({duals} carry light and dark)")
     print(f"- in CSS but not in JSON: {len(extra)} {extra if extra else ''}")
-    print(f"- value mismatches: {len(mismatched)} {mismatched if mismatched else ''}")
-    if missing or extra or mismatched:
+    print(f"- parity problems: {len(problems)}")
+    for item in problems[:10]:
+        print(f"  - {item}")
+    if problems or extra:
         failures.append("token parity")
     print()
 
 
 def check_contrast(flat):
-    def color(name):
-        return str(resolve(flat, name))
+    def color(name, appearance):
+        return str(resolve(flat, name, appearance))
 
     text_pairs = [
         ("Body text on canvas", "color-ink-primary", "color-surface-canvas"),
@@ -239,27 +270,29 @@ def check_contrast(flat):
     for i in range(1, 7):
         non_text_pairs.append((f"Chart series {i} on panel", f"color-chart-series-{i}", "color-surface-panel"))
 
-    print("## 2. Measured contrast — WCAG 2.2 AA\n")
-    print("### Text pairs, required >= 4.50:1 (1.4.3)\n")
-    print("| Pair | Foreground | Background | Ratio | Verdict |")
-    print("|---|---|---|---|---|")
-    for label, fg, bg in text_pairs:
-        ratio = contrast(color(fg), color(bg))
-        verdict = "pass" if ratio >= 4.5 else "FAIL"
-        if ratio < 4.5:
-            failures.append(f"text contrast {label}")
-        print(f"| {label} | {color(fg)} | {color(bg)} | {ratio:.2f}:1 | {verdict} |")
-    print()
-    print("### Non-text pairs, required >= 3.00:1 (1.4.11)\n")
-    print("| Pair | Foreground | Background | Ratio | Verdict |")
-    print("|---|---|---|---|---|")
-    for label, fg, bg in non_text_pairs:
-        ratio = contrast(color(fg), color(bg))
-        verdict = "pass" if ratio >= 3.0 else "FAIL"
-        if ratio < 3.0:
-            failures.append(f"non-text contrast {label}")
-        print(f"| {label} | {color(fg)} | {color(bg)} | {ratio:.2f}:1 | {verdict} |")
-    print()
+    print("## 2. Measured contrast — WCAG 2.2 AA, both appearances\n")
+    for appearance in APPEARANCES:
+        print(f"### {appearance} appearance\n")
+        print("Text pairs, required >= 4.50:1 (1.4.3)\n")
+        print("| Pair | Foreground | Background | Ratio | Verdict |")
+        print("|---|---|---|---|---|")
+        for label, fg, bg in text_pairs:
+            ratio = contrast(color(fg, appearance), color(bg, appearance))
+            verdict = "pass" if ratio >= 4.5 else "FAIL"
+            if ratio < 4.5:
+                failures.append(f"text contrast {label} ({appearance})")
+            print(f"| {label} | {color(fg, appearance)} | {color(bg, appearance)} | {ratio:.2f}:1 | {verdict} |")
+        print()
+        print("Non-text pairs, required >= 3.00:1 (1.4.11)\n")
+        print("| Pair | Foreground | Background | Ratio | Verdict |")
+        print("|---|---|---|---|---|")
+        for label, fg, bg in non_text_pairs:
+            ratio = contrast(color(fg, appearance), color(bg, appearance))
+            verdict = "pass" if ratio >= 3.0 else "FAIL"
+            if ratio < 3.0:
+                failures.append(f"non-text contrast {label} ({appearance})")
+            print(f"| {label} | {color(fg, appearance)} | {color(bg, appearance)} | {ratio:.2f}:1 | {verdict} |")
+        print()
     print("Exempt and therefore not asserted: `color-ink-disabled` (4.00:1) is only used on")
     print("inactive controls, which WCAG 1.4.3/1.4.11 exempt; `color-chart-grid` (decorative");
     print("gridlines) and `color-rule-hairline` (1px panel separation, where the panel fill and")
@@ -269,8 +302,14 @@ def check_contrast(flat):
 
 
 def check_cvd(flat):
-    series = [str(resolve(flat, f"color-chart-series-{i}")) for i in range(1, 7)]
-    print("## 3. Categorical ramp under simulated colour-vision deficiency\n")
+    print("## 3. Categorical ramp under simulated colour-vision deficiency, both appearances\n")
+    for appearance in APPEARANCES:
+        series = [str(resolve(flat, f"color-chart-series-{i}", appearance)) for i in range(1, 7)]
+        _cvd_for(series, appearance)
+
+
+def _cvd_for(series, appearance):
+    print(f"### {appearance}\n")
     print("Machado (2009) severity-1.0 matrices applied in linear sRGB; distance is CIEDE2000.")
     print("Reference point: CIEDE2000 between black and white is %.2f (sanity check of the implementation).\n" % delta_e_2000("#000000", "#FFFFFF"))
     worst_all = (1e9, "", "", "")
@@ -292,7 +331,7 @@ def check_cvd(flat):
     print("direct text label, a marker shape and a dash pattern. The DE00 floor of 8 is the")
     print("condition under which that redundancy is mandatory, not optional.")
     if worst_all[0] < 8:
-        failures.append("cvd separation")
+        failures.append(f"cvd separation ({appearance})")
     print()
 
 
