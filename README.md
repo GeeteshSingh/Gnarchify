@@ -1,14 +1,366 @@
 # LiveLens
 
-Adaptive real-time data engineering and AI-ready observability platform (work in progress, V1).
+An adaptive real-time data engineering and observability platform for public event feeds, built to
+be judged on evidence rather than adjectives: every claim below names the command that produced it
+and the file holding its raw output.
 
-**Current state:** the source-classification core exists, is tested, and has published evaluation and stress results. The pipeline (broker, Bronze/Silver/Gold, API, dashboard) is not built yet. See `STATUS.md` and `docs/BACKLOG.md`.
+**Status: V1 in progress. The V1 gate has not been reached.** Ingest, admission, the Bronze/Silver/Gold
+projection, the read-only API, a three-screen dashboard and a verified replay artifact exist and are
+exercised by tests. CI, real-feed classification validation, the label-flip invariant and the
+determinism proof do not exist yet. The [acceptance table](docs/ACCEPTANCE_CRITERIA.md#v1-status-2026-12-06)
+records the gap per criterion.
+
+LiveLens is small on purpose: one Kafka broker, one SQLite projection, one read-only API. Nothing on
+the default path costs money, needs an API key, calls an LLM, or sends telemetry.
+
+---
+
+## What it is
+
+LiveLens ingests three classes of public feed, admits every record through a frozen contract, keeps
+the raw envelope in Kafka, and projects an idempotent Silver table plus minute counts that a
+dashboard and a machine can query.
+
+- **Sources.** Wikimedia RecentChanges over SSE (`src/livelens/pipeline.py`, `wikimedia.py`), the
+  USGS `all_hour` GeoJSON summary by gated one-shot poll (`bounded_sources.py`), and local CSV
+  validation (`bounded_sources.csv_records`). CSV publishing is **disabled**: no enforceable
+  local-only transport was found, so `csv-check` validates and stops.
+- **Admission.** `livelens.contract.validate_record` runs the frozen JSON Schema plus the semantics
+  a schema cannot express (decoded size, hash, RFC 3339 bound, identity recomputation) on every
+  record at the producing boundary. `produce()` refuses anything unadmitted.
+- **Broker.** Apache Kafka 4.4.0 in KRaft mode plus Apicurio Registry 3.3.6, both Apache-2.0,
+  digest-pinned and resource-limited in `docker-compose.yml`.
+- **Projection.** One consumer commits its offset only after the SQLite transaction persists either
+  the accepted observation and its minute count, or bounded quarantine metadata.
+- **API.** FastAPI, read-only, never returns raw events, editor names or cursor values.
+- **Dashboard.** React/Vite, three screens (Overview, Source Inspector, Alerts), a development-fixture
+  mode and a hash-verified historical replay mode.
+- **Classification.** A workload classifier (`STREAMING`/`MICRO_BATCH`/`BATCH`/`UNKNOWN`) that sees
+  arrival timestamps only. It never opens, closes or reconfigures a source connection; the API exposes
+  it as an instantaneous sample, not a source-health signal.
+
+What it is not: not production telemetry, not a hosted service, not an accuracy claim on real feeds,
+and not a system with an end-to-end delivery guarantee. See [Not verified](#not-verified).
+
+---
+
+## Start locally
+
+Requirements: Python 3.12 with venv support, Docker with Compose, Node 22+ for the dashboard, and
+network access to install Python/npm packages and to reach the public feeds.
+
+### Fast path — one command, no broker (verified)
+
+```sh
+bash scripts/run_synthetic_demo.sh
+```
+
+Creates `~/.capy/work/venvs/livelens-synthetic-preview` on first run, installs
+`requirements.txt`, and serves a fixed synthetic fixture on `127.0.0.1:8000` (override with
+`LIVELENS_DEMO_PORT`). Every response is labelled `SYNTHETIC PREVIEW — NOT LIVE`,
+`/provenance` reports `demo_replay: not_established`, and there is no broker, source connection or
+dashboard. Stop with Ctrl-C. This is a preview, not a V1 launch.
+Evidence: [`evidence/synthetic_preview_2026-12-06.log`](evidence/synthetic_preview_2026-12-06.log).
+
+### Full stack — four manual steps
+
+> **Gap in `main`:** the single-command full-stack orchestrator used for the end-to-end
+> verification (`scripts/local_up.py`, `docker-compose.local.yml`, `docs/LOCAL_RUN_CONTRACT.md`)
+> lives on unmerged branch `GNAR-11-phase-b` at `1963314` and is **not present at `0e066c9`**.
+> The verified transcript that used it is
+> [`evidence/frontend_local_run_e2e_2026-12-06.log`](evidence/frontend_local_run_e2e_2026-12-06.log).
+> Until that branch merges, use the steps below, which are the same components started by hand
+> ([`docs/PHASE_B_RUN.md`](docs/PHASE_B_RUN.md)).
+
+```sh
+python3 -m venv ~/.capy/work/venvs/livelens-b
+~/.capy/work/venvs/livelens-b/bin/pip install -r requirements.txt
+mkdir -p ~/.capy/work/livelens-data
+docker compose up -d kafka
+```
+
+Then, in three terminals from the repository root:
+
+```sh
+# 1. projection (consumer)
+PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens consumer \
+  --db "$HOME/.capy/work/livelens-data/silver.sqlite3"
+
+# 2. Wikimedia source adapter (add --limit 3 for a finite smoke)
+PYTHONPATH=src LIVELENS_USER_AGENT='LiveLensBot/0.1 (https://github.com/GeeteshSingh)' \
+  ~/.capy/work/venvs/livelens-b/bin/python -m livelens source \
+  --source-db "$HOME/.capy/work/livelens-data/source.sqlite3"
+
+# 3. API
+PYTHONPATH=src \
+  LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" \
+  LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" \
+  LIVELENS_USGS_POLL_DB="$HOME/.capy/work/livelens-data/usgs-poll.sqlite3" \
+  LIVELENS_CSV_STATE_DB="$HOME/.capy/work/livelens-data/csv-state.sqlite3" \
+  LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live \
+  ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
+```
+
+And the dashboard:
+
+```sh
+cd frontend && npm ci && npm run dev      # 127.0.0.1:5173, proxies /api to 127.0.0.1:8000
+```
+
+Optional: one real USGS poll (`python -m livelens usgs --poll-db ...`), local CSV validation
+(`python -m livelens csv-check --file public.csv`), or the verified replay artifact
+(`scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8000`).
+Port and environment details are in [`frontend/README.md`](frontend/README.md) and
+[`docs/PHASE_B_RUN.md`](docs/PHASE_B_RUN.md).
+
+### Tests
+
+```sh
+PYTHONPATH=src python3 -m unittest discover -s tests      # 160 tests at 0e066c9
+cd frontend && npm test && npm run build                 # 13 tests, then tsc + vite build
+```
+
+There is no `pytest` and no CI workflow. At `0e066c9` the Python suite is 160 tests (5 skipped
+without live Kafka) and the frontend is 13; both are stored in
+[`evidence/release_docs_check_2026-12-06.log`](evidence/release_docs_check_2026-12-06.log). CI that
+runs them on push is V1-18, still open.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph feeds["Public feeds — untrusted input"]
+    W["Wikimedia RecentChanges<br/>SSE"]
+    U["USGS all_hour GeoJSON<br/>one-shot poll, 60 s gate"]
+    C["CSV file<br/>local validation only"]
+  end
+
+  subgraph adapters["Adapters — one durable reader per source"]
+    WAD["pipeline.source() + wikimedia.envelope()<br/>cursor checkpointed after broker ack"]
+    UAD["bounded_sources.poll_usgs() / publish_usgs()<br/>durable poll state, 8 endpoints max"]
+    CAD["bounded_sources.csv_records()<br/>1 MiB / 1,000 rows / 64 cols / 4,096 chars"]
+  end
+
+  ADM["Admission gate<br/>contract.validate_record()<br/>frozen JSON Schema + semantics"]
+
+  K[("Kafka 4.4.0 KRaft<br/>livelens.bronze.raw.v1<br/>24 h retention eligibility")]
+
+  subgraph projection["Projection — single consumer"]
+    CON["pipeline.consume_one()<br/>offset committed after the SQLite transaction"]
+    SIL["Silver.apply()<br/>SQLite: events, minute_counts,<br/>source_counts, usgs_latest, quarantine"]
+  end
+
+  API["FastAPI, read-only<br/>/health /metrics/windows /metrics/anomalies<br/>/classification /provenance /sources/* /limits"]
+
+  FE["React + Vite dashboard<br/>Overview · Source Inspector · Alerts<br/>projection, fixture and replay modes"]
+
+  subgraph replay["Replay"]
+    EXP["scripts/export_demo_replay.py"]
+    ART["verified static artifacts<br/>evidence/demo_replay_usgs_verified_2026-12-06/"]
+    SRV["scripts/serve_demo_replay.py<br/>3 allowlisted routes, hashes verified"]
+  end
+
+  CLS["Workload classifier<br/>detect/workload.py + tracker + audit<br/>arrival timestamps only"]
+
+  W --> WAD
+  U --> UAD
+  C --> CAD
+  WAD --> ADM
+  UAD --> ADM
+  CAD -.->|publishing disabled| ADM
+  ADM --> K
+  K --> CON --> SIL
+  SIL --> API --> FE
+  SIL --> EXP --> ART
+  ART --> SRV
+  SRV -.->|fixed bytes| FE
+  SIL -.->|deduplicated ingest times| CLS
+  CLS -.->|labels never reconfigure a source| adapters
+```
+
+Two properties this shape is meant to have, and what is actually proven:
+
+- **Control plane and data plane are separate.** The classifier is fed from stored ingest timestamps
+  and can never touch a connection. That the separation *prevents* loss or reconnect storms under
+  label flips is asserted by design and unit-tested per component, but the end-to-end label-flip
+  invariant (AC-V1-07) has **not** been run.
+- **Bronze is append-only before classification.** Every adapter writes an admitted envelope to the
+  topic before anything downstream sees it. Pre-Bronze quarantine and a dead-letter topic do not
+  exist yet: a malformed or oversized frame stops the source at its last acknowledged cursor.
+
+## Data flow
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant S as Feed
+  participant A as Adapter
+  participant C as contract.validate_record
+  participant K as Kafka (Bronze)
+  participant P as Consumer
+  participant D as SQLite (Silver/Gold)
+  participant X as API
+  participant B as Browser
+
+  S->>A: bytes (SSE frame / GeoJSON snapshot / CSV row)
+  A->>C: envelope + raw payload
+  C-->>A: admitted, or a closed quarantine reason code
+  A->>K: produce (acks=all, idempotent)
+  K-->>A: acknowledgement
+  A->>A: persist cursor / poll / batch state (after ack)
+  K->>P: fetch
+  P->>D: BEGIN; apply observation + minute count, or quarantine metadata; COMMIT
+  P->>K: commit offset (only after the transaction)
+  X->>D: read-only query (events, counts, quarantine)
+  X-->>B: JSON: counts, anomaly scores, instantaneous label, provenance
+  B->>B: render; mark a failed refresh stale
+```
+
+Replay and demo modes bypass the live path deliberately:
+
+```mermaid
+flowchart LR
+  DB[("SQLite projection")] --> EX["export_demo_replay.py<br/>aggregate only, no raw events"] --> ART["demo.json + manifest.json<br/>+ pipeline_run.json"]
+  ART --> V["verify_demo_replay.py<br/>SHA-256 chain"]
+  ART --> SRV["serve_demo_replay.py<br/>loopback, 3 routes"]
+  SRV --> UI["Dashboard · HISTORICAL DEMO_REPLAY"]
+  ART -.->|hashes prove file integrity, not source authenticity| AUD["Auditor"]
+```
+
+The static replay artifact is one real USGS snapshot: 10 observed records, 10 unique, 10 windows,
+two independent Kafka→Silver/Gold replays agreeing, zero raw payloads exported
+([`evidence/demo_replay_verified_capture_2026-12-06.log`](evidence/demo_replay_verified_capture_2026-12-06.log)).
+It is historical: `recorded_at` is the adapter machine's receipt time, not your clock.
+
+---
+
+## What was verified
+
+Every row is a command that ran in this repository; the file holds its raw output. Environment:
+`opstree-Latitude-3410`, 8 vCPU, 15.7 GiB RAM, Ubuntu 24.04, Python 3.12.3, Node 22, Docker 29.1.3.
+
+| Claim | Command | Evidence |
+|---|---|---|
+| One command serves a labelled synthetic preview with no broker | `python3 scripts/verify_synthetic_demo.py` → `one_command=passed mode=SYNTHETIC_PREVIEW live=false` | [`synthetic_preview_2026-12-06.log`](evidence/synthetic_preview_2026-12-06.log) |
+| Kafka + registry boot from empty volumes and round-trip real records | `scripts/roundtrip_demo.py` | [`compose_roundtrip_2026-12-06.md`](evidence/compose_roundtrip_2026-12-06.md), [`admission_roundtrip_2026-12-06.md`](evidence/admission_roundtrip_2026-12-06.md) |
+| Admission refuses injected invalid records through the producing path | `unittest tests.test_contract` | [`admission_schema_coverage_2026-12-06.md`](evidence/admission_schema_coverage_2026-12-06.md) |
+| Detector scores 1.000 strict accuracy on a held-out synthetic suite | `python3 scripts/evaluate_detector.py --split heldout` | [`detector_eval_heldout.md`](evidence/detector_eval_heldout.md) |
+| Detector decisions are transport-invariant (SSE = poll = file tail) | `scripts/evaluate_adversarial.py --date 2026-12-06` | [`detector_adversarial_2026-12-06.md`](evidence/detector_adversarial_2026-12-06.md) |
+| Detector degrades in identifiable regions | `python3 scripts/stress_detector.py` | [`stress_sweep.md`](evidence/stress_sweep.md) |
+| Detector throughput is far above the feed rate | `python3 scripts/bench_detector.py` | [`bench_detector.md`](evidence/bench_detector.md) |
+| Feeds serve the documented schema, licence and attribution | live probes | [`data_sources_2026-12-06.md`](evidence/data_sources_2026-12-06.md) |
+| USGS → Kafka → Silver → Gold → API works on real snapshots | `scripts/verify_usgs_pipeline.py` | [`phase_c_usgs_live_2026-12-06.log`](evidence/phase_c_usgs_live_2026-12-06.log) |
+| Broker retention is segment-granular and asynchronous | `bash scripts/retention_probe.sh` | [`retention_mechanism_2026-12-06.md`](evidence/retention_mechanism_2026-12-06.md) |
+| API answers bounded queries and enforces a request budget | `scripts/verify_api_http.py`, `scripts/measure_classification_query.py` | [`api_rate_tests_2026-12-06.log`](evidence/api_rate_tests_2026-12-06.log), [`api_query_2026-12-06.log`](evidence/api_query_2026-12-06.log) |
+| Replay artifacts verify byte-for-byte and reject tampering | `python3 scripts/verify_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06` | [`demo_replay_verified_capture_2026-12-06.log`](evidence/demo_replay_verified_capture_2026-12-06.log) |
+| Dashboard builds, passes 13 unit tests and axe with no violations | `npm test && npm run build`, `scripts/e2e-check.mjs` | [`frontend_final_contract_2026-12-06.log`](evidence/frontend_final_contract_2026-12-06.log), [`frontend_accessibility_2026-12-06.log`](evidence/frontend_accessibility_2026-12-06.log) |
+
+`docs/EVIDENCE.md` is the full index; it also lists what each number does **not** mean.
+The detector config hash `b8fb072880a5cc1c` is frozen; no threshold moved during any of these runs.
+
+---
+
+## Measured limits
+
+All figures are from the files above on the named host. None of them is a capacity plan, an SLA or a
+production benchmark.
+
+| What | Measured | Scope and caveat |
+|---|---|---|
+| Wikimedia feed rate | 40.6 events/s (1,828 events in 45.1 s) | one sample, one stream, 2026-12-06 |
+| Kafka + registry footprint | ≈0.61 GiB idle; 0.75 GiB at 500 events/s | single node, raft of one, 2 GiB container ceiling |
+| Detector observe throughput | 328,602 events/s, 2.7 µs per evaluate; 64 MiB peak RSS | 1 vCPU sandbox, single thread, generated arrays |
+| Held-out classification quality | strict accuracy 1.000, macro-F1 1.000, all recalls 1.000 | 100 synthetic traces, 104 samples, 419,730 events; suite is easy |
+| Classification latency | STREAMING median 19.4 s / p90 424.5 s; MICRO_BATCH 168.7 / 1,535.9 s; BATCH 11,765.9 / 36,309.1 s | data-time seconds; BATCH p90 is ~10 h |
+| Label flaps | mean 0.390, max 6 per trace | one fixture family still flaps 8 times before settling |
+| API classification read | p50 9.503 ms, p95 22.095 ms, p99 23.135 ms | 100,000 synthetic rows, single client, 50 samples, after index creation |
+| API request budget | 120 burst, 2 requests/s refill, 8 in flight | per process; all clients share it; not distributed |
+| Projection capacity | 100,000 events and 100,000 quarantine rows | reaching either cap **stops** consumption; no expiry |
+| Bronze retention | 24 h eligibility, 64 MiB segments, hourly roll, 60 s check | a floor, not a deadline; a stopped broker deletes nothing |
+| USGS poll policy | ≥60 s between attempts | local policy from the 1-minute refresh, not a provider guarantee |
+| CSV bounds | 1 MiB file, 1,000 rows, 64 columns, 4,096 chars/field | local validation only; publishing disabled |
+| Replay artifact | 10 observations, 10 unique, 10 windows, 2 matching replays | one snapshot; not live-stream completeness |
+| Dashboard bundle | 225.46 kB JS (68.93 kB gzip), 13.64 kB CSS | production build at `0e066c9`, 33 modules |
+
+---
+
+## Not verified
+
+This section is the point of the README. Anything here is a **no**, not a "should work".
+
+- **The V1 gate.** Not reached. No evidence pack, no fresh-clone run on a clean 4 GB machine, no
+  timed under-10-minute start.
+- **CI.** No workflow exists. Nothing runs on push. `pip-audit` output is not stored; a secret scan
+  is not stored. `npm audit` reports zero vulnerabilities in the frontend logs, at those commits.
+- **Real-feed classification.** V1-09 is open. Every accuracy figure above is on synthetic data whose
+  ground truth is true by construction. No confusion matrix against hand-labelled real traces exists.
+- **The label-flip invariant (AC-V1-07).** No 10,000-event replay with forced flips. Consequently
+  there is **no end-to-end at-least-once, effectively-once or no-loss claim** anywhere in this repo.
+  The only delivery behaviour measured is offset commit/re-delivery around the broker in
+  `admission_roundtrip_2026-12-06.md`.
+- **PIPELINE_REPLAY determinism (AC-V1-08).** Three runs with a fixed clock and seed are not compared
+  by hash. The replay *artifact* hashes verify integrity of files that were produced, not the
+  determinism of the pipeline that produced them.
+- **Manual overrides in the pipeline (AC-V1-09).** Actor/reason requirements, precedence, shadowed
+  transitions and the hash-chained audit log are unit-tested. They are not wired into a running
+  pipeline, and the audit head is not anchored outside the writer, so tamper-evidence is limited.
+- **Anomaly detection targets (AC-V1-10).** No injected ≥5σ spike sweep and no false-alarm rate over
+  1,000 clean windows. The API's rolling-MAD score is explicitly an uncalibrated heuristic; alerts are
+  not persisted.
+- **Calibration (AC-V1-05).** Held-out has zero strict errors, so calibration is **not demonstrated**.
+  Reported confidence is an uncalibrated heuristic score.
+- **Dashboard end-to-end on `main`.** Screens and e2e checks are verified, but the run that drove them
+  used the unmerged `local_up.py` orchestrator at backend `1963314`. The replay-mode banner inside
+  the dashboard is not implemented; the replay view shows a footer and descriptive text instead of a
+  persistent banner.
+- **CSV publication.** Disabled. A host-gateway listener was reachable from an internal Docker
+  network, so no local-only egress boundary is established.
+- **Accessibility beyond the audited screens.** axe reports no violations on the fixture, projection
+  and replay screens at two viewport sizes. A full WCAG 2.2 AA audit of every state, with a screen
+  reader, has not been done.
+- **Security review.** No independent security assessment, no fuzzing, no threat model beyond the
+  trust-boundary rules in `docs/MASTER_SPEC.md` §9.
+
+---
+
+## Known limitations
+
+- **Single node, single consumer.** Kafka runs with replication factor 1; the SQLite projection
+  accepts one consumer. There is no failover.
+- **State is capped and never expires.** At 100,000 events the consumer stops rather than evicting.
+  Dedup state is permanent because expiry without a replay bound would re-admit old redeliveries.
+- **No pre-Bronze quarantine.** A frame that fails admission after the cursor advances leaves no raw
+  payload for replay; the source stops at its last acknowledged cursor and needs an operator.
+- **Replay depends on upstream.** Wikimedia must still serve the cursor; USGS exposes one rolling hour.
+  Neither completeness nor gap-freedom is proven.
+- **USGS accounting is local.** `unknown_loss_batches` counts uncertain batches, not lost events, and
+  a failed poll can lose records that disappear before the next attempt.
+- **The detector has known bad regions.** Period jitter ≥0.6, batches of 2 events, spread/period 0.25,
+  rate ratios ≥64, sparse rates ≤0.1 events/s and the definitional 900 s boundary all produce
+  `UNKNOWN` or a mixed answer by design. `UNKNOWN` is a legitimate result, not a failure.
+- **Long classification latency.** A batch-classified source can take hours of data time to commit a
+  label, and a decaying schedule can flap before settling.
+- **Truthfulness constraints are deliberate.** Bronze retention is an eligibility window, hashes prove
+  integrity rather than authenticity, and `/health`'s `degraded` means "recent acknowledgement and
+  broker metadata only", not health.
+
+---
+
+## Repository map
 
 ```
-python3 -m unittest discover -s tests -v
-python3 scripts/evaluate_detector.py --split dev
-python3 scripts/stress_detector.py
+src/livelens/        contract, adapters, pipeline, silver, anomaly, api, replay, detector
+tests/               160 stdlib unittest tests (+ adversarial fixtures)
+frontend/            React/Vite dashboard, 13 node tests, build + a11y scripts
+scripts/             evaluation, verification and local-run entry points
+docs/                spec, ADRs, contracts, runbook, evidence index, backlog
+evidence/            immutable raw output for every claim above
+design-system/       tokens and style tile produced before the UI
 ```
 
-Start with `docs/MASTER_SPEC.md`. Read `docs/EVIDENCE.md` before quoting any number: results are on synthetic data and are labelled as such.
-# Gnarchify
+Start with [`docs/MASTER_SPEC.md`](docs/MASTER_SPEC.md), then
+[`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what "done" means,
+[`docs/EVIDENCE.md`](docs/EVIDENCE.md) for what each number does and does not support, and
+[`STATUS.md`](STATUS.md) for where the build actually stands.
