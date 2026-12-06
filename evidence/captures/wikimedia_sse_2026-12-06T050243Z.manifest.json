@@ -1,0 +1,59 @@
+{
+ "schema": "livelens.real_feed_capture/1",
+ "source_id": "wikimedia.recentchange",
+ "transport": "SSE",
+ "endpoint": "https://stream.wikimedia.org/v2/stream/recentchange",
+ "captured_utc_start": "2026-12-06T05:02:43.125Z",
+ "captured_utc_end": "2026-12-06T05:09:44.403Z",
+ "duration_s": 421.347,
+ "handshake_s": 1.241,
+ "arrival_span_s": 419.995352,
+ "clock": "time.monotonic offset from first delivered frame; wall clock UTC per event",
+ "http_status": 200,
+ "content_type": "text/event-stream; charset=utf-8",
+ "error": null,
+ "connections": [
+  {
+   "attempt": 1,
+   "start_s": 0.0,
+   "status": 200,
+   "content_type": "text/event-stream; charset=utf-8",
+   "end_s": 420.037,
+   "events": 33922
+  }
+ ],
+ "user_agent": "LIVELLENS_USER_AGENT (value not recorded)",
+ "fields_kept": [
+  "a",
+  "w",
+  "et",
+  "eid",
+  "mid",
+  "dom",
+  "ty",
+  "ns",
+  "bot",
+  "b",
+  "can"
+ ],
+ "fields_dropped": [
+  "user",
+  "comment",
+  "parsedcomment",
+  "title",
+  "revision",
+  "length"
+ ],
+ "counts": {
+  "events": 33922,
+  "canary": 0,
+  "parse_errors": 0,
+  "frames": 33922,
+  "bytes": 48664019,
+  "last_a": 419.995352
+ },
+ "ended_early": false,
+ "path": "evidence/captures/wikimedia_sse_2026-12-06T050243Z.jsonl",
+ "size_bytes": 7323316,
+ "sha256": "a8562d88c22be20e17c6e708d1b28aa00ebd294185f24ac0b1cc6721ea147cdb"
+}

@@ -2,6 +2,30 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## Real-feed validation (V1-09, 2026-12-06)
+
+The synthetic-ground-truth gap is closed for arrival timing, and only that far. Real captures are in
+`evidence/captures/` with per-file manifests (UTC start/end, duration, HTTP status, sizes, SHA-256):
+
+- **Wikimedia RecentChanges SSE** — 420 s, 33,922 arrivals, one connection, no canary events observed (canaries are filtered if present),
+  no personal-data fields retained (`a`, `w`, event identity/time, size, canary only).
+- **USGS earthquakes GeoJSON** — 24 polls at 60 s, 250 arrivals across three 480 s windows; one poll
+  (t=120 s) hit a TCP reset and is recorded as a delivery gap, not repaired.
+- **USGS earthquakes CSV** — three complete bounded bodies, each read to end-of-input.
+
+The labels were written from `docs/DETECTOR_LABELLING_RULE.md` and committed (`fe5d67a`, corrected by
+`ffc0a71` before any score existed) before the scoring run. The frozen detector (`b8fb072880a5cc1c`,
+tick 5 s, confirm 3) agrees with all nine labels: 3 STREAMING (SSE), 3 MICRO_BATCH (poll), 3 BATCH
+(CSV). Raw uncalibrated scores: SSE 0.109 / 0.312 / 0.000; poll 0.500 / 0.583 / 0.583; CSV 1.000.
+
+This is **conformance to the labeler's rule on real timing data**, not independent accuracy: the rule
+and the detector share their cut-offs, the labeler is the harness operator, there is no ground truth
+beyond the labels, and no calibration was fitted. The poll label is a joint product of the provider's
+cadence and our 60 s poll. The R1-before-R2 ordering for bounded bodies is a documented rule
+ambiguity. Full scope and limits: `docs/REAL_FEED_VALIDATION.md`; results:
+`evidence/real_feed_classification_2026-12-06.md` / `.json`.
+
+
 ## Release docs refreshed (2026-12-06, `51ef1cd` = main `c77423d` + docs)
 
 `README.md` is now the portfolio view: what LiveLens is, the one-command synthetic preview, the
@@ -170,15 +194,11 @@ Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. 
 blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. V1-14 label-flip invariant: 20 forced flips over a 10,000-event replay, Bronze in = Bronze out,
-   zero duplicate `event_id`, one adapter connection per source. This is the proof the control/data
-   plane split is claimed on.
-2. V1-09 real-feed captures and a rule committed before scoring; closes the synthetic ground-truth gap.
-3. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
+1. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
    (the steps pass on this host; see `evidence/ci_local_run_2026-12-06.log`), then add a broker-backed
    job for `scripts/verify_pipeline_replay.py` (AC-V1-02, AC-V1-08).
-4. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
-5. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
+2. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
+3. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
