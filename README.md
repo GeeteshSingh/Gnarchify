@@ -62,69 +62,86 @@ Creates `~/.capy/work/venvs/livelens-synthetic-preview` on first run, installs
 dashboard. Stop with Ctrl-C. This is a preview, not a V1 launch.
 Evidence: [`evidence/synthetic_preview_2026-12-06.log`](evidence/synthetic_preview_2026-12-06.log).
 
-### Full stack — four manual steps
-
-> **Gap in `main`:** the single-command full-stack orchestrator used for the end-to-end
-> verification (`scripts/local_up.py`, `docker-compose.local.yml`, `docs/LOCAL_RUN_CONTRACT.md`)
-> lives on unmerged branch `GNAR-11-phase-b` at `56bc95f` and is **not present at `0e066c9`**.
-> The verified transcript that used it is
-> [`evidence/frontend_local_run_e2e_2026-12-06.log`](evidence/frontend_local_run_e2e_2026-12-06.log).
-> Until that branch merges, use the steps below, which are the same components started by hand
-> ([`docs/PHASE_B_RUN.md`](docs/PHASE_B_RUN.md)).
+### Full stack — one command
 
 ```sh
 python3 -m venv ~/.capy/work/venvs/livelens-b
 ~/.capy/work/venvs/livelens-b/bin/pip install -r requirements.txt
-mkdir -p ~/.capy/work/livelens-data
-docker compose up -d kafka
+
+LIVELENS_PROJECT=mylens \
+LIVELENS_API_PORT=8000 \
+LIVELENS_KAFKA_PORT=9192 \
+LIVELENS_SOURCE=none \
+~/.capy/work/venvs/livelens-b/bin/python scripts/local_up.py
 ```
 
-Then, in three terminals from the repository root:
+One supervisor starts the broker, the consumer and the API as an isolated compose project, checks
+the ports are free first, and stops them together on Ctrl-C. Run it with the venv that has
+`requirements.txt` installed or it refuses and names the missing modules. `--status` prints each
+component's state plus live API/Kafka probes, `--down` stops the run and preserves the Kafka volume,
+`--remove-volumes` deletes it, and `--help` lists the rest. Add a source with
+`LIVELENS_SOURCE=wikimedia` (plus `LIVELENS_USER_AGENT`) or `LIVELENS_SOURCE=usgs`.
+
+Then the dashboard, in a second terminal:
 
 ```sh
-# 1. projection (consumer)
-PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens consumer \
-  --db "$HOME/.capy/work/livelens-data/silver.sqlite3"
+cd frontend && npm ci
+LIVELENS_FRONTEND_PORT=5173 LIVELENS_API_PORT=8000 LIVELENS_REPLAY_PORT=8001 npm run dev
+```
 
-# 2. Wikimedia source adapter (add --limit 3 for a finite smoke)
+The Vite dev server proxies `/api` to the API and `/demo.json`, `/manifest.json`,
+`/pipeline_run.json` to the replay server; start that server separately against the verified artifact
+(`PYTHONPATH=src python3 scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8001`).
+Full flag and environment reference: [`docs/LOCAL_RUN_CONTRACT.md`](docs/LOCAL_RUN_CONTRACT.md).
+
+Verified at `51ef1cd` (`main` `c77423d` plus the docs commits): the supervisor reported
+`state: running` with API and broker healthy, `/health` answered `overall_status: degraded` (correct —
+no source was started), and the e2e script asserted all three screens plus the sticky replay banner
+at 1440x900 and 320x800 with zero axe violations. Transcript:
+[`evidence/local_run_rel1_2026-12-06.log`](evidence/local_run_rel1_2026-12-06.log); screenshots
+[desktop](evidence/local_run_rel1_desktop_2026-12-06.png) and
+[mobile](evidence/local_run_rel1_mobile_2026-12-06.png). No source connection ran, so this proves the
+stack starts and the API answers — not feed completeness or delivery.
+
+### Or start the pieces by hand
+
+Useful when you want the consumer, source and API in separate terminals
+([`docs/PHASE_B_RUN.md`](docs/PHASE_B_RUN.md) has the long form):
+
+```sh
+B=~/.capy/work/venvs/livelens-b/bin/python      # or any venv with requirements.txt
+mkdir -p ~/.capy/work/livelens-data && docker compose up -d kafka
+
+# terminal 1 - consumer
+PYTHONPATH=src $B -m livelens consumer --db ~/.capy/work/livelens-data/silver.sqlite3
+
+# terminal 2 - Wikimedia source (add --limit 3 for a finite smoke)
 PYTHONPATH=src LIVELENS_USER_AGENT='LiveLensBot/0.1 (https://github.com/GeeteshSingh)' \
-  ~/.capy/work/venvs/livelens-b/bin/python -m livelens source \
-  --source-db "$HOME/.capy/work/livelens-data/source.sqlite3"
+  $B -m livelens source --source-db ~/.capy/work/livelens-data/source.sqlite3
 
-# 3. API
-PYTHONPATH=src \
-  LIVELENS_DB="$HOME/.capy/work/livelens-data/silver.sqlite3" \
-  LIVELENS_SOURCE_DB="$HOME/.capy/work/livelens-data/source.sqlite3" \
-  LIVELENS_USGS_POLL_DB="$HOME/.capy/work/livelens-data/usgs-poll.sqlite3" \
-  LIVELENS_CSV_STATE_DB="$HOME/.capy/work/livelens-data/csv-state.sqlite3" \
-  LIVELENS_KAFKA_BOOTSTRAP=localhost:9092 LIVELENS_DATA_MODE=live \
-  ~/.capy/work/venvs/livelens-b/bin/python -m uvicorn livelens.api:app --host 127.0.0.1
+# terminal 3 - API
+PYTHONPATH=src LIVELENS_DB=~/.capy/work/livelens-data/silver.sqlite3 \
+  LIVELENS_SOURCE_DB=~/.capy/work/livelens-data/source.sqlite3 \
+  LIVELENS_USGS_POLL_DB=~/.capy/work/livelens-data/usgs-poll.sqlite3 \
+  LIVELENS_CSV_STATE_DB=~/.capy/work/livelens-data/csv-state.sqlite3 \
+  $B -m uvicorn livelens.api:app --host 127.0.0.1
 ```
 
-And the dashboard:
-
-```sh
-cd frontend && npm ci && npm run dev      # 127.0.0.1:5173, proxies /api to 127.0.0.1:8000
-```
-
-Optional, all with `PYTHONPATH=src`: one real USGS poll (`python -m livelens usgs --poll-db ...`),
-local CSV validation (`python -m livelens csv-check --file public.csv`), or the verified replay artifact
-(`scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8000`).
-Port and environment details are in [`frontend/README.md`](frontend/README.md) and
-[`docs/PHASE_B_RUN.md`](docs/PHASE_B_RUN.md).
+Optional, all with `PYTHONPATH=src`: one real USGS poll (`python -m livelens usgs --poll-db ...`) and
+local CSV validation (`python -m livelens csv-check --file public.csv`).
 
 ### Tests
 
 ```sh
-PYTHONPATH=src python3 -m unittest discover -s tests      # 160 tests at 0e066c9
+PYTHONPATH=src python3 -m unittest discover -s tests      # 184 tests at 51ef1cd
 cd frontend && npm ci && npm test && npm run build       # 13 tests, then tsc + vite build
 ```
 
 The Python suite needs `pip install -r requirements.txt`; tests import from `src/`.
 
-There is no `pytest` and no CI workflow. At `0e066c9` the Python suite is 160 tests (5 skipped
+There is no `pytest` and no CI workflow. At `51ef1cd` the Python suite is 184 tests (5 skipped
 without live Kafka) and the frontend is 13; both are stored in
-[`evidence/release_docs_check_2026-12-06.log`](evidence/release_docs_check_2026-12-06.log). CI that
+[`evidence/release_docs_check_2026-12-06_c.log`](evidence/release_docs_check_2026-12-06_c.log). CI that
 runs them on push is V1-18, still open.
 
 ---
@@ -257,6 +274,7 @@ Every row is a command that ran in this repository; the file holds its raw outpu
 | Broker retention is segment-granular and asynchronous | `bash scripts/retention_probe.sh` | [`retention_mechanism_2026-12-06.md`](evidence/retention_mechanism_2026-12-06.md) |
 | API answers bounded queries and enforces a request budget | `scripts/verify_api_http.py`, `scripts/measure_classification_query.py` | [`api_rate_tests_2026-12-06.log`](evidence/api_rate_tests_2026-12-06.log), [`api_query_2026-12-06.log`](evidence/api_query_2026-12-06.log) |
 | Replay artifacts verify byte-for-byte and reject tampering | `python3 scripts/verify_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06` | [`demo_replay_verified_capture_2026-12-06.log`](evidence/demo_replay_verified_capture_2026-12-06.log) |
+| One command starts broker + consumer + API and the dashboard e2e passes | `scripts/local_up.py`, then `node scripts/e2e-check.mjs` | [`local_run_rel1_2026-12-06.log`](evidence/local_run_rel1_2026-12-06.log), [desktop](evidence/local_run_rel1_desktop_2026-12-06.png), [mobile](evidence/local_run_rel1_mobile_2026-12-06.png) |
 | Dashboard builds, passes 13 unit tests and axe with no violations | `npm test && npm run build`, `scripts/e2e-check.mjs` | [`frontend_final_contract_2026-12-06.log`](evidence/frontend_final_contract_2026-12-06.log), [`frontend_accessibility_2026-12-06.log`](evidence/frontend_accessibility_2026-12-06.log) |
 
 `docs/EVIDENCE.md` is the full index; it also lists what each number does **not** mean.
@@ -313,10 +331,11 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
   not persisted.
 - **Calibration (AC-V1-05).** Held-out has zero strict errors, so calibration is **not demonstrated**.
   Reported confidence is an uncalibrated heuristic score.
-- **Dashboard end-to-end on `main`.** Screens and e2e checks are verified, but the run that drove them
-  used the unmerged `local_up.py` orchestrator at backend `1963314`. The replay-mode banner inside
-  the dashboard is not implemented; the replay view shows a footer and descriptive text instead of a
-  persistent banner.
+- **Dashboard states beyond the e2e script.** Projection, Inspector, Alerts and replay pass the
+  script at two viewports, including a sticky `NOT LIVE` banner. Loading, error, stale-refresh and
+  fixture states are only covered by the earlier frontend logs, and no screen-reader pass exists.
+- **No override UI.** The audit-trailed manual override exists in the detector and its tests, not in
+  the dashboard; the Inspector shows the instantaneous sample and its caveats.
 - **CSV publication.** Disabled. A host-gateway listener was reachable from an internal Docker
   network, so no local-only egress boundary is established.
 - **Accessibility beyond the audited screens.** axe reports no violations on the fixture, projection
@@ -354,7 +373,7 @@ This section is the point of the README. Anything here is a **no**, not a "shoul
 
 ```
 src/livelens/        contract, adapters, pipeline, silver, anomaly, api, replay, detector
-tests/               160 stdlib unittest tests (+ adversarial fixtures)
+tests/               184 stdlib unittest tests (+ adversarial fixtures)
 frontend/            React/Vite dashboard, 13 node tests, build + a11y scripts
 scripts/             evaluation, verification and local-run entry points
 docs/                spec, ADRs, contracts, runbook, evidence index, backlog
