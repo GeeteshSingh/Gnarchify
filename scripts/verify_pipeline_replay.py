@@ -1,4 +1,4 @@
-"""Synthetic pipeline replay through local Kafka, never a live-feed completeness claim."""
+"""Synthetic USGS pipeline replay through local Kafka, not a completeness claim."""
 
 import hashlib
 import json
@@ -19,7 +19,8 @@ def projection_digest(store):
     windows = store.db.execute(
         "SELECT source, minute, count FROM source_counts ORDER BY source, minute"
     ).fetchall()
-    return hashlib.sha256(contract.canonical_json({"events": events, "windows": windows})).hexdigest()
+    latest = store.db.execute("SELECT entity_id, updated, event_id FROM usgs_latest ORDER BY entity_id").fetchall()
+    return hashlib.sha256(contract.canonical_json({"events": events, "windows": windows, "latest": latest})).hexdigest()
 
 
 def consume_all(topic, db_path, expected):
@@ -47,10 +48,16 @@ def main():
     topic = "livelens.test.replay." + uuid.uuid4().hex
     admin = AdminClient({"bootstrap.servers": "localhost:9092"})
     admin.create_topics([NewTopic(topic, 1, 1, config={"retention.ms": "3600000"})])[topic].result(30)
-    raw = b"time,value\n2026-12-05T20:05:00Z,synthetic-a\n2026-12-05T20:06:00Z,synthetic-b\n"
     fixed = datetime(2026, 12, 5, 20, 7, tzinfo=timezone.utc)
-    records = bounded_sources.csv_records(raw, received_at=fixed, file_mtime=fixed,
-                                          instance_id="123e4567-e89b-12d3-a456-426614174000", host="test-host")
+    features = [
+        {"type": "Feature", "id": "synthetic-a", "properties": {"time": 1796501100000, "updated": 1796501100000},
+         "geometry": {"type": "Point", "coordinates": [0, 0, 1]}},
+        {"type": "Feature", "id": "synthetic-b", "properties": {"time": 1796501160000, "updated": 1796501160000},
+         "geometry": {"type": "Point", "coordinates": [1, 1, 2]}},
+    ]
+    raw = json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")).encode()
+    records = bounded_sources.usgs_records(raw, received_at=fixed, endpoint="https://example.test/feed",
+                                           instance_id="123e4567-e89b-12d3-a456-426614174000", host="test-host")
     producer = pipeline.producer("localhost:9092")
     for record in records + records[:1]:
         pipeline.send(producer, topic, record)
@@ -59,7 +66,7 @@ def main():
         second = consume_all(topic, os.path.join(tmp, "second.db"), 3)
     if first != second:
         raise RuntimeError("synthetic replay digest mismatch")
-    print("label=PIPELINE_REPLAY source=synthetic broker_records=3 unique=2 duplicates=1 digest=sha256 runs_match=true")
+    print("label=PIPELINE_REPLAY source=synthetic-usgs broker_records=3 unique=2 duplicates=1 digest=sha256 runs_match=true")
     print("scope=local Kafka and fresh SQLite projections; not live-feed completeness or crash-proof exactly-once")
 
 

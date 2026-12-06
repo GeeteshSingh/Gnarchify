@@ -90,6 +90,8 @@ def frames(stream):
 
 
 def send(producer, topic, record):
+    if isinstance(record, dict) and record.get("source_id") == contract.UPLOAD_CSV:
+        raise RuntimeError("CSV publication disabled: local-only transport is not enforced")
     findings = contract.validate_record(record)
     if findings:
         raise ValueError(findings[0]["code"])

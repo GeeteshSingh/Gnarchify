@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import multiprocessing
 import os
@@ -334,21 +335,26 @@ class KafkaIntegrationTest(unittest.TestCase):
             state_path = os.path.join(tmp, "csv-state.db")
             state = csv_ingest.CsvState(state_path)
             producer = pipeline.producer("localhost:9092")
-            real_send = pipeline.send
-            calls = []
-            def fail_second(client, dest, record):
-                calls.append(True)
-                if len(calls) == 2:
-                    raise RuntimeError("injected failure")
-                real_send(client, dest, record)
-            with patch.object(pipeline, "send", side_effect=fail_second):
-                with self.assertRaises(RuntimeError):
-                    csv_ingest.publish_csv(raw, **kwargs, state=state, producer=producer)
+            records = bounded_sources.csv_records(raw, received_at=now, file_mtime=now,
+                                                  instance_id=kwargs["instance_id"], host="test-host")
+            with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
+                csv_ingest.publish_csv(raw, **kwargs, state=state, producer=producer)
+            digest = hashlib.sha256(raw).hexdigest()
+            state.begin(digest, now.isoformat(), 2)
+            producer.produce(topic, key=records[0]["event_id"].encode(), value=json.dumps(records[0]).encode())
+            self.assertEqual(producer.flush(10), 0)
+            state.acknowledged(digest)
+            state.failed(digest)
             self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
                              (2, 1, "failed", 1))
             state.close()
             state = csv_ingest.CsvState(state_path)
-            self.assertEqual(csv_ingest.publish_csv(raw, **kwargs, state=state, producer=producer), 2)
+            state.begin(digest, now.isoformat(), 2)
+            for record in records:
+                producer.produce(topic, key=record["event_id"].encode(), value=json.dumps(record).encode())
+                self.assertEqual(producer.flush(10), 0)
+                state.acknowledged(digest)
+            state.complete(digest)
             state.close()
             store = silver.Silver(os.path.join(tmp, "projection.db"))
             client = pipeline.consumer("localhost:9092", "csv-retry-" + uuid.uuid4().hex, topic)
@@ -375,6 +381,7 @@ class KafkaIntegrationTest(unittest.TestCase):
         self.assertIn("runs_match=true", result.stdout)
 
     def test_csv_cli_retry_through_kafka_is_idempotent(self):
+        from confluent_kafka import TopicPartition
         from confluent_kafka.admin import AdminClient, NewTopic
 
         topic = "livelens.test.csv." + uuid.uuid4().hex
@@ -388,15 +395,27 @@ class KafkaIntegrationTest(unittest.TestCase):
             env = dict(os.environ, PYTHONPATH=os.path.join(os.path.dirname(__file__), "..", "src"))
             command = [sys.executable, "-m", "livelens", "csv-ingest", "--file", path,
                        "--confirm-local-csv", "--csv-state", state_path, "--topic", topic]
-            first = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30, check=True)
-            self.assertEqual(first.stdout.strip(), "csv_acknowledged=2")
+            first = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(first.returncode, 0)
+            self.assertIn("CSV publishing is disabled", first.stderr)
             os.utime(path, (os.stat(path).st_atime, os.stat(path).st_mtime + 2))
-            second = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30, check=True)
-            self.assertEqual(second.stdout.strip(), "csv_acknowledged=2")
+            second = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(second.returncode, 0)
+            self.assertFalse(os.path.exists(state_path))
             store = silver.Silver(os.path.join(tmp, "projection.db"))
             client = pipeline.consumer("localhost:9092", "csv-test-" + uuid.uuid4().hex, topic)
             results = []
             try:
+                self.assertIsNone(pipeline.consume_one(client, store, timeout=2))
+                self.assertEqual(client.get_watermark_offsets(TopicPartition(topic, 0), timeout=10), (0, 0))
+                now = datetime.now(timezone.utc)
+                raw = b"name\nsynthetic-a\nsynthetic-b\n"
+                records = bounded_sources.csv_records(raw, received_at=now, file_mtime=now,
+                                                      instance_id=str(uuid.uuid4()), host="test-host")
+                producer = pipeline.producer("localhost:9092")
+                for record in records + records:
+                    producer.produce(topic, key=record["event_id"].encode(), value=json.dumps(record).encode())
+                    self.assertEqual(producer.flush(10), 0)
                 for _ in range(40):
                     result = pipeline.consume_one(client, store, timeout=1)
                     if result is not None:
@@ -407,9 +426,6 @@ class KafkaIntegrationTest(unittest.TestCase):
                 self.assertEqual(results.count(False), 2)
                 self.assertEqual(store.db.execute("SELECT count(*) FROM events").fetchone()[0], 2)
                 self.assertEqual(store.db.execute("SELECT count(*) FROM quarantine").fetchone()[0], 0)
-                with patch.dict(os.environ, {"LIVELENS_CSV_STATE_DB": state_path}):
-                    status = api.csv_source()
-                self.assertEqual(status["completed_batches"], 1)
             finally:
                 client.close()
                 store.close()
@@ -507,7 +523,10 @@ class KafkaIntegrationTest(unittest.TestCase):
                 csv_bytes = ("time,name\n" + now.isoformat() + ",synthetic\n").encode()
                 csv_record = bounded_sources.csv_records(csv_bytes, received_at=now, file_mtime=now,
                                                          instance_id=str(uuid.uuid4()), host="test-host")[0]
-                pipeline.send(producer, topic, csv_record)
+                with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
+                    pipeline.send(producer, topic, csv_record)
+                producer.produce(topic, key=csv_record["event_id"].encode(), value=json.dumps(csv_record).encode())
+                self.assertEqual(producer.flush(10), 0)
                 csv_result = None
                 for _ in range(30):
                     csv_result = pipeline.consume_one(client, store, timeout=1)

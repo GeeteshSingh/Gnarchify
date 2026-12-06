@@ -79,6 +79,9 @@ def main():
             parser.error("CSV mode requires --file")
         if args.mode == "csv-ingest" and not args.confirm_local_csv:
             parser.error("csv-ingest requires --confirm-local-csv")
+        if args.mode == "csv-ingest":
+            print("CSV publishing is disabled: local-only transport cannot be enforced.", file=sys.stderr)
+            return 1
         with open_regular_csv(args.file) as stream:
             before = os.fstat(stream.fileno())
             if not stat.S_ISREG(before.st_mode):
@@ -93,16 +96,6 @@ def main():
         if args.mode == "csv-check":
             records = bounded_sources.csv_records(raw, **options)
             print(f"csv_admitted={len(records)} published=0")
-        else:
-            bounded_sources.csv_records(raw, **options)
-            csv_ingest.require_local_broker(args.bootstrap)
-            state = csv_ingest.CsvState(args.csv_state)
-            try:
-                count = csv_ingest.publish_csv(raw, **options, state=state,
-                                               producer=pipeline.producer(args.bootstrap), topic=args.topic)
-                print(f"csv_acknowledged={count}")
-            finally:
-                state.close()
     else:
         db = Silver(args.db)
         client = pipeline.consumer(args.bootstrap, args.group, args.topic)
@@ -116,7 +109,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except Exception:
         if len(sys.argv) > 1 and sys.argv[1] in ("csv-check", "csv-ingest"):
             print("CSV operation failed; inspect configuration and local batch status.", file=sys.stderr)

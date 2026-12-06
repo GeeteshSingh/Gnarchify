@@ -113,33 +113,28 @@ CSV has no universal magic signature; the check rejects NUL, BOM, disallowed con
 invalid UTF-8 rather than claiming a conclusive file-type signature. CLI output is counts only;
 `csv-check` does not publish or export user content.
 
-To explicitly publish a validated public-data CSV to the **trusted local broker**, with the
-consumer already running, a person can run:
+**CSV publishing is disabled.** An independent review found that broker metadata preflight does
+not constrain subsequent producer destinations. The CLI fails before opening the input or creating
+a producer, and the shared producer refuses `upload.csv` records. A zero-dependency network namespace
+attempt on the target machine failed with `Operation not permitted`; no local-only egress guarantee
+is claimed. `csv-check` remains local-only. No web upload or CSV export exists.
 
-```sh
-PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens csv-ingest --file /path/to/public.csv --confirm-local-csv --csv-state "$HOME/.capy/work/livelens-data/csv-state.sqlite3"
-```
-
-The confirmation flag is required. The CLI rejects non-loopback bootstrap addresses and non-loopback
-advertised brokers before sending; this is a metadata preflight, **not an OS egress firewall**.
-Use only a trusted, locally controlled broker; do not use private, client or employer data.
-No web upload workflow is implemented. A complete file is validated before the first send.
-Acknowledged rows and batch state are recorded durably without storing raw rows in the state DB.
-On failure or interruption, `/sources/csv` reports uncertain batches and potentially
-unacknowledged rows, not proven loss. Retry by explicitly running the same command with the
-same file bytes; the entire file is re-sent and Silver deduplicates stable row identities.
-The first observed file mtime is pinned per file digest so a later touch does not cause a false
-identity conflict. Batch metadata is capped at 1,000 distinct file digests and fails closed at
-capacity. Rows using file mtime rather than a declared `time` are excluded from event-time windows.
-No CSV export is implemented; a future exporter must address formula injection.
+`/sources/csv` can show aggregate metadata from earlier runs; it does not mean new CSV publishing
+is enabled. The batch-state object holds an exclusive advisory `flock` on the `~/.capy/work`
+directory for its full lifetime, serializing cooperating CSV owners on this host. Kernel process
+exit releases it; a later owner marks an interrupted batch uncertain. An inherited state object
+cannot be used after `fork`. This is not a distributed lock and does not fence code that bypasses
+the state object. Batch metadata is capped at 1,000
+distinct file digests. Rows with file mtime rather than declared `time` remain excluded from
+event-time windows if already present in Bronze.
 
 ## Synthetic pipeline replay
 
 With local Kafka running, `PYTHONPATH=src python scripts/verify_pipeline_replay.py` sends two
-synthetic CSV rows and one deliberate duplicate through Kafka, then consumes them with two fresh
-groups and independent SQLite projections. It hashes sorted Silver identities and source-specific
-window counts, excluding ingest/producer metadata, and requires equal digests. This is labeled
-`PIPELINE_REPLAY` and `source=synthetic`; it does not prove live-feed completeness, replay beyond
+synthetic USGS observations and one deliberate duplicate through Kafka, then consumes them with two fresh
+groups and independent SQLite projections. It hashes sorted Silver identities, source-specific
+window counts and USGS latest-state keys, excluding ingest/producer metadata, and requires equal
+digests. This is labeled `PIPELINE_REPLAY` and `source=synthetic-usgs`; it does not prove live-feed completeness, replay beyond
 Kafka retention, or exactly-once behavior under process crashes. Each run creates a one-hour
 retention test topic; topics are not deleted automatically.
 

@@ -33,6 +33,26 @@ def die_after_first_csv_ack(path):
     os._exit(42)
 
 
+def hold_csv_batch(path, ready, release):
+    state = csv_ingest.CsvState(path)
+    try:
+        state.begin("a" * 64, NOW.isoformat(), 2)
+        state.acknowledged("a" * 64)
+        ready.set()
+        release.wait(10)
+    finally:
+        state.close()
+
+
+def attempt_inherited_csv_state(state, result):
+    try:
+        state.acknowledged("a" * 64)
+    except RuntimeError:
+        result.put("blocked")
+    else:
+        result.put("unexpected")
+
+
 class UsgsTests(unittest.TestCase):
     def document(self, feature):
         item = json.dumps(feature, ensure_ascii=False, indent=2)
@@ -257,46 +277,26 @@ class CsvTests(unittest.TestCase):
                                     env=env, capture_output=True, text=True, timeout=3)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("--confirm-local-csv", result.stderr)
-        with self.assertRaises(ValueError):
-            csv_ingest.require_local_broker("example.com:9092")
-        with self.assertRaises(ValueError):
-            csv_ingest.require_local_broker("localhost.example.com:9092")
-        class Broker:
-            host = "192.0.2.1"
-        class Metadata:
-            brokers = {1: Broker()}
-        class Admin:
-            def list_topics(self, timeout): return Metadata()
-        with patch.object(csv_ingest, "AdminClient", return_value=Admin()):
-            with self.assertRaises(ValueError):
-                csv_ingest.require_local_broker("127.0.0.1:9092")
-            Broker.host = "127.0.0.1.example.com"
-            with self.assertRaises(ValueError):
-                csv_ingest.require_local_broker("127.0.0.1:9092")
+        from livelens.__main__ import main
+        with patch("sys.argv", ["livelens", "csv-ingest", "--file", "unused", "--confirm-local-csv",
+                                "--bootstrap", "localhost.example.com:9092"]), \
+             patch.object(pipeline, "producer") as producer:
+            self.assertEqual(main(), 1)
+            producer.assert_not_called()
 
     def test_csv_partial_failure_and_retry_preserve_original_mtime(self):
-        raw = b"name\nsynthetic-a\nsynthetic-b\n"
         with tempfile.TemporaryDirectory() as tmp:
             state = csv_ingest.CsvState(os.path.join(tmp, "state.db"))
-            first_records = []
-            def fail_second(_producer, _topic, record):
-                first_records.append(record)
-                if len(first_records) == 2:
-                    raise RuntimeError("ack failed")
-            with patch.object(pipeline, "send", side_effect=fail_second):
-                with self.assertRaises(RuntimeError):
-                    csv_ingest.publish_csv(raw, received_at=NOW, file_mtime=NOW, instance_id=ARGS["instance_id"],
-                                           host=ARGS["host"], state=state, producer=object(), topic="test")
+            state.begin("a" * 64, NOW.isoformat(), 2)
+            state.acknowledged("a" * 64)
+            state.failed("a" * 64)
             self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
                              (2, 1, "failed", 1))
-            sent = []
-            with patch.object(pipeline, "send", side_effect=lambda _p, _t, record: sent.append(record)):
-                count = csv_ingest.publish_csv(raw, received_at=NOW, file_mtime=NOW.replace(second=7),
-                                               instance_id=ARGS["instance_id"], host=ARGS["host"], state=state,
-                                               producer=object(), topic="test")
-            self.assertEqual(count, 2)
-            self.assertEqual(sent[0]["event_time"], first_records[0]["event_time"])
-            self.assertEqual(sent[0]["event_id"], first_records[0]["event_id"])
+            pinned = state.begin("a" * 64, NOW.replace(second=7).isoformat(), 2)
+            self.assertEqual(pinned, NOW.isoformat())
+            state.acknowledged("a" * 64)
+            state.acknowledged("a" * 64)
+            state.complete("a" * 64)
             self.assertEqual(state.db.execute("SELECT total, acknowledged, stage, uncertain_runs FROM csv_batches").fetchone(),
                              (2, 2, "complete", 1))
             state.close()
@@ -305,13 +305,82 @@ class CsvTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             state = csv_ingest.CsvState(os.path.join(tmp, "state.db"))
             with patch.object(pipeline, "send") as send:
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
                     csv_ingest.publish_csv(b"a,b\nvalid,row\nbroken\n", received_at=NOW, file_mtime=NOW,
                                            instance_id=ARGS["instance_id"], host=ARGS["host"],
                                            state=state, producer=object(), topic="test")
                 send.assert_not_called()
             self.assertEqual(state.db.execute("SELECT count(*) FROM csv_batches").fetchone(), (0,))
             state.close()
+
+    def test_live_owner_blocks_concurrent_owner_and_recovers_after_exit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            owner = csv_ingest.CsvState(path)
+            owner.begin("a" * 64, NOW.isoformat(), 2)
+            owner.acknowledged("a" * 64)
+            with self.assertRaises(BlockingIOError):
+                csv_ingest.CsvState(path)
+            with self.assertRaisesRegex(RuntimeError, "already active"):
+                owner.begin("a" * 64, NOW.isoformat(), 2)
+            self.assertEqual(owner.db.execute("SELECT acknowledged, stage FROM csv_batches").fetchone(), (1, "publishing"))
+            owner.close()
+            replacement = csv_ingest.CsvState(path)
+            replacement.begin("a" * 64, NOW.isoformat(), 2)
+            self.assertEqual(replacement.db.execute("SELECT uncertain_runs FROM csv_batches").fetchone(), (1,))
+            replacement.close()
+
+    def test_concurrent_process_cannot_take_live_batch_ownership(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.db")
+            ready, release = multiprocessing.Event(), multiprocessing.Event()
+            process = multiprocessing.Process(target=hold_csv_batch, args=(path, ready, release))
+            process.start()
+            try:
+                self.assertTrue(ready.wait(10))
+                with self.assertRaises(BlockingIOError):
+                    csv_ingest.CsvState(path)
+            finally:
+                release.set()
+                process.join(10)
+            self.assertEqual(process.exitcode, 0)
+            replacement = csv_ingest.CsvState(path)
+            replacement.begin("a" * 64, NOW.isoformat(), 2)
+            self.assertEqual(replacement.db.execute("SELECT uncertain_runs FROM csv_batches").fetchone(), (1,))
+            replacement.close()
+
+    def test_forked_process_cannot_use_inherited_batch_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = csv_ingest.CsvState(os.path.join(tmp, "state.db"))
+            state.begin("a" * 64, NOW.isoformat(), 2)
+            ctx = multiprocessing.get_context("fork")
+            result = ctx.Queue()
+            process = ctx.Process(target=attempt_inherited_csv_state, args=(state, result))
+            process.start()
+            process.join(10)
+            self.assertEqual(process.exitcode, 0)
+            self.assertEqual(result.get(timeout=2), "blocked")
+            self.assertEqual(state.db.execute("SELECT acknowledged FROM csv_batches").fetchone(), (0,))
+            state.close()
+
+    def test_metadata_change_cannot_reach_a_csv_producer(self):
+        from livelens.__main__ import main
+        with patch("sys.argv", ["livelens", "csv-ingest", "--file", "unused",
+                                "--confirm-local-csv"]), \
+             patch("confluent_kafka.admin.AdminClient") as metadata, \
+             patch.object(pipeline, "producer") as producer:
+            self.assertEqual(main(), 1)
+            metadata.assert_not_called()
+            producer.assert_not_called()
+        raw = b"name\nsynthetic\n"
+        record = bounded.csv_records(raw, file_mtime=NOW, **ARGS)[0]
+        class Producer:
+            called = False
+            def produce(self, *args, **kwargs): self.called = True
+        client = Producer()
+        with self.assertRaisesRegex(RuntimeError, "CSV publication disabled"):
+            pipeline.send(client, "test", record)
+        self.assertFalse(client.called)
 
     def test_csv_cli_errors_do_not_log_path_or_row(self):
         with tempfile.TemporaryDirectory() as tmp:

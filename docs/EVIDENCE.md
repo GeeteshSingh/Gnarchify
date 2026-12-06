@@ -145,13 +145,26 @@ Allowed today (each tied to a file):
 - `evidence/phase_c_csv_replay_tests_2026-12-06.log` and
   `evidence/phase_c_csv_ingest_final_2026-12-06.log`: latest 138 tests passed, including synthetic
   CSV through local Kafka, retry after a real acknowledgement plus injected failure, broker-address
-  rejection, explicit confirmation, privacy-safe error output and local HTTP status checks.
+  rejection, explicit confirmation, privacy-safe error output and local HTTP status checks. This
+  is historical evidence from before CSV publishing was disabled after independent review.
 - `evidence/phase_c_csv_replay_head_2026-12-06.log`: 138 tests and two synthetic `PIPELINE_REPLAY`
   runs passed with internally matching SHA-256 digests; no digest values or CSV rows are printed.
   The test replays Kafka records into two independent SQLite projections, including one duplicate.
-  This is not live-source completeness, replay beyond retention, or crash-proof exactly-once.
+  This historical run predates CSV publication being disabled. It is not live-source completeness,
+  replay beyond retention, or crash-proof exactly-once.
 - `evidence/phase_c_csv_final_review_2026-12-06.log`: 138 tests passed after adding a
   loopback-hostname spoofing regression; local Uvicorn and synthetic pipeline replay passed.
+  This is historical evidence from before the fail-closed correction.
+- `evidence/phase_c_csv_fail_closed_2026-12-06.log` and
+  `evidence/phase_c_csv_review_checkpoint_2026-12-06.log`: namespace creation was refused,
+  and the latest 141 tests passed with CSV producer calls blocked, no-message checks against
+  local Kafka, concurrent CSV-state ownership rejection, and process-exit recovery. Test-only
+  direct producer calls use synthetic CSV fixtures to retain consumer/projection coverage; the
+  application CSV publishing path is disabled. Synthetic USGS pipeline replay and local Uvicorn
+  checks passed; none establishes a live-feed no-loss or local-only network guarantee.
+- `evidence/phase_c_csv_ownership_final_2026-12-06.log`: after adding a fork-ownership guard,
+  142 tests passed, including live competing processes, inherited-state rejection and process-exit
+  recovery. Network namespace creation still failed with `Operation not permitted`.
 
 ## Skills
 
