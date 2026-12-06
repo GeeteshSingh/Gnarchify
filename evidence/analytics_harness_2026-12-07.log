@@ -1,0 +1,260 @@
+{
+ "base": "http://127.0.0.1:5288",
+ "api": "http://127.0.0.1:8129",
+ "dataModeBadge": "IDLE · derived from sources",
+ "checks": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "first": {
+    "source": "wikimedia.recentchange",
+    "windowMinutes": 1,
+    "rendered": {
+     "rate": "9.80",
+     "total": "1,274",
+     "windows": "130",
+     "threshold": "3.5",
+     "latest": "603.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "wikimedia.recentchange",
+     "window": "1"
+    },
+    "expected": {
+     "rate": "9.80",
+     "total": 1274,
+     "windows": 130,
+     "threshold": 3.5,
+     "latest": "603.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   },
+   "second": {
+    "source": "usgs.earthquake.summary",
+    "windowMinutes": 15,
+    "rendered": {
+     "rate": "4.62",
+     "total": "647",
+     "windows": "10",
+     "threshold": "3.5",
+     "latest": "593.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "usgs.earthquake.summary",
+     "window": "15"
+    },
+    "expected": {
+     "rate": "4.62",
+     "total": 647,
+     "windows": 10,
+     "threshold": 3.5,
+     "latest": "593.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   }
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "first": {
+    "source": "wikimedia.recentchange",
+    "windowMinutes": 1,
+    "rendered": {
+     "rate": "9.80",
+     "total": "1,274",
+     "windows": "130",
+     "threshold": "3.5",
+     "latest": "603.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "wikimedia.recentchange",
+     "window": "1"
+    },
+    "expected": {
+     "rate": "9.80",
+     "total": 1274,
+     "windows": 130,
+     "threshold": 3.5,
+     "latest": "603.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   },
+   "second": {
+    "source": "usgs.earthquake.summary",
+    "windowMinutes": 15,
+    "rendered": {
+     "rate": "4.62",
+     "total": "647",
+     "windows": "10",
+     "threshold": "3.5",
+     "latest": "593.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "usgs.earthquake.summary",
+     "window": "15"
+    },
+    "expected": {
+     "rate": "4.62",
+     "total": 647,
+     "windows": 10,
+     "threshold": 3.5,
+     "latest": "593.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   }
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "first": {
+    "source": "wikimedia.recentchange",
+    "windowMinutes": 1,
+    "rendered": {
+     "rate": "9.80",
+     "total": "1,274",
+     "windows": "130",
+     "threshold": "3.5",
+     "latest": "603.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "wikimedia.recentchange",
+     "window": "1"
+    },
+    "expected": {
+     "rate": "9.80",
+     "total": 1274,
+     "windows": 130,
+     "threshold": 3.5,
+     "latest": "603.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   },
+   "second": {
+    "source": "usgs.earthquake.summary",
+    "windowMinutes": 15,
+    "rendered": {
+     "rate": "4.62",
+     "total": "647",
+     "windows": "10",
+     "threshold": "3.5",
+     "latest": "593.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "usgs.earthquake.summary",
+     "window": "15"
+    },
+    "expected": {
+     "rate": "4.62",
+     "total": 647,
+     "windows": 10,
+     "threshold": 3.5,
+     "latest": "593.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   }
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "first": {
+    "source": "wikimedia.recentchange",
+    "windowMinutes": 1,
+    "rendered": {
+     "rate": "9.80",
+     "total": "1,274",
+     "windows": "130",
+     "threshold": "3.5",
+     "latest": "603.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "wikimedia.recentchange",
+     "window": "1"
+    },
+    "expected": {
+     "rate": "9.80",
+     "total": 1274,
+     "windows": 130,
+     "threshold": 3.5,
+     "latest": "603.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   },
+   "second": {
+    "source": "usgs.earthquake.summary",
+    "windowMinutes": 15,
+    "rendered": {
+     "rate": "4.62",
+     "total": "647",
+     "windows": "10",
+     "threshold": "3.5",
+     "latest": "593.75",
+     "flagged": "1",
+     "warmup": "60",
+     "source": "usgs.earthquake.summary",
+     "window": "15"
+    },
+    "expected": {
+     "rate": "4.62",
+     "total": 647,
+     "windows": 10,
+     "threshold": 3.5,
+     "latest": "593.75",
+     "flagged": 1,
+     "warmup": 60
+    }
+   }
+  }
+ ],
+ "accessibility": {
+  "light_1440x900": {
+   "contrastMin": 5.54,
+   "measured": 424,
+   "axe": []
+  },
+  "light_390x844": {
+   "contrastMin": 5.54,
+   "measured": 421,
+   "axe": []
+  },
+  "dark_1440x900": {
+   "contrastMin": 6.41,
+   "measured": 424,
+   "axe": []
+  },
+  "dark_390x844": {
+   "contrastMin": 6.41,
+   "measured": 421,
+   "axe": []
+  }
+ },
+ "transcript": [
+  {
+   "step": "initial",
+   "source": "wikimedia.recentchange",
+   "window": "1",
+   "rate": "9.80",
+   "total": "1,274",
+   "windows": "130",
+   "latestAnomalyScore": "603.75",
+   "flagged": "1"
+  },
+  {
+   "step": "after source change",
+   "source": "usgs.earthquake.summary",
+   "window": "15",
+   "rate": "4.62",
+   "total": "647",
+   "windows": "10",
+   "latestAnomalyScore": "593.75",
+   "flagged": "1"
+  }
+ ],
+ "screenshots": 4
+}

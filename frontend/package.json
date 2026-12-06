@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs scripts/explore.test.mjs scripts/operations.test.mjs scripts/sources.test.mjs"
+    "test": "node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs scripts/analytics.test.mjs scripts/explore.test.mjs scripts/operations.test.mjs scripts/sources.test.mjs scripts/ingest-state.test.mjs"
   },
   "dependencies": {
     "react": "19.2.0",
