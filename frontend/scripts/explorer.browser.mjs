@@ -17,6 +17,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, token, inde
 const CDP = args.cdp ?? 'http://127.0.0.1:9222';
 const APP = args.app ?? 'http://127.0.0.1:5173';
 const OUT = args.out ?? '../evidence';
+const API = args.api ?? 'http://127.0.0.1:8000';
 
 const created = await (await fetch(`${CDP}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json();
 const target = created;
@@ -86,7 +87,7 @@ const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', {
 });
 const theme = async value => {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] });
-  await evaluate(`document.documentElement.removeAttribute('data-theme')`);
+  await evaluate(`document.documentElement.dataset.theme = '${value}'`);
 };
 
 await send('Page.enable');
@@ -125,47 +126,89 @@ if (exported.count !== server.total || exported.rows !== server.total || exporte
   throw new Error(`export mismatch ${JSON.stringify(exported)} vs ${server.total}`);
 }
 
+// Sanitised display fields: each source must surface at least one populated value.
+const silver = await evaluate(`fetch('/api/explore/silver?limit=100', {headers:{Accept:'application/json'}}).then(r => r.json())`);
+const displayColumns = ['page_title','namespace','change_type','bot','minor','comment','place','magnitude','magnitude_type','depth_km','alert','csv_columns'];
+for (const column of displayColumns) {
+  if (!silver.columns.includes(column)) throw new Error(`missing display column ${column}`);
+}
+const bySource = new Map();
+for (const row of silver.rows) {
+  const fields = displayColumns.filter(column => row[column] !== null && row[column] !== '');
+  const list = bySource.get(row.source_id) ?? [];
+  list.push(...fields);
+  bySource.set(row.source_id, list);
+}
+for (const [source, found] of bySource) {
+  if (found.length === 0) throw new Error(`no populated display fields for ${source}`);
+}
+if (!bySource.has('upload.csv') || !bySource.get('upload.csv').includes('csv_columns')) throw new Error('CSV header columns not populated');
+if (!bySource.has('wikimedia.recentchange') || !bySource.get('wikimedia.recentchange').includes('page_title')) throw new Error('Wikimedia page title not populated');
+if (!bySource.has('usgs.earthquake.summary') || !bySource.get('usgs.earthquake.summary').includes('place')) throw new Error('USGS place not populated');
+
+const detailResponse = await (await fetch(`${API}/explore/silver?source=wikimedia.recentchange&limit=1`)).json();
+const detailKey = detailResponse.rows[0].entity_id;
+const detailResponse2 = await fetch(`${API}/explore/silver/record/${detailKey}`);
+const detailBody = await detailResponse2.json();
+if (detailResponse2.status !== 200 || !Array.isArray(detailBody.fields)) throw new Error('detail route failed');
+if (!detailBody.fields.some(field => field.name === 'page_title' && field.value)) throw new Error('detail lacks page title');
+
+const silverExport = await evaluate(`fetch('/api/explore/silver/export.csv?limit=5000').then(r => r.text())`);
+const exportHeader = silverExport.split(/\r?\n/)[0].split(',');
+for (const column of displayColumns) {
+  if (!exportHeader.includes(column)) throw new Error(`export missing ${column}`);
+}
+if (!silverExport.includes('name: Alice')) throw new Error('export lacks CSV header columns');
+writeFileSync(join(OUT, 'explorer_fields_export.csv'), silverExport);
+
 // Populated screenshots for each tier, light and dark, desktop and mobile.
 await send('Page.navigate', { url: `${APP}/#explore` });
 await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
 const desktopLayout = await layoutChecks('row');
-await shot('explorer_bronze_light_1440.png');
-await evaluate(`document.querySelector('.schema-table').scrollIntoView({block:'start'})`);
-await new Promise(r => setTimeout(r, 200));
-await shot('explorer_schema_light_1440.png');
-await evaluate(`document.querySelectorAll('.seg button')[1].click()`);
-await new Promise(r => setTimeout(r, 400));
-await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
-await evaluate(`window.scrollTo(0,0)`);
-await shot('explorer_silver_light_1440.png');
-await evaluate(`document.querySelectorAll('.seg button')[2].click()`);
-await new Promise(r => setTimeout(r, 400));
-await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
-await shot('explorer_gold_light_1440.png');
 
-await evaluate(`document.querySelectorAll('.seg button')[0].click()`);
-await new Promise(r => setTimeout(r, 300));
-await theme('dark');
-await new Promise(r => setTimeout(r, 300));
-await shot('explorer_bronze_dark_1440.png');
-await evaluate(`document.querySelectorAll('.seg button')[2].click()`);
-await new Promise(r => setTimeout(r, 400));
-await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
-await shot('explorer_gold_dark_1440.png');
+const chooseTier = async index => {
+  await evaluate(`document.querySelectorAll('.seg button')[${index}].click()`);
+  await new Promise(r => setTimeout(r, 400));
+  await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
+  await evaluate(`window.scrollTo(0,0)`);
+};
+const tiers = [['bronze', 0], ['silver', 1], ['gold', 2]];
+
+for (const [name, index] of tiers) {
+  await chooseTier(index);
+  await theme('light');
+  await new Promise(r => setTimeout(r, 250));
+  await shot(`explorer_fields_${name}_light_1440.png`);
+}
+await chooseTier(1);
+await evaluate(`document.querySelectorAll('.explore-table tbody .action.small')[0].click()`);
+await waitFor(`document.querySelector('.record-detail')`);
+const detailText = await evaluate(`document.querySelector('.record-detail').innerText`);
+if (!/Page title|Place|Columns/.test(detailText)) throw new Error(`detail panel lacks display fields: ${detailText.slice(0, 120)}`);
+await shot('explorer_fields_detail_light_1440.png');
+
+for (const [name, index] of tiers) {
+  await chooseTier(index);
+  await theme('dark');
+  await new Promise(r => setTimeout(r, 250));
+  await shot(`explorer_fields_${name}_dark_1440.png`);
+}
 
 await viewport(390, 844);
-await theme('light');
-await new Promise(r => setTimeout(r, 300));
-await evaluate(`document.querySelectorAll('.seg button')[0].click()`);
-await new Promise(r => setTimeout(r, 300));
-await waitFor(`document.querySelectorAll('.explore-table tbody tr').length > 0`);
+for (const [name, index] of tiers) {
+  await chooseTier(index);
+  await theme('light');
+  await new Promise(r => setTimeout(r, 250));
+  await shot(`explorer_fields_${name}_light_390.png`);
+  await theme('dark');
+  await new Promise(r => setTimeout(r, 250));
+  await shot(`explorer_fields_${name}_dark_390.png`);
+}
 const mobileLayout = await layoutChecks('stacked');
-await shot('explorer_bronze_light_390.png');
-await theme('dark');
-await new Promise(r => setTimeout(r, 300));
-await shot('explorer_bronze_dark_390.png');
+await chooseTier(1);
+await evaluate(`document.querySelectorAll('.explore-table tbody .action.small')[0].click()`);
+await waitFor(`document.querySelector('.record-detail')`);
+await shot('explorer_fields_detail_dark_390.png');
 
-await evaluate(`fetch('/api/explore/gold/export.csv?limit=5000').then(r => r.text())`).then(text => writeFileSync(join(OUT, 'explorer_gold_export.csv'), text));
-
-console.log(JSON.stringify({ total: server.total, pages, exported, desktopLayout, mobileLayout, screenshots: 7 }, null, 2));
+console.log(JSON.stringify({ total: server.total, pages, exported, desktopLayout, mobileLayout, screenshots: 18 }, null, 2));
 ws.close();

@@ -658,6 +658,28 @@ Control-plane contract: `docs/INGESTION_CONTROL_CONTRACT.md`.
 `generic.url` is deliberately not implemented (see the contract); it would change the Bronze
 `source_id` enum and every downstream consumer.
 
+## Analytics and anomaly-evidence configuration (GNAR-29, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, Node 22.23.1, Google Chrome
+154.0.8037.57. API `uvicorn livelens.api:app` on `127.0.0.1:8129` with a seeded projection
+(`minute_counts` for `wikimedia.recentchange`, `source_counts` for `usgs.earthquake.summary`) and
+Vite on `127.0.0.1:5288`. Additive read-only endpoint: `GET /metrics/analytics`. The frozen
+estimator (threshold 3.5, config `1c6a8834334bf7e0`) and the frozen detector config
+`b8fb072880a5cc1c` are untouched; the full suite's freeze checks pass.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/analytics_tests_2026-12-07.log` | `python -m unittest test_analytics -v` (8 tests: 1/5/15/60-minute aggregation, missing minutes not zero-filled, unobserved rate is `null`, rejection of an unsupported window, HTTP 200 payload and HTTP 422) plus the full suite `PYTHONPATH=src python -m unittest discover -s tests` → `Ran 289 tests ... OK (skipped=5)`. | met |
+| `evidence/analytics_harness_2026-12-07.log` | `node scripts/analytics-check.mjs` against the real API: rendered event rate, total, window count, anomaly threshold, latest score, flagged count and warm-up count equal the endpoint values for `wikimedia.recentchange`/1 min and `usgs.earthquake.summary`/15 min; axe reports no WCAG A/AA violations and the painted-contrast probe has no failures in light and dark at 1440x900 and 390x844. | met |
+| `evidence/analytics_2026-12-07_transcript.json` | Panel values before and after switching source and window (`9.80` events/min, 1,274 events, 130 windows → `4.62` events/min, 647 events, 10 windows), showing the panel follows the source change. | met |
+| `evidence/analytics_2026-12-07_{light,dark}_{1440x900,390x844}.png` | Four screenshots from that run, both themes at both viewports. | met |
+
+`frontend/scripts/ingest-state.test.mjs` covers the shell data-mode banner for `live`, `idle`, `replay` and the unavailable case (`DATA MODE · unavailable`), and rejects an `unspecified` mode; the browser harness asserts the rendered badge is `IDLE · derived from sources` on this idle stack.
+
+The Overview metric tiles now name their distinct sources: `Silver records retained` (rows in the `events` table) and `Recorded minute windows` (distinct minutes in `minute_counts`/`source_counts`). When the events table is empty beside recorded windows the screen states that the two tiles read different tables and can diverge (for example when a projection is seeded directly), and the chart totals minute counts. The browser harness asserts both labels and that reconciliation notice.
+Alert configuration is **not shipped**: the read API exposes no writable alert threshold,
+acknowledgement or history store, and the anomaly threshold is frozen, so a persisted control
+could not drive anything real. `frontend/src/routes/Alerts.tsx` already states this to the user.
 ## Pipeline Health operational workspace (GNAR-27, 2026-12-07)
 
 Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, broker apache/kafka 4.4.0 on
@@ -685,3 +707,19 @@ F6 and F8 from the independent UAT; F7 remains a known gap.
 | `evidence/gnar31/harness.json`, `evidence/gnar31/harness.mjs` | Browser harness against the real control plane: 8/8 checks — computed label equals the API `computed_label` (UI `UNKNOWN`, override `BATCH`), truthful stale wording with healthy polls, only valid actions per state, lag `measured:true messages:0`, real failure surfaces a ≤500-char stderr tail, `updated_at` moved, back/forward + direct hash across all six screens. | met |
 | `evidence/gnar31/0{1..5}-*.png` | Failed source with a real cause (`adapter process exited with status 1: ... FileNotFoundError ...`), state-appropriate action sets, computed-label panel, Pipeline lag metric, stale banner. | met |
 | `evidence/gnar31/harness.json` (`axeContrast`) | 12 cases (6 screens × light/dark): axe-core WCAG 2.0/2.1/2.2 A+AA 0 violations; painted-text contrast 0 failures, min 4.74:1 light / 6.41:1 dark. | met |
+
+## Data Explorer sanitised display fields (GNAR-30, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3, Chrome 154.0.8037.57, node v22.23.1.
+Database `~/.capy/work/explorer-fields.sqlite3` seeded through the product adapters from the live
+USGS feed, the live Wikimedia recent-change stream and a small user CSV (16 events: 7 USGS, 6
+Wikimedia, 3 CSV; `display_rows=16`). API `127.0.0.1:8040`, Vite `127.0.0.1:5191`, headless Chrome
+CDP `9230`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/explorer_fields_backend_tests_2026-12-07.log` | `tests/test_fields.py` (hostile control characters, over-long strings, formula prefixes, missing fields, bounded CSV columns) plus `test_explore`, `test_silver`, `test_bounded_sources`, `test_mcp_contract`: `Ran 59 tests ... OK`. | met |
+| `evidence/explorer_fields_frontend_tests_2026-12-07.log` | `npm test`: 67 passed, including `parseDetail` bounds and malformed-value rejection. | met |
+| `evidence/explorer_fields_harness_2026-12-07.log` | Real Chrome over CDP: every source has at least one populated allow-listed field, the detail route returns sanitised fields only, the Silver export contains all 12 display columns and CSV header columns, paging/export totals match the server, no horizontal document overflow at 390 px. | met |
+| `evidence/explorer_fields_{bronze,silver,gold}_{light,dark}_{1440,390}.png`, `evidence/explorer_fields_detail_{light_1440,dark_390}.png` | Each tier light/dark at 1440×900 and 390×844, plus the bounded record-detail panel. | met |
+| `evidence/explorer_fields_export.csv` | Exported Silver CSV with the display columns populated and `not provided` for genuinely absent fields. | met |

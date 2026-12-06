@@ -16,7 +16,7 @@ from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
-from livelens import anomaly, explore, ingest_control, overrides, pipeline, sources
+from livelens import analytics, anomaly, explore, ingest_control, overrides, pipeline, sources
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
@@ -252,6 +252,26 @@ def windows(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary",
             "attribution": attribution[0], "attribution_url": attribution[1]}
 
 
+@app.get("/metrics/analytics")
+def metrics_analytics(
+    source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange",
+    window_minutes: int = 1,
+):
+    """Recorded counts and measured rate for one source, in a caller-chosen window size."""
+    if window_minutes not in analytics.SUPPORTED_WINDOW_MINUTES:
+        raise HTTPException(status_code=422, detail="window_minutes must be one of 1, 5, 15, 60")
+    observed = windows(source)
+    body = analytics.aggregate(observed["windows"], window_minutes)
+    body.update({
+        "schema": "livelens.analytics/1",
+        "source": source,
+        "basis": "event-time minute counts recorded by the pipeline; stored counts, not current throughput",
+        "attribution": observed["attribution"],
+        "attribution_url": observed["attribution_url"],
+    })
+    return body
+
+
 @app.get("/metrics/anomalies")
 def anomalies(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
     observed = windows(source)
@@ -430,6 +450,12 @@ def explore_export(request: Request, tier: str, source: str | None = None):
         "X-Livelens-Limit": str(meta["limit"]),
         "Cache-Control": "no-store",
     })
+
+
+@app.get("/explore/{tier}/record/{record_key}")
+def explore_record(tier: str, record_key: str):
+    with closing(database()) as db:
+        return _explore_call(explore.detail, db, tier, record_key)
 
 
 @app.get("/explore/{tier}")

@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 
-from livelens import contract
+from livelens import contract, fields
 
 MAX_DOCUMENT = 1024 * 1024
 MAX_ROWS = 1000
@@ -348,7 +348,8 @@ def csv_records(raw, *, received_at, file_mtime, instance_id, host, content_type
                 row_raw, source=contract.UPLOAD_CSV, event_id=contract.csv_event_id(digest, number),
                 entity_id=contract.csv_entity_id(digest, number), event_time=_utc(when), basis=basis,
                 received_at=received_at, instance_id=instance_id, host=host, sequence=number - 1,
-                endpoint=None, cursor=f"file_sha256={digest};row={number}", transport="FILE_STATIC",
+                endpoint=None, cursor=f"file_sha256={digest};row={number}" + fields.HEADER_TOKEN + fields.encode_header(header),
+                transport="FILE_STATIC",
                 media_type="text/csv",
             ))
         return records

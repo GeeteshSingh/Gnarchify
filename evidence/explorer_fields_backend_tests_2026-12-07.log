@@ -1,0 +1,8 @@
+# Python tests for GNAR-30 (fields projection + explorer)
+# host: opstree-Latitude-3410, Python 3.12.3, 2026-12-06T20:33:10Z
+# command: PYTHONPATH=src:tests:. python3 -m unittest tests.test_fields tests.test_explore tests.test_silver tests.test_bounded_sources tests.test_mcp_contract
+...........................................................
+----------------------------------------------------------------------
+Ran 59 tests in 7.141s
+
+OK

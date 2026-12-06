@@ -190,3 +190,26 @@ cannot be measured; a failed adapter's bounded stderr tail reaches `last_error` 
 back/forward works on all six screens. Backend 285 tests OK, frontend 71 tests + clean `tsc`, and a
 browser harness against the real control plane passes 8/8 with axe 0 violations and 0 contrast
 failures in both themes. Evidence: `evidence/gnar31_uat_honesty_2026-12-07.md`.
+
+## Data Explorer display fields (GNAR-30, 2026-12-07, branch `GNAR-30-fields`)
+
+The Silver projection now keeps a bounded, sanitised display subset per source (Wikimedia page
+title/namespace/change/bot/minor/comment; USGS place/magnitude/type/depth/alert; upload CSV header
+columns), in a separate `event_display` table so the existing `events` shape and positional inserts
+stay valid. Bronze remains identity-and-timing only and no raw payload is stored. The Explorer
+renders null display values as `not provided`, exports the same columns, and serves one bounded
+record via `GET /explore/{tier}/record/{key}`. Older rows without display data still list and export.
+Evidence: `evidence/explorer_fields_harness_2026-12-07.log`, twelve tier screenshots plus detail
+frames, `evidence/explorer_fields_export.csv`; contract updated in `docs/DATA_EXPLORER_CONTRACT.md`.
+## Analytics and alert configuration (GNAR-29, 2026-12-07, branch `GNAR-29-analytics`)
+
+Overview now has an analytics configuration panel: source from `GET /sources`, window size
+1/5/15/60 minutes, and a measured event rate plus recorded window counts from the additive
+`GET /metrics/analytics` endpoint (server-side aggregation of stored 1-minute counts; missing
+minutes are not zero-filled). An anomaly-evidence panel for the selected source shows the latest
+score against the frozen threshold, flagged windows and the 60-window warm-up from the existing
+`GET /metrics/anomalies`. Alert configuration was not shipped: the backend has no writable alert
+threshold, acknowledgement or history store and the threshold is frozen, so a form could not drive
+anything real. Evidence: `evidence/analytics_tests_2026-12-07.log`,
+`evidence/analytics_harness_2026-12-07.log`, four screenshots and a source-change transcript under
+`evidence/analytics_2026-12-07_*`; indexed in `docs/EVIDENCE.md`. Overview's metric tiles now name their tables (`Silver records retained` vs `Recorded minute windows`) and reconcile an empty events table beside recorded windows explicitly, so the screen cannot contradict itself. The shell banner now reads `live`/`idle`/`replay` from `GET /ingest/state` (polled every 15 s) and says `DATA MODE · unavailable` when that read fails, never `unspecified`. Full suite: `PYTHONPATH=src python -m unittest discover -s tests` → `Ran 289 tests ... OK (skipped=5)`.

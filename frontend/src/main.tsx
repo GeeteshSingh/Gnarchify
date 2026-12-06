@@ -15,6 +15,8 @@ import { applyTheme, readTheme } from './theme';
 import type { Theme } from './theme';
 import { sources } from './observations';
 import type { SourceId } from './observations';
+import { dataModeLabel, loadIngestState } from './ingestState';
+import type { IngestState } from './ingestState';
 import { Panel, State, StatusTag } from './components';
 import { viewFreshness } from './freshness';
 import '../../design-system/tokens.css';
@@ -58,6 +60,34 @@ function ProjectionApp({ route, go, onOpenReplay }: { route: Route; go: (id: Scr
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const [attemptedAt, setAttemptedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [ingest, setIngest] = useState<{ state: IngestState | null; unavailable: boolean }>({ state: null, unavailable: false });
+  useEffect(() => {
+    let live = true;
+    let timer: ReturnType<typeof setInterval>;
+    const load = async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const state = await loadIngestState(controller.signal);
+        if (live) setIngest({ state, unavailable: false });
+      } catch {
+        if (live) setIngest(current => ({ state: current.state, unavailable: true }));
+      } finally {
+        clearTimeout(timeout);
+      }
+    };
+    load();
+    timer = setInterval(load, 15000);
+    return () => { live = false; clearInterval(timer); };
+  }, []);
+  useEffect(() => {
+    setAttemptedAt(Date.now());
+    if (result.status === 'ready') setFetchedAt(Date.now());
+  }, [result]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     setAttemptedAt(Date.now());
     if (result.status === 'ready') setFetchedAt(Date.now());
@@ -77,7 +107,7 @@ function ProjectionApp({ route, go, onOpenReplay }: { route: Route; go: (id: Scr
     <div className="topbar">
       <div className="brand"><span className="logo" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28"><rect width="30" height="30" rx="8" className="logo-bg" /><path d="M4 15h5l3-8 4 16 4-8h6" className="logo-mark" /></svg></span>LiveLens<span className="muted small brand-sub">Pipeline intelligence</span></div>
       <span className="spacer" />
-      <span className="badge">{data ? (data.mode === 'live' ? 'LIVE · operator asserted' : `${data.mode.toUpperCase()} data · operator asserted`) : 'Connecting'}</span>
+      <span className="badge" data-testid="data-mode-badge">{dataModeLabel(ingest.state, ingest.unavailable)}</span>
       <button className="link small" onClick={onOpenReplay}>Historical replay</button>
       <ThemeToggle />
     </div>
@@ -103,7 +133,7 @@ function ProjectionApp({ route, go, onOpenReplay }: { route: Route; go: (id: Scr
           {route === 'sources' && <><Sources />{data && <Inspector source={source} setSource={setSource} />}</>}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
         </div>
-        <footer className="foot">LiveLens · Local read-only API · {data ? `${data.mode} mode (operator asserted)` : 'no connection'} · Replay status unknown</footer>
+        <footer className="foot">LiveLens · Local read-only API · {dataModeLabel(ingest.state, ingest.unavailable)} · Replay status unknown</footer>
       </main>
     </div>
   </>;
