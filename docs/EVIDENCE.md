@@ -165,6 +165,13 @@ Allowed today (each tied to a file):
 - `evidence/phase_c_csv_ownership_final_2026-12-06.log`: after adding a fork-ownership guard,
   142 tests passed, including live competing processes, inherited-state rejection and process-exit
   recovery. Network namespace creation still failed with `Operation not permitted`.
+- `evidence/csv_internal_network_probe_2026-12-06.md`: one disposable Docker internal-network
+  probe sent a synthetic canary to a host-gateway listener. This is a direct connectivity probe,
+  not a Kafka metadata spoof test; the Captain directed that it not be repeated.
+- `evidence/phase_c_classifier_anomaly_2026-12-06.log`: 147 tests passed, including local Kafka
+  and synthetic classifier/anomaly cases, followed by local Uvicorn and synthetic USGS replay
+  checks. Detector source files were unchanged from `b2e5540`; this does not validate detector
+  accuracy on live feeds, stable classification, or anomaly calibration.
 
 ## Skills
 

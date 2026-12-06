@@ -10,6 +10,9 @@ from typing import Literal
 from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
 
+from livelens import anomaly
+from livelens.detect.workload import WorkloadDetector
+
 app = FastAPI()
 
 
@@ -82,7 +85,9 @@ def health():
     source = source_status()
     status = ("ok" if broker["status"] == "reachable" and source["status"] == "recent_ack"
               and count < 100_000 and quarantined < 100_000 else "degraded")
-    return {"status": "ok", "scope": "projection only", "overall_status": status, "components": {
+    return {"status": "ok", "scope": "projection only", "overall_status": status,
+            "overall_status_basis": "recent acknowledgement and broker metadata only; liveness and completeness unknown",
+            "components": {
         "projection": {"status": "readable", "event_count": count, "quarantine_count": quarantined,
                        "event_capacity": 100_000, "quarantine_capacity": 100_000,
                        "retention": "no automatic expiry; consumption stops at capacity",
@@ -112,6 +117,54 @@ def windows(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary",
     return {"windows": [{"minute": minute, "count": count} for minute, count in rows],
             "window": "1 minute", "time_basis": "source event time", "source": source,
             "attribution": attribution[0], "attribution_url": attribution[1]}
+
+
+@app.get("/metrics/anomalies")
+def anomalies(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    observed = windows(source)
+    return {
+        "source": source,
+        "method": "rolling_mad_observed_windows",
+        "baseline_min": anomaly.MIN_BASELINE,
+        "baseline_limit": anomaly.BASELINE_LIMIT,
+        "threshold": anomaly.THRESHOLD,
+        "calibration": "uncalibrated heuristic, not a probability",
+        "limitations": ["missing minutes are not treated as zero", "late events can change prior scores",
+                        "zero MAD and insufficient baseline are unscored"],
+        "windows": anomaly.score_windows(observed["windows"]),
+    }
+
+
+@app.get("/classification")
+def classification(source: Literal["wikimedia.recentchange", "usgs.earthquake.summary", "upload.csv"] = "wikimedia.recentchange"):
+    try:
+        with closing(database()) as db:
+            rows = db.execute("""SELECT ingest_time FROM events WHERE source_id=?
+                ORDER BY julianday(ingest_time) DESC, event_id DESC LIMIT 1000""", (source,)).fetchall()
+    except sqlite3.Error:
+        raise HTTPException(status_code=503, detail="projection unavailable") from None
+    detector = WorkloadDetector()
+    try:
+        for (timestamp,) in reversed(rows):
+            parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("timezone missing")
+            detector.observe(parsed.timestamp())
+    except (TypeError, ValueError, OverflowError):
+        raise HTTPException(status_code=503, detail="projection time invalid") from None
+    now = datetime.now(timezone.utc)
+    decision = detector.evaluate(now.timestamp())
+    return {
+        "source": source, "label": decision.label, "reason": decision.reason,
+        "classification_kind": "instantaneous_sample", "stability": "not_established",
+        "raw_confidence": decision.raw_confidence,
+        "confidence_basis": "uncalibrated heuristic; not a probability",
+        "evaluated_at": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "sample_size": len(rows), "sample_limit": 1000,
+        "observation_basis": "deduplicated Silver ingest timestamps",
+        "limitations": ["not a source-health signal", "bounded-input EOF not inferred",
+                        "no hysteresis or classification history", "source arrivals omitted by dedup are not observed"],
+    }
 
 
 @app.get("/provenance")

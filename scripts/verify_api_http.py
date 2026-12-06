@@ -65,6 +65,10 @@ def main():
                 usgs = json.load(response)
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/sources/csv", timeout=2) as response:
                 csv_status = json.load(response)
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/classification", timeout=2) as response:
+                classification = json.load(response)
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics/anomalies", timeout=2) as response:
+                anomalies = json.load(response)
             if not (health["overall_status"] == "ok"
                     and health["components"]["broker"]["status"] == "reachable"
                     and health["components"]["source"]["status"] == "recent_ack"
@@ -73,9 +77,11 @@ def main():
                     and usgs["unknown_loss_batches"] == 1
                     and usgs["potential_unacknowledged_observations"] == 1
                     and csv_status["failed_batches"] == 1
-                    and csv_status["potential_unacknowledged_rows"] == 1):
+                    and csv_status["potential_unacknowledged_rows"] == 1
+                    and classification["label"] == "UNKNOWN"
+                    and anomalies["windows"] == []):
                 raise RuntimeError("API response mismatch")
-            print("uvicorn_http=200 health=ok broker=reachable source=recent_ack windows=0 mode=synthetic replay=unknown usgs_uncertain_batches=1 csv_failed_batches=1 csv_potential_unacknowledged=1")
+            print("uvicorn_http=200 health=ok broker=reachable source=recent_ack windows=0 mode=synthetic replay=unknown usgs_uncertain_batches=1 csv_failed_batches=1 csv_potential_unacknowledged=1 classification=UNKNOWN anomalies=0")
         finally:
             process.terminate()
             process.wait(timeout=10)

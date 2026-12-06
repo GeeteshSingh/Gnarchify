@@ -1,0 +1,24 @@
+$ date -u
+Sun Dec  6 01:34:27 UTC 2026
+$ uname -sm
+Linux x86_64
+$ python --version
+Python 3.12.3
+$ git diff --exit-code b2e5540 -- src/livelens/detect
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests
+.............CSV publishing is disabled: local-only transport cannot be enforced.
+....CSV publishing is disabled: local-only transport cannot be enforced.
+............................./home/geeteshsingh/.capy/work/wt-GNAR-11/tests/test_contract.py:460: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/geeteshsingh/.capy/work/wt-GNAR-11/tests/../scripts/roundtrip_demo.py' mode='r' encoding='utf-8'>
+  tree = ast.parse(open(source_path, encoding="utf-8").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...................................................................................REFUSING: config hash deadbeefdeadbeef is not the frozen b8fb072880a5cc1c. The freeze requires a new dev-run log entry, a regenerated held-out suite and its own evidence file before any threshold change is evaluated.
+..................
+----------------------------------------------------------------------
+Ran 147 tests in 16.343s
+
+OK
+$ PYTHONPATH=src python scripts/verify_api_http.py
+uvicorn_http=200 health=ok broker=reachable source=recent_ack windows=0 mode=synthetic replay=unknown usgs_uncertain_batches=1 csv_failed_batches=1 csv_potential_unacknowledged=1 classification=UNKNOWN anomalies=0
+$ PYTHONPATH=src python scripts/verify_pipeline_replay.py
+label=PIPELINE_REPLAY source=synthetic-usgs broker_records=3 unique=2 duplicates=1 digest=sha256 runs_match=true
+scope=local Kafka and fresh SQLite projections; not live-feed completeness or crash-proof exactly-once

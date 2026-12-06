@@ -47,6 +47,14 @@ Cooperating CSV batch-state owners are serialized by a crash-released host-local
 Synthetic USGS `PIPELINE_REPLAY` passes through local Kafka and independent projections, not a live
 completeness proof. See `evidence/phase_c_csv_ownership_final_2026-12-06.log`.
 
+An internal-Docker-network canary reached a host-gateway listener; this does not establish a
+safe CSV egress boundary, so publication remains disabled. The API now exposes an explicitly
+instantaneous frozen-detector sample and an uncalibrated rolling-MAD heuristic over observed
+windows. There is no classifier hysteresis/history or anomaly alerting; results are not source
+health, calibrated confidence or real-world accuracy claims. See
+`evidence/csv_internal_network_probe_2026-12-06.md` and
+`evidence/phase_c_classifier_anomaly_2026-12-06.log`.
+
 ## Done and verified (commands run, output stored)
 - V1-00: capability audit re-run on the real platform (8 vCPU, 15.7 GiB, Docker, network, GitHub). `docs/CAPABILITIES.md`, `evidence/capability_audit_2026-12-06.md`.
 - V1-01 to V1-04: skeleton, transport detector, workload detector + tracker + audit log + calibrator, fixtures, eval harness, stress sweep, detector micro-benchmark. 21 unit tests pass (sandbox host, 2026-12-05).

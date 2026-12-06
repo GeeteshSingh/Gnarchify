@@ -274,6 +274,16 @@ class FrameTests(unittest.TestCase):
             self.assertEqual(health["components"]["broker"]["status"], "unknown")
             self.assertEqual(client.get("/metrics/windows").json()["windows"], [])
             self.assertEqual(client.get("/provenance").json()["replay"]["status"], "unknown")
+            self.assertEqual(client.get("/metrics/anomalies").json()["windows"], [])
+            with patch.object(pipeline, "source") as source, patch.object(pipeline, "consumer") as consumer:
+                classification = client.get("/classification").json()
+                self.assertEqual(classification["label"], "UNKNOWN")
+                self.assertEqual(classification["sample_size"], 0)
+                self.assertEqual(classification["classification_kind"], "instantaneous_sample")
+                self.assertEqual(classification["stability"], "not_established")
+                self.assertIn("uncalibrated", classification["confidence_basis"])
+                source.assert_not_called()
+                consumer.assert_not_called()
 
     def test_source_health_reports_ack_and_rejection_without_cursor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -291,6 +301,21 @@ class FrameTests(unittest.TestCase):
                 state.db.commit()
                 self.assertEqual(api.source_status()["status"], "unknown")
             state.close()
+
+    def test_anomaly_api_reports_only_scored_observed_windows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "db")
+            store = silver.Silver(path)
+            with store.db:
+                store.db.executemany("INSERT INTO minute_counts VALUES (?, ?)",
+                                     [(f"2026-12-05T20:{i:02d}:00Z", count)
+                                      for i, count in enumerate([1, 2, 3, 2, 3, 100])])
+            with patch.dict(os.environ, {"LIVELENS_DB": path}):
+                result = TestClient(api.app).get("/metrics/anomalies").json()
+            self.assertTrue(result["windows"][-1]["is_anomaly"])
+            self.assertIn("uncalibrated", result["calibration"])
+            self.assertIn("missing minutes are not treated as zero", result["limitations"])
+            store.close()
 
     def test_broker_probe_has_measurement_time_and_no_error_details(self):
         with patch.dict(os.environ, {"LIVELENS_KAFKA_BOOTSTRAP": "localhost:9092"}):
@@ -542,6 +567,8 @@ class KafkaIntegrationTest(unittest.TestCase):
                     csv_response = test_api.get("/metrics/windows?source=upload.csv")
                     health = test_api.get("/health").json()
                     provenance = test_api.get("/provenance").json()
+                    classification = test_api.get("/classification").json()
+                    anomalies = test_api.get("/metrics/anomalies").json()
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(sum(row["count"] for row in response.json()["windows"]), 1)
                 self.assertEqual(sum(row["count"] for row in usgs_response.json()["windows"]), 1)
@@ -551,6 +578,9 @@ class KafkaIntegrationTest(unittest.TestCase):
                 self.assertEqual(health["components"]["source"]["status"], "recent_ack")
                 self.assertEqual(provenance["mode"], "synthetic")
                 self.assertEqual(provenance["replay"]["status"], "unknown")
+                self.assertEqual(classification["label"], "UNKNOWN")
+                self.assertEqual(classification["sample_size"], 1)
+                self.assertEqual(anomalies["windows"][0]["status"], "insufficient_baseline")
                 store.close()
         finally:
             if client is not None:

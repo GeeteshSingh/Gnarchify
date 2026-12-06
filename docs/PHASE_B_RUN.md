@@ -63,6 +63,16 @@ silently discarded. Rebuild the projection from retained Bronze if this is unacc
   is always `unknown`. A broker metadata check does not prove topic delivery.
 - `/metrics/windows`: `windows` has minute/count rows; additive metadata gives one-minute window,
   source-event-time basis, source ID and attribution. At most 1,440 rows are returned.
+- `/metrics/anomalies?source=...`: rolling median absolute deviation (MAD) scores over at most
+  1,440 **observed** minute windows, with a baseline of 5–20 earlier observed windows and a
+  fixed absolute-score threshold of 3.5. This is an uncalibrated heuristic, not an alert or
+  probability. Missing minutes are not filled with zeros; zero MAD and insufficient baseline
+  are explicitly unscored. Late events may change previous results.
+- `/classification?source=...`: instantaneous frozen-detector output from at most 1,000
+  deduplicated Silver ingest timestamps, evaluated at request time. It is not a stable verdict
+  or source-health signal; no EOF inference, hysteresis or classification history is applied.
+  The confidence is an uncalibrated heuristic, not a probability. It does not control connections
+  or broker offsets. Actual source arrivals removed by deduplication are not represented.
 - `/provenance`: `mode` is `live`, `synthetic`, or `unspecified`, set only by `LIVELENS_DATA_MODE`.
   It is an **operator assertion**, not a verified property of the stored records. Replay status is
   `unknown`; no delivery guarantee is established. Attribution is included.
@@ -118,6 +128,15 @@ not constrain subsequent producer destinations. The CLI fails before opening the
 a producer, and the shared producer refuses `upload.csv` records. A zero-dependency network namespace
 attempt on the target machine failed with `Operation not permitted`; no local-only egress guarantee
 is claimed. `csv-check` remains local-only. No web upload or CSV export exists.
+
+A single disposable Docker `--internal` network probe showed a synthetic canary could reach a
+host-gateway listener; that design is insufficient, and the probe is not a Kafka metadata test.
+One possible future design is a trusted producer and broker inside a dedicated network namespace
+with default-deny egress enforced for the producer's entire lifetime, an explicitly controlled
+broker-only path, and a separately controlled consumer bridge. It would need a concrete privilege
+model, review and tests for host-gateway, IPv6, DNS, metadata changes and broker escape. The broker
+itself must be trusted with the CSV data. This design is not implemented or verified; do not enable
+CSV publishing on its basis. See `evidence/csv_internal_network_probe_2026-12-06.md`.
 
 `/sources/csv` can show aggregate metadata from earlier runs; it does not mean new CSV publishing
 is enabled. The batch-state object holds an exclusive advisory `flock` on the `~/.capy/work`
