@@ -131,15 +131,15 @@
     },
     {
      "id": "usgs-csv-s3",
-     "start_s": 120.0,
-     "end_s": 121.0,
+     "start_s": 121.0,
+     "end_s": 122.0,
      "label": "BATCH",
      "lenient": [
       "BATCH"
      ],
      "eof": true,
      "rule_basis": "R2: third complete CSV body, read to end-of-input.",
-     "human_note": "Same bounded-complete shape as s1."
+     "human_note": "The third body was read at a~121.26 s (request latency), so its bounded window starts at 121 s. Same bounded-complete shape as s1."
     }
    ]
   }
