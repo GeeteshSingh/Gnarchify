@@ -1,0 +1,118 @@
+# One command brings up the stack and the dashboard — 2026-12-06T06:25:08Z
+
+Setup (documented in the README) and then a single command:
+
+```
+git clone <repo> && git checkout GNAR-15-onestart
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+LIVELENS_PROJECT=one-1796538308 LIVELENS_API_PORT=8123 LIVELENS_KAFKA_PORT=9423 \
+LIVELENS_FRONTEND_PORT=5183 LIVELENS_SOURCE=none .venv/bin/python scripts/local_up.py
+```
+
+
+== [+0s] host and versions
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+Python 3.12.3
+v22.23.1
+12.0.2
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+commit under test: 6c1d801
+
+== [+0s] clone into /tmp/livelens-one-rkX2Vn/clone
+6c1d801 feat: the one command starts the dashboard as a supervised child
+frontend/node_modules present after clone: no
+
+== [+1s] virtualenv from requirements.txt
+
+== [+35s] the one command
+API answered /health/snapshot after 29s
+dashboard answered HTTP 200 after 33s
+
+== [+68s] supervisor startup output (the one command's own report)
+starting isolated project one-1796538308 (state: /tmp/livelens-one-rkX2Vn/state)
+installing dashboard dependencies (npm ci in frontend/)
+{
+  "api_url": "http://127.0.0.1:8123",
+  "dashboard_url": "http://127.0.0.1:5183",
+  "data_mode": "unspecified",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8123",
+    "/demo.json": "http://127.0.0.1:9523"
+  },
+  "kafka_bootstrap": "127.0.0.1:9423",
+  "project": "one-1796538308",
+  "replay_url": "http://127.0.0.1:9523",
+  "secrets_included": false,
+  "source": "none",
+  "state_dir": "/tmp/livelens-one-rkX2Vn/state",
+  "topic": "livelens.bronze.raw.v1"
+}
+
+== [+68s] /health/snapshot from the API
+{"schema":"livelens.health/1","mode":"live","generated_at":"2026-12-06T06:26:16.698Z","overall":{"status":"amber","basis":"worst component status","counts":{"green":1,"amber":3,"red":0,"grey":7}},"components":[{"id":"source:wikimedia.recentchange","kind":"source","status":"grey","basis":"probe","observed_at":null,"freshness_deadline":null,"check":{"result":"unknown","reason":"source state not configured or missing (LIVELENS_SOURCE_DB)"},"dependency_impact":{"affected":[],"reason":null},"metrics":{},"evidence_ref":""},{"id":"source:usgs.earthquake.summary","kind":"source","status":"grey","basis":"probe","observed_at":null,"freshness_deadline":null,"check":{"result":"unknown","reason":"poll state not configured or missing (LIVELENS_USGS_POLL_DB)"},"dependency_impact":{"affected":[],"reason":null},"metrics":{},"evidence_ref":""},{"id":"source:upload.csv","kind":"source","status":"grey","basis":"probe","observed_at":null,"freshness_deadline":null,"check":{"result":"unknown","reason":"CSV batch state not configured or missing (LIVELENS_CSV_STATE_DB)"},"dependency_impact":{"affected":[],"reason":null},"metrics":{},"evidence_ref":""},{"id":"kafka","kind":"broker","status":"green","basis":
+snapshot keys: ['components', 'generated_at', 'limits', 'mode', 'overall', 'schema', 'topology']
+
+== [+68s] dashboard over HTTP
+GET http://127.0.0.1:5183/ -> HTTP 200
+<!doctype html>
+<html lang="en"><head>
+  <script type="module" src="/@vite/client"></script>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>LiveLens</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+
+GET /src/main.tsx -> HTTP 200
+
+== [+68s] the dashboard reaches the API through its proxy
+GET http://127.0.0.1:5183/api/health -> HTTP 200
+{"status":"ok","scope":"projection only","overall_status":"degraded","overall_status_basis":"recent acknowledgement, broker metadata and consumer error counters; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":0,"quarantine_count":0,"event_capacity":1
+
+== [+69s] supervisor --status
+{
+  "api_port": 8123,
+  "bootstrap": "127.0.0.1:9423",
+  "components": {
+    "api": {
+      "pid": 3552107,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 3552106,
+      "state": "running"
+    },
+    "dashboard": {
+      "pid": 3552227,
+      "state": "healthy"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "data_mode": "unspecified",
+  "frontend_port": 5183,
+  "kafka_port": 9423,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "dashboard_reachable": true,
+    "kafka_reachable": true
+  },
+  "project": "one-1796538308",
+  "replay_port": 9523,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T06:25:44.296Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T06:26:14.877Z"
+}
+
+== [+70s] verdict
+one command reached /health/snapshot in 33s
+dashboard answered HTTP 200 on 127.0.0.1:5183 in the same run

@@ -12,7 +12,7 @@ why. "Met" never means "proven in production".
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
-| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **partial** — a fresh clone reaches `/health` in 57 s and the bounded run reaches the dashboard 11 s later (94 s end to end, peak 636 MiB inside a hard 4 GiB cap). But the dashboard is a **second** documented command: `scripts/local_up.py` supervises broker, consumer, API and an optional source only, re-tested at this sha with the snapshot answering `amber` and no frontend process started. The host is 8 vCPU / 15.4 GiB, not a physical 4 GB box | `evidence/fresh_clone_2026-12-06_b.log`, `evidence/4gb_start_2026-12-06.log`, `evidence/one_command_dashboard_check_2026-12-06.log` |
+| AC-V1-01 | Fresh clone, one documented command brings up the stack and the dashboard in under 10 minutes on a 4 GB machine | **met in scope — one command** — from a fresh clone, one `scripts/local_up.py` invocation started broker, consumer, API and dashboard (Vite as a supervised child) and answered `/health/snapshot` after 29 s with the dashboard at HTTP 200 after 33 s; teardown took the whole run down and the container and volume were removed. Under a hard 4 GiB cap (`systemd` scope `MemoryMax=4G`, swap disabled, broker capped at 1024 MiB) the same single command answered `/health` in 19 s, the dashboard 5 s later, 81 s end to end, **peak 654 MiB of 4096** (326 MiB whole command tree + 328 MiB broker). Remaining limitation: the host is 8 vCPU / 15.4 GiB, so this is a memory-bounded run, not a physical 4 GB box | `evidence/one_command_dashboard_check_2026-12-06_b.log`, `evidence/4gb_start_2026-12-06_b.log` |
 | AC-V1-02 | All unit and integration tests pass in CI, output stored | **met**, with a stated scope — run 47615996935 at `15e878f`: job `verify` (secret scan, 229 Python tests, hermetic re-run, design/a11y checks, triaged `pip-audit`, 15 frontend tests, build, `npm audit`) and job `replay` (PIPELINE_REPLAY against a real KRaft broker). The 5 `LIVELENS_TEST_KAFKA` tests are **skipped** in `verify` by design; the broker path is the `replay` job | `evidence/ci_github_run_2026-12-06.log`, run 47615996935 |
 | AC-V1-03 | Detector, held-out synthetic suite: strict accuracy at least 0.95, macro-F1 at least 0.90, no class recall below 0.85; confusion matrix, per-class precision and recall, classification latency, flap count and change-detection delay published | **met**, synthetic scope only — 1.000 strict and lenient, all recalls 1.000, latency/flaps/change detection published; the suite is easy by its own admission | `evidence/detector_eval_heldout.md`, `docs/DETECTOR_EVAL.md` |
 | AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions listed in the README's known limitations | `evidence/stress_sweep.md`, `README.md` |
@@ -44,11 +44,9 @@ why. "Met" never means "proven in production".
 - **A hash proves integrity, not authorship.** Capture manifests, replay artifacts and the override
   audit chain are tamper-evident relative to a trusted head; none establishes source authenticity.
 
-### V1 gate summary at `f41747f`
+### V1 gate summary at `GNAR-15-onestart`
 
-**11 met** (AC-V1-02, 03, 04, 05, 06, 07, 08, 09, 12, 13, 14), **2 partial** (AC-V1-01, 11), **1 not
-met** (AC-V1-10). Within the met set: 03 and 04 are synthetic-scope, 06 is conformance, 07 is
-harness-scope with forced flips, 09 is API-scope and 12 covers one recorded snapshot.
+**12 met** (AC-V1-01, 02, 03, 04, 05, 06, 07, 08, 09, 12, 13, 14), **1 partial** (AC-V1-11), **1 not met** (AC-V1-10). Within the met set: 01 is met on a memory-capped 8 vCPU host rather than a physical 4 GB box, 03 and 04 are synthetic-scope, 06 is conformance, 07 is harness-scope with forced flips, 09 is API-scope and 12 covers one recorded snapshot.
 
 ### What blocks a V1 release
 

@@ -30,8 +30,8 @@ the proof is CI, otherwise the commit or date the file names.
 | Label-flip invariant: 10,000 events through the real SSE adapter and a real broker while 21 label changes were forced; sent = consumed = inserted = distinct `event_id` = 10,000, 0 duplicates, 1 adapter connection, 1 assignment, 0 revokes | `f41747f` | `evidence/label_flip_invariants_10k_2026-12-06.log` |
 | Anomaly estimator v2 (frozen `1c6a8834334bf7e0`), held-out: false alarms 0.83 / 1.05 / 0.97 per 1,000 (upper 95% 1.30 / 1.57 / 1.46), +5σ recall 100%, precision 0.84–0.92, delay 0 windows — **target not met** | `f41747f` | `evidence/anomaly_evaluation_heldout_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md` |
 | Overrides: actor/reason enforced, wins over the computed label with it preserved, append-only triggers, `chain_valid: true`, tampered store → 503 and `chain_valid: false` | 2026-12-06 | `evidence/classification_overrides_2026-12-06.log`, `evidence/override_integrity_2026-12-06.log` |
-| Fresh clone → `/health` 200 in 57 s; stack in one command, dashboard 11 s later; 94 s end to end, peak 636 MiB inside a hard 4 GiB cap | 2026-12-06 | `evidence/fresh_clone_2026-12-06_b.log`, `evidence/4gb_start_2026-12-06.log` |
-| `scripts/local_up.py` starts broker, consumer and API; snapshot answers `livelens.health/1` (`amber` with no source); **no dashboard process** | `15e878f` | `evidence/one_command_dashboard_check_2026-12-06.log` |
+| **One command** from a fresh clone starts broker, consumer, API and dashboard: `/health/snapshot` 200 at 29 s, dashboard HTTP 200 at 33 s, proxy `/api/health` 200, `--status` reports the dashboard healthy; teardown leaves other projects alone | `GNAR-15-onestart` | `evidence/one_command_dashboard_check_2026-12-06_b.log` |
+| The same one command under a hard 4 GiB cap: `/health` 19 s, dashboard +5 s, 81 s end to end, peak 654 MiB of 4096 | `GNAR-15-onestart` | `evidence/4gb_start_2026-12-06_b.log` |
 | Secret scan: gitleaks over full history and tree, one described exemption, no findings; planted key/PAT caught in a throwaway clone | 2026-12-06 | `evidence/secret_scan_2026-12-06.log` |
 | Dependency audits: `pip-audit` 0 open advisories (triaged, fails on untriaged/stale), `npm audit --audit-level=high` 0 | 2026-12-06 | `evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log` |
 | Pipeline Health snapshot: probe-derived statuses, dependency impact, replay from a recording, no secrets or paths | 2026-12-06 | `evidence/health_snapshot_2026-12-06.log`, `docs/HEALTH_CONTRACT.md` |
@@ -44,8 +44,9 @@ the proof is CI, otherwise the commit or date the file names.
 1. **AC-V1-10** — the anomaly false-alarm target is not met (0.83–1.05 per 1,000 with upper bounds
    above 1). Either accept it as not met or revise the criterion; no more tuning without a new freeze.
 2. **AC-V1-11** — the dashboard has no override-with-audit-trail control.
-3. **AC-V1-01** — a release start is two commands (stack, then dashboard), and no physical 4 GB
-   machine has run it.
+3. **AC-V1-01** — met in scope: a release start is one command (`scripts/local_up.py`, dashboard
+   included). Still open: no physical 4 GB machine has run it; the 4 GiB figure is a cgroup cap on an
+   8 vCPU / 15.4 GiB host.
 4. **V1-19** — the gate pack: those runs, then one final reconciliation of this file,
    `docs/BACKLOG.md` and `docs/ACCEPTANCE_CRITERIA.md` against the release head.
 
@@ -54,8 +55,8 @@ the proof is CI, otherwise the commit or date the file names.
 1. Decide the anomaly criterion (`AC-V1-10`): accept the measured result as not met, or revise the
    target, with a new freeze and held-out run if the estimator changes.
 2. Add the override control to the Inspector (`AC-V1-11`).
-3. Decide the start contract (`AC-V1-01`): fold `npm run dev` into `scripts/local_up.py` or document
-   two commands as the release start, then run it under a 4 GB cap on a real 4 GB host.
+3. `AC-V1-01` is decided and implemented on `GNAR-15-onestart` (`npm run dev` is now a supervised
+   child of `scripts/local_up.py`); what remains is a run on a real 4 GB host.
 4. Re-read the gate and close V1-19.
 
 ## Decisions awaiting a human

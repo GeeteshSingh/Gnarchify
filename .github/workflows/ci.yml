@@ -96,8 +96,10 @@ jobs:
           # absence of a broker. Run it again with an empty HOME and every LIVELENS_* variable unset;
           # broker-guarded tests skip, and everything else must pass.
           empty_home="$(mktemp -d)"
-          env $(env | grep -o '^LIVELENS_[A-Z_]*' | sed 's/^/-u /' | tr '\n' ' ') \
-              HOME="$empty_home" PYTHONPATH=src .venv/bin/python -m unittest discover -s tests 2>&1 | tee hermetic-tests.log
+          unset_flags=$(env | grep -o '^LIVELENS_[A-Z_]*' | sed 's/^/-u /' | tr '\n' ' ' || true)
+          # shellcheck disable=SC2086  # deliberate word splitting of the -u flags
+          env $unset_flags HOME="$empty_home" PYTHONPATH=src \
+              .venv/bin/python -m unittest discover -s tests 2>&1 | tee hermetic-tests.log
           {
             echo "### Hermetic environment"
             echo '```'

@@ -82,36 +82,18 @@ LIVELENS_SOURCE=none \
 ~/.capy/work/venvs/livelens-b/bin/python scripts/local_up.py
 ```
 
-One supervisor starts the broker, the consumer and the API as an isolated compose project, checks
-the ports are free first, and stops them together on Ctrl-C. Run it with the venv that has
-`requirements.txt` installed or it refuses and names the missing modules. `--status` prints each
-component's state plus live API/Kafka probes, `--down` stops the run and preserves the Kafka volume,
-`--remove-volumes` deletes it, and `--help` lists the rest. Add a source with
-`LIVELENS_SOURCE=wikimedia` (plus `LIVELENS_USER_AGENT`) or `LIVELENS_SOURCE=usgs`.
+One supervisor starts the broker, the consumer, the API **and the dashboard** as an isolated compose
+project plus one supervised child, checks the ports are free first, runs `npm ci` in `frontend/` on a
+fresh checkout, prints the dashboard URL once it answers, and stops everything together on Ctrl-C.
+Pass `--no-dashboard` for a headless run. `--status` prints each component's state plus live probes,
+`--down` stops the run and preserves the Kafka volume, `--remove-volumes` deletes it, and `--help`
+lists the rest. Add a source with `LIVELENS_SOURCE=wikimedia` (plus `LIVELENS_USER_AGENT`) or
+`LIVELENS_SOURCE=usgs`.
 
-Then the dashboard, in a second terminal:
-
-```sh
-cd frontend && npm ci
-LIVELENS_FRONTEND_PORT=5173 LIVELENS_API_PORT=8000 LIVELENS_REPLAY_PORT=8001 npm run dev
-```
-
-The Vite dev server proxies `/api` to the API and `/demo.json`, `/manifest.json`,
-`/pipeline_run.json` to the replay server; start that server separately against the verified artifact
-(`PYTHONPATH=src python3 scripts/serve_demo_replay.py --directory evidence/demo_replay_usgs_verified_2026-12-06 --port 8001`).
+Verified end to end from a fresh clone with that one command: the API answered `/health/snapshot` and
+the dashboard answered HTTP 200 on `127.0.0.1:5173` in the same run
+([`evidence/one_command_dashboard_check_2026-12-06_b.log`](evidence/one_command_dashboard_check_2026-12-06_b.log)).
 Full flag and environment reference: [`docs/LOCAL_RUN_CONTRACT.md`](docs/LOCAL_RUN_CONTRACT.md).
-
-Verified end to end: at `51ef1cd` the supervisor reported `state: running` with API and broker
-healthy, `/health` answered `overall_status: degraded` (correct — no source was started), and the e2e
-script asserted the screens plus the sticky replay banner at 1440x900 and 320x800 with zero axe
-violations ([transcript](evidence/local_run_rel1_2026-12-06.log),
-[desktop](evidence/local_run_rel1_desktop_2026-12-06.png),
-[mobile](evidence/local_run_rel1_mobile_2026-12-06.png)). At `2a671db` the four screens and both
-appearances are captured at 1440x900 and 375x812 with per-state matrices
-([`frontend_hig_states_2026-12-06.log`](evidence/frontend_hig_states_2026-12-06.log),
-[`hig-dark-1440x900-pipeline.png`](evidence/hig-dark-1440x900-pipeline.png)). No source connection ran
-in either, so this proves the stack starts, the API answers and the UI renders — not feed completeness
-or delivery.
 
 ### Or start the pieces by hand
 
