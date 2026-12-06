@@ -216,3 +216,15 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .legend-line.control { border-top-style: dashed; border-top-color: var(--color-rule-control); }
 .chart-scroll { overflow-x: auto; }
 .chart-scroll .chart { min-width: 620px; }
+
+/* ---- data explorer ---- */
+.tier-semantics { max-width: 78ch; margin: var(--space-md) 0 0; }
+.explore-filters { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: flex-end; }
+.explore-filters .control { display: flex; flex-direction: column; gap: var(--space-xs); font-size: var(--font-size-caption); color: var(--color-ink-tertiary); font-weight: 600; }
+.explore-filters .field { min-width: 180px; }
+.explore-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center; margin-bottom: var(--space-md); }
+.table-scroll { overflow-x: auto; }
+.explore-table th, .explore-table td { white-space: nowrap; }
+.mono-cell { font-variant-numeric: tabular-nums; font-family: var(--font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: var(--font-size-caption); }
+.schema-table td:last-child { white-space: normal; }
+.pager { display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center; margin-top: var(--space-lg); }

@@ -514,3 +514,17 @@ images and files stay untouched below as history; only the "current set" marker 
 | `evidence/gnar19_alerts_labels_2026-12-06.json` | Threshold label present with zero text intersections at 1440x900 and 390x844 in both themes; desktop chart viewBox 150 | real (fixture) |
 | `evidence/gnar19_a11y_2026-12-06.json` | 16 populated cases (4 routes x 2 viewports x 2 themes), axe 0 violations, 0 painted-surface contrast failures; lowest pair 5.29:1 light, 6.41:1 dark | real |
 | `evidence/gnar19_frontend_tests_2026-12-06.log` | `npm test` 41/41 (`edgeEndpoints`, `thresholdLabel`, `kindLabel` added), `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
+
+## Data Explorer (2026-12-07)
+
+All commands ran in this worktree on `opstree-Latitude-3410`; the projection was seeded from the real
+USGS captures in `evidence/captures/` through the product's own CSV adapter and Silver projection
+(`scripts/seed_explorer_demo.py`), producing 270 ingested rows from `upload.csv`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/explorer_backend_tests_2026-12-07.log` | 11 backend tests: tier counts, schema, 404 unknown tier, 422 oversized limits/cursors/ranges, source and time filters, free-text filter, stable pagination (250 rows, no duplicates or gaps), injection-safe CSV with truncation flag, export count == reported total, bounded default window | real |
+| `evidence/explorer_frontend_tests_2026-12-07.log` | `npm test` 49/49 including 8 new Data Explorer tests for tier, source, time range, search, cursor, limit, shown-range and parser validation | real |
+| `evidence/explorer_harness_2026-12-07.log` | Real Chrome over CDP against the live Vite app and live API: 270 rows match the server, 6 pages with 270 distinct ids (no duplicate or skipped rows), exported CSV 270 rows equals the reported total (`truncated=false`); measured HTTP 4.7–5.8 ms per page, 8.0–11.4 ms per full export | real, one source (`upload.csv`) |
+| `evidence/explorer_bronze_light_1440.png`, `explorer_bronze_dark_1440.png`, `explorer_silver_light_1440.png`, `explorer_gold_light_1440.png`, `explorer_gold_dark_1440.png`, `explorer_schema_light_1440.png`, `explorer_bronze_light_390.png`, `explorer_bronze_dark_390.png` | Populated Bronze, Silver and Gold views, the schema panel, light and dark, 1440x900 and 390x844 | real |
+| `evidence/explorer_gold_export.csv` | The bounded gold CSV export (18 aggregate rows) | real |

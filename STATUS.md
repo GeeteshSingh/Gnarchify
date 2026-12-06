@@ -28,6 +28,7 @@ the proof is CI, otherwise the commit or date the file names.
 
 | Result | Run / commit | Evidence |
 |---|---|---|
+| Data Explorer: Bronze/Silver/Gold tiers over the read-only projection; server-side source, time and text filters; keyset pagination with exact totals; bounded injection-safe CSV export. Browser harness: 270 rows match the server across 6 pages with no duplicates or gaps, exported CSV 270 rows equals the reported total | 2026-12-07 | `evidence/explorer_backend_tests_2026-12-07.log`, `evidence/explorer_frontend_tests_2026-12-07.log`, `evidence/explorer_harness_2026-12-07.log`, `docs/DATA_EXPLORER_CONTRACT.md` |
 | CI green, both jobs: secret scan, 235 Python tests (5 broker tests skipped by design), hermetic re-run, design/a11y checks, triaged `pip-audit`, 38 frontend tests, build, `npm audit`; replay job runs PIPELINE_REPLAY on a real KRaft broker, one digest from two projections | 47644649736 @ `a5c2a08` | `evidence/ci_github_run_release_2026-12-06.log` |
 | Detector: held-out synthetic 1.000 strict/lenient, all recalls 1.000, latency and flap counts published | 2026-12-05 | `evidence/detector_eval_heldout.md` |
 | Detector degrades in named regions (jitter ≥0.6, 2-event batches, spread/period 0.25, rate ratio ≥64, sparse ≤0.1/s, 900 s boundary) | 2026-12-05 | `evidence/stress_sweep.md` |
