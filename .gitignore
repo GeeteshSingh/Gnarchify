@@ -9,3 +9,7 @@ node_modules/
 livelens*.sqlite3
 livelens*.sqlite3-*
 csv-spool/
+
+# user design inputs
+/docs/*.zip
+docs/LiveLens*/
