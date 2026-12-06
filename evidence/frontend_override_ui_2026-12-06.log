@@ -1,0 +1,146 @@
+# V1-16b / AC-V1-11 — classification override UI, run 2026-12-06
+
+Host: opstree-Latitude-3410 (Linux x86_64), Node 22.23.1, Chrome 154.0.8037.57 headless,
+Python 3.12.3 in ~/.capy/work/venvs/gnar4. Isolated local stack, no Docker, no external data.
+
+## Commands
+
+$ PYTHONPATH=src LIVELENS_DB=<seeded projection> LIVELENS_OVERRIDE_DB=<state>/overrides.sqlite3 \
+    python -m uvicorn livelens.api:app --host 127.0.0.1 --port 8031
+$ LIVELENS_FRONTEND_PORT=5195 LIVELENS_API_PORT=8031 npm run dev
+$ google-chrome --headless=new --remote-debugging-port=9228 --user-data-dir=<scratch> about:blank
+$ LIVELENS_FRONTEND_PORT=5195 LIVELENS_API_PORT=8031 CDP_PORT=9228 SHOT_PREFIX=override node scripts/override-check.mjs
+$ OVERRIDE_STORE=absent LIVELENS_FRONTEND_PORT=5195 LIVELENS_API_PORT=8031 CDP_PORT=9228 node scripts/override-check.mjs
+$ npm test && npm run build && npm audit --audit-level=high
+
+Projection seeded locally: 60 minute windows (one at 43 counts), 200 events across three
+sources, one quarantine row. Nothing left the machine.
+
+## Run 1 — store configured (writable)
+
+{
+ "base": "http://127.0.0.1:5195",
+ "source": "usgs.earthquake.summary",
+ "computedLabelShown": "UNKNOWN",
+ "post": {
+  "fields": [
+   "actor",
+   "from_label",
+   "reason",
+   "source",
+   "to_label"
+  ],
+  "body": {
+   "source": "usgs.earthquake.summary",
+   "actor": "ops-supervisor",
+   "reason": "known upstream fault in the USGS poller",
+   "from_label": "UNKNOWN",
+   "to_label": "BATCH"
+  },
+  "optimisticRow": {
+   "busy": "true",
+   "text": "2026-12-06T06:29:39.124Z\tops-supervisor\tUNKNOWN \u2192 BATCH\tknown upstream fault in the USGS poller\tsaving\u2026"
+  }
+ },
+ "serverEntry": {
+  "id": 1,
+  "actor": "ops-supervisor",
+  "to_label": "BATCH",
+  "recorded_at": "2026-12-06T06:29:39.171Z",
+  "entry_sha256": "125cd93c0d24"
+ },
+ "renderedRow": "2026-12-06T06:29:39.171Z\tops-supervisor\tUNKNOWN \u2192 BATCH\tknown upstream fault in the USGS poller\t125cd93c0d24",
+ "reportedAfterOverride": {
+  "label": "BATCH",
+  "computed_label": "UNKNOWN",
+  "override_applied": true
+ },
+ "refusal": {
+  "status": 503,
+  "detail": "override history integrity check failed",
+  "surfaced": "The override was refused: the stored history failed its integrity check (override history integrity check failed). Nothing was written, and detection keeps its own label until the store is repaired.",
+  "historyUnchanged": true
+ },
+ "axe": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 213,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": []
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 213,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": []
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 210,
+   "contrastPaintMin": 5.54,
+   "contrastFailures": []
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "rows": 1,
+   "form": true,
+   "overflow": false,
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ],
+   "contrastMeasured": 210,
+   "contrastPaintMin": 6.41,
+   "contrastFailures": []
+  }
+ ]
+}
+
+## Run 2 — store absent (read-only)
+
+{
+ "base": "http://127.0.0.1:5195",
+ "mode": "read-only",
+ "store": "unconfigured",
+ "readOnlyFallback": {
+  "note": "Overrides are read-only here: override store not configured (LIVELENS_OVERRIDE_DB). No override can be written or verified from this screen.",
+  "form": false,
+  "submit": false
+ }
+}
+
+## Unit tests and build
+
+$ npm test  ->  # tests 21 / # pass 21 / # fail 0
+$ npm run build  ->  tsc --noEmit clean, vite build ok
+$ npm audit --audit-level=high  ->  found 0 vulnerabilities
+
+Limits: axe reports color-contrast as incomplete here, so contrast is measured separately by a
+painted-surface probe (light 5.54:1, dark 6.41:1 minimum over the measured text); the probe
+cannot see pseudo-element text, the current value of a <select>, or placeholder text. Neither
+the axe run nor the probe is a WCAG conformance claim, and no screen reader was driven.

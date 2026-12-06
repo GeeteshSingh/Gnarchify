@@ -1,0 +1,10 @@
+{
+ "base": "http://127.0.0.1:5195",
+ "mode": "read-only",
+ "store": "unconfigured",
+ "readOnlyFallback": {
+  "note": "Overrides are read-only here: override store not configured (LIVELENS_OVERRIDE_DB). No override can be written or verified from this screen.",
+  "form": false,
+  "submit": false
+ }
+}

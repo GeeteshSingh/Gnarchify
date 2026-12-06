@@ -3,6 +3,7 @@ import type { SourceId } from '../observations';
 import { loadProjection } from '../projection';
 import { useObservation } from '../useObservation';
 import { Bar, ChartTable, ColumnChart, Kv, Panel, StatusTag, State } from '../components';
+import { OverridePanel } from '../OverridePanel';
 
 export function Inspector({ source, setSource }: { source: SourceId; setSource: (s: SourceId) => void }) {
   const classification = useObservation(source, signal => loadClassification(source, signal));
@@ -50,6 +51,8 @@ export function Inspector({ source, setSource }: { source: SourceId; setSource: 
           : <><ColumnChart bars={bars} unit="recorded minutes" /><ChartTable caption="Recorded counts per minute" bars={bars} /></>)}
         <p className="small muted">Classification history is not available: the API exposes only the current sample.</p>
       </Panel>
+
+      <OverridePanel source={source} />
 
       {source === 'usgs.earthquake.summary' && <Panel title="Local USGS poll accounting">
         {usgs.result.status === 'loading' && <State kind="loading">Loading poll accounting…</State>}
