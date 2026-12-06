@@ -125,3 +125,7 @@ flowchart LR
   V1_19 --> V2_01
   V2_13 --> V3_01
 ```
+
+V3 status (GNAR-22, 2026-12-07): V3-01, V3-02 and V3-03 are done in the `GNAR-22-mcp` worktree with
+evidence in `docs/EVIDENCE.md` (`evidence/mcp_*_2026-12-07.*`) and docs in `docs/MCP_SERVER.md`.
+V3-04 onward remain with the Lighthouse/demo threads. No merge was performed.

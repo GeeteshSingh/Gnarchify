@@ -89,6 +89,9 @@ jobs:
             echo "Run them locally against a broker (docs/LOCAL_RUN_CONTRACT.md)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: MCP read-only static check
+        run: .venv/bin/python scripts/check_mcp_static.py
+
       - name: Hermetic environment check
         run: |
           set -o pipefail
@@ -107,6 +110,16 @@ jobs:
             echo '```'
             echo 'Same suite with an empty HOME and no LIVELENS_* variables; broker tests skip.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No-LLM credentials check
+        run: |
+          # Prove the app and CI need no model key: unset every known LLM variable and fail if any
+          # is present or if the source reads one. The investigator resolves 5/5 incidents with none.
+          env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u AZURE_OPENAI_API_KEY -u GEMINI_API_KEY \
+              -u GOOGLE_API_KEY -u COHERE_API_KEY -u MISTRAL_API_KEY -u GROQ_API_KEY \
+              -u TOGETHER_API_KEY -u HUGGINGFACE_API_KEY -u HF_TOKEN -u REPLICATE_API_TOKEN \
+              -u PERPLEXITY_API_KEY -u DEEPSEEK_API_KEY -u LLM_API_KEY -u OLLAMA_HOST \
+              .venv/bin/python scripts/verify_no_llm_credentials.py --strict-absent
 
       - name: Design token and accessibility checks
         run: |

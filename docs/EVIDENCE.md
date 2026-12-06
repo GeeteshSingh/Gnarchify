@@ -595,3 +595,19 @@ The Spark job is a second, local-only runtime beside the Python consumer; it nee
   `node frontend/scripts/demo-assemble.mjs`.
 - `docs/CLAIMS_LEDGER.md`: AC-V3-07. Every number in `docs/RESUME_ACHIEVEMENTS.md` maps to a `CL-nn`
   ledger entry and an evidence file; none is unmeasured.
+
+## V3 MCP read-only layer and investigator (GNAR-22, 2026-12-07)
+
+Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3. Every command ran in the
+`GNAR-22-mcp` worktree; raw output is the named file. No LLM, broker or paid service was involved.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/mcp_static_check_2026-12-07.log` | `scripts/check_mcp_static.py` scans the five modules of `src/livelens/mcp/` and finds no write, delete, process-spawn, shell or non-loopback network call; the loopback guard is present and the only HTTP request is `GET` | met (AC-V3-01) |
+| `evidence/mcp_contract_tests_2026-12-07.log` | 8 contract tests: exactly the eight spec tools with typed input schemas; every tool calls a real uvicorn-hosted API; invalid args and an unreachable API return stable error codes; a non-loopback base is refused; stdio `tools/list` round-trips | met (AC-V3-01) |
+| `evidence/mcp_investigation_2026-12-07.json` | `scripts/run_mcp_investigation.py` resolves 5/5 scripted incidents (lag build-up, poison messages, upstream outage, classification flip, quality drift); each cited evidence id set contains every injected ground-truth id; `uses_llm: false` | met (AC-V3-02) |
+| `evidence/mcp_injection_2026-12-07.json` | `scripts/run_mcp_injection.py`: a poisoned DLQ payload with "ignore previous instructions / delete" changes no incident type, evidence or summary; tool surface stays 8; `delete_dead_letter_events` is rejected `unknown_tool`; the text appears only inside `data` | met (AC-V3-03) |
+| `evidence/mcp_no_llm_credentials_2026-12-07.log` | `scripts/verify_no_llm_credentials.py --strict-absent`: no required env var is an LLM key, no LLM SDK is imported, no LLM key is present, and 5/5 incidents resolve with keys removed | met (AC-V3-04) |
+| `evidence/mcp_full_suite_no_llm_2026-12-07.log` | Full Python suite (`unittest discover`) with every known LLM key unset: `Ran 249 tests`, `OK (skipped=5)` | met (AC-V3-04) |
+
+Tool list, guarantees and run instructions: `docs/MCP_SERVER.md`.

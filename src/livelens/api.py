@@ -14,10 +14,12 @@ from livelens import anomaly, overrides, pipeline
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
+from livelens.api_v3 import router as v3_router
 
 app = FastAPI()
 request_budget = RequestBudget()
 app.add_middleware(BoundedRequests, budget=request_budget)
+app.include_router(v3_router)
 
 
 def measured_at():

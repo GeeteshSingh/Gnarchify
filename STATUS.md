@@ -156,3 +156,10 @@ evidence file; nothing here is estimated.
 
 No scored threshold missed, so no UI change was made; the approved Apple-inspired layout and the
 four-screen architecture are untouched.
+
+## V3 MCP layer (GNAR-22, 2026-12-07)
+
+The read-only MCP server, deterministic investigator, prompt-injection proof and no-LLM check are
+built and proven in the `GNAR-22-mcp` worktree. AC-V3-01..04 are met with stored output indexed in
+`docs/EVIDENCE.md`; `docs/MCP_SERVER.md` documents the eight tools and their guarantees. The V1
+status above is untouched. V3-04..V3-08 (UI polish, demo, resume ledger) are owned by other threads.
