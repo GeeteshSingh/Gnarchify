@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from confluent_kafka import Consumer, Producer
+from confluent_kafka import Consumer, KafkaError, Producer
 
 from livelens import contract, wikimedia
 
@@ -89,9 +89,9 @@ def frames(stream):
                 raise ValueError("Q_FIELD_TOO_LARGE")
 
 
-def send(producer, topic, record):
-    if isinstance(record, dict) and record.get("source_id") == contract.UPLOAD_CSV:
-        raise RuntimeError("CSV publication disabled: local-only transport is not enforced")
+def send(producer, topic, record, *, from_spool=False):
+    if isinstance(record, dict) and record.get("source_id") == contract.UPLOAD_CSV and not from_spool:
+        raise RuntimeError("CSV records may only be published from the validated spool")
     findings = contract.validate_record(record)
     if findings:
         raise ValueError(findings[0]["code"])
@@ -170,6 +170,10 @@ def consume_one(client, store, timeout=1.0):
     if message is None:
         return None
     if message.error():
+        error = message.error()
+        unknown_topic = getattr(KafkaError, "UNKNOWN_TOPIC_OR_PART", None)
+        if error.retriable() or (unknown_topic is not None and error.code() == unknown_topic):
+            return None
         raise RuntimeError("Kafka consumer error")
     record = None
     try:

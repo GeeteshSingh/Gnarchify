@@ -1,0 +1,14 @@
+$ date -u
+Sun Dec  6 03:10:03 UTC 2026
+$ uname -sm
+Linux x86_64
+$ export LIVELENS_KAFKA_BOOTSTRAP=localhost:9192 LIVELENS_DATA_MODE=live LIVELENS_DB=/nonexistent/silver.db LIVELENS_SOURCE_DB=/nonexistent/source.db LIVELENS_USGS_POLL_DB=/nonexistent/poll.db LIVELENS_CSV_STATE_DB=/nonexistent/csv.db
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests   # run 1
+Ran 173 tests in 17.975s
+OK
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests   # run 2
+Ran 173 tests in 18.381s
+OK
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests   # run 3
+Ran 173 tests in 19.446s
+OK

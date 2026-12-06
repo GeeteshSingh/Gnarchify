@@ -256,3 +256,20 @@ exit 0; the second prints the measured report stored in `evidence/design_system_
 ## Not run in this session
 
 Docker, Kafka or any broker, network access to Wikimedia or USGS, real-feed recordings, pipeline invariant test (V1-14), dashboard, browser tests (the design system's own render is a local headless Chrome screenshot of a static page, not an application test), CI, `pip-audit`/`npm audit`, secret scan. Each is BLOCKED by the environment, not skipped by choice. See `docs/BACKLOG.md`.
+
+## Local orchestration and CSV spool
+
+- `evidence/local_orchestration_2026-12-06.log`: one command started a new isolated project
+  (`livelens-verify`, Kafka on 9192, API on 8000) with the live Wikimedia source. `/health` reported
+  `overall_status=ok` with 355 projected events and a recent source acknowledgement, one-minute
+  windows were returned, SIGINT produced `supervisor_exit=0`, `--status` then failed its liveness
+  probe as designed, and `--down` preserved the `livelens-verify-kafka-data` volume. Existing
+  `livelens` services and volumes were untouched. No delivery guarantee is implied.
+- `evidence/test_isolation_2026-12-06.log`: three consecutive full-suite runs (173 tests) passed
+  with ambient `LIVELENS_*` variables deliberately set to stale or nonexistent paths. The earlier
+  gate failure was traced to tests reading ambient environment and to tight subprocess/process
+  waits; both are now isolated or widened. This does not prove the absence of every timing race.
+- `evidence/csv_spool_2026-12-06.log`: full suite plus an end-to-end CSV spool run against the local
+  broker: two rows acknowledged, re-run deduplicated (2 inserts, 2 duplicates), one immutable spool
+  file, one completed batch, no row content in output. The broker is operator-configured; no egress
+  isolation is claimed.

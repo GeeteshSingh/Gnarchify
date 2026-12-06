@@ -1,0 +1,77 @@
+$ date -u
+Sun Dec  6 03:09:27 UTC 2026
+$ uname -sm
+Linux x86_64
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=wikimedia LIVELENS_PYTHON=<project venv> bash scripts/verify_local_up.sh
+$ LIVELENS_PROJECT=livelens-verify LIVELENS_KAFKA_PORT=9192 LIVELENS_API_PORT=8000 LIVELENS_SOURCE=wikimedia python scripts/local_up.py
+api_ready=1
+--- GET /health
+{"status":"ok","scope":"projection only","overall_status":"ok","overall_status_basis":"recent acknowledgement and broker metadata only; liveness and completeness unknown","components":{"projection":{"status":"readable","event_count":355,"quarantine_count":0,"event_capacity":100000,"quarantine_capacity":100000,"retention":"no automatic expiry; consumption stops at capacity","latest_ingest_time":"2026-12-06T03:09:54.273Z","checked_at":"2026-12-06T03:09:54.417Z"},"broker":{"status":"reachable","scope":"broker metadata only","checked_at":"2026-12-06T03:09:54.320Z"},"source":{"status":"recent_ack","last_acknowledged_at":"2026-12-06T03:09:54.402Z","rejected_total":0,"last_rejection_reason":null,"last_rejected_at":null,"process_liveness":"unknown","checked_at":"2026-12-06T03:09:54.408Z"}},"limitations":["source process liveness and completeness are unknown","broker probe does not verify topic delivery"]}
+--- GET /metrics/windows
+{"windows":[{"minute":"2026-12-06T03:09:00Z","count":362}],"window":"1 minute","time_basis":"source event time","source":"wikimedia.recentchange","attribution":"Source: Wikimedia projects, CC BY-SA 4.0","attribution_url":"https://www.wikimedia.org/"}
+--- GET /provenance
+{"source":"wikimedia.recentchange","mode":"live","mode_basis":"operator configured; not verified from records","replay":{"status":"unknown","reason":"upstream replay coverage and completeness not verified"},"delivery":"no end-to-end delivery guarantee established","attribution":"Source: Wikimedia projects, CC BY-SA 4.0","attribution_url":"https://www.wikimedia.org/"}
+--- supervisor contract
+starting isolated project livelens-verify (state: /home/geeteshsingh/.capy/work/livelens-local/livelens-verify)
+{
+  "api_url": "http://127.0.0.1:8000",
+  "data_mode": "live",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8000",
+    "/demo.json": "http://127.0.0.1:8001"
+  },
+  "kafka_bootstrap": "127.0.0.1:9192",
+  "project": "livelens-verify",
+  "replay_url": "http://127.0.0.1:8001",
+  "secrets_included": false,
+  "source": "wikimedia",
+  "state_dir": "/home/geeteshsingh/.capy/work/livelens-local/livelens-verify",
+  "topic": "livelens.bronze.raw.v1"
+}
+--- SIGINT
+supervisor_exit=0
+--- status after stop (expected exit 1)
+{
+  "api_port": 8000,
+  "bootstrap": "127.0.0.1:9192",
+  "components": {
+    "api": {
+      "pid": 2677563,
+      "state": "stopped"
+    },
+    "broker": {
+      "pid": null,
+      "state": "stopped"
+    },
+    "consumer": {
+      "pid": 2677561,
+      "state": "stopped"
+    },
+    "source": {
+      "pid": 2677562,
+      "state": "stopped"
+    }
+  },
+  "data_mode": "live",
+  "kafka_port": 9192,
+  "last_error": null,
+  "probes": {
+    "api_reachable": false,
+    "broker_container_healthy": false,
+    "kafka_reachable": false
+  },
+  "project": "livelens-verify",
+  "replay_port": 8001,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "wikimedia",
+  "started_at": "2026-12-06T03:09:28.807Z",
+  "state": "stopped",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T03:09:56.939Z"
+}
+status_exit=1
+--- down (volumes preserved)
+stopped project livelens-verify (volumes preserved)
+--- volume present
+volume=livelens-verify-kafka-data

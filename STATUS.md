@@ -63,6 +63,23 @@ is not a verified `DEMO_REPLAY` or a full V1 launch. CSV publishing remains disa
 current rate limits are not distributed and the synthetic query measurement does not establish
 production throughput or an SLA.
 
+CSV publishing is re-enabled through an immutable spool (this supersedes the fail-closed notes above):
+file content is untrusted, a complete file is validated under caps, written to a digest-named
+`0600` spool file with `O_EXCL`, and only the publisher reads that spool and re-derives envelopes.
+Broker endpoints remain operator configuration and are never derived from input; there is still no
+egress-isolation guarantee, so publish only to a broker the operator controls. Bounds: 1 MiB file,
+1,000 rows, 64 columns, 4,096-character fields, strict quoting, UTF-8 without NUL/BOM/control
+bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
+a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
+
+A one-command isolated local run now exists (`scripts/local_up.py`, contract in
+`docs/LOCAL_RUN_CONTRACT.md`): parameterised loopback ports, per-project containers/volumes,
+`runtime.json` health, graceful stop and non-destructive `--down`. Verified live: broker+consumer+
+Wikimedia source+API, `overall_status=ok`, 355 events projected, clean SIGINT, volumes preserved
+(`evidence/local_orchestration_2026-12-06.log`). The suite is now independent of ambient
+`LIVELENS_*` variables and passed three consecutive runs with deliberately polluted environment
+(`evidence/test_isolation_2026-12-06.log`).
+
 An aggregate-only `DEMO_REPLAY` artifact now records one actual public USGS snapshot and two
 matching independent Kafka→Silver/Gold replays. It is explicitly historical, includes receipt
 time, attribution and hash links, and can be served as verified fixed bytes without an analytics

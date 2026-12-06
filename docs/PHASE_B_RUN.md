@@ -194,29 +194,41 @@ CSV has no universal magic signature; the check rejects NUL, BOM, disallowed con
 invalid UTF-8 rather than claiming a conclusive file-type signature. CLI output is counts only;
 `csv-check` does not publish or export user content.
 
-**CSV publishing is disabled.** An independent review found that broker metadata preflight does
-not constrain subsequent producer destinations. The CLI fails before opening the input or creating
-a producer, and the shared producer refuses `upload.csv` records. A zero-dependency network namespace
-attempt on the target machine failed with `Operation not permitted`; no local-only egress guarantee
-is claimed. `csv-check` remains local-only. No web upload or CSV export exists.
+**CSV publishing uses an immutable spool.** The trust boundary is file *content*: a CSV is read
+once under bounds, strictly validated, and written to a digest-named spool file with `O_EXCL` and
+mode `0600`. Only the publisher reads the spool, re-validates the bytes and re-derives deterministic
+envelopes before sending. Broker endpoints are operator configuration from the environment or
+compose and are never derived from, or influenced by, input. There is still **no local-only egress
+enforcement**, so run this only against a broker the operator controls and expects to receive the
+data: an earlier Docker `--internal` canary reached a host-gateway listener
+(`evidence/csv_internal_network_probe_2026-12-06.md`).
 
-A single disposable Docker `--internal` network probe showed a synthetic canary could reach a
-host-gateway listener; that design is insufficient, and the probe is not a Kafka metadata test.
-One possible future design is a trusted producer and broker inside a dedicated network namespace
-with default-deny egress enforced for the producer's entire lifetime, an explicitly controlled
-broker-only path, and a separately controlled consumer bridge. It would need a concrete privilege
-model, review and tests for host-gateway, IPv6, DNS, metadata changes and broker escape. The broker
-itself must be trusted with the CSV data. This design is not implemented or verified; do not enable
-CSV publishing on its basis. See `evidence/csv_internal_network_probe_2026-12-06.md`.
+Publish a public-data CSV with the consumer running:
 
-`/sources/csv` can show aggregate metadata from earlier runs; it does not mean new CSV publishing
-is enabled. The batch-state object holds an exclusive advisory `flock` on the `~/.capy/work`
-directory for its full lifetime, serializing cooperating CSV owners on this host. Kernel process
-exit releases it; a later owner marks an interrupted batch uncertain. An inherited state object
-cannot be used after `fork`. This is not a distributed lock and does not fence code that bypasses
-the state object. Batch metadata is capped at 1,000
-distinct file digests. Rows with file mtime rather than declared `time` remain excluded from
-event-time windows if already present in Bronze.
+```sh
+PYTHONPATH=src ~/.capy/work/venvs/livelens-b/bin/python -m livelens csv-ingest \
+  --file /path/to/public.csv --confirm-publish \
+  --csv-state "$HOME/.capy/work/livelens-data/csv-state.sqlite3"
+```
+
+Bounds are enforced before anything is written: 1 MiB file, 1,000 rows, 64 columns, 4,096-character
+fields, strict CSV quoting, consistent column counts, UTF-8 only, and no NUL, BOM or disallowed
+control bytes. A rejected file never creates a spool file or a batch; the reason code is counted in
+`csv_rejects` and the CLI prints only a generic message (no path, row or content). Zip or other
+binary input fails the encoding/control-byte checks.
+
+The spool is the only input to publishing. If the original file is edited or replaced after
+spooling, the publisher still sends the spooled bytes under the pinned file mtime; identity
+conflicts surface as a spool integrity error instead of silently changing IDs. Retrying the same
+file re-sends the same rows and Silver deduplicates by stable row identity. Only the spool publisher
+can emit `upload.csv`; every other caller of the shared producer is refused.
+
+`/sources/csv` reports aggregate batch counts only. The batch-state object holds an exclusive
+advisory `flock` for its lifetime, serializing cooperating owners on this host; kernel exit releases
+it and a later owner marks interrupted work uncertain. That is not a distributed lock. Batch
+metadata and spool files are capped at 1,000 digests and fail closed at capacity. No web upload and
+no CSV export exist. Rows with file mtime rather than a declared `time` remain excluded from
+event-time windows.
 
 ## Synthetic pipeline replay
 
