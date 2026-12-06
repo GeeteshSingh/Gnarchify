@@ -1,0 +1,22 @@
+[
+  {
+    "step": "initial",
+    "source": "wikimedia.recentchange",
+    "window": "1",
+    "rate": "9.80",
+    "total": "1,274",
+    "windows": "130",
+    "latestAnomalyScore": "603.75",
+    "flagged": "1"
+  },
+  {
+    "step": "after source change",
+    "source": "usgs.earthquake.summary",
+    "window": "15",
+    "rate": "4.62",
+    "total": "647",
+    "windows": "10",
+    "latestAnomalyScore": "593.75",
+    "flagged": "1"
+  }
+]
