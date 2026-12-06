@@ -18,7 +18,8 @@ LOOPBACK_RE = re.compile(r"^(127\.0\.0\.1|localhost):(\d{1,5})$")
 SOURCES = ("none", "wikimedia", "usgs")
 DASHBOARD_MODES = ("on", "off")
 DATA_MODES = ("live", "replay", "unspecified")
-COMPONENTS = ("broker", "consumer", "source", "api", "dashboard")
+COMPONENTS = ("broker", "consumer", "source", "api", "replay", "dashboard")
+REPLAY_FILES = ("pipeline_run.json", "demo.json", "manifest.json")
 MAX_ERROR = 500
 
 
@@ -43,6 +44,7 @@ class Config:
     api_port: int
     kafka_port: int
     replay_port: int
+    replay_artifacts: Path
     apicurio_port: int
     bootstrap: str
     topic: str
@@ -68,6 +70,8 @@ class Config:
             "LIVELENS_SOURCE_DB": str(self.root / "source.sqlite3"),
             "LIVELENS_USGS_POLL_DB": str(self.root / "usgs-poll.sqlite3"),
             "LIVELENS_CSV_STATE_DB": str(self.root / "csv-state.sqlite3"),
+            "LIVELENS_SOURCES_DB": str(self.root / "sources.sqlite3"),
+            "LIVELENS_TOPIC": self.topic,
             "LIVELENS_OVERRIDE_DB": str(self.root / "overrides.sqlite3"),
             "LIVELENS_KAFKA_BOOTSTRAP": self.bootstrap,
             "LIVELENS_DATA_MODE": self.data_mode,
@@ -96,6 +100,11 @@ def config_from_env(env):
     replay_port = _port(env, "LIVELENS_REPLAY_PORT", 8001)
     apicurio_port = _port(env, "LIVELENS_APICURIO_PORT", 8081)
     frontend_port = _port(env, "LIVELENS_FRONTEND_PORT", 5173)
+    artifacts = Path(os.path.expanduser(env.get(
+        "LIVELENS_REPLAY_ARTIFACTS",
+        str(Path(__file__).resolve().parents[2] / "evidence" / "demo_replay_usgs_verified_2026-12-06"))))
+    if not artifacts.is_absolute():
+        raise ConfigError("LIVELENS_REPLAY_ARTIFACTS must be absolute")
     if len({api_port, kafka_port, replay_port, apicurio_port, frontend_port}) != 5:
         raise ConfigError("API, Kafka, replay, registry and dashboard ports must be distinct")
     bootstrap = env.get("LIVELENS_BOOTSTRAP", f"127.0.0.1:{kafka_port}")
@@ -120,7 +129,7 @@ def config_from_env(env):
     dashboard_mode = env.get("LIVELENS_DASHBOARD", "on")
     if dashboard_mode not in DASHBOARD_MODES:
         raise ConfigError(f"LIVELENS_DASHBOARD must be one of {', '.join(DASHBOARD_MODES)}")
-    return Config(project, root, api_port, kafka_port, replay_port, apicurio_port,
+    return Config(project, root, api_port, kafka_port, replay_port, artifacts, apicurio_port,
                   bootstrap, topic, source, user_agent, data_mode, frontend_port,
                   dashboard_mode == "on")
 
@@ -164,6 +173,23 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def replay_artifacts_published(cfg):
+    """True only when the configured directory holds exactly the three verified artifacts."""
+    try:
+        return set(os.listdir(cfg.replay_artifacts)) == set(REPLAY_FILES)
+    except OSError:
+        return False
+
+
+def dashboard_url(cfg):
+    """The dashboard URL the run will answer on, or None when the dashboard is disabled.
+
+    Always present in the status contract, so a headless run is a stated decision rather than
+    an absence a reader has to interpret as a failure.
+    """
+    return f"http://127.0.0.1:{cfg.frontend_port}" if cfg.dashboard else None
+
+
 def blank_status(cfg):
     return {
         "schema": "livelens.local-run/1",
@@ -174,7 +200,10 @@ def blank_status(cfg):
         "api_port": cfg.api_port,
         "kafka_port": cfg.kafka_port,
         "replay_port": cfg.replay_port,
+        "replay_artifacts": str(cfg.replay_artifacts),
+        "replay_artifacts_published": replay_artifacts_published(cfg),
         "frontend_port": cfg.frontend_port,
+        "dashboard_url": dashboard_url(cfg),
         "bootstrap": cfg.bootstrap,
         "topic": cfg.topic,
         "source": cfg.source,
@@ -218,7 +247,9 @@ def describe(cfg):
         "api_url": f"http://127.0.0.1:{cfg.api_port}",
         "kafka_bootstrap": cfg.bootstrap,
         "replay_url": f"http://127.0.0.1:{cfg.replay_port}",
-        "dashboard_url": f"http://127.0.0.1:{cfg.frontend_port}" if cfg.dashboard else None,
+        "replay_artifacts": str(cfg.replay_artifacts),
+        "replay_artifacts_published": replay_artifacts_published(cfg),
+        "dashboard_url": dashboard_url(cfg),
         "topic": cfg.topic,
         "source": cfg.source,
         "data_mode": cfg.data_mode,
