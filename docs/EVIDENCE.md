@@ -431,3 +431,12 @@ These are restated here because a README is the easiest place to let a claim dri
   `/classification` answer `503 override history integrity check failed` while
   `/classification/override` still reports `chain_valid: false`, so detection has effect. A typo in
   `source` returns `422` with the allowed values, and the store still holds only the control entry.
+
+- `evidence/classification_budget_regression_2026-12-06.log`: the cause of CI run 47615039392 and its
+  fix. With the shared request budget drained, `/classification` answers `429` with only
+  `{"detail": "request budget exceeded"}` — no classification document at all — which is what made
+  `tests/test_pipeline.py` raise `KeyError: 'sample_size'`. After `support.reset_request_budget()` the
+  same route answers `200` with `sample_size: 0`, `sample_limit: 1000`, `computed_label` and
+  `override_applied: false`, and the override plus label-flip tests (14) run green in the same
+  process. The tests now assert the status code and the presence of each field instead of indexing
+  the document blindly.

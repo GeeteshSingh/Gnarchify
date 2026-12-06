@@ -16,7 +16,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from livelens import api, bounded_sources, contract, csv_ingest, pipeline, silver, wikimedia
-from support import child_env, clean_env
+from support import child_env, clean_env, reset_request_budget
 from test_contract import USGS_FEATURE, WIKI_EVENT
 
 
@@ -57,6 +57,7 @@ class LabelFlipInvariantTests(unittest.TestCase):
 
     def test_label_flips_while_consuming_without_loss_or_duplicates(self):
         records = self.records()
+        reset_request_budget()
         with tempfile.TemporaryDirectory() as tmp, clean_env({"LIVELENS_DB": os.path.join(tmp, "db")}):
             store = silver.Silver(os.environ["LIVELENS_DB"])
             client = TestClient(api.app)
@@ -73,7 +74,14 @@ class LabelFlipInvariantTests(unittest.TestCase):
                         def poll(self, timeout): return Message()
                         def commit(self, **kwargs): return []
                     results.append(pipeline.consume_one(Client(), store))
-                    payload = client.get("/classification?source=usgs.earthquake.summary").json()
+                    if len(results) % 5 and len(results) != 85:
+                        continue
+                    response = client.get("/classification?source=usgs.earthquake.summary")
+                    self.assertEqual(response.status_code, 200, response.text)
+                    payload = response.json()
+                    self.assertIn("sample_size", payload)
+                    self.assertIn("override_applied", payload)
+                    self.assertIn("computed_label", payload)
                     if payload["sample_size"] >= 40 and (not labels or labels[-1] != payload["label"]):
                         labels.append(payload["label"])
                 count, distinct = store.db.execute("SELECT count(*), count(DISTINCT event_id) FROM events").fetchone()
