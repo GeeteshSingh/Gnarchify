@@ -130,11 +130,24 @@ export function parseControl(value: unknown): Source | null {
   try { return parseSource(candidate); } catch { return null; }
 }
 
-export function parseIngestState(value: unknown): Source[] {
+export type ProjectionLag = { messages: number | null; reason: string | null; observedAt: string | null };
+export type IngestStateView = { sources: Source[]; projection: ProjectionLag };
+
+export function parseIngestState(value: unknown): IngestStateView {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid /ingest/state response');
   const root = value as Record<string, unknown>;
-  if (Array.isArray(root.sources)) return root.sources.map(parseSource);
-  throw new Error('Invalid /ingest/state response');
+  if (!Array.isArray(root.sources)) throw new Error('Invalid /ingest/state response');
+  const raw = root.projection && typeof root.projection === 'object' && !Array.isArray(root.projection)
+    ? root.projection as Record<string, unknown> : {};
+  const measured = raw.measured === true;
+  const messages = measured && typeof raw.messages === 'number' && Number.isSafeInteger(raw.messages) && raw.messages >= 0
+    ? raw.messages : null;
+  const reason = typeof raw.reason === 'string' ? bounded(raw.reason) : null;
+  const observedAt = typeof raw.observed_at === 'string' && Number.isFinite(Date.parse(raw.observed_at)) ? raw.observed_at : null;
+  return {
+    sources: root.sources.map(parseSource),
+    projection: { messages, reason, observedAt },
+  };
 }
 
 export class SourceApiError extends Error {
@@ -261,8 +274,8 @@ export type SourcesApi = ReturnType<typeof createSourcesApi>;
 /* ---- rendering model ---- */
 
 export type Tone = 'healthy' | 'failed' | 'degraded' | 'unknown';
-export type ActionKey = 'validate' | 'preview' | 'connect' | 'start' | 'pause' | 'resume' | 'edit' | 'disconnect' | 'remove';
-export type Action = { key: ActionKey; label: string; enabled: boolean };
+export type ActionKey = 'validate' | 'preview' | 'start' | 'pause' | 'resume' | 'edit' | 'disconnect' | 'remove';
+export type Action = { key: ActionKey; label: string };
 
 const STATE_WORDS: Record<SourceState, { word: string; tone: Tone }> = {
   inactive: { word: 'Inactive', tone: 'unknown' },
@@ -284,19 +297,19 @@ export function stateView(source: Source): { word: string; tone: Tone; reason: s
   return { word: base.word, tone: base.tone, reason };
 }
 
+/** Only the actions valid for the current lifecycle state are returned; each does one real thing. */
 export function sourceActions(source: Source): Action[] {
   const s = source.state;
-  return [
-    { key: 'validate', label: 'Validate', enabled: true },
-    { key: 'preview', label: 'Preview', enabled: true },
-    { key: 'connect', label: 'Connect', enabled: s === 'inactive' || s === 'unknown' || s === 'failed' },
-    { key: 'start', label: 'Start', enabled: s === 'inactive' || s === 'failed' || s === 'unknown' },
-    { key: 'pause', label: 'Pause', enabled: s === 'running' },
-    { key: 'resume', label: 'Resume', enabled: s === 'paused' },
-    { key: 'edit', label: 'Edit', enabled: true },
-    { key: 'disconnect', label: 'Disconnect', enabled: s === 'running' || s === 'paused' || s === 'connecting' },
-    { key: 'remove', label: 'Remove configuration', enabled: true },
+  const actions: Action[] = [
+    { key: 'validate', label: 'Validate' },
+    { key: 'preview', label: 'Preview' },
   ];
+  if (s === 'inactive' || s === 'failed' || s === 'unknown') actions.push({ key: 'start', label: 'Start' });
+  if (s === 'running') actions.push({ key: 'pause', label: 'Pause' });
+  if (s === 'paused') actions.push({ key: 'resume', label: 'Resume' });
+  if (s === 'running' || s === 'paused' || s === 'connecting') actions.push({ key: 'disconnect', label: 'Disconnect' });
+  actions.push({ key: 'edit', label: 'Edit' }, { key: 'remove', label: 'Remove configuration' });
+  return actions;
 }
 
 /** The row's accessible summary: state is a word, a tone and the server's reason. */

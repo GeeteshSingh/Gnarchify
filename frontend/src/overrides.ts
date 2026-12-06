@@ -177,6 +177,37 @@ export function parseReported(value: unknown, source: string): ReportedLabel {
   return { source, label: reported, computedLabel: computed, overrideApplied: x.override_applied, override };
 }
 
+/**
+ * The computed label and an honest caption, from the single /classification object the panel
+ * holds. A failed or pending request is "not reported", never the LABELS value UNKNOWN, so an
+ * unavailable fetch is never mistaken for a real classification.
+ */
+export type ReportedResult =
+  | { status: 'loading' }
+  | { status: 'error'; error: unknown }
+  | { status: 'ready'; data: ReportedLabel };
+
+function failureText(error: unknown): string {
+  if (error instanceof OverrideError) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  return 'the API did not answer';
+}
+
+export function computedLabelView(result: ReportedResult): { value: Label | null; caption: string } {
+  if (result.status === 'ready') {
+    return {
+      value: result.data.computedLabel,
+      caption: result.data.overrideApplied
+        ? 'computed label from /classification, before the active override'
+        : 'computed label from /classification',
+    };
+  }
+  if (result.status === 'error') {
+    return { value: null, caption: `not reported: the /classification request failed (${failureText(result.error)})` };
+  }
+  return { value: null, caption: 'not reported: the /classification response has not arrived yet' };
+}
+
 export async function loadReported(source: string, signal: AbortSignal): Promise<ReportedLabel> {
   const response = await fetch(`/api/classification?source=${encodeURIComponent(source)}`, { signal, cache: 'no-store', headers: { Accept: 'application/json' } });
   const body = await readJson(response).catch(() => null);

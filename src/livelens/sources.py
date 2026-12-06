@@ -275,6 +275,9 @@ class SourceRegistry:
                             "updated_at=excluded.updated_at",
                             (source_id, state, pid, last_error, started_at_floor, stamp,
                              started_at_floor, started_at_floor))
+            # A lifecycle transition is a change to the configuration record too, so GET /sources
+            # reflects it: updated_at must not stay frozen at created_at.
+            self.db.execute("UPDATE sources SET updated_at=? WHERE id=?", (stamp, source_id))
 
     def add_records(self, source_id, count, last_event_at=None):
         stamp = now_iso()

@@ -177,3 +177,16 @@ Contract: `docs/INGESTION_CONTROL_CONTRACT.md`. Full-cycle evidence (records inc
 broker, pause freezes them, resume/ disconnect/remove-with-data-retained) is
 `evidence/ingest_control_http_cycle_2026-12-07.md`. `generic.url` is not implemented (ADR-level
 envelope/source change documented in the contract).
+
+## UAT honesty fixes (GNAR-31, 2026-12-07, branch `GNAR-31-honesty`)
+
+The independent 14-step browser UAT's trust defects are fixed single-source: the override panel's
+computed-label caption is the API's `/classification` value (or an explicit "not reported", never a
+false `UNKNOWN`); the stale banner says only that the view has not refreshed and claims API failure
+only on a real failed request; Source Inspector shows only state-appropriate actions (the duplicate
+Connect is gone); `/ingest/state` reports real consumer-group lag with an explicit reason when it
+cannot be measured; a failed adapter's bounded stderr tail reaches `last_error` and
+`logs/source-<id>.log`; lifecycle transitions move `updated_at`; and `#replay` is a real route so
+back/forward works on all six screens. Backend 285 tests OK, frontend 71 tests + clean `tsc`, and a
+browser harness against the real control plane passes 8/8 with axe 0 violations and 0 contrast
+failures in both themes. Evidence: `evidence/gnar31_uat_honesty_2026-12-07.md`.

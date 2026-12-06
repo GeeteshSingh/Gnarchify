@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createSourcesApi, parseSources, parseSource, parseValidate, parsePreview,
   sourceActions, stateView, sourceRowSummary, removalCopy, errorView, validateUpload, uploadForm,
-  removePath, MAX_UPLOAD_BYTES,
+  removePath, parseIngestState, MAX_UPLOAD_BYTES,
 } from '../src/sources.ts';
 
 function recorded() {
@@ -95,14 +95,31 @@ test('each state renders a distinct word and tone with the server reason', () =>
   assert.match(stateView(parseSource(source({ state: 'running' }))).reason, /confirmed by the API/);
 });
 
-test('actions enable only what the server state allows', () => {
-  const enabled = state => Object.fromEntries(sourceActions(parseSource(source({ state }))).map(a => [a.key, a.enabled]));
-  assert.deepEqual(enabled('running'), { validate: true, preview: true, connect: false, start: false, pause: true, resume: false, edit: true, disconnect: true, remove: true });
-  assert.deepEqual(enabled('paused'), { validate: true, preview: true, connect: false, start: false, pause: false, resume: true, edit: true, disconnect: true, remove: true });
-  assert.equal(enabled('inactive').connect, true);
-  assert.equal(enabled('inactive').start, true);
-  assert.equal(enabled('failed').connect, true);
-  assert.equal(enabled('unknown').start, true);
+test('only the actions valid for the current state are shown, and Connect never duplicates Start', () => {
+  const keys = state => sourceActions(parseSource(source({ state }))).map(a => a.key);
+  const always = ['validate', 'preview'];
+  const tail = ['edit', 'remove'];
+  assert.deepEqual(keys('running'), [...always, 'pause', 'disconnect', ...tail]);
+  assert.deepEqual(keys('paused'), [...always, 'resume', 'disconnect', ...tail]);
+  assert.deepEqual(keys('connecting'), [...always, 'disconnect', ...tail]);
+  assert.deepEqual(keys('inactive'), [...always, 'start', ...tail]);
+  assert.deepEqual(keys('failed'), [...always, 'start', ...tail]);
+  assert.deepEqual(keys('unknown'), [...always, 'start', ...tail]);
+  for (const state of ['inactive', 'connecting', 'running', 'paused', 'failed', 'unknown']) {
+    assert.ok(!keys(state).includes('connect'), `${state} must not offer Connect`);
+    assert.ok(!keys(state).includes('start') || ['inactive', 'failed', 'unknown'].includes(state), `${state} start only when inactive/failed/unknown`);
+  }
+});
+
+test('ingest state carries measurable lag or an explicit reason, never an invented number', () => {
+  const measured = parseIngestState({ sources: [source()], projection: { measured: true, messages: 167, reason: null, observed_at: '2026-12-07T09:30:00.000Z' } });
+  assert.equal(measured.projection.messages, 167);
+  assert.equal(measured.projection.observedAt, '2026-12-07T09:30:00.000Z');
+  const unavailable = parseIngestState({ sources: [source()], projection: { measured: false, messages: null, reason: 'broker not configured', observed_at: null } });
+  assert.equal(unavailable.projection.messages, null);
+  assert.match(unavailable.projection.reason, /broker not configured/);
+  const missing = parseIngestState({ sources: [source()] });
+  assert.equal(missing.projection.messages, null);
 });
 
 test('removal copy never deletes data by default and reads differently when purging', () => {
