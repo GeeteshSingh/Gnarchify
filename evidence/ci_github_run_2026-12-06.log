@@ -17,3 +17,11 @@ $ gh run view 47612879291 --repo GeeteshSingh/Gnarchify --json headSha,conclusio
 
 $ git rev-parse origin/main
 2a671dba935133a73f6259e62b9f5c3d014487a5
+2026-12-06T05:24:18.0581920Z Ran 210 tests in 5.330s
+2026-12-06T05:24:18.0582881Z OK (skipped=5)
+2026-12-06T05:24:23.7713391Z Ran 210 tests in 5.123s
+2026-12-06T05:24:23.7714129Z OK (skipped=5)
+2026-12-06T05:24:23.9228623Z PASS: tokens are in parity, every asserted pair meets its WCAG 2.2 AA threshold,
+2026-12-06T05:24:31.7836972Z PASS: every reported advisory is triaged with a reason
+2026-12-06T05:24:35.0727916Z # tests 15
+2026-12-06T05:24:35.0729438Z # pass 15
