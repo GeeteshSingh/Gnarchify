@@ -1,21 +1,25 @@
-import { loadAnomalies, sources } from '../observations';
+import { loadAnomalies, sources, sourceName } from '../observations';
 import type { SourceId } from '../observations';
 import { useObservation } from '../useObservation';
-import { Kv, Panel, StatusTag, State } from '../components';
+import { AnomalyChart, Bar, ChartTable, Kv, Panel, StatusTag, State } from '../components';
 
 export function Alerts({ source, setSource }: { source: SourceId; setSource: (s: SourceId) => void }) {
   const anomalies = useObservation(source, signal => loadAnomalies(source, signal));
   const rows = anomalies.result.status === 'ready' ? anomalies.result.data.windows : [];
   const flagged = rows.filter(row => row.isAnomaly === true);
   const scored = rows.filter(row => row.status === 'scored');
+  const threshold = anomalies.result.status === 'ready' ? anomalies.result.data.threshold : null;
+  const points = scored.map(row => ({ label: row.minute.slice(11, 16), score: row.score as number, flagged: row.isAnomaly === true, count: row.count }));
+  const scoreBars: Bar[] = points.map(point => ({ label: point.label, value: Number(point.score.toFixed(2)) }));
 
   return (
     <div className="stack">
       <div className="row">
         <label className="small muted" htmlFor="alert-source">Source</label>
         <select id="alert-source" value={source} onChange={e => setSource(e.target.value as SourceId)}>
-          {sources.map(s => <option key={s} value={s}>{s}</option>)}
+          {sources.map(s => <option key={s} value={s}>{sourceName(s)}</option>)}
         </select>
+        <span className="small muted">{source}</span>
       </div>
 
       {anomalies.result.status === 'loading' && <Panel title="Anomaly evidence"><State kind="loading">Loading anomaly scores…</State></Panel>}
@@ -26,6 +30,13 @@ export function Alerts({ source, setSource }: { source: SourceId; setSource: (s:
           <div className="metric"><div className="muted small">Scored windows</div><div className="num">{scored.length}</div><div className="muted small">Of {rows.length} observed</div></div>
           <div className="metric"><div className="muted small">Unscored</div><div className="num">{rows.length - scored.length}</div><div className="muted small">Insufficient baseline or zero MAD</div></div>
         </div>
+
+        <Panel title="Anomaly score against the threshold" aside={<span className="small muted">Flagged windows marked in the failure colour</span>}>
+          {points.length === 0
+            ? <State kind="empty">{rows.length === 0 ? 'No observed windows for this source, so nothing could be scored. This is not an all-clear.' : 'No window has a usable baseline yet, so no score is plotted. This is not an all-clear.'}</State>
+            : <><AnomalyChart points={points} threshold={threshold ?? 1} /><ChartTable caption="Anomaly score per scored window" bars={scoreBars} /></>}
+          <p className="small muted">Bars are the anomaly score of each scored window; the line is the absolute-score threshold. Observed counts are in the flagged table below and in each bar&apos;s tooltip. Missing minutes are not treated as zero.</p>
+        </Panel>
 
         <Panel title="Flagged windows">
           {rows.length === 0 && <State kind="empty">No observed windows for this source, so nothing could be scored. This is not an all-clear.</State>}
@@ -39,21 +50,22 @@ export function Alerts({ source, setSource }: { source: SourceId; setSource: (s:
           </table>}
         </Panel>
 
-        <div className="split">
-          <Panel title="Method">
-            <Kv label="Method">{'Rolling median absolute deviation over observed windows'}</Kv>
-            <Kv label="Threshold">{anomalies.result.data.threshold}</Kv>
-            <Kv label="Baseline">{`${anomalies.result.data.baselineMin}–${anomalies.result.data.baselineLimit} prior observed windows`}</Kv>
-            <Kv label="Calibration">Uncalibrated heuristic, not a probability</Kv>
-          </Panel>
-          <Panel title="What this screen cannot show">
+        <details className="secondary">
+          <summary>Method and what this screen cannot show</summary>
+          <div className="secondary-body split">
+            <div>
+              <Kv label="Method">{'Rolling median absolute deviation over observed windows'}</Kv>
+              <Kv label="Threshold">{anomalies.result.data.threshold}</Kv>
+              <Kv label="Baseline">{`${anomalies.result.data.baselineMin}–${anomalies.result.data.baselineLimit} prior observed windows`}</Kv>
+              <Kv label="Calibration">Uncalibrated heuristic, not a probability</Kv>
+            </div>
             <ul className="bullets">
               <li>Persisted alert records, acknowledgement or alert history: no such endpoint exists.</li>
               <li>Missing minutes are not treated as zero; late events can change earlier scores.</li>
               <li>Zero MAD and insufficient baseline windows are unscored, not healthy.</li>
             </ul>
-          </Panel>
-        </div>
+          </div>
+        </details>
       </>}
     </div>
   );
