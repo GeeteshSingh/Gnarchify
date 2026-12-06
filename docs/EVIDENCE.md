@@ -22,6 +22,10 @@ python3 scripts/evaluate_detector.py --split heldout   # logged in evidence/held
 python3 scripts/stress_detector.py
 python3 scripts/bench_detector.py
 python3 scripts/evaluate_adversarial.py --date 2026-12-06   # refuses to run if the config hash moved
+bash scripts/verify_fresh_clone.sh --source /home/geeteshsingh/Downloads/Gnarchify --ref GNAR-15-ci
+.venv/bin/python scripts/audit_python.py     # needs pip-audit==2.10.1 and PyPI access
+cd frontend && npm audit --audit-level=high
+actionlint .github/workflows/ci.yml          # optional; needs the actionlint binary
 ```
 
 ## Evidence files
@@ -83,6 +87,7 @@ Allowed today (each tied to a file):
 | "Evaluated it on separate dev and held-out synthetic suites (104 held-out scenarios) with a published confusion matrix, per-class precision and recall, latency and a boundary stress map that lists its failure regions" | `evidence/detector_eval_heldout.md`, `evidence/stress_sweep.md` |
 | "Implemented auditable manual overrides with a hash-chained audit log and hysteresis against label flapping" | `tests/test_detect.py` |
 | "Detector sustains roughly 320k events/s per core in isolation (Python, in-process)" | `evidence/bench_detector.md`; must be labelled detector-only |
+| "Added a CI workflow that runs both test suites, the design-token and accessibility checks and both dependency audits on every push and pull request to `main` (one cached `ubuntu-latest` job, SHA-pinned actions, no broker, no secrets, no paid services), fails on any `pip-audit` advisory not named with a reason in a triage file or on a stale triage entry, and reports the 5 broker-guarded tests as skipped rather than passed" | `.github/workflows/ci.yml`, `scripts/audit_python.py`, `.github/audit/pip-audit-triage.txt`, `evidence/ci_local_run_2026-12-06.log`, `evidence/actionlint_shellcheck_2026-12-06.log`; **not yet run on GitHub Actions** |
 
 **Not allowed yet:** any adversarial-round accuracy figure presented as evidence of generalisation (the rule and the detector share their cut-offs; the fixtures sit inside the decision regions -- see `docs/DETECTOR_EVAL.md` section 7); any accuracy figure for real feeds; "production-ready"; "exactly-once" or "effectively-once" (no pipeline exists yet); any Kafka, Spark, latency or throughput number for the pipeline; "AI-assisted" anything; "tested in CI" (no CI has run); independent review.
 
@@ -317,6 +322,16 @@ one of the files in this index.
 | `evidence/local_run_rel1_2026-12-06.log` | One command (`scripts/local_up.py`, project `rel1-e2e`, broker 9193, API 8030, `LIVELENS_SOURCE=none`) started broker, consumer and API with healthy probes; `/health`, `/limits`, `/metrics/windows` and `/provenance` answered on the fresh projection; the dashboard e2e asserted projection, Inspector, Alerts and a sticky `DEMO REPLAY · HISTORICAL · NOT LIVE` banner at 1440x900 and 320x800 with zero axe violations; `--down` stopped the run, preserved the volume and left the pre-existing `livelens` stack running | real (2026-12-06 host) |
 | `evidence/local_run_rel1_{desktop,mobile}_2026-12-06.png` | Screenshots the e2e script captured of the replay banner view at both viewports | real |
 | `evidence/release_docs_check_2026-12-06_c.log` | Post-merge tree `51ef1cd`: 184 Python tests OK (5 skipped), 13 frontend tests OK, same production bundle | real (2026-12-06 host) |
+| `evidence/ci_local_run_2026-12-06.log` | Every step of `.github/workflows/ci.yml` executed in order on this host at `9aa9ada`: venv from `requirements.txt`, 184 Python tests OK (5 skipped without `LIVELENS_TEST_KAFKA`), design checks PASS, triaged `pip-audit` PASS, 13 frontend tests OK, `tsc --noEmit && vite build` 225.46 kB JS (68.93 kB gzip), `npm audit` 0 vulnerabilities. Not an Actions run | real (2026-12-06 host) |
+| `evidence/actionlint_shellcheck_2026-12-06.log` | The workflow file and the new script linted: actionlint 1.7.12 (with shellcheck on `PATH`) exit 0, shellcheck 0.11.0 `-S warning` exit 0, `bash -n` and `py_compile` exit 0 | real (2026-12-06 host) |
+| `evidence/ci_final_state_2026-12-06_b.log` | Merged head `8b4bd91` (`GNAR-15-ci` + `origin/main` `8267d0c`): 200 Python tests OK (5 skipped), design checks PASS, triaged audit PASS, 15 frontend tests OK, build 228.12 kB JS (69.65 kB gzip) + 14.94 kB CSS, `npm audit` 0, actionlint/shellcheck/py_compile exit 0 — the tree the merge lands | real (2026-12-06 host) |
+| `evidence/fresh_clone_2026-12-06_b.log` | Fresh clone at merged head `8b4bd91`: venv from the committed requirements in 33 s, isolated stack (`LIVELENS_SOURCE=none`) on api=8242/kafka=9416 running and reachable at +52 s, `/health` 200, checkout clean, teardown removed its own container and volume and re-verified the pre-existing stacks; PASS in 57 s. Re-run because `origin/main` changed `scripts/local_up.py`, `src/livelens/health.py` and the API | real (2026-12-06 host) |
+| `evidence/fresh_clone_2026-12-06_correction.md` | Corrects the hand-written header of `evidence/fresh_clone_2026-12-06.log`, which quoted an earlier attempt's ports; the transcript body and every number used in STATUS/BACKLOG/ACCEPTANCE are the 55 s run it contains. Records the script change that makes a transcript carry its own time, argv, cwd and ports | real (2026-12-06 host) |
+| `evidence/audit_python_exit_codes_2026-12-06.log` | Every exit path of `scripts/audit_python.py`: 0 all triaged, 1 untriaged, 1 stale, 2 malformed triage line, 2 no audit report — the 2 paths were exit 1 before this run and the docstring already said 2 | real (2026-12-06 host) |
+| `evidence/ci_final_state_2026-12-06.log` | Branch head `c47aad7`: 184 Python tests OK (5 skipped), design checks PASS, triaged audit PASS, 13 frontend tests OK, build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS, `npm audit` 0, actionlint/shellcheck/py_compile exit 0 — the exact tree a merge would land | real (2026-12-06 host) |
+| `evidence/fresh_clone_2026-12-06.log` | Fresh clone at `3142180` into a temp dir: venv from the committed requirements in 31 s, isolated broker + consumer + API on free ports (`LIVELENS_SOURCE=none`) running and reachable at +50 s, `/health` 200 `overall_status: degraded` (correct without a source), checkout left clean, teardown removed its container and volume and re-verified the pre-existing `livelens` and `threadwise` containers still running. Not a 4 GB machine and not the dashboard | real (2026-12-06 host) |
+| `evidence/audit_python_2026-12-06.log` | `pip-audit` 2.10.1 over `requirements.txt`: 14 reported rows = 7 unique advisory IDs, all `starlette 0.46.2` pinned by `fastapi 0.115.12`; each triaged blocked with a reachability reason; the check exits 1 on an untriaged or stale entry; the candidate fastapi 0.165.2 + starlette 1.6.0 clears every starlette advisory with 184 tests still OK | real (2026-12-06 host) |
+| `evidence/audit_npm_2026-12-06.log` | `npm audit --audit-level=high` in `frontend/`: 0 vulnerabilities at any severity across 72 locked packages (`react`/`react-dom` 19.2.0, vite 7.3.8, typescript 5.9.3, axe-core 4.11.1) | real (2026-12-06 host) |
 
 ### What the release documents must not claim
 

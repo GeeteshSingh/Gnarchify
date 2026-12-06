@@ -174,7 +174,9 @@ blocker is an open task or an unmerged branch, not a missing capability.
    zero duplicate `event_id`, one adapter connection per source. This is the proof the control/data
    plane split is claimed on.
 2. V1-09 real-feed captures and a rule committed before scoring; closes the synthetic ground-truth gap.
-3. V1-18 CI workflow running the Python and frontend suites plus PIPELINE_REPLAY (AC-V1-02, AC-V1-08).
+3. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
+   (the steps pass on this host; see `evidence/ci_local_run_2026-12-06.log`), then add a broker-backed
+   job for `scripts/verify_pipeline_replay.py` (AC-V1-02, AC-V1-08).
 4. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
 5. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
@@ -192,5 +194,11 @@ Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, 
 - `ModeTracker` has an unused import (`BATCH`).
 - The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
   only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
-- No stored `pip-audit` run and no stored secret scan (AC-V1-13 partial).
-- No pytest, no CI; tests run with `python3 -m unittest`.
+- `pip-audit` and `npm audit` now run in `.github/workflows/ci.yml` and their raw output is stored
+  (`evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`). 7 `starlette 0.46.2`
+  advisories are triaged as **blocked on the fastapi bump** (the fix needs fastapi > 0.115.12, which
+  is the backend slice's file); tested patch: fastapi 0.165.2 + starlette 1.6.0, 184 tests still OK,
+  starlette advisories gone. No stored secret scan yet (AC-V1-13 partial).
+- No `pytest`; tests run with `python3 -m unittest`, locally and in CI. The workflow has not yet run
+  on GitHub Actions, and no broker-backed `PIPELINE_REPLAY` job exists, so the 5 Kafka-guarded tests
+  are still skipped in CI.

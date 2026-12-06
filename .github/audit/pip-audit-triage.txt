@@ -1,0 +1,22 @@
+# Accepted Python advisories for `scripts/audit_python.py`.
+#
+# Format: <advisory ID> <reason>. One line per ID; `#` starts a comment. An ID here is accepted;
+# anything else reported by pip-audit fails CI, and an ID that stops being reported must be deleted
+# (stale entries fail too). The reason must say whether it is blocked or accepted-and-why.
+#
+# All seven IDs below are the same root cause: `starlette 0.46.2` is the newest version that
+# `fastapi==0.115.12` (requirements.txt) allows, and every fix needs a newer fastapi. Blocked on a
+# runtime dependency bump owned by the backend slice, not on CI. Tested patch, not applied here:
+# fastapi 0.165.2 + starlette 1.6.0 in a scratch venv -> 184 Python tests OK, 5 skipped, same as
+# pinned (evidence/audit_python_2026-12-06.log). Reachability against this codebase: the API exposes
+# eight read-only GET routes (src/livelens/api.py), binds loopback only, and imports no StaticFiles,
+# FileResponse, HTTPEndpoint, form parsing, upload or redirect helper, so none of these paths is
+# reachable over the API surface today.
+
+PYSEC-2026-1941 blocked: starlette multipart-parser DoS (GHSA-2c2j-9gv5-cj73, fix 0.47.2); the API parses no multipart or form body and accepts no upload.
+PYSEC-2026-1942 blocked: starlette FileResponse Range-header O(n^2) DoS (GHSA-7f5h-v6xp-fcq8, fix 0.49.1); no FileResponse or StaticFiles is mounted.
+PYSEC-2026-161 blocked: missing Host validation poisons request.url.path (GHSA-86qp-5c8j-p5mr, fix 1.0.1); the API does no path-based authorisation and never reads request.url from a client-supplied Host.
+PYSEC-2026-2280 blocked: arbitrary HTTP method dispatched to HTTPEndpoint attributes (GHSA-x746-7m8f-x49c, fix 1.1.0); no HTTPEndpoint subclass exists in the tree.
+PYSEC-2026-2281 blocked: StaticFiles UNC-path SSRF/credential theft on Windows (GHSA-wqp7-x3pw-xc5r, fix 1.1.0); no StaticFiles and the documented target is Linux.
+PYSEC-2026-248 blocked: unvalidated path concatenated into request.url.hostname (GHSA-jp82-jpqv-5vv3, fix 1.3.0); nothing builds a URL from a request path.
+PYSEC-2026-249 blocked: urlencoded form() limits silently ignored (GHSA-82w8-qh3p-5jfq, fix 1.3.1); the API reads no form data.
