@@ -8,13 +8,15 @@ from livelens import anomaly
 
 class AnomalyTests(unittest.TestCase):
     def test_unscored_until_baseline_and_zero_mad(self):
-        rows = [{"minute": f"2026-12-05T20:{i:02d}:00Z", "count": 2} for i in range(7)]
+        n = anomaly.MIN_BASELINE
+        rows = [{"minute": f"2026-12-05T20:{i:02d}:00Z", "count": 2} for i in range(n + 3)]
         result = anomaly.score_windows(rows)
-        self.assertTrue(all(row["status"] == "insufficient_baseline" for row in result[:5]))
-        self.assertTrue(all(row["status"] == "zero_mad" and row["is_anomaly"] is None for row in result[5:]))
+        self.assertTrue(all(row["status"] == "insufficient_baseline" for row in result[:n]))
+        self.assertTrue(all(row["status"] == "zero_mad" and row["is_anomaly"] is None
+                            for row in result[n:]))
 
     def test_outlier_and_input_order_determinism(self):
-        values = [1, 2, 3, 2, 3, 100]
+        values = [2 + (i % 2) for i in range(anomaly.MIN_BASELINE)] + [100]
         rows = [{"minute": f"2026-12-05T20:{i:02d}:00Z", "count": value} for i, value in enumerate(values)]
         result = anomaly.score_windows(rows)
         self.assertTrue(result[-1]["is_anomaly"])
@@ -22,7 +24,7 @@ class AnomalyTests(unittest.TestCase):
         self.assertEqual(result, anomaly.score_windows(list(reversed(rows))))
 
     def test_scorable_non_outlier(self):
-        values = [1, 2, 3, 2, 3, 2]
+        values = [2 + (i % 2) for i in range(anomaly.MIN_BASELINE)] + [2]
         rows = [{"minute": f"2026-12-05T20:{i:02d}:00Z", "count": value} for i, value in enumerate(values)]
         self.assertFalse(anomaly.score_windows(rows)[-1]["is_anomaly"])
 

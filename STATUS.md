@@ -2,6 +2,26 @@
 
 Updated: 2026-12-06. Version in progress: **V1**. Gate not reached.
 
+## V1 criterion runs: label-flip and anomaly (2026-12-06)
+
+**AC-V1-07 met within the harness scope.** 10,000 synthetic Wikimedia-shaped events ran through the
+real SSE adapter (local server), real Kafka broker and one consumer group while 21 label changes were
+forced through the tracker's audited override path. Counters: 10,000 sent = consumed = inserted =
+Bronze watermark = 10,000 distinct Silver `event_id`; 0 duplicates; exactly 1 adapter connection
+(0 reconnects); 1 consumer assignment, 0 revokes. Evidence:
+`evidence/label_flip_invariants_10k_2026-12-06.log`. The flips are forced overrides, not organic
+arrival inference, and the events are synthetic.
+
+**AC-V1-10 not met, after a frozen estimator fix.** Estimator v2 (`1c6a8834334bf7e0`: 3-sigma-clipped
+std, 120-window max / 60 minimum, threshold 3.5 unchanged) was frozen before a held-out run on fresh
+seeds and unseen means 25 / 250 / 2500. Held-out false alarms: 0.83 / 1.05 / 0.97 per 1,000 with upper
+95% bounds 1.30 / 1.57 / 1.46, so the ≤1 target is not confirmed (mean 250 is above 1). +5σ recall is
+100% at every mean, precision 0.84–0.92, delay 0 windows; the first 60 windows after a restart are
+unscored and 5σ is detected 100% immediately after warm-up. The legacy 20-window MAD on the same data
+measured 11.3–11.8 per 1,000, 91.5–97% recall and 0.28–0.30 precision. No further tuning; AC-V1-10 is
+recorded not met with these numbers. `evidence/anomaly_evaluation_heldout_2026-12-06.md`,
+`docs/ANOMALY_ESTIMATOR.md`.
+
 ## Real-feed validation (V1-09, 2026-12-06)
 
 The synthetic-ground-truth gap is closed for arrival timing, and only that far. Real captures are in
@@ -211,17 +231,18 @@ Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. 
 blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. V1-10 anomaly evaluation: injected ≥5σ spikes detected within 2 windows, ≤1 false alarm per 1,000
-   clean windows, detection delay reported (AC-V1-10, the only not-met criterion).
-2. AC-V1-07 at scale: 20 forced label flips over a 10,000-event replay with an adapter live.
-3. AC-V1-09/11: wire the override into the pipeline, anchor the audit head outside the writer, add the
-   override-with-audit-trail UI.
-4. AC-V1-13: add a secret scan (CI step and local script) and store its output.
-5. AC-V1-01/V1-19: repeat the timed fresh clone on a 4 GB machine with the dashboard included, then
-   assemble the gate pack.
+1. AC-V1-09/11: wire the override into the pipeline, anchor the audit head outside the writer,
+   add the override-with-audit-trail UI.
+2. AC-V1-13: add a secret scan (CI step and local script) and store its output.
+3. AC-V1-01/V1-19: repeat the timed fresh clone on a 4 GB machine with the dashboard included,
+   then assemble the gate pack.
 
 ## Decisions awaiting a human
 - ADR-001 approval at merge: Apache Kafka 4.4.0 (KRaft) + Apicurio Registry 3.3.6 (KafkaSQL), both Apache-2.0, 0.61 GiB idle. Licence hashes and measurements are in the ADR, so approval is a reading decision.
+- Anomaly criterion: AC-V1-10 remains not met after frozen estimator v2 (`1c6a8834334bf7e0`):
+  0.83–1.05 false alarms per 1,000 held-out windows with upper CI bounds above 1, but 100% +5σ
+  recall and 0.84–0.92 precision. Accept it as not met or revise the criterion; no further tuning
+  without a new freeze and held-out run.
 - Detector: the adversarial fixtures are in (V1-04a) and needed no config change; the open question they raise is the next round's design: labelling rule v2 with labels from producer semantics, plus boundary fixtures at duty 0.25, CV 0.35, burst size 2, spread/period 0.25 and a 900 s period (see `docs/DETECTOR_EVAL.md` section 9).
 
 ## Config freeze

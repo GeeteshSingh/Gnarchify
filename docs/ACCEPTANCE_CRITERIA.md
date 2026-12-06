@@ -16,10 +16,10 @@ green). "Met" always means met within the stated scope, never "proven in product
 | AC-V1-04 | Detector stress map published and every degraded region listed as a known limit | **met**, synthetic — seven sweeps published; degraded regions listed in the README's known limitations | `evidence/stress_sweep.md` |
 | AC-V1-05 | Calibration: reported with reliability table; claimed only if held-out has at least 10 strict errors, otherwise stated as "not demonstrated" | **met** — zero strict errors, so calibration is explicitly "not demonstrated" | `evidence/detector_eval_heldout.md` |
 | AC-V1-06 | Real-feed validation: at least 3 recorded real traces per source type, labelled by a written rule committed before scoring; confusion matrix published even if poor | **met as conformance, not accuracy** — three captures (Wikimedia SSE 33,922 arrivals; USGS GeoJSON 24 polls at 60 s with one recorded reset; three bounded CSV bodies), labels committed before scoring, the frozen detector agrees 9/9. The labels come from the same written rule and cut-offs as the detector, so this is consistency on real timing, not independent ground truth | `evidence/real_feed_classification_2026-12-06.md`, `evidence/captures/`, `docs/REAL_FEED_VALIDATION.md` |
-| AC-V1-07 | Label-flip invariant: with at least 20 forced label flips during a 10,000-event replay, Bronze count equals input count, Silver has zero duplicate `event_id`, and each source keeps exactly one adapter connection | **partial** — the invariant holds where it was measured: 85 events through a real consumer group while the label moved STREAMING → UNKNOWN → MICRO_BATCH, 0 duplicates, 1 assignment, 0 revokes, and an in-suite test guards it. That is below the criterion's 20 flips over 10,000 events, and no SSE adapter was involved, so "no reconnect" is structural, not measured | `evidence/label_flip_invariants_2026-12-06.log`, `tests/test_pipeline.py` |
+| AC-V1-07 | Label-flip invariant: with at least 20 forced label flips during a 10,000-event replay, Bronze count equals input count, Silver has zero duplicate `event_id`, and each source keeps exactly one adapter connection | **met within the harness scope** — 10,000 events through the real SSE adapter (local server), real broker and one consumer group with 21 audited forced label changes: 10,000 sent = consumed = inserted = Bronze watermark = distinct Silver `event_id`; 0 duplicates; exactly 1 adapter connection; 1 assignment, 0 revokes. The flips are forced overrides and the events are synthetic; no live-feed or auto-classification claim | `evidence/label_flip_invariants_10k_2026-12-06.log` |
 | AC-V1-08 | PIPELINE_REPLAY determinism: three consecutive runs with fixed clock and seed produce identical content hashes for Gold output | **met** — `--runs 3` over the same synthetic USGS input produced three identical projections and one digest (`d10db6c6…`), asserted in the suite and re-run independently at `2a671db` with the same digest. Scope: the input is synthetic and the harness pins event time, not a live feed | `evidence/replay_determinism_2026-12-06.log`, `evidence/pipeline_replay_determinism_2026-12-06.log` |
 | AC-V1-09 | Manual override requires actor and reason, wins over automatic labels, automatic transitions continue in shadow, audit chain verifies, tamper test fails verification | **partial** — actor/reason validation, precedence, shadowed automatic transitions, hash-chain verification and the tamper test all pass as unit behaviour; the override is not wired into a running pipeline and the audit head is not anchored outside the writer | `tests/test_detect.py` |
-| AC-V1-10 | Anomaly detection: every injected spike of at least 5 sigma detected within 2 windows; at most 1 false alarm per 1,000 windows on clean synthetic data; detection delay reported | **not met** — the rolling-MAD score is implemented, bounded and unit-tested, but no injected-spike sweep and no false-alarm rate over 1,000 clean windows has been measured, and no detection delay is reported | `tests/test_anomaly.py`, `evidence/api_rate_tests_2026-12-06.log` |
+| AC-V1-10 | Anomaly detection: every injected spike of at least 5 sigma detected within 2 windows; at most 1 false alarm per 1,000 windows on clean synthetic data; detection delay reported | **not met (held-out)** — frozen estimator v2 `1c6a8834334bf7e0` (3-sigma-clipped std, 120-window max / 60 minimum, threshold 3.5 unchanged): false alarms 0.83 / 1.05 / 0.97 per 1,000 at means 25 / 250 / 2500 with upper 95% bounds 1.30 / 1.57 / 1.46, so the <=1 target is not confirmed; +5σ recall 100% at every mean, precision 0.84–0.92, delay 0; first 60 windows unscored. Legacy 20-window MAD on the same data: 11.3–11.8 per 1,000, recall 91.5–97%, precision 0.28–0.30. No further tuning | `evidence/anomaly_evaluation_heldout_2026-12-06.md`, `docs/ANOMALY_ESTIMATOR.md` |
 | AC-V1-11 | Dashboard: Overview, Pipeline Health, Source Inspector, Alerts; Pipeline Health driven by probe-derived component states; light and dark appearances; persistent replay banner when not live; end-to-end test passes | **partial** — four screens render from the projection and `/health/snapshot`; each component state comes from a probe in that snapshot (no timers, no uptime), light/dark/system switching is wired to `data-theme` with both appearances contrast-measured, and the replay view shows a sticky NOT LIVE banner. Missing: the override-with-audit-trail UI | `evidence/health_snapshot_2026-12-06.log`, `evidence/frontend_hig_states_2026-12-06.log`, `evidence/hig-{light,dark}-1440x900-*.png`, `evidence/local_run_rel1_2026-12-06.log`, `docs/HEALTH_CONTRACT.md` |
 | AC-V1-12 | DEMO_REPLAY: static build works with no backend, banner present, embedded hash equals the PIPELINE_REPLAY hash it came from | **met**, one snapshot — the three artifacts serve with no analytics backend, the manifest/demo/pipeline-run SHA-256 chain verifies, and the dashboard shows a sticky NOT LIVE banner over the same bytes. File integrity, not source authenticity | `evidence/demo_replay_verified_capture_2026-12-06.log`, `evidence/local_run_rel1_2026-12-06.log` |
 | AC-V1-13 | Security basics: secret scan clean, `pip-audit` and `npm audit` stored, upload tests (oversize, malformed, wrong type, CSV-injection payload) pass | **partial** — `pip-audit` runs in CI with a written triage file that fails on any untriaged or stale advisory, `npm audit --audit-level=high` passes, and the upload/CSV bounds are exercised in `tests/test_bounded_sources.py` and `tests/test_pipeline.py` (FIFO/symlink/partial-failure/ownership/spool-only checks, 24 and 29 tests respectively). No secret scan exists in CI or locally | `evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`, `.github/audit/pip-audit-triage.txt` |
@@ -42,31 +42,32 @@ green). "Met" always means met within the stated scope, never "proven in product
 - **A hash proves integrity, not authorship.** Capture manifests, replay artifacts and the audit
   chain are tamper-evident relative to a trusted head; none establishes source authenticity.
 
-### V1 gate summary at `2a671db`
+### V1 gate summary (this branch)
 
-**8 met** (AC-V1-02, 03, 04, 05, 06, 08, 12, 14 — of which 03 and 04 are met only within a synthetic
-scope and 06 only as conformance), **5 partial** (AC-V1-01, 07, 09, 11, 13), **1 not met** (AC-V1-10).
+**9 met** (AC-V1-02, 03, 04, 05, 06, 07, 08, 12, 14 — of which 03 and 04 are synthetic-scope and
+06/07 are conformance/harness-scope), **4 partial** (AC-V1-01, 09, 11, 13), **1 not met** (AC-V1-10).
 
 ### What blocks a V1 release
 
 Ordered by how much evidence is missing:
 
-1. **AC-V1-10 (not met).** No anomaly evaluation: injected ≥5σ spikes within 2 windows, ≤1 false alarm
-   per 1,000 clean windows, and a reported detection delay. Nothing in the repo measures any of these.
-2. **AC-V1-07 (partial).** The label-flip invariant is proven for 85 events and three label changes,
-   not the required 20 forced flips over a 10,000-event replay, and no adapter was live during it.
-3. **AC-V1-09 (partial).** The override exists as detector behaviour only; it must be wired into a
+1. **AC-V1-10 (not met).** The anomaly evaluation now exists: the frozen estimator v2 measured
+   0.83–1.05 false alarms per 1,000 held-out windows (upper confidence bounds 1.30–1.57) with 100%
+   +5σ recall and 0 delay. The <=1 target is not confirmed. Accept the criterion as not met or revise
+   it; do not tune again without a new freeze and held-out run.
+2. **AC-V1-09 (partial).** The override exists as detector behaviour only; it must be wired into a
    running pipeline with an audit head anchored outside the writer before the tamper claim holds.
-4. **AC-V1-11 (partial).** The override-with-audit-trail UI is the one missing screen behaviour.
-5. **AC-V1-13 (partial).** No secret scan anywhere; the two dependency audits are stored and gated.
-6. **AC-V1-01 (partial).** The timed fresh clone runs at 57 s on an 8 vCPU/15.4 GiB host and covers
+3. **AC-V1-11 (partial).** The override-with-audit-trail UI is the one missing screen behaviour.
+4. **AC-V1-13 (partial).** No secret scan anywhere; the two dependency audits are stored and gated.
+5. **AC-V1-01 (partial).** The timed fresh clone runs at 57 s on an 8 vCPU/15.4 GiB host and covers
    the stack, not the dashboard; the 4 GB machine the criterion names has never been tried.
-7. **V1-19 (partial).** The gate pack: the 4 GB timed run above, an independent pass over the
+6. **V1-19 (partial).** The gate pack: the 4 GB timed run above, an independent pass over the
    evidence index, and a final read of `docs/BACKLOG.md` against this table (`STATUS.md`, `BACKLOG.md`
-   and this table are now reconciled at `2a671db`).
+   and this table are reconciled at this branch's head).
 
-Items 1, 2 and 6 are measurements, not features: they need runs, not code. Items 3, 4 and 5 are small
-wiring or tooling tasks. Nothing on this list requires a new dependency or a paid service.
+Item 1 is a measured criterion that remains not met; item 5 is a measurement, not a feature. Items
+2–4 are small wiring or tooling tasks. Nothing on this list requires a new dependency or a paid
+service.
 
 ## V2 gate
 
