@@ -9,6 +9,7 @@ import { Overview } from './routes/Overview';
 import { Pipeline } from './routes/Pipeline';
 import { Inspector } from './routes/Inspector';
 import { Alerts } from './routes/Alerts';
+import { Explore } from './routes/Explore';
 import { applyTheme, readTheme } from './theme';
 import type { Theme } from './theme';
 import { sources } from './observations';
@@ -17,16 +18,18 @@ import { Panel, State, StatusTag } from './components';
 import '../../design-system/tokens.css';
 import './style.css';
 
-type Route = 'overview' | 'pipeline' | 'sources' | 'alerts';
+type Route = 'overview' | 'pipeline' | 'explore' | 'sources' | 'alerts';
 const ROUTES: { id: Route; label: string; icon: React.ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></> },
   { id: 'pipeline', label: 'Pipeline Health', icon: <><rect x="2" y="2" width="6" height="6" rx="1.5" /><rect x="12" y="12" width="6" height="6" rx="1.5" /><path d="M8 5h7v7M5 8v7h7" /></> },
+  { id: 'explore', label: 'Data Explorer', icon: <><rect x="2.5" y="3" width="15" height="14" rx="2" /><path d="M2.5 7.5h15M8 7.5v9.5M12.5 7.5v9.5" /></> },
   { id: 'sources', label: 'Source Inspector', icon: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></> },
   { id: 'alerts', label: 'Alerts', icon: <><path d="M4 14h12l-2-4V7a4 4 0 0 0-8 0v3zM8 17h4" /></> },
 ];
 const TITLES: Record<Route, { eyebrow: string; title: string; lead: string }> = {
   overview: { eyebrow: 'WORKSPACE', title: 'Activity overview', lead: 'Recorded pipeline activity and what the probes currently report.' },
   pipeline: { eyebrow: 'ARCHITECTURE', title: 'Pipeline health', lead: 'Every component the API can check, with the evidence behind its state.' },
+  explore: { eyebrow: 'DATA EXPLORER', title: 'Data explorer', lead: 'Bounded, read-only views of Bronze, Silver and Gold with server-side filters and safe CSV export.' },
   sources: { eyebrow: 'SOURCE INSPECTOR', title: 'Source inspector', lead: 'How this source delivers data, and what has been inferred from arrivals.' },
   alerts: { eyebrow: 'MONITORING', title: 'Alerts', lead: 'Anomaly evidence from recorded windows.' },
 };
@@ -92,6 +95,7 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
           {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
           {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
           {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
+          {data && route === 'explore' && <Explore />}
           {data && route === 'sources' && <Inspector source={source} setSource={setSource} />}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
         </div>

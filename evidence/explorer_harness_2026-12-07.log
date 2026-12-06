@@ -1,0 +1,71 @@
+# Data Explorer browser harness — 2026-12-07 (layout fix, after merging origin/main)
+# host: opstree-Latitude-3410, chrome 154.0.8037.57, node v22.23.1
+# api: LIVELENS_DB=~/.capy/work/explorer-demo.sqlite3 seeded by scripts/seed_explorer_demo.py
+# command: node scripts/explorer.browser.mjs --cdp http://127.0.0.1:9222 --app http://127.0.0.1:5173 --out ../evidence
+
+explorer_bronze_light_1440.png {"theme":"light","tier":"Bronze 270"}
+explorer_schema_light_1440.png {"theme":"light","tier":"Bronze 270"}
+explorer_silver_light_1440.png {"theme":"light","tier":"Silver 270"}
+explorer_gold_light_1440.png {"theme":"light","tier":"Gold 18"}
+explorer_bronze_dark_1440.png {"theme":"system","tier":"Bronze 270"}
+explorer_gold_dark_1440.png {"theme":"system","tier":"Gold 18"}
+explorer_bronze_light_390.png {"theme":"system","tier":"Bronze 270"}
+explorer_bronze_dark_390.png {"theme":"system","tier":"Bronze 270"}
+{
+  "total": 270,
+  "pages": 6,
+  "exported": {
+    "rows": 270,
+    "trunc": "false",
+    "count": 270
+  },
+  "desktopLayout": {
+    "heights": [
+      36,
+      36
+    ],
+    "tops": [
+      491,
+      491,
+      491,
+      491
+    ],
+    "widths": [
+      211,
+      211,
+      211,
+      211
+    ],
+    "overflow": 0,
+    "view": 1440
+  },
+  "mobileLayout": {
+    "heights": [
+      36,
+      36
+    ],
+    "tops": [
+      517,
+      586,
+      655,
+      724
+    ],
+    "widths": [
+      326,
+      326,
+      326,
+      326
+    ],
+    "overflow": 0,
+    "view": 390
+  },
+  "screenshots": 7
+}
+
+## measured HTTP latency
+page 0.003738s
+page 0.002862s
+page 0.002843s
+export 0.004859s
+export 0.004973s
+export 0.004654s
