@@ -120,6 +120,15 @@ egress-isolation guarantee, so publish only to a broker the operator controls. B
 bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
 a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
 
+The reported workload label can now be overridden with an audited, append-only record:
+`POST /classification/override` takes actor, reason, from/to label and a source, and
+`GET /classification/override` returns the current override plus the full history. Entries are
+hash-chained and the store refuses `UPDATE` and `DELETE` at the storage layer; a clear is another
+entry, so nothing is erased. Overrides change only the reported label — `/classification` keeps
+`computed_label` — and never touch source connections, broker offsets or stored records. Bounded to
+200 entries per source and 8 sources, inside the request budget (`docs/OVERRIDE_CONTRACT.md`,
+`evidence/classification_overrides_2026-12-06.log`).
+
 A typed health snapshot now exists for the Pipeline Health UI: `GET /health/snapshot` returns
 `livelens.health/1` with a status per component (sources per source id, kafka, bronze, silver, gold,
 dlq, schema registry, api, dashboard), each with an observation time, freshness deadline, check

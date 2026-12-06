@@ -402,3 +402,13 @@ These are restated here because a README is the easiest place to let a claim dri
   once with `LIVELENS_TEST_KAFKA=1` against the local broker (210 tests OK). This is the variant CI
   now runs as a separate step; it was added after two `test_health_snapshot` tests failed on the
   runner because they shared a default environment whose broker probe hit a broker CI does not have.
+
+## Classification overrides with an audit trail
+
+- `evidence/classification_overrides_2026-12-06.log`: real API handlers against a temporary
+  projection and override store. The computed label was `MICRO_BATCH`; an override reported
+  `STREAMING` with `computed_label` preserved; an override without an actor was refused with 422;
+  a clear restored the computed label with two entries retained (`STREAMING`, then `null`) and
+  `chain_valid: true`; both `UPDATE` and `DELETE` on the store were refused by the append-only
+  triggers; the write counted against the request budget; an unconfigured store answered 503 and
+  left the computed label in place. Contract: `docs/OVERRIDE_CONTRACT.md`.
