@@ -36,12 +36,16 @@ const ev = async (expression, awaitPromise = false) => {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
+const setInput = (selector, value) => ev(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}); if(!el) throw new Error('missing '+${JSON.stringify(selector)}); const proto=el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); return el.value})()`);
+const click = selector => ev(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}); if(!el) throw new Error('missing '+${JSON.stringify(selector)}); el.click(); return true})()`);
+const historyOf = () => fetch(`${api}/classification/override?source=${encodeURIComponent(source)}`).then(r => r.json());
 
 // The control is offered only where the API advertises a writable store. With LIVELENS_OVERRIDE_DB
 // unset the API answers 503, and this run asserts that the form is gone and the panel says why.
 async function assertReadOnly() {
 await c('Page.navigate', { url: `${base}/#sources` });
-await c('Page.reload', { ignoreCache: true }); await wait(3000);
+await c('Page.reload', { ignoreCache: true }); await wait(2500);
+await setInput('#source-select', source); await wait(1500);
 const readOnlyState = await ev(`(()=>({note: document.querySelector('[aria-label="Classification override"] .state-note.error')?.innerText ?? null, form: !!document.querySelector('.override-form'), submit: !!document.querySelector('[data-testid=override-submit]')}))()`);
 assert.equal(readOnlyState.form, false, 'the override form is still offered when the store is not writable');
 assert.equal(readOnlyState.submit, false, 'a submit control exists although the store is not writable');
@@ -52,6 +56,42 @@ await writeFile(`${out}/override-readonly.png`, Buffer.from(readonlyShot.data, '
 return readOnlyState;
 }
 
+
+// A store whose history does not verify must refuse writes and disable the form. This runs against a
+// genuinely tampered sqlite file, because a synthesised response is exactly what hid the defect.
+async function assertBrokenChain() {
+  const state = await historyOf();
+  assert.equal(state.chain_valid, false, 'the tampered store still reports a valid chain');
+  const before = state.history.length;
+  const refused = await fetch(`${api}/classification/override`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source, actor: 'ops-supervisor', reason: 'appending onto a broken chain', to_label: 'BATCH' })
+  });
+  const body = await refused.json();
+  assert.equal(refused.status, 503, `a broken chain must refuse the write: got ${refused.status}`);
+  assert.match(body.detail ?? '', /integrity/, `the refusal does not name the integrity failure: ${body.detail}`);
+  const after = await historyOf();
+  assert.equal(after.history.length, before, 'a refused write was appended to the broken chain');
+  await c('Page.navigate', { url: `${base}/#sources` });
+  await c('Page.reload', { ignoreCache: true }); await wait(2500);
+  await setInput('#source-select', source); await wait(1500);
+  const dom = await ev(`(()=>{const panel=document.querySelector('[aria-label="Classification override"]'); const submit=document.querySelector('[data-testid=override-submit]'); const author=document.querySelector('#override-author'); return {help: panel?.querySelector('#override-form-help')?.innerText ?? null, form: !!document.querySelector('.override-form'), submit: submit ? submit.disabled : null, author: author ? author.disabled : null, chainTag: panel?.innerText.includes('integrity check') ?? false}})()`);
+  assert.equal(dom.form, true, 'the form disappeared instead of disabling itself');
+  assert.equal(dom.submit, true, 'the submit control is not disabled over a broken chain');
+  assert.equal(dom.author, true, 'the author field is not disabled over a broken chain');
+  assert.match(dom.help ?? '', /integrity/i, `the panel does not explain the broken chain: ${dom.help}`);
+  assert.equal(dom.chainTag, true, 'the panel does not show the chain verdict as failed');
+  const shot = await c('Page.captureScreenshot', { format: 'png' });
+  await writeFile(`${out}/override-broken-chain.png`, Buffer.from(shot.data, 'base64'));
+  return { chainValid: state.chain_valid, post: { status: refused.status, detail: body.detail }, historyUnchanged: after.history.length === before, dom };
+}
+
+if (process.env.OVERRIDE_STORE === 'broken') {
+  const state = await assertBrokenChain();
+  console.log(JSON.stringify({ base, mode: 'broken-chain', store: 'tampered on disk', brokenChain: state }, null, 1));
+  ws.close();
+  process.exit(0);
+}
 
 if (process.env.OVERRIDE_STORE === 'absent') {
   const state = await assertReadOnly();
@@ -136,9 +176,6 @@ const CONTRAST_PROBE = `(() => {
 })()`;
 
 
-const setInput = (selector, value) => ev(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}); if(!el) throw new Error('missing '+${JSON.stringify(selector)}); const proto=el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto,'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); return el.value})()`);
-const click = selector => ev(`(()=>{const el=document.querySelector(${JSON.stringify(selector)}); if(!el) throw new Error('missing '+${JSON.stringify(selector)}); el.click(); return true})()`);
-const historyOf = () => fetch(`${api}/classification/override?source=${encodeURIComponent(source)}`).then(r => r.json());
 
 /** Pause the next matching request so the DOM can be inspected mid-flight. */
 async function withPausedPost(handler) {
@@ -174,6 +211,8 @@ await wait(1500);
 
 const before = await historyOf();
 assert.equal(Array.isArray(before.history), true, 'override history is not readable from the API');
+const reportedBefore = await fetch(`${api}/classification?source=${encodeURIComponent(source)}`).then(r => r.json());
+assert.equal(reportedBefore.override_applied, false, 'the run needs a fresh store: an override is already in force');
 
 // The panel must exist and be writable while the API advertises an append-only store.
 const panel = await ev(`(()=>{const form=document.querySelector('.override-form'); const btn=document.querySelector('[data-testid=override-submit]'); const table=document.querySelector('[data-testid=override-history]'); return {form:!!form, submit:!!btn, disabled: btn ? btn.disabled : null, table:!!table, computed: document.querySelector('#override-computed')?.textContent ?? null, chain: document.body.innerText.includes('Every entry re-hashes to its predecessor') };})()`);
@@ -207,7 +246,7 @@ assert.equal(body.source, source, 'POST body carries the wrong source');
 assert.equal(body.actor, 'ops-supervisor', 'POST body carries the wrong actor');
 assert.equal(body.reason, 'known upstream fault in the USGS poller', 'POST body carries the wrong reason');
 assert.equal(body.to_label, 'BATCH', 'POST body carries the wrong target label');
-assert.equal(typeof body.from_label, 'string', 'POST body must carry the computed label it replaces');
+assert.equal(body.from_label, reportedBefore.computed_label, `POST body from_label ${body.from_label} must equal the computed label ${reportedBefore.computed_label}`);
 assert.equal(/recorded_at|timestamp/.test(paused.seen[0].postData), false, 'the client must not choose the recorded time');
 
 assert.notEqual(paused.seen[0].seenPending, null, 'no optimistic pending row was shown while the POST was in flight — the flow is not optimistic');
@@ -236,44 +275,17 @@ assert.equal(reportedLabel.override_applied, true, 'the API is not reporting the
 assert.equal(reportedLabel.label, 'BATCH');
 assert.notEqual(reportedLabel.computed_label, 'BATCH', 'the computed label was overwritten instead of kept');
 
-// A 503 chain-invalid refusal must surface as an error and roll the optimistic row back.
-await c('Fetch.enable', { patterns: [{ urlPattern: '*/api/classification/override*', requestStage: 'Request' }] });
-const refusals = (async () => {
-  const deadline = Date.now() + 15_000; let handled = 0;
-  while (Date.now() < deadline) {
-    const index = events.findIndex(m => m.method === 'Fetch.requestPaused');
-    if (index >= 0) {
-      const pausedRequest = events.splice(index, 1)[0].params;
-      if (pausedRequest.request.method === 'POST') {
-        handled++;
-        await c('Fetch.fulfillRequest', {
-          requestId: pausedRequest.requestId, responseCode: 503,
-          responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
-          body: Buffer.from(JSON.stringify({ detail: 'override history integrity check failed' })).toString('base64')
-        });
-      } else {
-        await c('Fetch.continueRequest', { requestId: pausedRequest.requestId });
-      }
-      continue;
-    }
-    if (handled) break;
-    await wait(50);
-  }
-  return handled;
-})();
-await setInput('#override-reason', 'second attempt that the store must refuse');
-await click('[data-testid=override-submit]');
-const refusalCount = await refusals;
-await c('Fetch.disable');
-await wait(1200);
-assert.equal(refusalCount, 1, 'the refusal case did not send exactly one POST');
-const errorText = await ev(`document.querySelector('[data-testid=override-error]')?.innerText ?? null`);
-assert.notEqual(errorText, null, 'the 503 chain-invalid refusal produced no error state');
-assert.match(errorText, /integrity check/, `the error state does not name the integrity failure: ${errorText}`);
-assert.match(errorText, /Nothing was written/, 'the error state does not say that nothing was written');
-assert.equal(await ev(`document.querySelector('[data-testid=override-pending]') === null`), true, 'the optimistic row was not rolled back after a refusal');
-const afterRefusal = await historyOf();
-assert.equal(afterRefusal.history.length, after.history.length, 'a refused override changed the stored history');
+// A client-claimed from_label must be refused by the API, never appended to the chain.
+const mismatch = await fetch(`${api}/classification/override`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ source, actor: 'ops-supervisor', reason: 'claims a label the detector never reported', from_label: 'BATCH', to_label: 'STREAMING' })
+});
+const mismatchBody = await mismatch.json();
+assert.equal(mismatch.status, 409, `a mismatched from_label must be refused: got ${mismatch.status}`);
+assert.match(mismatchBody.detail ?? '', /from_label/, 'the refusal does not name the field');
+assert.match(mismatchBody.detail ?? '', new RegExp(reportedBefore.computed_label), 'the refusal does not name the authoritative computed label');
+const afterMismatch = await historyOf();
+assert.equal(afterMismatch.history.length, after.history.length, 'a refused mismatch changed the stored history');
 
 // axe in both appearances at desktop and mobile, with the override panel and history on screen.
 const axe = [];
@@ -304,7 +316,7 @@ console.log(JSON.stringify({
   serverEntry: { id: newest.id, actor: newest.actor, to_label: newest.to_label, recorded_at: newest.recorded_at, entry_sha256: newest.entry_sha256.slice(0, 12) },
   renderedRow: rendered,
   reportedAfterOverride: { label: reportedLabel.label, computed_label: reportedLabel.computed_label, override_applied: reportedLabel.override_applied },
-  refusal: { status: 503, detail: 'override history integrity check failed', surfaced: errorText, historyUnchanged: afterRefusal.history.length === after.history.length },
+  fromLabelMismatch: { status: mismatch.status, detail: mismatchBody.detail, historyUnchanged: afterMismatch.history.length === after.history.length },
   axe
 }, null, 1));
 ws.close();

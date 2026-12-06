@@ -6,13 +6,13 @@ import { useObservation } from './useObservation';
 
 const OPERATOR_KEY = 'livelens.operator';
 type Loaded<T> = { status: 'loading' } | { status: 'error'; detail: string } | { status: 'ready'; data: T };
-type Pending = { entry: OverrideEntry; request: { actor: string; reason: string; fromLabel: Label | null; toLabel: Label | null } } | null;
+type Pending = { request: { actor: string; reason: string; fromLabel: Label | null; toLabel: Label | null } } | null;
 
 function readOperator(): string {
   try { return localStorage.getItem(OPERATOR_KEY) ?? ''; } catch { return ''; }
 }
 
-function load<T>(path: (signal: AbortSignal) => Promise<T>): { result: Loaded<T>; retry: () => void } {
+function load<T>(key: string, path: (signal: AbortSignal) => Promise<T>): { result: Loaded<T>; retry: () => void } {
   const [result, setResult] = useState<Loaded<T>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -29,7 +29,7 @@ function load<T>(path: (signal: AbortSignal) => Promise<T>): { result: Loaded<T>
       })
       .finally(() => clearTimeout(timeout));
     return () => { live = false; clearTimeout(timeout); controller.abort(); };
-  }, [attempt]);
+  }, [key, attempt]);
   return { result, retry: () => setAttempt(n => n + 1) };
 }
 
@@ -40,7 +40,7 @@ const short = (sha: string) => sha.slice(0, 12);
  * writable, append-only store: a 503 from the read route disables writing and says so.
  */
 export function OverridePanel({ source }: { source: string }) {
-  const state = load<OverrideState>(signal => loadOverrideState(source, signal));
+  const state = load<OverrideState>(source, signal => loadOverrideState(source, signal));
   const reported = useObservation(`reported:${source}`, signal => loadReported(source, signal));
   const [actor, setActor] = useState(readOperator);
   const [reason, setReason] = useState('');
@@ -52,7 +52,7 @@ export function OverridePanel({ source }: { source: string }) {
 
   useEffect(() => { try { localStorage.setItem(OPERATOR_KEY, actor); } catch { /* private mode keeps it in memory */ } }, [actor]);
 
-  const writable = state.result.status === 'ready' && state.result.data.appendOnly;
+  const writable = state.result.status === 'ready' && state.result.data.appendOnly && state.result.data.chainValid;
   const computed: Label | null = reported.result.status === 'ready' ? reported.result.data.computedLabel : null;
   const active: ActiveOverride | null = reported.result.status === 'ready' && reported.result.data.overrideApplied ? reported.result.data.override : null;
   const history = state.result.status === 'ready' ? state.result.data.history : [];
@@ -63,11 +63,7 @@ export function OverridePanel({ source }: { source: string }) {
   const validation = validateOverride(request);
   const capacity = state.result.status === 'ready' ? `${history.length} of ${state.result.data.capacityPerSource} entries` : 'capacity unknown';
 
-  const optimistic: OverrideEntry | null = pending ? {
-    ...pending.entry,
-    recordedAt: new Date().toISOString(),
-    entrySha256: '0'.repeat(64)
-  } : null;
+  const optimistic = pending;
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -75,7 +71,7 @@ export function OverridePanel({ source }: { source: string }) {
     const message = validateOverride(request);
     if (message) { setFailure(message); return; }
     setBusy(true);
-    setPending({ entry: { id: history.length + 1, actor: request.actor.trim(), reason: request.reason.trim(), fromLabel: request.fromLabel, toLabel: request.toLabel, recordedAt: new Date().toISOString(), entrySha256: '0'.repeat(64) }, request: { actor: request.actor, reason: request.reason, fromLabel: request.fromLabel, toLabel: request.toLabel } });
+    setPending({ request: { actor: request.actor, reason: request.reason, fromLabel: request.fromLabel, toLabel: request.toLabel } });
     const controller = new AbortController();
     try {
       const entry = await submitOverride(request, controller.signal);
@@ -87,6 +83,8 @@ export function OverridePanel({ source }: { source: string }) {
     } catch (error: unknown) {
       setPending(null);
       setFailure(error instanceof OverrideError ? overrideErrorText(error.status, error.message) : 'The override did not reach the audit trail: the API did not answer. Nothing was written.');
+      state.retry();
+      reported.retry();
     } finally {
       setBusy(false);
     }
@@ -134,8 +132,10 @@ export function OverridePanel({ source }: { source: string }) {
           </div>
           <p className="small muted" id="override-form-help">
             {writable
-              ? 'The API stamps the time, links each entry to the previous digest and never rewrites history. The detector keeps running, so its own label stays visible.'
-              : 'Writing is disabled: this screen cannot advertise a writable override store.'}
+              ? 'The API stamps the time, derives the label being replaced from its own computed answer, links each entry to the previous digest and never rewrites history.'
+              : chainValid === false
+                ? 'Writing is disabled: the stored history failed its integrity check, so the API refuses new entries until the store is repaired.'
+                : 'Writing is disabled: this screen cannot advertise a writable override store.'}
             {validation && writable ? ` ${validation}` : ''}
           </p>
         </form>
@@ -145,8 +145,8 @@ export function OverridePanel({ source }: { source: string }) {
           <thead><tr><th scope="col">Recorded</th><th scope="col">Author</th><th scope="col">Change</th><th scope="col">Reason</th><th scope="col">Entry digest</th></tr></thead>
           <tbody>
             {optimistic && <tr className="pending" data-testid="override-pending" aria-busy="true">
-              <th scope="row">{optimistic.recordedAt}</th><td>{optimistic.actor}</td>
-              <td>{`${optimistic.fromLabel ?? '—'} → ${optimistic.toLabel ?? 'clear'}`}</td><td>{optimistic.reason}</td>
+              <th scope="row">pending</th><td>{optimistic.request.actor.trim()}</td>
+              <td>{`${optimistic.request.fromLabel ?? '—'} → ${optimistic.request.toLabel ?? 'clear'}`}</td><td>{optimistic.request.reason.trim()}</td>
               <td className="muted">saving…</td>
             </tr>}
             {rows.map(entry => <tr key={entry.id} data-testid="override-row">
