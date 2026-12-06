@@ -1,0 +1,108 @@
+$ date -u
+Sun Dec  6 04:11:20 UTC 2026
+$ PYTHONPATH=src:tests python scripts/verify_health_snapshot.py   # follow-up: replay verbatim + budget metrics
+{
+  "healthy": {
+    "overall": "green",
+    "mode": "live",
+    "components": {
+      "source:wikimedia.recentchange": "green",
+      "kafka": "green",
+      "bronze": "green",
+      "dlq": "grey",
+      "silver": "green",
+      "gold": "grey",
+      "schema_registry": "grey",
+      "api": "green",
+      "dashboard": "grey"
+    },
+    "dependency_impact": {},
+    "nodes": 9,
+    "edges": 10
+  },
+  "broker_failure": {
+    "overall": "red",
+    "mode": "live",
+    "components": {
+      "source:wikimedia.recentchange": "green",
+      "kafka": "red",
+      "bronze": "red",
+      "dlq": "red",
+      "silver": "amber",
+      "gold": "grey",
+      "schema_registry": "grey",
+      "api": "amber",
+      "dashboard": "grey"
+    },
+    "dependency_impact": {
+      "bronze": [
+        "kafka"
+      ],
+      "dlq": [
+        "kafka"
+      ],
+      "silver": [
+        "bronze"
+      ],
+      "gold": [
+        "silver"
+      ],
+      "api": [
+        "silver"
+      ],
+      "dashboard": [
+        "api"
+      ]
+    },
+    "nodes": 9,
+    "edges": 10
+  },
+  "replay_without_recording": {
+    "overall": "grey",
+    "mode": "replay",
+    "components": {
+      "api": "grey",
+      "dashboard": "grey"
+    },
+    "dependency_impact": {},
+    "nodes": 2,
+    "edges": 1
+  },
+  "replay_with_recording": {
+    "overall": "green",
+    "mode": "replay",
+    "components": {
+      "source:wikimedia.recentchange": "green",
+      "kafka": "green",
+      "bronze": "green",
+      "dlq": "grey",
+      "silver": "green",
+      "gold": "grey",
+      "schema_registry": "grey",
+      "api": "green",
+      "dashboard": "grey"
+    },
+    "dependency_impact": {},
+    "nodes": 9,
+    "edges": 10
+  },
+  "replay_reports_recorded_statuses_verbatim": {
+    "source": "red",
+    "bronze": "green",
+    "bronze_dependency_impact": {
+      "affected": [],
+      "reason": null
+    }
+  },
+  "api_budget_metrics": {
+    "remaining": 0,
+    "capacity": 2,
+    "data": "degraded"
+  },
+  "scope": "real broker metadata and SQLite probes on loopback; statuses are observations, not a delivery guarantee"
+}
+
+$ LIVELENS_TEST_KAFKA=1 python -m unittest discover -s tests
+Ran 200 tests in 36.174s
+
+OK

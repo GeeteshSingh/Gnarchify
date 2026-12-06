@@ -11,6 +11,7 @@ from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException
 
 from livelens import anomaly, pipeline
+from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
 
@@ -143,6 +144,11 @@ def health():
                        "broker probe does not verify topic delivery",
                        "consumer counters are written by the consumer process and are only as fresh as its last write",
                        "a quiet consumer with a fresh heartbeat is not proof that records are being delivered"]}
+
+
+@app.get("/health/snapshot")
+def health_snapshot():
+    return build_health_snapshot(budget=request_budget)
 
 
 @app.get("/metrics/windows")

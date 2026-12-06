@@ -16,7 +16,7 @@ PROJECT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,30}$")
 TOPIC_RE = re.compile(r"^[A-Za-z0-9._-]{1,249}$")
 LOOPBACK_RE = re.compile(r"^(127\.0\.0\.1|localhost):(\d{1,5})$")
 SOURCES = ("none", "wikimedia", "usgs")
-DATA_MODES = ("live", "unspecified")
+DATA_MODES = ("live", "replay", "unspecified")
 COMPONENTS = ("broker", "consumer", "source", "api")
 MAX_ERROR = 500
 
