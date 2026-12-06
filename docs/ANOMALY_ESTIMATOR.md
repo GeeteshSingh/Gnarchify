@@ -78,3 +78,63 @@ false alarms per 1,000, 91.5–97% +5σ recall and 0.28–0.30 precision.
 **Verdict:** the <=1/1,000 target is **not met on the upper confidence bound**
 (point estimates 0.83–1.05; mean 250 is above 1). Per the founder constraint the
 configuration was not tuned again. AC-V1-10 stays not met with these numbers.
+
+## Pre-registered v3 attempt (2026-12-06T06:21:00Z)
+
+This is the one allowed second attempt. **v2 remains the shipped default**; v3 is
+promoted only if the acceptance rule below is met.
+
+Candidate hash: **`a098c344b3000014`**
+
+| Parameter | v2 (shipped) | v3 (candidate) |
+|---|---|---|
+| estimator | sigma_clipped_std | sigma_clipped_std |
+| baseline limit | 120 | **240** |
+| minimum baseline | 60 | 60 |
+| clip | 3.0 | 3.0 |
+| small-sample correction | c4 | c4 |
+| threshold | 3.5 two-sided | 3.5 two-sided |
+
+Direction: the residual false alarms in v2 are small-sample noise in the scale;
+a 240-window maximum reduces that noise without touching the threshold or recall.
+
+Held-out design, fixed before the run and never used to choose v3:
+
+- seed family **20261207**;
+- means **50 / 500 / 1500** events per window;
+- 24,000 clean windows per mean, 200 spike trials per (mean, magnitude) at 5, 6,
+  8 and 10σ, and a warm-up run.
+
+Acceptance rule (hard):
+
+1. false-alarm **upper 95% confidence bound <= 1.0 per 1,000 at every mean**;
+2. **+5σ recall 100%** at every mean;
+3. **detection delay 0** in every detected case.
+
+If any condition fails, v3 is rejected, v2 stays the default, AC-V1-10 remains
+not met, and there is no further tuning.
+
+At this commit the v3 held-out evaluation has **not** been run.
+
+## v3 held-out result (recorded after the pre-registration; no tuning)
+
+Run `scripts/evaluate_anomaly_heldout_v3.py`, evidence
+`evidence/anomaly_evaluation_heldout_v3_2026-12-06.md` / `.json`. Seed family
+20261207, means 50 / 500 / 1500, never used to choose v2 or v3.
+
+| mean | estimator | FA / 1,000 (95% CI) | 5σ recall | 5σ precision | delay |
+|---|---|---|---|---|---|
+| 50 | v3 | 0.702 (0.432–1.140) | 1.000 | 0.755 | 0 |
+| 50 | v2 | 0.746 (0.466–1.194) | 1.000 | 0.743 | 0 |
+| 500 | v3 | 0.877 (0.568–1.355) | 1.000 | 0.823 | 0 |
+| 500 | v2 | 1.009 (0.672–1.513) | 1.000 | 0.820 | 0 |
+| 1500 | v3 | 0.702 (0.432–1.140) | 1.000 | 0.840 | 0 |
+| 1500 | v2 | 0.833 (0.534–1.301) | 1.000 | 0.823 | 0 |
+
+On the same windows the legacy 20-window MAD measured 10.5–13.3 false alarms
+per 1,000, 94.5–97.5% 5σ recall and 0.21 precision.
+
+**Verdict: v3 rejected.** The false-alarm upper confidence bound is 1.14–1.36,
+above the required 1.0, at every mean; recall is 100% and delay 0, so the hard
+constraints held but the false-alarm rule did not. v2 remains the shipped
+default and AC-V1-10 remains not met. No further tuning.

@@ -28,6 +28,14 @@ class AnomalyTests(unittest.TestCase):
         rows = [{"minute": f"2026-12-05T20:{i:02d}:00Z", "count": value} for i, value in enumerate(values)]
         self.assertFalse(anomaly.score_windows(rows)[-1]["is_anomaly"])
 
+    def test_v3_candidate_hash_and_outlier(self):
+        self.assertEqual(anomaly.config_hash_v3(), "a098c344b3000014")
+        values = [2 + (i % 2) for i in range(anomaly.V3_PARAMETERS["min_baseline"])] + [100]
+        rows = [{"minute": f"2026-12-05T20:{i:02d}:00Z", "count": count}
+                for i, count in enumerate(values)]
+        result = anomaly.score_windows_v3(rows)
+        self.assertTrue(result[-1]["is_anomaly"])
+
     def test_window_cap(self):
         with self.assertRaises(ValueError):
             anomaly.score_windows([{"minute": "2026-12-05T20:00:00Z", "count": 1}] * (anomaly.MAX_WINDOWS + 1))
