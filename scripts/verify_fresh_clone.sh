@@ -25,6 +25,8 @@ PROJECT="fresh-$(date +%s)"
 WORK=""
 SUPERVISOR_PID=""
 FAILED=""
+LOCAL_ROOT=""
+PRE_EXISTING=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -57,22 +59,58 @@ alloc_port KAFKA_PORT $((9200 + RANDOM % 400))
 alloc_port REPLAY_PORT $((9700 + RANDOM % 100))
 alloc_port APICURIO_PORT $((9800 + RANDOM % 100))
 
+# Same environment for every supervisor and compose call, so teardown targets THIS project and never
+# the default one. Values mirror livelens.local_run.compose_env.
+stack_env() {
+    LIVELENS_PROJECT="$PROJECT" \
+    LIVELENS_LOCAL_ROOT="$LOCAL_ROOT" \
+    LIVELENS_API_PORT="$API_PORT" \
+    LIVELENS_KAFKA_PORT="$KAFKA_PORT" \
+    LIVELENS_REPLAY_PORT="$REPLAY_PORT" \
+    LIVELENS_APICURIO_PORT="$APICURIO_PORT" \
+    LIVELENS_KAFKA_CONTAINER="$PROJECT-kafka" \
+    LIVELENS_KAFKA_VOLUME="$PROJECT-kafka-data" \
+    LIVELENS_APICURIO_CONTAINER="$PROJECT-apicurio" \
+    LIVELENS_SOURCE=none \
+        "$@"
+}
+
 cleanup() {
     if [ -n "$SUPERVISOR_PID" ]; then
-        step "teardown: supervisor --down (project $PROJECT)"
-        ( cd "$WORK/clone" && .venv/bin/python scripts/local_up.py --down ) 2>&1
+        step "teardown: supervisor --down (project $PROJECT, volumes preserved)"
+        stack_env .venv/bin/python scripts/local_up.py --down 2>&1
         kill "$SUPERVISOR_PID" 2>/dev/null
         wait "$SUPERVISOR_PID" 2>/dev/null
     fi
     if [ -n "$WORK" ]; then
         step "teardown: scoped compose down for project $PROJECT"
-        ( cd "$WORK/clone" && docker compose -p "$PROJECT" -f docker-compose.yml -f docker-compose.local.yml \
-            --profile registry down --remove-orphans ) 2>&1
+        stack_env docker compose -p "$PROJECT" -f docker-compose.yml -f docker-compose.local.yml \
+            --profile registry down --remove-orphans 2>&1
+        LEFTOVER=$(docker ps -a --format '{{.Names}}' | grep -c "^$PROJECT-")
+        if [ "$LEFTOVER" -ne 0 ]; then
+            docker ps -a --format '{{.Names}}' | grep "^$PROJECT-"
+            fail "containers of project $PROJECT survived teardown"
+        else
+            echo "no containers from project $PROJECT remain"
+        fi
+        docker volume rm "$PROJECT-kafka-data" >/dev/null 2>&1 && echo "removed volume $PROJECT-kafka-data"
+        [ -n "$LOCAL_ROOT" ] && rm -rf "$LOCAL_ROOT"
         if [ "${FRESH_CLONE_KEEP:-0}" = "1" ]; then
             echo "kept clone at $WORK"
         else
+            cd /
             rm -rf "$WORK"
         fi
+    fi
+    step "other compose projects untouched"
+    if [ -n "$PRE_EXISTING" ]; then
+        echo "$PRE_EXISTING"
+        for name in $PRE_EXISTING; do
+            docker inspect --format "{{.Name}} {{.State.Status}}" "$name" 2>/dev/null \
+                || fail "pre-existing container $name is gone"
+        done
+    else
+        echo "none were running"
     fi
     printf '\n== elapsed %ss\n' "$(( $(date +%s) - START ))"
     if [ -n "$FAILED" ]; then
@@ -103,6 +141,8 @@ echo "source=$SOURCE ref=$REF"
 
 step "clone into a temporary directory"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/livelens-fresh-XXXXXX")
+LOCAL_ROOT="$WORK/state"
+PRE_EXISTING=$(docker ps --format '{{.Names}}' | grep -v "^fresh-" | tr '\n' ' ')
 git clone --quiet "$SOURCE" "$WORK/clone" || { fail "git clone"; exit 1; }
 cd "$WORK/clone" || { fail "cd into clone"; exit 1; }
 git checkout --quiet "$REF" || { fail "git checkout $REF"; exit 1; }
@@ -124,13 +164,7 @@ docker info --format '{{.ServerVersion}} ({{.MemTotal}} bytes)' || { fail "docke
 
 step "start the isolated stack (LIVELENS_SOURCE=none)"
 LOG="$WORK/supervisor.log"
-LIVELENS_PROJECT="$PROJECT" \
-LIVELENS_API_PORT="$API_PORT" \
-LIVELENS_KAFKA_PORT="$KAFKA_PORT" \
-LIVELENS_REPLAY_PORT="$REPLAY_PORT" \
-LIVELENS_APICURIO_PORT="$APICURIO_PORT" \
-LIVELENS_SOURCE=none \
-    .venv/bin/python scripts/local_up.py >"$LOG" 2>&1 &
+stack_env .venv/bin/python scripts/local_up.py >"$LOG" 2>&1 &
 SUPERVISOR_PID=$!
 echo "supervisor pid=$SUPERVISOR_PID log=$LOG"
 
@@ -145,9 +179,7 @@ for i in $(seq 1 120); do
 done
 
 step "supervisor status"
-LIVELENS_PROJECT="$PROJECT" LIVELENS_API_PORT="$API_PORT" LIVELENS_KAFKA_PORT="$KAFKA_PORT" \
-LIVELENS_REPLAY_PORT="$REPLAY_PORT" LIVELENS_APICURIO_PORT="$APICURIO_PORT" \
-    .venv/bin/python scripts/local_up.py --status || true
+stack_env .venv/bin/python scripts/local_up.py --status || true
 
 step "/health from the fresh clone"
 HEALTH=""
