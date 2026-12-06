@@ -577,6 +577,25 @@ The Spark job is a second, local-only runtime beside the Python consumer; it nee
 - `docs/ARCHITECTURE_MAPPING.md`: AC-V2-11. Component-by-component Azure/Databricks counterparts with
   an explicit **not deployed** statement.
 
+## V3 web quality and demo (GNAR-23, 2026-12-07)
+
+- `evidence/web_quality_2026-12-07.md` + `.json`: AC-V3-05 on the built DEMO_REPLAY bundle served on
+  loopback. Initial JS **78,320 B gzip** (78.54 kB, one chunk) vs 250 KB; axe-core 4.11.1 **0 WCAG
+  A/AA violations** across 6 states (desktop+mobile × projection/replay-light/replay-dark); desktop
+  FCP=LCP 440 ms, CLS 0.001, TBT 43 ms. **Lighthouse: tool unavailable** (not installed; the brief
+  forbids adding a dependency for measurement), recorded as such rather than estimated. No scored
+  threshold was missed, so no code fix was made. Commands: `cd frontend && npm run build`;
+  `node frontend/scripts/web-quality-probe.mjs`.
+- `evidence/demo_2min_frames_2026-12-07.md` + `evidence/demo_frames_2026-12-07/` (index.json + 115 frames
+  + `demo_2min.webm`, 119.2 s): AC-V3-06. A real capture of the two-minute DEMO_REPLAY
+  walkthrough — 115 screenshots over **120.2 s**, one per second. Every on-screen figure
+  (recorded_at `2026-12-06T01:59:53.065Z`, 10 windows of count 1, threshold 3.5, baseline 5/20,
+  mad_scale 1.4826, "Hash links match") traces to `evidence/demo_replay_usgs_verified_2026-12-06/`
+  via `docs/CLAIMS_LEDGER.md`. Commands: `node frontend/scripts/demo-capture.mjs`;
+  `node frontend/scripts/demo-assemble.mjs`.
+- `docs/CLAIMS_LEDGER.md`: AC-V3-07. Every number in `docs/RESUME_ACHIEVEMENTS.md` maps to a `CL-nn`
+  ledger entry and an evidence file; none is unmeasured.
+
 ## V3 MCP read-only layer and investigator (GNAR-22, 2026-12-07)
 
 Host `opstree-Latitude-3410` (Linux x86_64), Python 3.12.3. Every command ran in the

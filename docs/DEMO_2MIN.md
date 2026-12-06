@@ -13,8 +13,13 @@ bash scripts/demo_2min.sh
 
 The script verifies the artifacts, starts both servers, drives the browser, asserts what the viewer
 should see, and writes three screenshots. The transcript of the recorded run is
-[`evidence/demo_2min_2026-12-06.log`](../evidence/demo_2min_2026-12-06.log). **There is no video.**
-The screenshots are the visual evidence; no recording was made.
+[`evidence/demo_2min_2026-12-06.log`](../evidence/demo_2min_2026-12-06.log).
+
+**A real two-minute recording** of this walkthrough is now captured on the served production build:
+`evidence/demo_frames_2026-12-07/demo_2min.webm` — a 119.2 s, 1440×900 WebM encoded in-browser
+(`MediaRecorder`), with its 115 one-per-second source screenshots in the same folder and the capture
+commands in [`evidence/demo_2min_frames_2026-12-07.md`](../evidence/demo_2min_frames_2026-12-07.md).
+Every number shown on screen maps to [`docs/CLAIMS_LEDGER.md`](CLAIMS_LEDGER.md).
 
 ## What you are looking at
 

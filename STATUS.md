@@ -141,6 +141,22 @@ estimator change needs a new hash, a new dev-run log entry and a regenerated hel
 - Single node, replication factor 1, no failover. The API's request budget is per process.
 - No SSE endpoint on the API; no distributed rate limits; no Azure/Databricks mapping (V2).
 
+## V3 web quality and demo (GNAR-23, 2026-12-07, branch `GNAR-23-webquality`)
+
+Measured against main `8d13dfa`. Every figure below maps to a `docs/CLAIMS_LEDGER.md` entry and an
+evidence file; nothing here is estimated.
+
+| Gate | Result | Evidence |
+|---|---|---|
+| AC-V3-05 initial JS | 78,320 B gzip (78.54 kB, one chunk) vs ≤250 KB — met | `evidence/web_quality_2026-12-07.json` |
+| AC-V3-05 accessibility | axe-core 4.11.1, 0 WCAG A/AA violations across 6 states (desktop+mobile × projection/replay-light/replay-dark); painted contrast 5.29:1 / 6.41:1 | `evidence/web_quality_2026-12-07.md` |
+| AC-V3-05 performance | Lighthouse **tool unavailable** (not installed; not added). Raw Chrome: desktop FCP=LCP 440 ms, CLS 0.001, TBT 43 ms — not a Lighthouse score | `evidence/web_quality_2026-12-07.json` |
+| AC-V3-06 demo | real capture, 115 screenshots over 120.2 s of the served DEMO_REPLAY build; on-screen figures traced to the verified artifact | `evidence/demo_2min_frames_2026-12-07.md` |
+| AC-V3-07 claims ledger | `docs/CLAIMS_LEDGER.md`; every `docs/RESUME_ACHIEVEMENTS.md` number cites `CL-nn` + evidence | `docs/CLAIMS_LEDGER.md` |
+
+No scored threshold missed, so no UI change was made; the approved Apple-inspired layout and the
+four-screen architecture are untouched.
+
 ## V3 MCP layer (GNAR-22, 2026-12-07)
 
 The read-only MCP server, deterministic investigator, prompt-injection proof and no-LLM check are
