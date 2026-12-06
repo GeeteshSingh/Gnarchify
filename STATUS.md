@@ -188,5 +188,4 @@ score against the frozen threshold, flagged windows and the 60-window warm-up fr
 threshold, acknowledgement or history store and the threshold is frozen, so a form could not drive
 anything real. Evidence: `evidence/analytics_tests_2026-12-07.log`,
 `evidence/analytics_harness_2026-12-07.log`, four screenshots and a source-change transcript under
-`evidence/analytics_2026-12-07_*`; indexed in `docs/EVIDENCE.md`. Full suite: `Ran 278 tests ...
-OK (skipped=5)`.
+`evidence/analytics_2026-12-07_*`; indexed in `docs/EVIDENCE.md`. The shell banner now reads `live`/`idle`/`replay` from `GET /ingest/state` (polled every 15 s) and says `DATA MODE · unavailable` when that read fails, never `unspecified`. Full suite: `PYTHONPATH=src python -m unittest discover -s tests` → `Ran 289 tests ... OK (skipped=5)`.

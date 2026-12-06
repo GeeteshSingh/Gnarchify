@@ -655,10 +655,12 @@ estimator (threshold 3.5, config `1c6a8834334bf7e0`) and the frozen detector con
 
 | File | What it shows | Status |
 |---|---|---|
-| `evidence/analytics_tests_2026-12-07.log` | `python -m unittest test_analytics -v` (8 tests: 1/5/15/60-minute aggregation, missing minutes not zero-filled, unobserved rate is `null`, rejection of an unsupported window, HTTP 200 payload and HTTP 422) plus the full suite `Ran 278 tests ... OK (skipped=5)`. | met |
+| `evidence/analytics_tests_2026-12-07.log` | `python -m unittest test_analytics -v` (8 tests: 1/5/15/60-minute aggregation, missing minutes not zero-filled, unobserved rate is `null`, rejection of an unsupported window, HTTP 200 payload and HTTP 422) plus the full suite `PYTHONPATH=src python -m unittest discover -s tests` → `Ran 289 tests ... OK (skipped=5)`. | met |
 | `evidence/analytics_harness_2026-12-07.log` | `node scripts/analytics-check.mjs` against the real API: rendered event rate, total, window count, anomaly threshold, latest score, flagged count and warm-up count equal the endpoint values for `wikimedia.recentchange`/1 min and `usgs.earthquake.summary`/15 min; axe reports no WCAG A/AA violations and the painted-contrast probe has no failures in light and dark at 1440x900 and 390x844. | met |
 | `evidence/analytics_2026-12-07_transcript.json` | Panel values before and after switching source and window (`9.80` events/min, 1,274 events, 130 windows → `4.62` events/min, 647 events, 10 windows), showing the panel follows the source change. | met |
 | `evidence/analytics_2026-12-07_{light,dark}_{1440x900,390x844}.png` | Four screenshots from that run, both themes at both viewports. | met |
+
+`frontend/scripts/ingest-state.test.mjs` covers the shell data-mode banner for `live`, `idle`, `replay` and the unavailable case (`DATA MODE · unavailable`), and rejects an `unspecified` mode; the browser harness asserts the rendered badge is `IDLE · derived from sources` on this idle stack.
 
 Alert configuration is **not shipped**: the read API exposes no writable alert threshold,
 acknowledgement or history store, and the anomaly threshold is frozen, so a persisted control
