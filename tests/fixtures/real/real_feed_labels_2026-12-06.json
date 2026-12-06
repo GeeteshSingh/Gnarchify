@@ -10,8 +10,8 @@
    "manifest": "evidence/captures/wikimedia_sse_2026-12-06T050243Z.manifest.json",
    "sha256": "a8562d88c22be20e17c6e708d1b28aa00ebd294185f24ac0b1cc6721ea147cdb",
    "source_type": "wikimedia.recentchange.sse",
-   "canary_dropped": true,
-   "notes": "Canary events (meta.domain == canary) are never fed to the classifier, matching the adapter's drop-and-count rule.",
+   "canary_dropped": false,
+   "notes": "No canary events were present in this capture (manifest canary count 0); the evaluator filters any that appear, matching the adapter's drop-and-count rule.",
    "windows": [
     {
      "id": "wm-sse-w1",
@@ -103,7 +103,7 @@
    "sha256": "a6f0d06579163ec19da14beee68db88255ef653f9c3ac6ae968fe0282a3c7534",
    "source_type": "usgs.earthquake.summary.csv",
    "canary_dropped": false,
-   "notes": "Three complete CSV bodies, one per minute, each read to end-of-input. Snapshot 0 rows start at a~0, snapshot 1 at a~60, snapshot 2 at a~120.",
+   "notes": "Three complete CSV bodies, one per minute, each read to end-of-input. Snapshot 0 rows start at a~0.52, snapshot 1 at a~60.68, snapshot 2 at a~121.26; the third bounded window therefore starts at 121.0 s.",
    "windows": [
     {
      "id": "usgs-csv-s1",

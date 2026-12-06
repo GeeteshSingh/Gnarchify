@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-06T05:12:25+00:00",
+ "generated_utc": "2026-12-06T05:15:47+00:00",
  "config_hash": "b8fb072880a5cc1c",
  "tick_s": 5.0,
  "confirm_ticks": 3,
@@ -27,7 +27,7 @@
     "bytes": 48664019,
     "last_a": 419.995352
    },
-   "cached_canary_dropped": true
+   "cached_canary_dropped": false
   },
   {
    "capture": "evidence/captures/usgs_geojson_2026-12-06T043942Z.jsonl",

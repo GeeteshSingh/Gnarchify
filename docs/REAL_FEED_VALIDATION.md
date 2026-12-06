@@ -38,6 +38,11 @@ User-Agent is read from `LIVELLENS_USER_AGENT` at capture time and is not
 written into any artefact (it holds a contact address). The capture tool refuses
 to run without an approved agent and refuses a placeholder contact.
 
+**Capture-size policy.** When a capture would exceed about 1 MB, commit a derived
+arrival trace (the `a`, `can` and public identity fields used here) plus the
+manifest digest of the full payload, rather than the raw frames. Raw payloads
+stay out of the repository; the digest keeps provenance checkable.
+
 ## 2. The rule applied, and what a human can justify
 
 The labelling rule keeps three questions apart: **transport** (how bytes
@@ -137,12 +142,18 @@ and the frozen implementation still gives the rule's answer.
 
 Two observations matter for how the score is read:
 
-- The Wikimedia window with the highest rate (`wm-sse-w3`, 24,963 arrivals,
-  mean gap 5.6 ms) is correct with raw score **0.000**. The raw score is the
-  minimum of structural margins; the burst-separation margin is zero there
-  because the stream's clusters are not far apart relative to the scale. A
-  score of zero was not a wrong answer, and no score of 1.0 would have made it
-  a probability. The number stays an uncalibrated heuristic.
+- The Wikimedia window with the highest rate (`wm-sse-w3`, 24,963 arrivals) is
+  correct with raw score **0.000**. Its whole-window arithmetic mean gap is
+  5.6 ms, while the detector's `mean_gap_s` feature is 26.5 ms over the tail of
+  about 1,000 arrivals; the two are different measurements, and the label
+  follows the rule rather than either average. The raw score is the minimum of
+  the decision margins. For STREAMING the structural margin is
+  `clamp01((30 - sep) / 30)`: here `sep = 33.07`, so the stream's clusters are
+  **farther apart** than the 30x allowance and that margin clamps to zero.
+  `wm-sse-w1` (`sep = 26.72`) scores 0.109 and `wm-sse-w2` (`sep = 20.65`)
+  scores 0.312 by the same formula: the margin falls as `sep` approaches 30
+  from below and is zero at or above it. A zero score accompanied a correct
+  decision and is not a probability.
 - `usgs-w1` scores exactly **0.500** because the detector saw six bursts after
   its warm-up merged the first two polls, and `n_bursts / (2 * min_bursts)` is
   then 0.5. The human window had seven poll instants (six periods), which is
@@ -193,7 +204,7 @@ every window; before enough arrivals or periods were present it reported
 
 ```
 LIVELLENS_USER_AGENT='LiveLens/0.1 (+https://…; contact)' \
-  python3 scripts/capture_real_feeds.py wikimedia --seconds 390 --out evidence/captures
+  python3 scripts/capture_real_feeds.py wikimedia --seconds 420 --out evidence/captures
 LIVELLENS_USER_AGENT='…' python3 scripts/capture_real_feeds.py usgs --polls 24 --interval 60 --out evidence/captures
 LIVELLENS_USER_AGENT='…' python3 scripts/capture_real_feeds.py usgs-csv --snapshots 3 --interval 60 --out evidence/captures
 

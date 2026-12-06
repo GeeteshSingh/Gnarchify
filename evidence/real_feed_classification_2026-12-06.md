@@ -16,9 +16,9 @@ Digest check against both the label file and the capture manifest: all match.
 
 Capture notes:
 
-- `evidence/captures/wikimedia_sse_2026-12-06T050243Z.jsonl`: Canary events (meta.domain == canary) are never fed to the classifier, matching the adapter's drop-and-count rule.
+- `evidence/captures/wikimedia_sse_2026-12-06T050243Z.jsonl`: No canary events were present in this capture (manifest canary count 0); the evaluator filters any that appear, matching the adapter's drop-and-count rule.
 - `evidence/captures/usgs_geojson_2026-12-06T043942Z.jsonl`: One poll (index 2, t=120 s) failed with a connection reset; every other poll is 60.0 s after its predecessor. The missed poll is a real delivery gap and is recorded, not repaired.
-- `evidence/captures/usgs_csv_2026-12-06T040601Z.jsonl`: Three complete CSV bodies, one per minute, each read to end-of-input. Snapshot 0 rows start at a~0, snapshot 1 at a~60, snapshot 2 at a~120.
+- `evidence/captures/usgs_csv_2026-12-06T040601Z.jsonl`: Three complete CSV bodies, one per minute, each read to end-of-input. Snapshot 0 rows start at a~0.52, snapshot 1 at a~60.68, snapshot 2 at a~121.26; the third bounded window therefore starts at 121.0 s.
 
 ## Per-window result
 
