@@ -10,6 +10,8 @@
 #     therefore measured, not assumed: peak scope RSS + peak container memory, compared against 4 GiB.
 #
 #   bash scripts/measure_4gb_start.sh [--ref <branch|sha>]
+#   bash scripts/measure_4gb_start.sh --check-only --db <silver.sqlite3> --source none
+#       (runs only the contamination guard, for tests)
 #
 # Output is the raw transcript plus a RESULT line with peak, wall times and the verdict. Needs git,
 # python3 with venv, Docker with Compose, node/npm, and a systemd user session for the scope.
@@ -22,22 +24,34 @@ REF=""
 PROJECT="g4-$(date +%s)"
 CAP_BYTES=$((4 * 1024 * 1024 * 1024))
 WORK=""
+FAILED=""
 SUPERVISOR_PID=""
 DASHBOARD_PID=""
 SAMPLER_PID=""
 DASH_SAMPLER=""
 STATE=""
 
+CHECK_ONLY=""
+CHECK_DB=""
+CHECK_SOURCE="none"
 while [ $# -gt 0 ]; do
     case "$1" in
         --ref) REF="${2:?--ref needs a revision}"; shift 2 ;;
-        -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+        --check-only) CHECK_ONLY=1; shift ;;
+        --db) CHECK_DB="${2:?--db needs a path}"; shift 2 ;;
+        --source) CHECK_SOURCE="${2:?--source needs a value}"; shift 2 ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
 
+if [ -n "$CHECK_ONLY" ]; then
+    python3 "$(dirname "$0")/check_projection.py" --db "$CHECK_DB" --source "$CHECK_SOURCE"
+    exit $?
+fi
+
 step() { printf '\n== [+%ss] %s\n' "$(( $(date +%s) - START ))" "$*"; }
-fail() { printf '\nFAILED: %s\n' "$1" >&2; }
+fail() { printf '\nFAILED: %s\n' "$1" >&2; FAILED="$1"; }
 rss_kb() { awk '/VmRSS/{print $2}' "/proc/$1/status" 2>/dev/null || echo 0; }
 
 # Sums RSS over the process tree of a root pid, every 200 ms, keeping the peak. Writes two files:
@@ -94,14 +108,28 @@ cleanup() {
         kill "$SUPERVISOR_PID" 2>/dev/null
         wait "$SUPERVISOR_PID" 2>/dev/null
     fi
-    step "remove this run's container and volume if any survived"
-    docker rm -f "$PROJECT-kafka" >/dev/null 2>&1 && echo "removed container $PROJECT-kafka"
-    docker volume rm "$PROJECT-kafka-data" >/dev/null 2>&1 && echo "removed volume $PROJECT-kafka-data"
+    step "remove this run's containers and volume"
+    for suffix in kafka apicurio; do
+        if docker rm -f "${PROJECT}-${suffix}" >/dev/null 2>&1; then echo "removed container ${PROJECT}-${suffix}"; fi
+    done
+    if docker volume rm "${PROJECT}-kafka-data" >/dev/null 2>&1; then echo "removed volume ${PROJECT}-kafka-data"; fi
+    LEFTOVER=$(docker ps -a --format '{{.Names}}' | grep -c "^${PROJECT}-" || true)
+    if [ "${LEFTOVER:-0}" -ne 0 ]; then
+        docker ps -a --format '{{.Names}}' | grep "^${PROJECT}-"
+        fail "containers of project $PROJECT survived teardown"
+    else
+        echo "no containers from project $PROJECT remain"
+    fi
     [ -n "$WORK" ] && [ -n "$STATE" ] && rm -rf "$STATE"
     step "other compose projects untouched"
     for name in $PRE_EXISTING; do
-        docker inspect --format "{{.Name}} {{.State.Status}}" "$name" 2>/dev/null || fail "pre-existing container $name is gone"
+        docker inspect --format "{{.Name}} {{.State.Status}}" "$name" 2>/dev/null \
+            || fail "pre-existing container $name is gone"
     done
+    if [ -n "$FAILED" ]; then
+        printf '\nRESULT: FAILED — %s\n' "$FAILED"
+        exit 1
+    fi
 }
 
 trap cleanup EXIT
@@ -183,19 +211,10 @@ echo "stack answered /health in ${STACK_SECONDS}s"
 curl -fsS "http://127.0.0.1:$API_PORT/health" | head -c 300; echo
 
 step "the projection holds only this run's data"
-.venv/bin/python - <<'PY'
-import json, os, sqlite3, urllib.request
-from pathlib import Path
-state = Path(os.environ["LIVELENS_LOCAL_ROOT"])
-health = json.load(urllib.request.urlopen(f"http://127.0.0.1:{os.environ['LIVELENS_API_PORT']}/health"))
-count = health["components"]["projection"]["event_count"]
-db = sqlite3.connect(state / "silver.sqlite3")
-sources = db.execute("SELECT source_id, count(*) FROM events GROUP BY source_id").fetchall()
-print(f"/health event_count={count}; rows by source={sources}")
-if count:
-    raise SystemExit(f"REFUSING: no source was started, yet {count} events are projected with sources {sources}")
-print("no events, as expected with LIVELENS_SOURCE=none")
-PY
+if ! .venv/bin/python scripts/check_projection.py --db "$STATE/silver.sqlite3" --source "$LIVELENS_SOURCE"; then
+    fail "the projection is contaminated; refusing to measure anything from this run"
+    exit 1
+fi
 
 step "dashboard (README quickstart: npm ci, then the dev server)"
 cd frontend || { fail "cd frontend"; exit 1; }
@@ -241,11 +260,21 @@ SCOPE_PATH=$(sed -n 's/^0:://p' /proc/self/cgroup)
 echo "cgroup memory.max seen by this process: $(cat "/sys/fs/cgroup${SCOPE_PATH}/memory.max" 2>/dev/null || echo unknown)"
 
 WALL=$(( $(date +%s) - START ))
+if [ "${STACK_PEAK_KB:-0}" -le 0 ] || [ "${DASH_PEAK_KB:-0}" -le 0 ]; then
+    fail "the RSS sampler produced no peak ($STACK_PEAK_KB KiB stack, $DASH_PEAK_KB KiB dashboard); the total would understate"
+    exit 1
+fi
+if [ "${BROKER_BYTES:-0}" -le 0 ]; then
+    fail "the broker container reported no memory peak; the total would understate"
+    exit 1
+fi
+
 step "verdict"
 echo "wall time, clone to dashboard answering: ${WALL}s (stack ${STACK_SECONDS}s, dashboard ${DASH_SECONDS}s)"
 if [ "$TOTAL_BYTES" -le "$CAP_BYTES" ]; then
     echo "RESULT: PASS — peak $(( TOTAL_BYTES / 1024 / 1024 )) MiB of a 4096 MiB budget, ${WALL}s end to end"
 else
     echo "RESULT: OVER BUDGET — peak $(( TOTAL_BYTES / 1024 / 1024 )) MiB (the measured floor is the number to quote)"
+    FAILED="measured total exceeded the 4 GiB budget"
     exit 3
 fi
