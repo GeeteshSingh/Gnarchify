@@ -32,6 +32,7 @@ class CsvState:
         self.active_digest = None
         Path(path).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         lock_dir = os.path.expanduser("~/.capy/work")
+        os.makedirs(lock_dir, exist_ok=True, mode=0o700)
         self.lock_fd = os.open(lock_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         try:
             fcntl.flock(self.lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
