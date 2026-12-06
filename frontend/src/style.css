@@ -24,5 +24,8 @@ main { min-width: 0; padding: var(--space-4xl); max-width: 1680px; width: 100%; 
 .window-list { max-height: var(--size-chart-lg); overflow-y: auto; }
 .window-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-lg); padding: var(--space-md) 0; border-top: 1px solid var(--color-rule-hairline); overflow-wrap: anywhere; }
 .window-head { color: var(--color-ink-tertiary); font-size: var(--font-size-micro); font-weight: var(--font-weight-semibold); letter-spacing: var(--font-letter-spacing-label); }
+.replay-banner { position: sticky; top: 0; z-index: 2; text-align: center; background: var(--color-state-replaying-bg); color: var(--color-state-replaying-fg); border-bottom: 1px solid var(--color-state-replaying-border); padding: var(--space-md); font-size: var(--font-size-caption); }
+.replay-banner .text-button { color: inherit; }
+.hash { overflow-wrap: anywhere; }
 @media(max-width: 767px) { dl { grid-template-columns: 1fr; gap: var(--space-xs); } dd { margin-bottom: var(--space-lg); } }
 @media(max-width: 1023px) { .window-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); } }

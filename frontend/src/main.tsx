@@ -6,6 +6,7 @@ import { loadProjection } from './projection';
 import type { Projection } from './projection';
 import { loadAnomalies, loadClassification, loadUsgs, sources } from './observations';
 import type { SourceId } from './observations';
+import { loadReplay } from './replay';
 import '../../design-system/tokens.css';
 import './style.css';
 
@@ -88,14 +89,28 @@ function Anomalies({ source }: { source: SourceId }) {
   const { result, retry } = useObservation(source, signal => loadAnomalies(source, signal));
   return <Panel title="Which observed windows were flagged?">{result.status !== 'ready' ? <ObservationState status={result.status} retry={retry} /> : <><p className="muted">Rolling MAD on observed windows; uncalibrated heuristic, not a probability. These are flags, not persisted alerts. Missing minutes are not zero; late events can change scores. Zero MAD and insufficient baseline are unscored.</p><p>Absolute-score threshold: <span className="mono">{result.data.threshold}</span> · prior observed windows: <span className="mono">{result.data.baselineMin}–{result.data.baselineLimit}</span></p>{result.data.windows.length === 0 ? <p className="empty">No observed windows to score.</p> : <div className="window-list" role="table" tabIndex={0} aria-label="Anomaly scores by observed window"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">RESULT</span></div>{[...result.data.windows].reverse().map((row, index) => <div className="window-row mono" role="row" key={`${row.minute}-${index}`}><span role="cell">{row.minute} · count {row.count}</span><span role="cell">{row.status === 'scored' ? `${row.isAnomaly ? 'FLAGGED' : 'NOT FLAGGED'} · score ${row.score!.toFixed(2)}` : `UNSCORED · ${row.status.replaceAll('_', ' ')}`}</span></div>)}</div>}<p className="muted">Alert acknowledgement and alert history are not provided by this API.</p><button className="button" onClick={retry}>Refresh anomaly scores</button></>}</Panel>;
 }
+function ReplayApp({ onExit }: { onExit: () => void }) {
+  const [page, setPage] = useState<Page>('Overview');
+  const { result, retry } = useObservation('demo-replay', loadReplay);
+  const replay = result.status === 'ready' ? result.data : null;
+  return <><a className="skip" href="#main">Skip to content</a><div className="replay-banner">DEMO REPLAY · HISTORICAL · NOT LIVE {replay ? <>· recorded <span className="mono">{replay.recordedAt}</span></> : '· recording time unavailable'} <button className="text-button" onClick={onExit}>Return to projection</button></div>
+    <header><div className="brand"><span className="brand-mark">L</span> LiveLens <span className="brand-sub">/ historical recording</span></div><span className="header-status">◇ REPLAY</span></header>
+    <div className="shell"><nav aria-label="Primary"><div className="nav-label">REPLAY</div>{pages.map((item, index) => <button key={item} className={page === item ? 'active' : ''} aria-current={page === item ? 'page' : undefined} onClick={() => setPage(item)}><span aria-hidden="true">{['▦', '◫', '△'][index]}</span>{item}</button>)}</nav>
+      <main id="main" tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">HISTORICAL REPLAY / {page.toUpperCase()}</p><h1>{page}</h1><p className="subtitle">Recorded aggregates, not a current source connection.</p></div></div>
+      {result.status !== 'ready' ? <Panel title="Can the replay artifacts load?">{result.status === 'loading' ? <p role="status">Loading and checking replay artifacts…</p> : <><p role="alert">Replay artifacts unavailable or their hash links do not match. No replay data is shown.</p><button className="button" onClick={retry}>Retry replay</button></>}</Panel> : <>
+        <section className="summary"><div><strong>Recorded at <span className="mono">{result.data.recordedAt}</span></strong><p>Freshness is based on recording time, not the viewer clock. Hash links match; source authenticity is not established.</p></div></section>
+        {page === 'Overview' ? <Panel title="What was recorded?"><p className="muted">Source: USGS earthquake summary · {result.data.attribution}</p><p>Historical event-time windows: <span className="mono">{result.data.windows.length}</span></p><p className="muted">Source completeness and replay beyond Kafka retention are not established.</p><p className="muted">Pipeline-run SHA-256: <span className="mono hash">{result.data.runHash}</span></p></Panel> : page === 'Source Inspector' ? <Panel title="What is known about this recorded source?"><p>Historical USGS earthquake summary; source liveness and workload classification are not present in these artifacts.</p><p>{result.data.attribution}</p></Panel> : <Panel title="Which recorded windows were flagged?"><p className="muted">Uncalibrated rolling MAD heuristic, not a probability or persisted alert. Missing minutes are not zero; zero MAD and insufficient baseline are unscored.</p><p>Absolute-score threshold: <span className="mono">{result.data.anomalies.threshold}</span> · prior observed windows: <span className="mono">{result.data.anomalies.baselineMin}–{result.data.anomalies.baselineLimit}</span></p>{result.data.anomalies.windows.length === 0 ? <p className="empty">No recorded windows.</p> : <div className="window-list" role="table" tabIndex={0} aria-label="Recorded anomaly scores"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">RESULT</span></div>{[...result.data.anomalies.windows].reverse().map((row, i) => <div className="window-row mono" role="row" key={`${row.minute}-${i}`}><span role="cell">{row.minute} · count {row.count}</span><span role="cell">{row.status === 'scored' ? `${row.isAnomaly ? 'FLAGGED' : 'NOT FLAGGED'} · score ${row.score!.toFixed(2)}` : `UNSCORED · ${row.status.replaceAll('_', ' ')}`}</span></div>)}</div>}</Panel>}
+      </>}<footer>Historical DEMO_REPLAY · Hashes do not authenticate source origin</footer></main></div></>;
+}
 function App() {
   const [fixture, setFixture] = useState(false);
+  const [replayMode, setReplayMode] = useState(false);
   const [page, setPage] = useState<Page>('Overview');
   const [source, setSource] = useState<SourceId>('wikimedia.recentchange');
   const [state, setState] = useState<ProjectionState>({ status: 'loading' });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
-    if (fixture) return;
+    if (fixture || replayMode) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
     let controller: AbortController;
@@ -114,11 +129,12 @@ function App() {
     }
     void refresh();
     return () => { cancelled = true; clearTimeout(timer); controller?.abort(); };
-  }, [fixture, retry]);
+  }, [fixture, replayMode, retry]);
   if (fixture) return <FixtureApp onExit={() => { setState({ status: 'loading' }); setFixture(false); }} />;
+  if (replayMode) return <ReplayApp onExit={() => { setState({ status: 'loading' }); setReplayMode(false); }} />;
   const data = state.status === 'ready' || state.status === 'stale' ? state.data : null;
   return <><a className="skip" href="#main">Skip to content</a>
-    <div className="fixture-banner">LOCAL PROJECTION · Mode: {data ? `${data.mode} (operator configured; not verified)` : 'unknown'} · Replay status unknown <button className="text-button" onClick={() => setFixture(true)}>Open development fixtures</button></div>
+    <div className="fixture-banner">LOCAL PROJECTION · Mode: {data ? `${data.mode} (operator configured; not verified)` : 'unknown'} · Replay status unknown <button className="text-button" onClick={() => setFixture(true)}>Open development fixtures</button><button className="text-button" onClick={() => setReplayMode(true)}>Open historical replay</button></div>
     <header><div className="brand"><span className="brand-mark">L</span> LiveLens <span className="brand-sub">/ stream observability</span></div><span className="header-status">◇ PROJECTION ONLY</span></header>
     <div className="shell"><nav aria-label="Primary"><div className="nav-label">WORKSPACE</div>{pages.map((item, index) => <button key={item} className={page === item ? 'active' : ''} aria-current={page === item ? 'page' : undefined} onClick={() => setPage(item)}><span aria-hidden="true">{['▦', '◫', '△'][index]}</span>{item}</button>)}<div className="nav-foot">LOCAL PROJECTION<br /><span>API scope: projection only</span></div></nav>
       <main id="main" tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">WORKSPACE / {page.toUpperCase()}</p><h1>{page}</h1><p className="subtitle">Phase B projection · source liveness and replay status unknown.</p></div></div>

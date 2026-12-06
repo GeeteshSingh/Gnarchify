@@ -37,30 +37,34 @@ export function parseProjection(health: unknown, payload: unknown, provenance: u
   return { windows, overall: h.overall_status, projection: probe(components.projection, ['readable']), broker: probe(components.broker, ['reachable', 'unavailable', 'unknown']), source: probe(components.source, ['recent_ack', 'rejected', 'unknown']), mode: p.mode, attribution: p.attribution };
 }
 
-export async function readBounded(path: string, signal: AbortSignal): Promise<unknown> {
+export async function readBoundedBytes(path: string, signal: AbortSignal, maxBytes = MAX_RESPONSE_BYTES): Promise<Uint8Array> {
     const response = await fetch(path, { signal, headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error(`Projection request failed (${response.status})`);
     if (!response.body) throw new Error('Projection response has no body');
     const reader = response.body.getReader();
-    const decoder = new TextDecoder('utf-8', { fatal: true });
-    const chunks: string[] = [];
+    const chunks: Uint8Array[] = [];
     let size = 0;
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         size += value.byteLength;
-        if (size > MAX_RESPONSE_BYTES) {
+        if (size > maxBytes) {
           await reader.cancel().catch(() => {});
           throw new Error('Projection response too large');
         }
-        chunks.push(decoder.decode(value, { stream: true }));
+        chunks.push(value);
       }
-      chunks.push(decoder.decode());
-      return JSON.parse(chunks.join('')) as unknown;
+      const bytes = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      return bytes;
     } finally {
       reader.releaseLock();
     }
+}
+export async function readBounded(path: string, signal: AbortSignal): Promise<unknown> {
+  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await readBoundedBytes(path, signal))) as unknown;
 }
 export async function loadProjection(signal: AbortSignal): Promise<Projection> {
   const [health, windows, provenance] = await Promise.all([readBounded('/api/health', signal), readBounded('/api/metrics/windows', signal), readBounded('/api/provenance', signal)]);

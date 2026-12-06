@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseProjection, loadProjection } from '../src/projection.ts';
 import { parseClassification, parseAnomalies, parseUsgs } from '../src/observations.ts';
+import { verifyReplay, loadReplay } from '../src/replay.ts';
+import { createHash } from 'node:crypto';
 
 const health = { status: 'ok', scope: 'projection only', overall_status: 'degraded', components: { projection: { status: 'readable', checked_at: '2026-12-05T12:00:00Z' }, broker: { status: 'unknown', checked_at: null }, source: { status: 'unknown', checked_at: '2026-12-05T12:00:00Z' } } };
 const provenance = { mode: 'synthetic', mode_basis: 'operator configured; not verified from records', replay: { status: 'unknown' }, attribution: 'Source: Wikimedia projects, CC BY-SA 4.0' };
@@ -89,4 +91,26 @@ test('preserves unknown USGS state and uncertain loss counters', () => {
   assert.throws(() => parseUsgs({ ...state, counters_since: 'invalid' }));
   assert.throws(() => parseUsgs({ ...state, inflight_unresolved: undefined }));
   assert.throws(() => parseUsgs({ ...state, historical_loss: 'none' }));
+});
+test('checks replay byte hashes, metadata and tampering', async () => {
+  const enc = v => new TextEncoder().encode(JSON.stringify(v));
+  const hash = b => createHash('sha256').update(b).digest('hex');
+  const recorded = '2026-12-05T12:00:00.000Z';
+  const windows = [{ minute: '2026-12-05T12:00:00Z', count: 1 }];
+  const anomalies = [{ minute: windows[0].minute, count: 1, status: 'insufficient_baseline', score: null, is_anomaly: null }];
+  const analysis = { method: 'rolling_mad_observed_windows', calibration: 'uncalibrated heuristic; not a probability', threshold: 3.5, baseline_min: 5, baseline_limit: 20 };
+  const run = enc({ schema: 'livelens.pipeline-run/1', mode: 'PIPELINE_REPLAY', recorded_at: recorded, windows, anomalies, analysis });
+  const demo = enc({ schema: 'livelens.demo-replay/1', mode: 'DEMO_REPLAY', source: 'usgs.earthquake.summary', source_status: 'historical_not_live', freshness_basis: 'recording time; not current live freshness', recorded_at: recorded, attribution: 'USGS', pipeline_run_sha256: hash(run), windows, anomalies, analysis });
+  const manifest = enc({ schema: 'livelens.demo-manifest/1', mode: 'DEMO_REPLAY', integrity: 'hashes do not authenticate source origin', recorded_at: recorded, demo_sha256: hash(demo), pipeline_run_sha256: hash(run) });
+  assert.equal((await verifyReplay(manifest, demo, run)).recordedAt, recorded);
+  const tampered = Uint8Array.from(demo); tampered[tampered.length - 1] = 32;
+  await assert.rejects(verifyReplay(manifest, tampered, run));
+  const wrongHash = enc({ schema: 'livelens.demo-manifest/1', mode: 'DEMO_REPLAY', integrity: 'hashes do not authenticate source origin', recorded_at: recorded, demo_sha256: '0'.repeat(64), pipeline_run_sha256: hash(run) });
+  await assert.rejects(verifyReplay(wrongHash, demo, run), /integrity/);
+});
+test('caps replay artifact bytes while streaming', async () => {
+  const original = globalThis.fetch;
+  let cancelled = false;
+  globalThis.fetch = async () => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(1024 * 1024 + 1)); }, cancel() { cancelled = true; } }));
+  try { await assert.rejects(loadReplay(new AbortController().signal), /too large/); assert(cancelled); } finally { globalThis.fetch = original; }
 });
