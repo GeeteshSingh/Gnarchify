@@ -14,10 +14,10 @@ what the classifier reports.
 | Preview | `POST /sources/{id}/preview` | Up to 5 real records in a table |
 | Connect | `POST /sources/{id}/start` (the contract exposes no separate connect route) | Idle → running only after the server confirms |
 | Start / Pause / Resume | `POST /sources/{id}/{start,pause,resume}` | Row shows "Connecting…" while pending, then the server state |
-| Disconnect | `POST /sources/{id}/disconnect` | Server state, usually idle |
+| Disconnect | `POST /sources/{id}/disconnect` | Server state, normally inactive |
 | Edit | `PATCH /sources/{id}` with `config` | Endpoint, User-Agent (Wikimedia) and poll interval (USGS) |
 | Remove configuration | `DELETE /sources/{id}?purge_data=false` | Confirmation; ingested data kept unless the opt-in checkbox is set |
-| Refresh | `GET /sources` | Authoritative list (also polled every 15 s while idle) |
+| Refresh | `GET /sources` | Authoritative list (also polled every 15 s while no request is in flight) |
 
 States are rendered as a word, a semantic tone and the server's reason: inactive (unknown tone),
 connecting (degraded), running (healthy), paused (unknown), failed (failed), unknown (unknown).
