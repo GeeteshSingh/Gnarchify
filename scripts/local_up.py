@@ -301,6 +301,12 @@ def up(cfg, keep_broker):
                 status["components"]["source"] = {"state": "completed", "pid": None}
                 local_run.write_status(cfg.runtime_file, status)
                 continue
+            recorded = local_run.read_status(cfg.runtime_file) or {}
+            if recorded.get("state") in {"stopped", "failed"}:
+                log(f"{name} stopped because another process ended this run "
+                    f"({recorded.get('state')}); exiting quietly")
+                status["components"][name]["state"] = "stopped"
+                return 0
             status["components"][name] = {"state": "failed", "pid": None,
                                           "reason": f"exited with code {code}"}
             log_tail(logs, name)
