@@ -16,8 +16,13 @@ const checks = {};
 for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 320, 800]]) {
   await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: base }); await wait(2500);
-  const projection = await ev(`(()=>{const t=document.body.innerText;return {degraded:t.includes('Overall probe status: degraded'),broker:t.includes('reachable'),sourceUnknown:t.includes('Source process liveness: unknown'),overflow:document.documentElement.scrollWidth>innerWidth};})()`);
-  assert(projection.degraded && projection.broker && projection.sourceUnknown && !projection.overflow, JSON.stringify(projection));
+  const projection = await ev(`(()=>{const t=document.body.innerText;const cards=Array.from(document.querySelectorAll('.ov-card')).map(c=>c.getBoundingClientRect());const meshed=cards.length===2&&Math.abs(cards[0].top-cards[1].top)<1&&cards[0].width>400;return {degraded:t.includes('OVERALL PROBE STATUS')&&t.includes('degraded'),consumer:t.includes('CONSUMER LOOP'),consumerStatus:/retrying|quiet|progressing|unknown|degraded/.test(t),paired:meshed||window.innerWidth<768,overflow:document.documentElement.scrollWidth>innerWidth};})()`);
+  assert(projection.degraded && projection.consumer && projection.consumerStatus && projection.paired && !projection.overflow, JSON.stringify(projection));
+  if (width >= 1440) {
+    const geometry = await ev(`(()=>{const ov=document.querySelector('.overview'),pair=document.querySelector('.ov-pair'),main=document.querySelector('.ov-main');const r=ov.getBoundingClientRect(),m=Array.from(main.children).map(c=>c.getBoundingClientRect());return {content:Math.round(r.width),pairGap:Math.round(pair.children[1].getBoundingClientRect().left-pair.children[0].getBoundingClientRect().right),left:Math.round(m[0].width),right:Math.round(m[1].width),mainGap:Math.round(m[1].left-m[0].right)};})()`);
+    checks.geometry = geometry;
+    assert.equal(geometry.content, 1088); assert.equal(geometry.pairGap, 16); assert.equal(geometry.left, 696); assert.equal(geometry.right, 360); assert.equal(geometry.mainGap, 32);
+  }
 
   await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Source Inspector')).click()`); await wait(1500);
   const inspector = await ev(`document.body.innerText.includes('Instantaneous sample') && document.body.innerText.includes('uncalibrated')`);

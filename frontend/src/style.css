@@ -29,3 +29,19 @@ main { min-width: 0; padding: var(--space-4xl); max-width: 1680px; width: 100%; 
 .hash { overflow-wrap: anywhere; }
 @media(max-width: 767px) { dl { grid-template-columns: 1fr; gap: var(--space-xs); } dd { margin-bottom: var(--space-lg); } }
 @media(max-width: 1023px) { .window-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); } }
+
+/* Overview geometry mirrors the supplied redesign mockups: 1088px content column,
+   16px gutter between the paired cards, 32px between the main columns and rows. */
+.overview { display: grid; gap: var(--space-4xl); max-width: 1088px; }
+.ov-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); }
+.ov-card { border: 1px solid var(--color-rule-hairline); background: var(--color-surface-panel); padding: var(--space-2xl); min-height: 128px; display: flex; flex-direction: column; gap: var(--space-md); }
+.ov-card .muted { margin: 0; font-size: var(--font-size-caption); }
+.ov-value { margin: 0; line-height: var(--font-line-height-metric); }
+.probe-list { grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--space-md) var(--space-lg); }
+.probe-list dd { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; }
+.ov-main { display: grid; grid-template-columns: minmax(0, 696fr) minmax(0, 360fr); gap: var(--space-4xl); align-items: start; }
+.ov-main .panel { min-height: 304px; }
+.limits { margin: 0; padding-left: var(--space-2xl); color: var(--color-ink-secondary); display: grid; gap: var(--space-md); }
+.state.healthy { color: var(--color-state-healthy-fg); background: var(--color-state-healthy-bg); border-color: var(--color-state-healthy-border); }
+@media(max-width: 1023px) { .ov-main { grid-template-columns: 1fr; gap: var(--space-lg); } .ov-main .panel { min-height: 0; } }
+@media(max-width: 767px) { .overview { max-width: none; } .ov-pair { grid-template-columns: 1fr; } .ov-card { padding: var(--space-xl); min-height: 0; } .probe-list { grid-template-columns: 1fr; } }
