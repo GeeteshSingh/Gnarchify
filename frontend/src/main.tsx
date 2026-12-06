@@ -77,7 +77,7 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
           {result.status === 'loading' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
           {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
           {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
-          {data && route === 'pipeline' && <Pipeline data={data} />}
+          {route === 'pipeline' && <Pipeline />}
           {data && route === 'sources' && <Inspector source={source} setSource={setSource} />}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
         </div>

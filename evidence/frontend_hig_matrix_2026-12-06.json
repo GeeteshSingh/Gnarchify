@@ -1,0 +1,554 @@
+viewport/theme matrix done 32
+{
+ "results": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "overview",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "pipeline",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "sources",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "route": "alerts",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "overview",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "pipeline",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "sources",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1280x800",
+   "route": "alerts",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "overview",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "pipeline",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "sources",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "768x1024",
+   "route": "alerts",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "overview",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "pipeline",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "sources",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "375x812",
+   "route": "alerts",
+   "backgroundColor": "rgb(245, 245, 247)",
+   "color": "rgb(29, 29, 31)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "overview",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "pipeline",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "sources",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "route": "alerts",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "overview",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "pipeline",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "sources",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1280x800",
+   "route": "alerts",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "overview",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "pipeline",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "sources",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "768x1024",
+   "route": "alerts",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "overview",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Activity overview",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Overview",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "pipeline",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Pipeline health",
+   "tagCount": 1,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Pipeline Health",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "sources",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Source inspector",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Source Inspector",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "375x812",
+   "route": "alerts",
+   "backgroundColor": "rgb(23, 23, 25)",
+   "color": "rgb(245, 245, 247)",
+   "overflow": false,
+   "h1": "Alerts",
+   "tagCount": 0,
+   "gradient": false,
+   "shadow": false,
+   "navActive": "Alerts",
+   "violations": [],
+   "incomplete": [
+    "color-contrast"
+   ]
+  }
+ ],
+ "keyboard": {
+  "focused": "kafka: Healthy",
+  "selected": "kafka: Healthy"
+ },
+ "reducedMotionStopsMotion": true
+}

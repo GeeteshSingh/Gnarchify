@@ -1,150 +1,126 @@
-import { useState } from 'react';
-import type { Projection } from '../projection';
-import { Kv, Panel, StatusTag, statusFromProbe } from '../components';
-import type { Status } from '../components';
+import { useMemo, useState } from 'react';
+import { loadSnapshot } from '../health';
+import type { Component, HealthStatus, Snapshot } from '../health';
+import { useObservation } from '../useObservation';
+import { Kv, Panel, State } from '../components';
 
-type NodeSpec = {
-  id: string;
-  name: string;
-  column: number;
-  row: number;
-  kind: 'source' | 'transport' | 'store' | 'process' | 'api' | 'client' | 'registry';
-};
+const WORDS: Record<HealthStatus, string> = { green: 'Healthy', amber: 'Degraded', red: 'Failed', grey: 'Unknown' };
+const GLYPH: Record<HealthStatus, string> = { green: '●', amber: '▲', red: '✕', grey: '?' };
 
-// Topology follows ADR-001/ADR-003: one SSE/poll source, Kafka, the consumer process and the
-// read-only API on SQLite projections. Registry and Gold are listed only as not monitored.
-const NODES: NodeSpec[] = [
-  { id: 'source', name: 'Sources', column: 0, row: 1, kind: 'source' },
-  { id: 'kafka', name: 'Kafka', column: 1, row: 0, kind: 'transport' },
-  { id: 'registry', name: 'Schema Registry', column: 1, row: 2, kind: 'registry' },
-  { id: 'bronze', name: 'Bronze', column: 2, row: 0, kind: 'store' },
-  { id: 'consumer', name: 'Consumer', column: 3, row: 0, kind: 'process' },
-  { id: 'silver', name: 'Silver', column: 4, row: 0, kind: 'store' },
-  { id: 'gold', name: 'Gold', column: 5, row: 0, kind: 'store' },
-  { id: 'api', name: 'FastAPI', column: 6, row: 0, kind: 'api' },
-  { id: 'dashboard', name: 'Dashboard', column: 7, row: 0, kind: 'client' },
-];
-
-const FLOW: [string, string][] = [['source', 'kafka'], ['kafka', 'bronze'], ['bronze', 'consumer'], ['consumer', 'silver'], ['silver', 'gold'], ['gold', 'api'], ['api', 'dashboard']];
-const CONTROL: [string, string][] = [['registry', 'kafka']];
-
-type NodeState = {
-  status: Status;
-  word: string;
-  observedAt: string | null;
-  check: string;
-  metrics: [string, string][];
-  impact: string;
-  hypothesis: string | null;
-  monitored: boolean;
-};
-
-function state(data: Projection): Record<string, NodeState> {
-  const source = statusFromProbe(data.source.status);
-  const broker = statusFromProbe(data.broker.status);
-  const consumer = statusFromProbe(data.consumer.status);
-  const projection = statusFromProbe(data.projection.status);
-  const base = (status: Status, word: string, observedAt: string | null, check: string, metrics: [string, string][], impact = 'No dependency impact observed', hypothesis: string | null = null): NodeState =>
-    ({ status, word, observedAt, check, metrics, impact, hypothesis, monitored: true });
-
-  const nodes: Record<string, NodeState> = {
-    source: base(source, data.source.status, data.source.checkedAt, 'Source acknowledgement age probe', [['Rejected total', data.source.rejectedTotal === null ? 'not reported' : String(data.source.rejectedTotal)]]),
-    kafka: base(broker, data.broker.status, data.broker.checkedAt, 'Broker metadata reachable over the Kafka protocol', [], 'No dependency impact observed', 'Metadata reachability does not prove topic delivery.'),
-    registry: { status: 'unknown', word: 'Not monitored', observedAt: null, check: 'No registry probe is exposed by the API', metrics: [], impact: 'Unknown', hypothesis: null, monitored: false },
-    bronze: { status: 'unknown', word: 'Not monitored', observedAt: null, check: 'No per-topic check is exposed by the API', metrics: [], impact: 'Unknown', hypothesis: null, monitored: false },
-    consumer: base(consumer, data.consumer.status, data.consumer.checkedAt, 'Consumer loop heartbeat and retriable-error counters written by the consumer process', [['Consecutive retriable errors', data.consumer.consecutiveErrors === null ? 'not reported' : String(data.consumer.consecutiveErrors)], ['Heartbeat age', data.consumer.heartbeatAgeSeconds === null ? 'not reported' : `${data.consumer.heartbeatAgeSeconds} s`]]),
-    silver: base(projection, data.projection.status, data.projection.checkedAt, 'Read-only SQLite projection is readable', [['Stored observations', data.eventCount === null ? 'not reported' : String(data.eventCount)], ['Quarantined', data.quarantineCount === null ? 'not reported' : String(data.quarantineCount)]]),
-    gold: { status: 'unknown', word: 'Not monitored', observedAt: null, check: 'No Gold materialisation is exposed in V1', metrics: [], impact: 'Unknown', hypothesis: null, monitored: false },
-    api: base(projection, data.projection.status, data.projection.checkedAt, 'The HTTP API answered this request and read the projection', []),
-    dashboard: base('healthy', 'Loaded', new Date().toISOString(), 'This page loaded and is rendering API responses', [], 'No dependency impact observed', 'Self-reported by the page you are reading.'),
-  };
-
-  // A failed upstream marks downstream nodes as dependency-affected, never failed.
-  const failed: string[] = NODES.filter(n => nodes[n.id].status === 'failed').map(n => n.id);
-  if (failed.length) {
-    for (const [from, to] of FLOW) {
-      if (!failed.includes(from)) continue;
-      for (let id = to; id; id = FLOW.find(([, next]) => next === id)?.[1] ?? '') {
-        if (!nodes[id] || nodes[id].status === 'failed') continue;
-        const fromName = NODES.find(n => n.id === from)!.name;
-        nodes[id] = { ...nodes[id], status: 'degraded', word: `${nodes[id].word} · dependency affected`, impact: `Upstream ${fromName} failed a direct check; this node reports no failure of its own.`, hypothesis: `If ${fromName} recovers, this node may return to healthy; that is a hypothesis, not an established cause.` };
-        const next = NODES.find(n => n.id === id);
-        if (!next) break;
-      }
-    }
-  }
-  return nodes;
+function HealthTag({ status, word }: { status: HealthStatus; word?: string }) {
+  return <span className={`tag ${status}`}><span aria-hidden="true" className="tag-icon">{GLYPH[status]}</span>{word ?? WORDS[status]}</span>;
 }
 
-const COL_W = 132, ROW_H = 92, PAD = 4;
+/** Longest-path layering over data edges only, so control edges never move a component's column. */
+function layout(snapshot: Snapshot) {
+  const rank = new Map<string, number>();
+  const ids = snapshot.components.map(c => c.id);
+  ids.forEach(id => rank.set(id, 0));
+  const dataEdges = snapshot.edges.filter(e => e.kind === 'data');
+  for (let pass = 0; pass < ids.length; pass++) {
+    let changed = false;
+    for (const edge of dataEdges) {
+      const next = Math.min(ids.length, (rank.get(edge.from) ?? 0) + 1);
+      if ((rank.get(edge.to) ?? 0) < next) { rank.set(edge.to, next); changed = true; }
+    }
+    if (!changed) break;
+  }
+  const columns = new Map<number, string[]>();
+  for (const id of ids) {
+    const column = rank.get(id) ?? 0;
+    columns.set(column, [...(columns.get(column) ?? []), id]);
+  }
+  const positions = new Map<string, { x: number; y: number }>();
+  for (const [column, members] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
+    members.forEach((id, index) => positions.set(id, { x: 110 + column * 150, y: 52 + index * 74 }));
+  }
+  const rows = Math.max(...[...columns.values()].map(m => m.length), 1);
+  return { positions, width: 110 + ([...columns.keys()].length - 1) * 150 + 120, height: 52 + (rows - 1) * 74 + 60 };
+}
 
-export function Pipeline({ data }: { data: Projection }) {
-  const nodes = state(data);
-  const [selected, setSelected] = useState('kafka');
-  const width = NODES.length ? 2 * PAD + (8 + 1) * COL_W : 0;
-  const height = 3 * ROW_H;
-  const pos = (n: NodeSpec) => ({ x: PAD + n.column * COL_W + COL_W / 2, y: 26 + n.row * ROW_H });
-  const failing = NODES.filter(n => nodes[n.id].status === 'failed').length;
-  const affected = NODES.filter(n => nodes[n.id].impact !== 'No dependency impact observed' && nodes[n.id].status !== 'failed').length;
-  const detail = nodes[selected];
+export function Pipeline() {
+  const { result, retry } = useObservation('snapshot', loadSnapshot);
+  const snapshot = result.status === 'ready' ? result.data : null;
+  const [selected, setSelected] = useState<string | null>(null);
+
+  const geometry = useMemo(() => (snapshot ? layout(snapshot) : null), [snapshot]);
+  const detail: Component | undefined = snapshot?.components.find(c => c.id === selected) ?? snapshot?.components[0];
 
   return (
     <div className="stack">
-      <div className="metrics">
-        <div className="metric"><div className="muted small">Direct failures</div><div className={`num ${failing ? 'failed' : 'healthy'}`}>{failing}</div><div className="muted small">Checks that failed right now</div></div>
-        <div className="metric"><div className="muted small">Dependency-affected</div><div className={`num ${affected ? 'degraded' : ''}`}>{affected}</div><div className="muted small">Downstream of a failure, no own failure</div></div>
-        <div className="metric"><div className="muted small">Not monitored</div><div className="num unknown">{NODES.filter(n => !nodes[n.id].monitored).length}</div><div className="muted small">No probe in this API</div></div>
-      </div>
-
-      <Panel title="Data architecture" aside={<span className="small muted">Select a component to inspect its evidence</span>}>
-        <div className="graph">
-          <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label="Pipeline architecture, selectable components">
-            <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" className="arrowhead" /></marker></defs>
-            {FLOW.map(([from, to]) => {
-              const a = pos(NODES.find(n => n.id === from)!), b = pos(NODES.find(n => n.id === to)!);
-              return <line key={from + to} className="edge flow" x1={a.x + 38} y1={a.y} x2={b.x - 40} y2={b.y} markerEnd="url(#arrow)" />;
-            })}
-            {CONTROL.map(([from, to]) => {
-              const a = pos(NODES.find(n => n.id === from)!), b = pos(NODES.find(n => n.id === to)!);
-              return <line key={from + to} className="edge control" x1={a.x} y1={a.y - 22} x2={b.x} y2={b.y + 30} markerEnd="url(#arrow)" />;
-            })}
-            {NODES.map(node => {
-              const p = pos(node), st = nodes[node.id];
-              const isSelected = selected === node.id;
-              return <g key={node.id} role="button" tabIndex={0} aria-pressed={isSelected} aria-label={`${node.name}: ${st.word}`}
-                className={`node ${st.status} ${isSelected ? 'selected' : ''}`}
-                transform={`translate(${p.x - 44}, ${p.y - 22})`}
-                onClick={() => setSelected(node.id)}
-                onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(node.id); } }}>
-                <rect width={88} height={44} rx={10} className="node-box" />
-                <text x={44} y={18} textAnchor="middle" className="node-name">{node.name}</text>
-                <text x={44} y={33} textAnchor="middle" className="node-status">{st.status === 'healthy' ? '●' : st.status === 'failed' ? '✕' : st.status === 'degraded' ? '▲' : '?'} {st.word.split(' · ')[0]}</text>
-              </g>;
-            })}
-          </svg>
+      {result.status === 'loading' && <Panel title="Health snapshot"><State kind="loading">Loading the typed health snapshot…</State></Panel>}
+      {result.status === 'error' && <Panel title="Health snapshot"><State kind="error">The health snapshot could not be read or failed validation. No component status is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+      {snapshot && geometry && <>
+        <div className="metrics">
+          <div className="metric"><div className="muted small">Overall</div><div className={`num ${snapshot.overall.status === 'green' ? 'healthy' : snapshot.overall.status === 'red' ? 'failed' : snapshot.overall.status === 'amber' ? 'degraded' : 'unknown'}`}>{WORDS[snapshot.overall.status]}</div><div className="muted small">Worst direct status</div></div>
+          <div className="metric"><div className="muted small">Healthy</div><div className="num healthy">{snapshot.overall.counts.green}</div><div className="muted small">Fresh passing checks</div></div>
+          <div className="metric"><div className="muted small">Red / amber / grey</div><div className="num"><span className="failed">{snapshot.overall.counts.red}</span> <span className="degraded">{snapshot.overall.counts.amber}</span> <span className="unknown">{snapshot.overall.counts.grey}</span></div><div className="muted small">Failed · degraded · unknown</div></div>
         </div>
-        <div className="legend">
-          <span className="healthy"><i className="dot" />Healthy</span>
-          <span className="failed"><i className="dot" />Failed</span>
-          <span className="degraded"><i className="dot" />Dependency affected or degraded</span>
-          <span className="unknown"><i className="dot" />Unknown or not monitored</span>
-          <span className="small muted">— solid: data flow · - - dashed: control dependency</span>
-        </div>
-      </Panel>
 
-      <div className="split">
-        <Panel title={NODES.find(n => n.id === selected)!.name}>
-          <Kv label="Status"><StatusTag status={detail.status} word={detail.word} /></Kv>
-          <Kv label="Observed at">{detail.observedAt ?? 'Not observed'}</Kv>
-          <Kv label="Check">{detail.check}</Kv>
-          {detail.metrics.map(([label, value]) => <Kv key={label} label={label}>{value}</Kv>)}
-          <Kv label="Dependency impact">{detail.impact}</Kv>
+        <Panel title="Data architecture" aside={<span className="small muted">Select a component · snapshot {snapshot.generatedAt}</span>}>
+          <p className="small muted">Grey means unknown or not monitored, never failure. Amber marks a component affected by a dependency or degraded data, not a crash.</p>
+          <div className="graph">
+            <svg viewBox={`0 0 ${geometry.width} ${geometry.height}`} role="group" aria-label="Pipeline architecture from the health snapshot">
+              <defs>
+                <marker id="data-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" className="arrow-data" /></marker>
+                <marker id="control-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" className="arrow-control" /></marker>
+              </defs>
+              {snapshot.edges.map((edge, index) => {
+                const a = geometry.positions.get(edge.from), b = geometry.positions.get(edge.to);
+                if (!a || !b) return null;
+                const sameColumn = Math.abs(a.x - b.x) < 1;
+                const x1 = sameColumn ? a.x + 60 : a.x + 46, y1 = sameColumn ? a.y + 12 : a.y;
+                const x2 = sameColumn ? b.x + 60 : b.x - 48, y2 = sameColumn ? b.y - 12 : b.y;
+                return <line key={`${edge.from}-${edge.to}-${index}`} className={`edge ${edge.kind}`} x1={x1} y1={y1} x2={x2} y2={y2}
+                  markerEnd={edge.kind === 'data' ? 'url(#data-arrow)' : 'url(#control-arrow)'}>
+                  <title>{`${edge.kind === 'data' ? 'Data flow' : 'Control dependency'}: ${edge.from} → ${edge.to}${edge.label ? ` (${edge.label})` : ''}`}</title>
+                </line>;
+              })}
+              {snapshot.components.map(component => {
+                const p = geometry.positions.get(component.id)!;
+                const isSelected = detail?.id === component.id;
+                const name = component.id.replace('source:', '');
+                return <g key={component.id} role="button" tabIndex={0} aria-pressed={isSelected}
+                  aria-label={`${name}: ${WORDS[component.status]}`}
+                  className={`node ${component.status} ${isSelected ? 'selected' : ''}`}
+                  transform={`translate(${p.x - 46}, ${p.y - 17})`}
+                  onClick={() => setSelected(component.id)}
+                  onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelected(component.id); } }}>
+                  <rect width={92} height={34} rx={9} className="node-box" />
+                  <text x={46} y={14} textAnchor="middle" className="node-name">{name.length > 15 ? name.slice(0, 14) + '…' : name}<title>{component.id}</title></text>
+                  <text x={46} y={27} textAnchor="middle" className="node-status">{GLYPH[component.status]} {WORDS[component.status]}</text>
+                </g>;
+              })}
+            </svg>
+          </div>
+          <div className="legend">
+            <span className="healthy"><i className="dot" />Healthy</span>
+            <span className="degraded"><i className="dot" />Degraded or dependency-affected</span>
+            <span className="failed"><i className="dot" />Failed check</span>
+            <span className="unknown"><i className="dot" />Unknown or not monitored</span>
+            <span className="small muted">— solid: data flow · - - dashed: control dependency</span>
+          </div>
         </Panel>
-        <Panel title="Diagnostic summary">
-          <p>{detail.hypothesis ?? 'No hypothesis is recorded: the evidence above does not establish a cause.'}</p>
-          <p className="small muted">Hypotheses are labelled as such. No restart or repair action is offered here: this view is read-only.</p>
-        </Panel>
-      </div>
+
+        {detail && <div className="split">
+          <Panel title={detail.id}>
+            <Kv label="Status"><HealthTag status={detail.status} /></Kv>
+            <Kv label="Basis">{`${detail.basis === 'probe' ? 'Probe executed for this snapshot' : 'Replayed from a recording'}`}</Kv>
+            <Kv label="Check">{`${detail.check.result}${detail.check.reason ? ` · ${detail.check.reason}` : ''}`}</Kv>
+            <Kv label="Observed at">{detail.observedAt ?? 'Not observed'}</Kv>
+            <Kv label="Fresh until">{detail.freshnessDeadline ?? 'No deadline recorded'}</Kv>
+            <Kv label="Evidence">{detail.evidenceRef ?? 'None recorded'}</Kv>
+            {detail.metrics.map(([label, value]) => <Kv key={label} label={label.replaceAll('_', ' ')}>{value}</Kv>)}
+          </Panel>
+          <Panel title="Dependency impact">
+            {detail.impact.reason ? <p>{detail.impact.reason}</p> : <p>No dependency impact is recorded for this component.</p>}
+            {detail.impact.affected.length > 0 && <p className="small muted">Affected: {detail.impact.affected.join(', ')}</p>}
+            <p className="small muted">{snapshot.limits.dependency_rule ?? 'An upstream failure never marks a downstream component red.'}</p>
+            <p className="small muted">{snapshot.limits.no_delivery_guarantee === 'true' ? 'No end-to-end delivery guarantee is established.' : snapshot.limits.not_monitored ?? 'Hypotheses are not presented as causes; this view is read-only.'}</p>
+            <p className="small muted">No restart or repair control is offered: the dashboard is read-only.</p>
+          </Panel>
+        </div>}
+      </>}
     </div>
   );
 }

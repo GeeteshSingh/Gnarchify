@@ -25,6 +25,28 @@ decorations, fewer hues, less motion, and the table instead of the card.
 
 ---
 
+## 0.1 Revision — approved porcelain/graphite direction (2026-12-06)
+
+This revision replaces the original single-theme "Instrument Slate" palette with the
+founder-approved semantic palette and adds a second appearance. The invariants in §7 and §15.2 are
+unchanged: colour still means something, states are still word + glyph + colour, and no component
+carries a literal colour.
+
+- **Two appearances from one source.** Every colour token in `design-system/tokens.json` holds a
+  light and a dark value. `scripts/build_tokens.py` emits light on `:root`, dark under
+  `prefers-color-scheme` and under `[data-theme="dark"]`, and light again under `[data-theme="light"]`
+  so an explicit choice beats the OS. ADR-004 records why this was allowed to change.
+- **Surfaces are flat.** Panels are fills with a 14px radius and no border; separation comes from the
+  canvas colour and, where structure needs it, `color.rule.hairline`. No gradients, glow or glass.
+- **Accent.** `color.focus.ring` is the only interactive accent (blue). It is used for focus,
+  selected navigation and links — never for state.
+- **Type.** The native system stack carries all text and figures with tabular numerals; the mono
+  stack is reserved for hashes and raw offsets.
+- **Measured values.** `scripts/design_check.py` now validates both appearances and prints a
+  contrast table and a CVD analysis for each. Light: body text 15.46:1 on canvas, tertiary 5.54:1 on
+  panel, every state chip >= 4.5:1 on its own fill, category ramp minimum CIEDE2000 14.2. Dark: body
+  16.44:1, tertiary 6.41:1, ramp minimum 8.9. Any pair that fails stops the check.
+
 ## 1. Identity
 
 **Instrument Slate.** The product is a lit instrument panel in a dark room: graphite surfaces

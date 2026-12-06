@@ -164,3 +164,15 @@ main { padding: var(--space-4xl) var(--space-5xl); max-width: 1450px; width: 100
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* health-status tags (typed snapshot contract) */
+.tag.green { color: var(--color-state-healthy-fg); background: var(--color-state-healthy-bg); border-color: var(--color-state-healthy-border); }
+.tag.amber { color: var(--color-state-degraded-fg); background: var(--color-state-degraded-bg); border-color: var(--color-state-degraded-border); }
+.tag.red { color: var(--color-state-failed-fg); background: var(--color-state-failed-bg); border-color: var(--color-state-failed-border); }
+.tag.grey { color: var(--color-state-unknown-fg); background: var(--color-state-unknown-bg); border-color: var(--color-state-unknown-border); }
+.node.green .node-status { fill: var(--color-state-healthy-fg); }
+.node.amber .node-status { fill: var(--color-state-degraded-fg); }
+.node.red .node-status { fill: var(--color-state-failed-fg); }
+.node.grey .node-status { fill: var(--color-ink-tertiary); }
+.arrow-data { fill: var(--color-rule-strong); }
+.arrow-control { fill: var(--color-rule-control); }

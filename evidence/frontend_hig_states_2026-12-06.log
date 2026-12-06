@@ -1,0 +1,4 @@
+$ LIVELENS_FRONTEND_PORT=5189 node scripts/states-check.mjs   # API 8024 over an empty projection
+api error state {"alert":true,"metrics":0}
+empty projection {"empty":true,"rangesDisabled":true,"zeroStated":true}
+replay mode {"historical":true,"recorded":true,"notLiveClaim":true}

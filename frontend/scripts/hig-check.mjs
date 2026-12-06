@@ -48,10 +48,11 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
-// Keyboard: tab to a graph node, activate it.
+console.log('viewport/theme matrix done', results.length);
+// Keyboard: focus a graph node and activate it.
 await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(2000);
-await ev(`document.querySelectorAll('g.node')[3].focus()`);
+await ev(`(()=>{const n=document.querySelectorAll('g.node'); if(!n.length) throw new Error('no nodes rendered'); n[3].focus(); return n.length})()`);
 const focused = await ev(`document.activeElement.getAttribute('aria-label')`);
 await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r', windowsVirtualKeyCode: 13 });
 await c('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
