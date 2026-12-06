@@ -1,0 +1,56 @@
+# CI test hermeticity — 2026-12-06T04:37:34Z
+
+CI run #1 on main failed with `Ran 200 tests, FAILED (failures=4, errors=11, skipped=5)`.
+The runner has no `/home/runner/.capy/work`, and `csv_ingest.CsvState` opened exactly that
+hardcoded path as its advisory lock directory, so every test that builds CSV batch state died
+with FileNotFoundError before touching any logic. Root-cause fix: the lock is taken on the state
+database's own directory, a path the caller already supplies, so nothing depends on a home
+convention. The reproduction below is a detached worktree at the failing commit (both sides use
+the same venv, the same tests) with HOME pointed at an empty temp directory.
+
+```
+Linux 6.8.0-151-generic x86_64
+cpu: 8 vCPU, 15.4 GiB RAM
+29a0394
+29a0394
+```
+
+## Before the fix — /tmp/g15-prefix (the commit CI run #1 tested)
+```
+$ HOME=/tmp/tmp.tC3ACdvT4t PYTHONPATH=src:tests python -m unittest test_csv_spool.CsvPathTests test_bounded_sources.CsvTests
+ERROR: test_bad_csv_never_publishes_spools_or_creates_batch (test_bounded_sources.CsvTests.test_bad_csv_never_publishes_spools_or_creates_batch)
+ERROR: test_csv_partial_failure_and_retry_preserve_original_mtime (test_bounded_sources.CsvTests.test_csv_partial_failure_and_retry_preserve_original_mtime)
+ERROR: test_forked_process_cannot_use_inherited_batch_state (test_bounded_sources.CsvTests.test_forked_process_cannot_use_inherited_batch_state)
+ERROR: test_live_owner_blocks_concurrent_owner_and_recovers_after_exit (test_bounded_sources.CsvTests.test_live_owner_blocks_concurrent_owner_and_recovers_after_exit)
+FAIL: test_concurrent_process_cannot_take_live_batch_ownership (test_bounded_sources.CsvTests.test_concurrent_process_cannot_take_live_batch_ownership)
+FAIL: test_process_death_leaves_csv_batch_unresolved_then_records_retry (test_bounded_sources.CsvTests.test_process_death_leaves_csv_batch_unresolved_then_records_retry)
+FAILED (failures=2, errors=4)
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.tC3ACdvT4t/.capy/work'
+Ran 22 tests in 35.011s
+```
+
+## After the fix — /home/geeteshsingh/.capy/work/wt-GNAR-15
+```
+$ HOME=/tmp/tmp.0J0SDbblie PYTHONPATH=src:tests python -m unittest test_csv_spool.CsvPathTests test_bounded_sources.CsvTests
+----------------------------------------------------------------------
+Ran 22 tests in 6.100s
+
+OK
+entries left in the temp HOME: 0
+```
+
+## Whole suite with a HOME that has no ~/.capy/work
+```
+----------------------------------------------------------------------
+Ran 200 tests in 29.610s
+
+OK (skipped=5)
+entries left in the temp HOME: 0
+```
+
+## Behavioural note
+
+The lock still serialises cooperating owners: `test_live_owner_blocks_concurrent_owner_and_recovers_after_exit`,
+`test_concurrent_process_cannot_take_live_batch_ownership` and `test_forked_process_cannot_use_inherited_batch_state`
+pass above, and docs/PHASE_B_RUN.md now says the lock is on the state database's own directory rather
+than on this host's home directory.
