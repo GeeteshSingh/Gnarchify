@@ -1,0 +1,57 @@
+# Anomaly estimator freeze
+
+Frozen at **2026-12-06T06:08:00Z**, before any held-out evaluation.
+
+Configuration hash: **`1c6a8834334bf7e0`**
+(sha256 of the canonical JSON of the parameters below, first 16 hex characters).
+
+## Parameters
+
+| Parameter | Value |
+|---|---|
+| estimator | 3-sigma-clipped standard deviation (`sigma_clipped_std`) |
+| baseline limit | 120 prior observed windows |
+| minimum baseline | 60 prior windows before a window is scored |
+| clip | values farther than 3.0 sample standard deviations from the median are dropped before the scale is recomputed; if fewer than half the sample survives, the full sample is used |
+| small-sample correction | c4 (`sqrt(2/(m-1)) * Gamma(m/2) / Gamma((m-1)/2)`) |
+| centre | median of the baseline |
+| score | `(count - median) / sigma` |
+| threshold | 3.5 |
+| tails | two-sided |
+| statuses | `insufficient_baseline` before 60 prior windows; `zero_mad` when the scale is zero; otherwise `scored` |
+
+The threshold did not move. 3.5 remains an uncalibrated operating point, not a
+probability; the estimator change makes it closer to 3.5 standard deviations by
+removing the small-sample bias and the high variance of a 20-window MAD.
+
+## Why this configuration
+
+Dev evidence only (the runs used to choose):
+
+- The original 20-window MAD at threshold 3.5 measured **9.2–12.9 false alarms
+  per 1,000** clean windows and **94.5–97.5%** detection of +5σ spikes
+  (`evidence/anomaly_evaluation_2026-12-06.md`).
+- A 120-window MAD with a `1 + 0.8/n` bias correction still measured
+  **1.15–3.16 per 1,000** (`evidence/anomaly_evaluation_2026-12-06_b.md`).
+- A 120-window sigma-clipped standard deviation with the c4 correction measured
+  **1.03–2.01 per 1,000** with 100% +5σ detection at means 12, 120 and 1,000
+  (`evidence/anomaly_evaluation_2026-12-06_c.md`).
+- A minimum baseline of 60 was chosen rather than 30 so the first scored windows
+  use a less noisy scale; the dev runs above used 30, so the held-out run tests
+  this stricter warm-up.
+- No parameter was chosen using the held-out means.
+
+## Held-out design (not run at freeze time)
+
+- Unseen baseline means: **25, 250, 2500** events/window.
+- Fresh seeds derived from `20261206`, distinct from every dev seed.
+- 24,000 clean windows per mean for the false-alarm rate; 200 spike trials per
+  (mean, magnitude) for 5, 6, 8 and 10σ; warm-up measured separately.
+- The original 20-window MAD is scored on the **same held-out windows** for the
+  regression table.
+
+## Change control
+
+Any change to a parameter above requires a new hash, a new freeze entry and its
+own evidence file. The held-out result is not used to tune this configuration.
+Prior evidence files are preserved and never rewritten.

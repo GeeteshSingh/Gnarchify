@@ -89,10 +89,15 @@ class DemoReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             demo_replay.artifacts(**dict(self.kwargs, unique_count=3))
 
-    def test_v1_archive_matches_current_anomaly_algorithm(self):
+    def test_v1_archive_anomaly_algorithm_is_frozen(self):
         rows = [{"minute": f"2026-12-06T00:{index:02d}:00Z", "count": count}
                 for index, count in enumerate([1, 2, 3, 2, 3, 100])]
-        self.assertEqual(demo_replay._v1_anomalies(rows), anomaly.score_windows(rows))
+        result = demo_replay._v1_anomalies(rows)
+        self.assertEqual([row["status"] for row in result],
+                         ["insufficient_baseline"] * 5 + ["scored"])
+        self.assertTrue(result[-1]["is_anomaly"])
+        with patch.object(anomaly, "THRESHOLD", 999):
+            self.assertTrue(demo_replay._v1_anomalies(rows)[-1]["is_anomaly"])
 
     def test_static_server_verifies_bytes_and_rejects_tampering(self):
         files = demo_replay.artifacts(**self.kwargs)

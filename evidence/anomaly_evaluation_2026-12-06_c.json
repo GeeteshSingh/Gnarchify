@@ -1,0 +1,208 @@
+{
+ "generated_utc": "2026-12-06T06:06:32+00:00",
+ "host": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "threshold": 3.5,
+ "baseline_limit": 120,
+ "min_baseline": 30,
+ "clip_sigma": 3.0,
+ "estimator": "rolling 3-sigma-clipped std over up to 120 prior windows with c4 correction",
+ "model": "clean Poisson window counts; spike = mean + m*sqrt(mean)",
+ "clean_series_per_baseline": 20,
+ "clean_windows_per_series": 1200,
+ "spike_trials_per_cell": 200,
+ "false_alarms": [
+  {
+   "baseline_mean": 12,
+   "windows": 24000,
+   "scored": 23400,
+   "false_alarms": 47,
+   "per_1000": 2.0085470085470085,
+   "wilson95_per_1000": [
+    1.5108839895424417,
+    2.6696946381987403
+   ]
+  },
+  {
+   "baseline_mean": 120,
+   "windows": 24000,
+   "scored": 23400,
+   "false_alarms": 24,
+   "per_1000": 1.0256410256410255,
+   "wilson95_per_1000": [
+    0.6893481242869148,
+    1.5257412138668693
+   ]
+  },
+  {
+   "baseline_mean": 1000,
+   "windows": 24000,
+   "scored": 23400,
+   "false_alarms": 26,
+   "per_1000": 1.1111111111111112,
+   "wilson95_per_1000": [
+    0.7583911579842838,
+    1.6276102923075348
+   ]
+  }
+ ],
+ "spikes": [
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 5,
+   "spike_value": 29,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 6,
+   "spike_value": 33,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 8,
+   "spike_value": 40,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 12,
+   "magnitude_sigma": 10,
+   "spike_value": 47,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 5,
+   "spike_value": 175,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 6,
+   "spike_value": 186,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 8,
+   "spike_value": 208,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 120,
+   "magnitude_sigma": 10,
+   "spike_value": 230,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 5,
+   "spike_value": 1158,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 6,
+   "spike_value": 1190,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 8,
+   "spike_value": 1253,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  },
+  {
+   "baseline_mean": 1000,
+   "magnitude_sigma": 10,
+   "spike_value": 1316,
+   "trials": 200,
+   "detected": 200,
+   "detection_rate": 1.0,
+   "delay_windows": {
+    "0": 200,
+    "1": 0
+   },
+   "median_delay": 0.0
+  }
+ ],
+ "calibrator": "none; this is a measurement at the current threshold"
+}

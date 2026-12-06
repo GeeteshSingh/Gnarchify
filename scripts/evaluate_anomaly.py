@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AC-V1-10: measure the rolling-MAD anomaly detector at its current threshold.
+"""AC-V1-10: measure the rolling robust anomaly detector at its current threshold.
 
 No threshold or detector change. The baseline is synthetic and that is stated
 plainly: a clean Poisson window-count process with a known mean, so a spike of
@@ -36,7 +36,7 @@ MAGNITUDES = (5, 6, 8, 10)
 CLEAN_SERIES = 20
 CLEAN_WINDOWS_PER_SERIES = 1200  # anomaly.MAX_WINDOWS is 1440
 SPIKE_TRIALS = 200
-WARMUP = 60
+WARMUP = 140  # one full 120-window baseline plus the spike and the next window
 
 
 def minutes(n, start=0):
@@ -118,6 +118,7 @@ def spike_trials(lam, magnitude, trials, seed):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    ap.add_argument("--suffix", default="")
     a = ap.parse_args()
 
     fa = [false_alarms(lam, CLEAN_SERIES, 1000 + lam) for lam in LAMBDAS]
@@ -128,7 +129,8 @@ def main() -> int:
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "host": platform.platform(), "python": platform.python_version(),
         "threshold": anomaly.THRESHOLD, "baseline_limit": anomaly.BASELINE_LIMIT,
-        "min_baseline": anomaly.MIN_BASELINE,
+        "min_baseline": anomaly.MIN_BASELINE, "clip_sigma": anomaly.CLIP_SIGMA,
+        "estimator": "rolling 3-sigma-clipped std over up to 120 prior windows with c4 correction",
         "model": "clean Poisson window counts; spike = mean + m*sqrt(mean)",
         "clean_series_per_baseline": CLEAN_SERIES, "clean_windows_per_series": CLEAN_WINDOWS_PER_SERIES,
         "spike_trials_per_cell": SPIKE_TRIALS,
@@ -136,15 +138,16 @@ def main() -> int:
         "calibrator": "none; this is a measurement at the current threshold",
     }
     os.makedirs(os.path.join(ROOT, "evidence"), exist_ok=True)
-    json_path = os.path.join(ROOT, "evidence", f"anomaly_evaluation_{a.date}.json")
+    json_path = os.path.join(ROOT, "evidence", f"anomaly_evaluation_{a.date}{a.suffix}.json")
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=1)
 
     lines = [
         f"# Anomaly evaluation — {a.date}", "",
-        f"Rolling-MAD detector at its current threshold `{anomaly.THRESHOLD}` "
-        f"(baseline {anomaly.BASELINE_LIMIT} prior windows, minimum {anomaly.MIN_BASELINE}); "
-        "no threshold or code change. Baseline is synthetic and that limits the claim.", "",
+        f"Rolling-MAD detector at threshold `{anomaly.THRESHOLD}` "
+        f"(baseline up to {anomaly.BASELINE_LIMIT} prior windows, minimum {anomaly.MIN_BASELINE}, "
+        f"3-sigma clip, c4 correction); the threshold did not move. "
+        "Baseline is synthetic and that limits the claim.", "",
         "## Method", "",
         "- Clean windows are draws from a stationary Poisson process with the stated mean, "
         "so a spike of `m` sigma is `mean + m * sqrt(mean)`.",
@@ -182,7 +185,7 @@ def main() -> int:
                  "shows exactly which cell failed; there is no tuning to hide a miss.")
     lines.append("")
     md = "\n".join(lines)
-    md_path = os.path.join(ROOT, "evidence", f"anomaly_evaluation_{a.date}.md")
+    md_path = os.path.join(ROOT, "evidence", f"anomaly_evaluation_{a.date}{a.suffix}.md")
     with open(md_path, "w", encoding="utf-8") as fh:
         fh.write(md)
     print(md)
