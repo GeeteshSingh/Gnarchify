@@ -55,11 +55,17 @@ def api_ok(cfg):
         return False
 
 
-def dashboard_probe(cfg):
-    """(healthy, reason) for the dashboard port, so a failure can say what it saw."""
-    if not cfg.dashboard:
-        return True, "disabled (LIVELENS_DASHBOARD=off or --no-dashboard)"
-    url = f"http://127.0.0.1:{cfg.frontend_port}/"
+def dashboard_probe(cfg, url=None):
+    """(healthy, reason) for the dashboard port, so a failure can say what it saw.
+
+    `url` overrides the address to probe; None means the run had no dashboard (recorded
+    state or configuration), which is healthy-by-decision rather than a failure.
+    """
+    if url is None:
+        url = local_run.dashboard_url(cfg)
+    if url is None:
+        return True, "disabled by configuration"
+    url = url.rstrip("/") + "/"
     try:
         with urllib.request.urlopen(url, timeout=2) as response:
             if response.status == 200:
@@ -69,10 +75,6 @@ def dashboard_probe(cfg):
         return False, f"no HTTP answer on {url} ({error.reason})"
     except OSError as error:
         return False, f"no HTTP answer on {url} ({error})"
-
-
-def dashboard_ok(cfg):
-    return dashboard_probe(cfg)[0]
 
 
 def log_tail(logs, name, lines=20):
@@ -346,20 +348,21 @@ def status(cfg):
     if data is None:
         log(json.dumps({"project": cfg.project, "state": "not_started"}, indent=2))
         return 1
-    dashboard_up, dashboard_reason = dashboard_probe(cfg)
+    recorded = data.get("dashboard_url", local_run.dashboard_url(cfg))
+    dashboard_up, dashboard_reason = dashboard_probe(cfg, recorded)
     data["probes"] = {"api_reachable": api_ok(cfg),
                       "kafka_reachable": local_run.tcp_reachable("127.0.0.1", cfg.kafka_port),
                       "broker_container_healthy": container_healthy(cfg),
                       "dashboard_reachable": dashboard_up,
                       "dashboard_reason": dashboard_reason}
     component = data.setdefault("components", {}).setdefault("dashboard", {})
-    if cfg.dashboard:
+    if recorded is None:
+        component["state"] = "disabled"
+        component["reason"] = f"no dashboard in this run ({dashboard_reason})"
+    else:
         component["state"] = "healthy" if dashboard_up else "failed"
         component["reason"] = dashboard_reason
-    else:
-        component["state"] = "disabled"
-        component["reason"] = dashboard_reason
-    data["dashboard_url"] = local_run.dashboard_url(cfg)
+    data["dashboard_url"] = recorded
     log(json.dumps(data, indent=2, sort_keys=True))
     healthy = data.get("state") == "running" and data["probes"]["api_reachable"] and dashboard_up
     if not healthy:
