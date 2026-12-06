@@ -314,6 +314,10 @@ def cmd_event_time(args):
     code, duration, _ = run_instrumented(
         run_spark(checkpoint, out, topic, args.bootstrap, once=True, watermark=120), "/tmp/spark-et.log")
     if code != 0:
+        with open("/tmp/spark-et.log", encoding="utf-8", errors="replace") as fh:
+            tail = fh.read()[-4000:]
+        print(json.dumps({"error": "spark job failed", "exit_code": code, "log_tail": tail},
+                         indent=2, sort_keys=True))
         return 1
     silver = read_parquet_rows(os.path.join(out, "silver")) if os.path.isdir(os.path.join(out, "silver")) else []
     late = read_parquet_rows(os.path.join(out, "late")) if os.path.isdir(os.path.join(out, "late")) else []
