@@ -187,6 +187,9 @@ for (const theme of ['light', 'dark']) {
     await waitFor(async () => (await textOf('[data-testid="data-mode-badge"]')) !== 'DATA MODE · checking', 'ingest data mode');
     const badge = await textOf('[data-testid="data-mode-badge"]');
     assert.match(badge, /^(LIVE|IDLE|REPLAY) · (operator set|derived from sources)$/, `unexpected data-mode badge: ${badge}`);
+    const tiles = await ev(`(() => { const t = document.body.innerText; return { silver: t.includes('Silver records retained'), windows: t.includes('Recorded minute windows'), reconcile: t.includes('The events table is empty while') }; })()`);
+    assert(tiles.silver && tiles.windows, 'metric tiles name their distinct sources');
+    assert(tiles.reconcile, 'an empty events table beside recorded windows is reconciled explicitly');
     const first = await selectAndVerify('wikimedia.recentchange', 1);
     const second = await selectAndVerify('usgs.earthquake.summary', 15);
     checks.push({ theme, viewport: vp, first, second });

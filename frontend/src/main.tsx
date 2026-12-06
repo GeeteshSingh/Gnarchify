@@ -9,6 +9,7 @@ import { Overview } from './routes/Overview';
 import { Pipeline } from './routes/Pipeline';
 import { Inspector } from './routes/Inspector';
 import { Alerts } from './routes/Alerts';
+import { Sources } from './routes/Sources';
 import { Explore } from './routes/Explore';
 import { applyTheme, readTheme } from './theme';
 import type { Theme } from './theme';
@@ -113,12 +114,12 @@ function ProjectionApp({ onOpenReplay }: { onOpenReplay: () => void }) {
         <h1>{TITLES[route].title}</h1>
         <p className="lead muted">{TITLES[route].lead}</p>
         <div className="content">
-          {result.status === 'loading' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
-          {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+          {result.status === 'loading' && route !== 'sources' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
+          {result.status === 'error' && route !== 'sources' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
           {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
           {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
           {data && route === 'explore' && <Explore />}
-          {data && route === 'sources' && <Inspector source={source} setSource={setSource} />}
+          {route === 'sources' && <><Sources />{data && <Inspector source={source} setSource={setSource} />}</>}
           {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
         </div>
         <footer className="foot">LiveLens · Local read-only API · {dataModeLabel(ingest.state, ingest.unavailable)} · Replay status unknown</footer>

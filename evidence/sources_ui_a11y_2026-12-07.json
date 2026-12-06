@@ -1,0 +1,126 @@
+{
+ "ok": true,
+ "cases": 12,
+ "results": [
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "state": "workspace",
+   "measured": 129,
+   "min": 5.28,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "state": "add-form",
+   "measured": 137,
+   "min": 5.28,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "1440x900",
+   "state": "removal-dialog",
+   "measured": 137,
+   "min": 5.28,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "state": "workspace",
+   "measured": 126,
+   "min": 5.28,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "state": "add-form",
+   "measured": 134,
+   "min": 5.28,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "light",
+   "viewport": "390x844",
+   "state": "removal-dialog",
+   "measured": 134,
+   "min": 5.28,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "state": "workspace",
+   "measured": 129,
+   "min": 5.59,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "state": "add-form",
+   "measured": 137,
+   "min": 5.59,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440x900",
+   "state": "removal-dialog",
+   "measured": 137,
+   "min": 5.1,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "state": "workspace",
+   "measured": 126,
+   "min": 5.59,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "state": "add-form",
+   "measured": 134,
+   "min": 5.59,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  },
+  {
+   "theme": "dark",
+   "viewport": "390x844",
+   "state": "removal-dialog",
+   "measured": 134,
+   "min": 5.1,
+   "axeIncomplete": [
+    "color-contrast"
+   ]
+  }
+ ]
+}

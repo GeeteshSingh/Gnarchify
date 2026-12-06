@@ -95,14 +95,14 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
     <div className="stack">
       <div className="metrics">
         <div className="metric">
-          <div className="muted small">Stored observations</div>
+          <div className="muted small">Silver records retained</div>
           <div className="num">{formatCount(data.eventCount)}</div>
-          <div className="muted small">{data.eventCount === null ? 'Not reported by the API' : 'Deduplicated Silver records'}</div>
+          <div className="muted small">{data.eventCount === null ? 'Not reported by the API' : 'Rows in the events table'}</div>
         </div>
         <div className="metric">
-          <div className="muted small">Event windows</div>
+          <div className="muted small">Recorded minute windows</div>
           <div className="num">{data.windows.length.toLocaleString()}</div>
-          <div className="muted small">{span === 0 ? 'Single window' : `Spanning ${span.toLocaleString()} min of event time`}</div>
+          <div className="muted small">{span === 0 ? 'Single window' : `Distinct minutes spanning ${span.toLocaleString()} min of event time`}</div>
         </div>
         <div className="metric">
           <div className="muted small">Quarantined</div>
@@ -110,6 +110,7 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
           <div className="muted small">{data.quarantineCount === null ? 'Not reported by the API' : 'Records rejected before Silver'}</div>
         </div>
       </div>
+      {data.eventCount === 0 && data.windows.length > 0 && <p className="state-note empty" role="status">The events table is empty while {data.windows.length.toLocaleString()} minute windows are recorded. These tiles read different tables (retained records vs event-time aggregates) and can diverge when a projection is seeded directly or partially retained. The chart below totals the recorded minute counts, not the events table.</p>}
 
       <Panel title="Event activity" aside={<div className="seg" role="group" aria-label="Time range">
         {RANGES.map(item => {
@@ -123,7 +124,7 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
           : bars.length === 0
             ? <p className="state-note empty">No recorded windows fall inside the {range} range.</p>
             : <><ColumnChart bars={bars} unit={rangeText} axisTitle={`Event minute (UTC) · ${rangeText}`} /><ChartTable caption={`Counts per minute, ${rangeText}`} bars={bars} /></>}
-        {data.windows.length > 0 && <p className="small muted">Plotting {bars.length.toLocaleString()} recorded minute{bars.length === 1 ? '' : 's'} ({rangeText}) of {total.toLocaleString()} events.</p>}
+        {data.windows.length > 0 && <p className="small muted">Plotting {bars.length.toLocaleString()} recorded minute{bars.length === 1 ? '' : 's'} ({rangeText}) of {total.toLocaleString()} counted events.</p>}
       </Panel>
 
       <Panel title="Analytics configuration">
