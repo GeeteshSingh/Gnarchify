@@ -16,7 +16,9 @@ was edited or re-run.
 
 **Gap found during the pass.** The brief named `docs/LOCAL_RUN_CONTRACT.md`, `scripts/local_up.py` and
 `docker-compose.local.yml`; none of the three is on `main`. They are on `origin/GNAR-11-phase-b` at
-`1963314`, one commit ahead of `main`. The verified single-command full-stack transcript
+`56bc95f`, two commits ahead of `main` (review follow-ups on the `1963314` orchestrator), and is
+under review for merge. `main` is unchanged, so the gap is still open. The verified single-command
+full-stack transcript
 (`evidence/frontend_local_run_e2e_2026-12-06.log`, backend head `1963314`) therefore cannot be
 reproduced from `main`, and AC-V1-01 remains not met until that branch merges. The only verified
 one-command path at `0e066c9` is `scripts/run_synthetic_demo.sh`, which has no broker and no dashboard.
@@ -109,9 +111,9 @@ Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. 
 blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. Get the full-stack orchestrator onto `main`: merge `GNAR-11-phase-b` (`1963314`, one commit ahead)
-   or re-implement `scripts/local_up.py` there. Needs a person to merge; until then AC-V1-01 and the
-   dashboard e2e are not reproducible from `main`.
+1. Land the full-stack orchestrator on `main`: `GNAR-11-phase-b` (`56bc95f`, two commits ahead) is
+   under review for merge. Until the merge lands, AC-V1-01 and the dashboard e2e are not reproducible
+   from `main` and the README keeps its gap call-out.
 2. V1-14 label-flip invariant: 20 forced flips over a 10,000-event replay, Bronze in = Bronze out,
    zero duplicate `event_id`, one adapter connection per source. This is the proof the control/data
    plane split is claimed on.

@@ -267,7 +267,8 @@ added exactly one new file and edited none.
 
 | File | What it shows | Status |
 |---|---|---|
-| `evidence/release_docs_check_2026-12-06.log` | The commands this pass ran, verbatim: HEAD hash; that `scripts/local_up.py`, `docker-compose.local.yml` and `docs/LOCAL_RUN_CONTRACT.md` exist on `origin/GNAR-11-phase-b` (`1963314`, one commit ahead) and **not** on `main`; 160 Python tests OK (5 skipped without live Kafka); 13 frontend tests OK; production build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06.log` | The commands this pass ran, verbatim: HEAD hash; that `scripts/local_up.py`, `docker-compose.local.yml` and `docs/LOCAL_RUN_CONTRACT.md` exist on `origin/GNAR-11-phase-b` and **not** on `main`; 160 Python tests OK (5 skipped without live Kafka); 13 frontend tests OK; production build 225.46 kB JS (68.93 kB gzip) + 13.64 kB CSS | real (2026-12-06 host) |
+| `evidence/release_docs_check_2026-12-06_b.log` | Re-check after the Captain corrected the branch head: `origin/main` still `0e066c9`; `origin/GNAR-11-phase-b` is `56bc95f` (review follow-ups over `1963314`), two commits ahead, carrying the three files, `NOT-merged` into `main` | real (2026-12-06 host) |
 
 ### What the release documents must not claim
 
@@ -277,7 +278,8 @@ These are restated here because a README is the easiest place to let a claim dri
   `0e066c9` is `scripts/run_synthetic_demo.sh`, which serves a labelled synthetic API with no broker
   and no dashboard. The full-stack transcript (`evidence/frontend_local_run_e2e_2026-12-06.log`, backend
   head `1963314`) was produced with the unmerged `GNAR-11-phase-b` orchestrator and cannot be reproduced
-  from `main` today.
+  from `main` today. The branch has since moved to `56bc95f` (review follow-ups) and is under review
+  for merge; the affected README and acceptance rows get updated only after the merge SHA is known.
 - There is no CI log, so no test result in this repository is a CI result. AC-V1-02 is not met.
 - Held-out 1.000 is a synthetic conformance result on a suite described as too easy. It is not
   real-world accuracy, and calibration remains "not demonstrated" because the suite has zero strict

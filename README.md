@@ -66,7 +66,7 @@ Evidence: [`evidence/synthetic_preview_2026-12-06.log`](evidence/synthetic_previ
 
 > **Gap in `main`:** the single-command full-stack orchestrator used for the end-to-end
 > verification (`scripts/local_up.py`, `docker-compose.local.yml`, `docs/LOCAL_RUN_CONTRACT.md`)
-> lives on unmerged branch `GNAR-11-phase-b` at `1963314` and is **not present at `0e066c9`**.
+> lives on unmerged branch `GNAR-11-phase-b` at `56bc95f` and is **not present at `0e066c9`**.
 > The verified transcript that used it is
 > [`evidence/frontend_local_run_e2e_2026-12-06.log`](evidence/frontend_local_run_e2e_2026-12-06.log).
 > Until that branch merges, use the steps below, which are the same components started by hand
