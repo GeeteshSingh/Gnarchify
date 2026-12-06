@@ -42,6 +42,8 @@ actionlint .github/workflows/ci.yml          # optional; needs the actionlint bi
 | `evidence/frontend_source_presentation*.log`, `evidence/frontend_usgs_since*.png`, `evidence/frontend_anomaly_threshold*.png`, `evidence/impeccable_critique_source_presentation_2026-12-06.md` | Backend `1bf3471` synthetic poll counter epoch, in-flight state, anomaly threshold/baseline and refresh verification, axe and adapter tests; contrast incomplete | real, synthetic poll state |
 | `evidence/frontend_replay_ui_2026-12-06.log`, `evidence/frontend_replay_verification_2026-12-06.log`, `evidence/frontend_replay_ui_2026-12-06.md`, `evidence/frontend_replay_{desktop,mobile}_2026-12-06.png` | DEMO_REPLAY integration against backend `cf93a34` artifacts served on non-default loopback port 8004 with frontend on 5184: banner/recorded_at/attribution assertions at two sizes, axe, blocked-artifact error, in-browser tampered-hash rejection, retry recovery, 13 adapter tests, build and audit. Also records that rendered images could not be visually inspected in this environment | real, DEMO_REPLAY artifacts |
 | `evidence/frontend_local_run_e2e_2026-12-06.log`, `evidence/frontend_e2e_{desktop,mobile}_2026-12-06.png` | One real end-to-end run: `scripts/local_up.py` in isolated project `gnar12-e2e` (API 8020, Kafka 9192), verified replay artifacts on 8004, Vite on 5184 from `LIVELENS_FRONTEND_PORT`/`LIVELENS_API_PORT`/`LIVELENS_REPLAY_PORT`; projection, Inspector, Alerts and replay screens asserted against those live endpoints at two sizes, axe with no violations, then `--down` with volumes preserved and the pre-existing `livelens` stack untouched | real |
+| `evidence/frontend_overview_redesign_2026-12-06.log`, `evidence/frontend_overview_redesign_{desktop,mobile}_2026-12-06.png`, `evidence/frontend_light_mode_assessment_2026-12-06.md` | Overview rebuilt to the supplied mockup geometry (measured 1088 content, 536+16+536 pair, 696+32+360 main row) and verified against backend `56bc95f` in an isolated `gnar12-e2e2` run on 8022/9194 with replay on 8004 and Vite on 5186: consumer component and source `rejected_total` rendered, geometry re-measured from the DOM, axe with no violations, 14 adapter tests, build and design checks. Light mode assessed only, not implemented | real |
+| `evidence/frontend_tone_fix_2026-12-06.log` | Probe tones centralised in `src/tones.ts`: bare `ok`/`healthy` render healthy, unknown reserved for absent or unrecognised words; browser run with fulfilled `/api/*` shows all six chips healthy, 15 adapter tests, build and design checks | real, intercepted API |
 | `evidence/dev_runs.log` | Four dev-split runs while tuning (run 1 logged retroactively; logging was added after it) | real |
 | `evidence/heldout_runs.log` | One held-out run, config `b8fb072880a5cc1c`, after the config was frozen | real |
 | `evidence/detector_eval_dev.md` / `.json` | Dev result, calibrator fitted here (in-sample, so its ECE is not evidence) | real |
@@ -344,3 +346,36 @@ These are restated here because a README is the easiest place to let a claim dri
   semantics are therefore limited to the measured offset behaviour in
   `evidence/admission_roundtrip_2026-12-06.md`: no end-to-end at-least-once, effectively-once or
   no-loss claim is supported.
+## V1-14, V1-15 and pre-Bronze quarantine
+
+- `evidence/label_flip_invariants_2026-12-06.log`: 85 synthetic USGS-shaped events ingested into a
+  real broker at steady 50 ms spacing and then in periodic bursts, with the classification endpoint
+  queried throughout. Labels flipped STREAMING → UNKNOWN → MICRO_BATCH; 85 sent, 85 consumed,
+  85 inserted, 85 distinct event ids, 0 duplicates, one group assignment and no revoke. Applies to
+  one consumer group on a local broker and says nothing about live-feed completeness.
+- `evidence/replay_determinism_2026-12-06.log`: `--runs 3` consumed the same synthetic records into
+  three independent Silver projections and produced a single digest
+  (`d10db6c6…`), and the suite asserts three equal digests. Determinism of the canonical digest, not
+  of Kafka delivery.
+- `evidence/pre_bronze_quarantine_2026-12-06.log`: a loopback SSE fixture with two unusable frames
+  and one valid frame produced `source_rejected: 2`, one Bronze record and two DLQ records carrying
+  reason code, source id, 64-hex digest and observation time only. No payload bytes appear on the
+  topic; the cap is 1,000 records per source process.
+
+## Pipeline health snapshot
+
+- `evidence/health_snapshot_2026-12-06.log`: real probes on loopback in three cases plus a live
+  capture from the supervisor. Healthy environment: `overall green` with `kafka`, `bronze`, `silver`,
+  `api` and the Wikimedia source green and unconfigured components grey. Broker unreachable:
+  `kafka` and `bronze` red, `silver` amber with `dependency_impact.affected: ["bronze"]` and a passing
+  own check, `overall red` — no downstream death inferred. Replay without a recording: every component
+  grey, `overall grey`; replay with a recording: identical statuses, no probe executed. Live
+  `curl /health/snapshot` from `scripts/local_up.py`: `overall green`, 11 nodes and 14 edges, no
+  filesystem paths, User-Agent or payload values anywhere in the document.
+
+- `evidence/health_snapshot_followups_2026-12-06.log`: the three review fixes. A recording edited so a
+  source is red and `bronze` green is replayed with `bronze` still green and an empty
+  `dependency_impact`, proving statuses are reported exactly as recorded rather than recomputed. The
+  API budget probe now reads `remaining`/`capacity` from `RequestBudget.snapshot()`: with both tokens
+  spent it reports `remaining: 0` and degrades the component, and with no budget attached the metrics
+  are absent instead of invented. Full suite: 200 tests OK.

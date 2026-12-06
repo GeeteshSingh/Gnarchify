@@ -20,7 +20,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "src"))
-from livelens import local_run  # noqa: E402
+from livelens import local_run, pipeline  # noqa: E402
 
 STOP = False
 
@@ -162,7 +162,8 @@ def up(cfg, keep_broker):
 
     if cfg.source == "wikimedia":
         argv = [sys.executable, "-m", "livelens", "source", "--source-db", str(root / "source.sqlite3"),
-                "--bootstrap", cfg.bootstrap, "--topic", cfg.topic]
+                "--bootstrap", cfg.bootstrap, "--topic", cfg.topic,
+                "--quarantine-topic", pipeline.QUARANTINE_TOPIC]
     elif cfg.source == "usgs":
         argv = [sys.executable, "-m", "livelens", "usgs", "--poll-db", str(root / "usgs-poll.sqlite3"),
                 "--bootstrap", cfg.bootstrap, "--topic", cfg.topic]

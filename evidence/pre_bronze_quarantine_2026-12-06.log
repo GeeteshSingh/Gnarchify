@@ -1,0 +1,26 @@
+$ date -u
+Sun Dec  6 03:32:48 UTC 2026
+$ PYTHONPATH=src python scripts/verify_pre_bronze_quarantine.py
+{
+  "source_frames": 3,
+  "source_rejected": 2,
+  "bronze_records": 1,
+  "dlq_records": 2,
+  "dlq_reason_codes": [
+    "Q_SOURCE_SCHEMA_UNKNOWN"
+  ],
+  "dlq_fields": [
+    "kind",
+    "observed_at",
+    "payload_sha256",
+    "reason_code",
+    "schema_version",
+    "source_id"
+  ],
+  "dlq_digest_lengths": [
+    64
+  ],
+  "payload_bytes_on_dlq": false,
+  "cap_per_process": 1000,
+  "scope": "local broker and a loopback SSE fixture; a rejected frame is counted in source_state and mirrored once on the DLQ with no payload; not a delivery guarantee"
+}

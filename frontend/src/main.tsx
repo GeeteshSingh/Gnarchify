@@ -7,6 +7,7 @@ import type { Projection } from './projection';
 import { loadAnomalies, loadClassification, loadUsgs, sources } from './observations';
 import type { SourceId } from './observations';
 import { loadReplay } from './replay';
+import { probeTone } from './tones.ts';
 import '../../design-system/tokens.css';
 import './style.css';
 
@@ -14,8 +15,13 @@ type Page = 'Overview' | 'Source Inspector' | 'Alerts';
 const pages: Page[] = ['Overview', 'Source Inspector', 'Alerts'];
 
 function State({ value }: { value: string }) {
-  const tone = value === 'DEGRADED' || value === 'WARNING' ? 'degraded' : 'unknown';
-  return <span className={`state ${tone}`}><span aria-hidden="true">{tone === 'degraded' ? '▲' : '◇'}</span> {value}</span>;
+  const tone = probeTone(value);
+  const glyph = { healthy: '●', degraded: '▲', unknown: '◇' }[tone];
+  return <span className={`state ${tone}`}><span aria-hidden="true">{glyph}</span> {value}</span>;
+}
+function ProbeChip({ status }: { status: string }) {
+  const tone = probeTone(status);
+  return <span className={`state ${tone}`}><span aria-hidden="true">{tone === 'healthy' ? '●' : tone === 'degraded' ? '▲' : '◇'}</span> {status.replaceAll('_', ' ')}</span>;
 }
 function Verdict({ source }: { source: Source }) {
   return <span className="verdict">{source.verdict} <span className="muted">{source.score === null ? 'score n/a' : `score ${source.score.toFixed(2)} · uncalibrated`}</span></span>;
@@ -140,10 +146,26 @@ function App() {
       <main id="main" tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">WORKSPACE / {page.toUpperCase()}</p><h1>{page}</h1><p className="subtitle">Phase B projection · source liveness and replay status unknown.</p></div></div>
       {state.status === 'loading' ? <Panel title="Can the projection load?"><p role="status">Loading projection…</p></Panel> : state.status === 'error' ? <Panel title="Can the projection load?"><p role="alert">{state.message}</p><button className="button" onClick={() => { setState({ status: 'loading' }); setRetry(n => n + 1); }}>Retry</button></Panel> : <>
         {state.status === 'stale' && <div className="summary" role="status"><strong>◇ STALE · Refresh failed; showing the last successful response.</strong><button className="button" onClick={() => setRetry(n => n + 1)}>Retry</button></div>}
-        {page === 'Overview' ? <><section className="summary"><div><State value={data!.overall.toUpperCase()} /> <strong>Overall probe status: {data!.overall}</strong><p>Recent acknowledgement is not proof of process liveness or feed completeness; broker metadata does not prove delivery.</p></div></section>
-          <Panel title="What did the component probes report?"><dl>{([['Projection', data!.projection], ['Broker metadata', data!.broker], ['Source acknowledgement', data!.source]] as const).map(([label, item]) => <React.Fragment key={label}><dt>{label}</dt><dd>{item.status.replaceAll('_', ' ')} · checked <span className="mono">{item.checkedAt ?? 'not available'}</span></dd></React.Fragment>)}</dl><p className="muted">Source process liveness: unknown · No end-to-end delivery guarantee established.</p></Panel>
-          <Panel title="How many events are in each minute?">{data!.windows.length === 0 ? <p className="empty">No minute windows in this projection.</p> : <><p className="muted">Source event-time minute counts, newest first. These are stored counts, not current throughput. Replay status is unknown.</p><div className="window-list" role="table" tabIndex={0} aria-label="Stored event counts by UTC minute"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">COUNT</span></div>{data!.windows.map((window, index) => <div className="window-row mono" role="row" key={`${window.minute}-${index}`}><span role="cell">{window.minute}</span><span role="cell">{window.count}</span></div>)}</div></>}<p className="muted">{data!.attribution}</p></Panel>
-          <Panel title="Which sources need attention?"><p className="empty">Source liveness and transport health are not available from this API.</p></Panel></> : <><SourcePicker source={source} setSource={setSource} />{page === 'Alerts' ? <Anomalies key={source} source={source} /> : <Inspector key={source} source={source} />}</>}
+        {page === 'Overview' ? <div className="overview">
+          <div className="ov-pair">
+            <section className="ov-card" aria-labelledby="ov-health">
+              <p className="eyebrow" id="ov-health">OVERALL PROBE STATUS</p>
+              <p className="ov-value"><ProbeChip status={data!.overall} /></p>
+              <p className="muted">Recent acknowledgement, broker metadata and consumer error counters only. Process liveness and completeness are unknown.</p>
+            </section>
+            <section className="ov-card" aria-labelledby="ov-consumer">
+              <p className="eyebrow" id="ov-consumer">CONSUMER LOOP</p>
+              <p className="ov-value"><ProbeChip status={data!.consumer.status} /></p>
+              <p className="muted">{data!.consumer.checkedAt === null ? 'No consumer counters recorded; this is unknown, not healthy.' : `Loop heartbeat ${data!.consumer.heartbeatAgeSeconds === null ? 'age unknown' : `${data!.consumer.heartbeatAgeSeconds} s ago`} · throttled errors ${data!.consumer.consecutiveErrors ?? 'unknown'}`}</p>
+            </section>
+          </div>
+          <div className="ov-main">
+            <Panel title="What did the component probes report?"><dl className="probe-list">{([['Projection', data!.projection], ['Broker metadata', data!.broker], ['Source acknowledgement', data!.source], ['Consumer loop', data!.consumer]] as const).map(([label, item]) => <React.Fragment key={label}><dt>{label}</dt><dd><ProbeChip status={item.status} /> <span className="muted mono">checked {item.checkedAt ?? 'not available'}{label === 'Source acknowledgement' && item.rejectedTotal !== null ? ` · rejected ${item.rejectedTotal}` : ''}</span></dd></React.Fragment>)}</dl><p className="muted">A ledger probe does not prove delivery; a quiet consumer is not proof of records arriving.</p></Panel>
+            <Panel title="What are these numbers?"><dl className="probe-list"><dt>Recorded mode</dt><dd>{data!.mode} <span className="muted">(operator configured; not verified)</span></dd><dt>Replay status</dt><dd>unknown</dd><dt>Attribution</dt><dd>{data!.attribution}</dd></dl><p className="muted">No end-to-end delivery guarantee is established.</p></Panel>
+          </div>
+          <Panel title="How many events are in each minute?">{data!.windows.length === 0 ? <p className="empty">No minute windows in this projection.</p> : <div className="window-list" role="table" tabIndex={0} aria-label="Stored event counts by UTC minute"><div className="window-row window-head" role="row"><span role="columnheader">EVENT MINUTE (UTC)</span><span role="columnheader">COUNT</span></div>{data!.windows.map((window, index) => <div className="window-row mono" role="row" key={`${window.minute}-${index}`}><span role="cell">{window.minute}</span><span role="cell">{window.count}</span></div>)}</div>}<p className="muted">Source event-time minute counts, newest first: stored counts, not current throughput. Replay status is unknown.</p></Panel>
+          <Panel title="What is not available from this API?"><ul className="limits"><li>Source liveness, transport health and workload verdicts on this screen.</li><li>Any claim that a recorded minute is still live traffic.</li></ul></Panel>
+        </div> : <><SourcePicker source={source} setSource={setSource} />{page === 'Alerts' ? <Anomalies key={source} source={source} /> : <Inspector key={source} source={source} />}</>}
       </>}<footer>LiveLens · Local projection · Read-only API</footer></main></div></>;
 }
 
