@@ -164,6 +164,15 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def dashboard_url(cfg):
+    """The dashboard URL the run will answer on, or None when the dashboard is disabled.
+
+    Always present in the status contract, so a headless run is a stated decision rather than
+    an absence a reader has to interpret as a failure.
+    """
+    return f"http://127.0.0.1:{cfg.frontend_port}" if cfg.dashboard else None
+
+
 def blank_status(cfg):
     return {
         "schema": "livelens.local-run/1",
@@ -175,6 +184,7 @@ def blank_status(cfg):
         "kafka_port": cfg.kafka_port,
         "replay_port": cfg.replay_port,
         "frontend_port": cfg.frontend_port,
+        "dashboard_url": dashboard_url(cfg),
         "bootstrap": cfg.bootstrap,
         "topic": cfg.topic,
         "source": cfg.source,
@@ -218,7 +228,7 @@ def describe(cfg):
         "api_url": f"http://127.0.0.1:{cfg.api_port}",
         "kafka_bootstrap": cfg.bootstrap,
         "replay_url": f"http://127.0.0.1:{cfg.replay_port}",
-        "dashboard_url": f"http://127.0.0.1:{cfg.frontend_port}" if cfg.dashboard else None,
+        "dashboard_url": dashboard_url(cfg),
         "topic": cfg.topic,
         "source": cfg.source,
         "data_mode": cfg.data_mode,

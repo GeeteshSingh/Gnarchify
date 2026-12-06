@@ -47,18 +47,37 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg.frontend_port, 5173)
         self.assertIn("dashboard", local_run.blank_status(cfg)["components"])
         self.assertEqual(local_run.describe(cfg)["dashboard_url"], "http://127.0.0.1:5173")
+        self.assertEqual(local_run.dashboard_url(cfg), "http://127.0.0.1:5173")
         cfg = local_run.config_from_env({"LIVELENS_FRONTEND_PORT": "5199"})
         self.assertEqual(cfg.frontend_port, 5199)
+        self.assertEqual(local_run.dashboard_url(cfg), "http://127.0.0.1:5199")
         self.assertEqual(cfg.child_env()["LIVELENS_FRONTEND_PORT"], "5199")
 
     def test_dashboard_can_be_disabled_and_cannot_share_a_port(self):
         cfg = local_run.config_from_env({"LIVELENS_DASHBOARD": "off"})
         self.assertFalse(cfg.dashboard)
         self.assertIsNone(local_run.describe(cfg)["dashboard_url"])
+        self.assertIsNone(local_run.dashboard_url(cfg))
         with self.assertRaises(local_run.ConfigError):
             local_run.config_from_env({"LIVELENS_DASHBOARD": "sometimes"})
         with self.assertRaises(local_run.ConfigError):
             local_run.config_from_env({"LIVELENS_FRONTEND_PORT": "8000", "LIVELENS_API_PORT": "8000"})
+
+    def test_state_json_always_carries_dashboard_url(self):
+        """A headless run states dashboard_url: null instead of leaving the field absent."""
+        on = local_run.blank_status(local_run.config_from_env({}))
+        self.assertEqual(on["dashboard_url"], "http://127.0.0.1:5173")
+        off = local_run.blank_status(local_run.config_from_env({"LIVELENS_DASHBOARD": "off"}))
+        self.assertIn("dashboard_url", off)
+        self.assertIsNone(off["dashboard_url"])
+        self.assertEqual(off["components"]["dashboard"]["state"], "pending")
+        for status in (on, off):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "runtime.json"
+                local_run.write_status(path, status)
+                written = json.loads(path.read_text())
+                self.assertIn("dashboard_url", written)
+                self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
     def test_replay_data_mode_is_accepted(self):
         config = local_run.config_from_env({"LIVELENS_DATA_MODE": "replay", "LIVELENS_PROJECT": "replay-run"})

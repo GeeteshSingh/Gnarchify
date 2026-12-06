@@ -501,6 +501,20 @@ a corrected chart scale and the anomaly evidence chart. Raw GNAR-17 evidence is 
 | `evidence/gnar18_frontend_tests_2026-12-06.log` | `npm test` 38/38, `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
 | `evidence/impeccable_critique_gnar18_2026-12-06.md` | One batched critique of the final set; one P1 mobile chart-readability finding applied once, re-verified by the axe run above | real |
 
+## Field defect GEE-40: a failed dashboard is loud (GNAR-15 round 5, 2026-12-07)
+
+Both transcripts were produced from a throwaway copy of branch `GNAR-15-loud` at commit
+`2ed3680`/`b57a703` lineage (each file names the exact head it ran), on `opstree-Latitude-3410`,
+Python 3.12.3, Docker 29.1.3, with `LIVELENS_SOURCE=none` and ports 8131/9461/5181/9462 (A) and
+8132/9471/5182/9472 (B) so no other project is touched. The dashboard child in the throwaway copy
+is replaced by a script that fails the way vite does on a broken `node_modules`; the repository
+itself is unmodified.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/dashboard_failure_loud_2026-12-07.log` | The banner names `dashboard_url` before anything starts; the child's own last two log lines print; `FAILED: dashboard child exited with code 1 before answering on 127.0.0.1:5181; the run stops here`; exit `1`. `runtime.json` keeps `state: failed`, `dashboard_url`, and `components.dashboard {state: failed, reason: exited with code 1}`; `--status` on the same state exits `1` and names the refused connection | real, injected child failure |
+| `evidence/dashboard_disabled_state_2026-12-07.log` | The headless case states itself: banner `dashboard: disabled by configuration`, final line `running: api …, dashboard disabled`, `dashboard_url: null`, `components.dashboard {state: disabled, reason: disabled for this run}`, `--status` exit `0` while the stack is live; `--down` from a second shell ends the run quietly instead of reporting a child crash | real |
+
 ## V1 finishing corrections (GNAR-19, 2026-12-06)
 
 Supersedes the GNAR-18 visual-refinement pack as the current V1 screenshot set. The GNAR-18
@@ -514,6 +528,54 @@ images and files stay untouched below as history; only the "current set" marker 
 | `evidence/gnar19_alerts_labels_2026-12-06.json` | Threshold label present with zero text intersections at 1440x900 and 390x844 in both themes; desktop chart viewBox 150 | real (fixture) |
 | `evidence/gnar19_a11y_2026-12-06.json` | 16 populated cases (4 routes x 2 viewports x 2 themes), axe 0 violations, 0 painted-surface contrast failures; lowest pair 5.29:1 light, 6.41:1 dark | real |
 | `evidence/gnar19_frontend_tests_2026-12-06.log` | `npm test` 41/41 (`edgeEndpoints`, `thresholdLabel`, `kindLabel` added), `tsc --noEmit` + `vite build`, `npm audit --audit-level=high` 0 vulnerabilities | real |
+
+## V2 Spark profile (GNAR-21)
+
+The Spark job is a second, local-only runtime beside the Python consumer; it needs Java 17+ and
+`requirements-spark.txt`, and is never in the default V1 path (`scripts/local_up.py`, tests and the CI
+`verify`/`replay` jobs are unchanged). ADR: `docs/adr/ADR-005-spark-runtime.md`.
+
+- `evidence/spark_event_time_2026-12-06.md`: AC-V2-01. Four synthetic Bronze envelopes, 120 s allowed
+  lateness: the −60 s event is included, the −600 s event goes to the `late/` sink, and
+  4 = 3 on-time + 1 late + 0 quarantined. Command `scripts/spark_verify.py event-time`.
+- `evidence/spark_equivalence_2026-12-06.md`: AC-V2-10. The same 12,000-record Bronze fixture through
+  the Spark profile and the real Python `Silver` runtime yields identical Gold (9 rows, 0 missing, 0
+  extra, 0 mismatched, tolerance 0). 234 duplicate `event_id`s deduped on both sides to 11,766; peak
+  Spark driver RSS 1.17 GiB. Command `scripts/spark_verify.py equivalence`.
+- `evidence/spark_checkpoint_equivalence_2026-12-06.md`: AC-V2-02. `SIGKILL` mid-run, restart on the
+  same checkpoint, Gold hash compared with the uninterrupted run. Command
+  `scripts/spark_verify.py checkpoint`.
+- `evidence/spark_dedup_2026-12-06.md`: AC-V2-04. 600 injected duplicates (5%) including a restart
+  boundary, 0 duplicate `event_id`s in Silver. `docs/DELIVERY_SEMANTICS.md` states what is and is not
+  guaranteed. Command `scripts/spark_verify.py dedup`.
+- `evidence/spark_lineage_2026-12-06.md`: AC-V2-05. 100 of 120 Gold rows (the `upload.csv` source)
+  traced to the exact Bronze partition/offset; 100% traced, 0 failures. Command
+  `scripts/spark_verify.py lineage`.
+- `evidence/spark_benchmark_2026-12-06.md`: comparative Python-vs-Spark measurement on the identical
+  12,000-record fixture, with every benchmark-template field.
+
+## V2 gates (GNAR-21, second slab, 2026-12-07)
+
+- `evidence/schema_evolution_2026-12-07.md`: AC-V2-03. Additive `bronze.envelope/1.1` passes on both
+  the Python and Spark paths with no restart loss; 4 breaking records quarantine with
+  `Q_UNSUPPORTED_SCHEMA_VERSION`, `Q_MISSING_FIELD` and `Q_FIELD_TYPE`. New contract artefacts:
+  `docs/contracts/bronze_envelope_1_1.schema.json`, `src/livelens/evolution.py`. Command
+  `scripts/verify_schema_evolution.py`.
+- `evidence/data_quality_2026-12-07.md`: AC-V2-06. Seven declared expectations; 305 = 200 accepted +
+  85 quarantined + 20 duplicates, each failure carrying a frozen reason code. Command
+  `scripts/verify_data_quality.py`.
+- `evidence/chaos_v2_2026-12-07.md`: AC-V2-07. Broker restart (7.87 s), poison (2.9 s), 10× burst
+  (41.1 events/s, 1100 consumed), upstream outage (0.26 s after clear), disk full (error surfaced,
+  500 records recovered in 4.75 s; RLIMIT_FSIZE because no root for tmpfs). Command
+  `scripts/verify_chaos.py --scenario all`.
+- `evidence/limits_2026-12-07.md`: AC-V2-09. Container CPU (2 s spin → 1.01 s at `--cpus=0.5`) and
+  memory (OOM-killed at `--memory=256m`), `BoundedQueue` drop/block counters, request budget 429/503,
+  retention probe output. Command `scripts/verify_limits.py`.
+- `evidence/benchmarks_v2_2026-12-07.md`: AC-V2-08. Ingestion 35,109.9 events/s, processing 42.9
+  events/s, API 233.5 req/s (p99 4.098 ms), frontend build 5.63 s / 78,175 B initial JS gzip; all
+  template fields. Command `scripts/bench_v2.py`.
+- `docs/ARCHITECTURE_MAPPING.md`: AC-V2-11. Component-by-component Azure/Databricks counterparts with
+  an explicit **not deployed** statement.
 
 ## V3 MCP read-only layer and investigator (GNAR-22, 2026-12-07)
 
