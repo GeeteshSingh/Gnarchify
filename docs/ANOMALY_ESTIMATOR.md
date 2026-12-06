@@ -55,3 +55,26 @@ Dev evidence only (the runs used to choose):
 Any change to a parameter above requires a new hash, a new freeze entry and its
 own evidence file. The held-out result is not used to tune this configuration.
 Prior evidence files are preserved and never rewritten.
+
+## Held-out result (recorded after the freeze; no tuning)
+
+Run `scripts/evaluate_anomaly_heldout.py`, evidence
+`evidence/anomaly_evaluation_heldout_2026-12-06.md` / `.json`. Fresh seeds
+(`20261206` family) and unseen means 25 / 250 / 2500.
+
+| mean | false alarms / 1,000 (95% CI) | +5σ recall | +5σ precision | delay |
+|---|---|---|---|---|
+| 25 | 0.833 (0.534–1.301) | 1.000 | 0.870 | 0 windows |
+| 250 | 1.053 (0.707–1.566) | 1.000 | 0.909 | 0 windows |
+| 2500 | 0.965 (0.637–1.461) | 1.000 | 0.885 | 0 windows |
+
+The first 60 windows after a start/restart are `insufficient_baseline` and are
+never flagged; first-60-scored false alarms were 0.833 / 0.000 / 0.833 per 1,000.
+5σ detection immediately after warm-up was 100% at all means.
+
+On the same held-out windows the original 20-window MAD measured 11.3–11.8
+false alarms per 1,000, 91.5–97% +5σ recall and 0.28–0.30 precision.
+
+**Verdict:** the <=1/1,000 target is **not met on the upper confidence bound**
+(point estimates 0.83–1.05; mean 250 is above 1). Per the founder constraint the
+configuration was not tuned again. AC-V1-10 stays not met with these numbers.

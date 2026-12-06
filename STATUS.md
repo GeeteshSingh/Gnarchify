@@ -12,12 +12,15 @@ Bronze watermark = 10,000 distinct Silver `event_id`; 0 duplicates; exactly 1 ad
 `evidence/label_flip_invariants_10k_2026-12-06.log`. The flips are forced overrides, not organic
 arrival inference, and the events are synthetic.
 
-**AC-V1-10 not met.** At the frozen threshold 3.5, on a stationary Poisson baseline (24,000 clean
-windows per mean), false alarms are 9.4–11.9 per 1,000 windows (criterion ≤1) and +5σ detection is
-94.5–97.5% (criterion: every spike), with delay 0 windows when detected. The threshold was not
-tuned. Evidence: `evidence/anomaly_evaluation_2026-12-06.md`. Closing the criterion needs a decision
-— a threshold/scale change with a new config hash and evidence, or a criterion revision — not an
-in-place edit.
+**AC-V1-10 not met, after a frozen estimator fix.** Estimator v2 (`1c6a8834334bf7e0`: 3-sigma-clipped
+std, 120-window max / 60 minimum, threshold 3.5 unchanged) was frozen before a held-out run on fresh
+seeds and unseen means 25 / 250 / 2500. Held-out false alarms: 0.83 / 1.05 / 0.97 per 1,000 with upper
+95% bounds 1.30 / 1.57 / 1.46, so the ≤1 target is not confirmed (mean 250 is above 1). +5σ recall is
+100% at every mean, precision 0.84–0.92, delay 0 windows; the first 60 windows after a restart are
+unscored and 5σ is detected 100% immediately after warm-up. The legacy 20-window MAD on the same data
+measured 11.3–11.8 per 1,000, 91.5–97% recall and 0.28–0.30 precision. No further tuning; AC-V1-10 is
+recorded not met with these numbers. `evidence/anomaly_evaluation_heldout_2026-12-06.md`,
+`docs/ANOMALY_ESTIMATOR.md`.
 
 ## Real-feed validation (V1-09, 2026-12-06)
 
