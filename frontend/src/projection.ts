@@ -9,6 +9,10 @@ export type Projection = {
   consumer: Probe;
   mode: 'live' | 'synthetic' | 'unspecified';
   attribution: string;
+  eventCount: number | null;
+  quarantineCount: number | null;
+  latestIngest: string | null;
+  sourceLabel: string;
 };
 const MAX_RESPONSE_BYTES = 200_000;
 
@@ -24,6 +28,7 @@ function probe(value: unknown, allowed: string[]): Probe {
   const item = object(value);
   if (typeof item.status !== 'string' || !allowed.includes(item.status) || !(item.checked_at === null || (typeof item.checked_at === 'string' && item.checked_at.length <= 40 && Number.isFinite(Date.parse(item.checked_at))))) throw new Error('Invalid component probe');
   const optionalCount = (value: unknown) => (value === undefined || value === null ? null : integer(value));
+  if (typeof item.status !== 'string') throw new Error('Invalid component probe');
   if (item.reason !== undefined && (typeof item.reason !== 'string' || item.reason.length > 120)) throw new Error('Invalid component reason');
   return {
     status: item.status,
@@ -51,7 +56,11 @@ export function parseProjection(health: unknown, payload: unknown, provenance: u
     if (!entry || typeof entry !== 'object' || !('minute' in entry) || typeof entry.minute !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:00Z$/.test(entry.minute) || !Number.isFinite(Date.parse(entry.minute)) || !('count' in entry) || !Number.isSafeInteger(entry.count) || (entry.count as number) < 0) throw new Error('Invalid window entry');
     return { minute: entry.minute, count: entry.count as number };
   });
-  return { windows, overall: h.overall_status, projection: probe(components.projection, ['readable']), broker: probe(components.broker, ['reachable', 'unavailable', 'unknown']), source: probe(components.source, ['recent_ack', 'rejected', 'unknown']), consumer: components.consumer === undefined ? { status: 'unknown', checkedAt: null, rejectedTotal: null, consecutiveErrors: null, heartbeatAgeSeconds: null } : probe(components.consumer, ['progressing', 'quiet', 'retrying', 'degraded', 'unknown']), mode: p.mode, attribution: p.attribution };
+  const proj = object(components.projection);
+  const optionalCount = (value: unknown) => (value === undefined || value === null ? null : integer(value));
+  const sourceName = typeof p.source === 'string' && p.source.length <= 80 ? p.source : 'unknown source';
+  const latest = proj.latest_ingest_time;
+  return { windows, eventCount: optionalCount(proj.event_count), quarantineCount: optionalCount(proj.quarantine_count), latestIngest: typeof latest === 'string' && Number.isFinite(Date.parse(latest)) ? latest : null, sourceLabel: sourceName, overall: h.overall_status, projection: probe(components.projection, ['readable']), broker: probe(components.broker, ['reachable', 'unavailable', 'unknown']), source: probe(components.source, ['recent_ack', 'rejected', 'unknown']), consumer: components.consumer === undefined ? { status: 'unknown', checkedAt: null, rejectedTotal: null, consecutiveErrors: null, heartbeatAgeSeconds: null } : probe(components.consumer, ['progressing', 'quiet', 'retrying', 'degraded', 'unknown']), mode: p.mode, attribution: p.attribution };
 }
 
 export async function readBoundedBytes(path: string, signal: AbortSignal, maxBytes = MAX_RESPONSE_BYTES): Promise<Uint8Array> {

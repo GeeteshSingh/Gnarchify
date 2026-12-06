@@ -41,6 +41,13 @@ class ConfigTests(unittest.TestCase):
             with self.subTest(env=env), self.assertRaises(local_run.ConfigError):
                 local_run.config_from_env(env)
 
+    def test_replay_data_mode_is_accepted(self):
+        config = local_run.config_from_env({"LIVELENS_DATA_MODE": "replay", "LIVELENS_PROJECT": "replay-run"})
+        self.assertEqual(config.data_mode, "replay")
+        self.assertEqual(local_run.describe(config)["data_mode"], "replay")
+        self.assertEqual(local_run.blank_status(config)["components"]["source"],
+                         {"state": "pending", "pid": None})
+
     def test_wikimedia_source_requires_single_line_user_agent(self):
         with self.assertRaises(local_run.ConfigError):
             local_run.config_from_env({"LIVELENS_SOURCE": "wikimedia"})

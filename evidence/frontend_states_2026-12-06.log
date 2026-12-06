@@ -1,0 +1,46 @@
+$ uname -a
+Linux opstree-Latitude-3410 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+$ node --version
+v22.23.1
+$ google-chrome --version
+Google Chrome 154.0.8037.57 
+
+stack: backend gnar12-hig3 (local_up, API 8025, Kafka 9196) with 60 seeded minute windows (one spike: 03:45 count 43) and 200 seeded events; replay artifacts on 8006; Vite 5190 -> 8025
+empty projection API on 8026 (Vite 5191); slow stub API on 8027 answering after 3000 ms (Vite 5192)
+
+$ LIVELENS_FRONTEND_PORT=5190 LIVELENS_SLOW_FRONTEND_PORT=5192 LIVELENS_EMPTY_FRONTEND_PORT=5191 node scripts/states-check.mjs
+{
+ "base": "http://127.0.0.1:5190",
+ "emptyBase": "http://127.0.0.1:5191",
+ "results": {
+  "populated": {
+   "metrics": 3,
+   "chartBars": 60,
+   "tableRows": 60,
+   "hasEmptyCopy": false
+  },
+  "loading": {
+   "waiting": true,
+   "metrics": 0,
+   "alert": false
+  },
+  "loadingThenLoaded": {
+   "metrics": 3
+  },
+  "error": {
+   "alert": true,
+   "metrics": 0
+  },
+  "stale": {
+   "banner": true,
+   "status": true,
+   "rowsStillShown": 1
+  },
+  "empty": {
+   "copy": true,
+   "rangesDisabled": true,
+   "zeroEvents": true,
+   "chartBars": 0
+  }
+ }
+}

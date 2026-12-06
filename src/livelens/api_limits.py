@@ -42,7 +42,8 @@ class RequestBudget:
 
     def snapshot(self):
         with self.lock:
-            return {"capacity": self.capacity, "refill_per_second": self.refill_per_second,
+            return {"capacity": self.capacity, "remaining": int(self.tokens),
+                    "refill_per_second": self.refill_per_second,
                     "max_inflight": self.max_inflight, "inflight": self.inflight,
                     "accepted": self.accepted, "rate_rejected": self.rate_rejected,
                     "concurrency_rejected": self.concurrency_rejected,

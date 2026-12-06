@@ -120,6 +120,18 @@ egress-isolation guarantee, so publish only to a broker the operator controls. B
 bytes; rejects are counted by reason code with no content. Transport metadata changes are tolerated;
 a changed spool is refused. Evidence: `evidence/csv_spool_2026-12-06.log`.
 
+A typed health snapshot now exists for the Pipeline Health UI: `GET /health/snapshot` returns
+`livelens.health/1` with a status per component (sources per source id, kafka, bronze, silver, gold,
+dlq, schema registry, api, dashboard), each with an observation time, freshness deadline, check
+result and reason, dependency impact, bounded metrics and an evidence reference, plus an overall
+status and a topology that separates data-flow from control edges. Green requires a fresh passing
+check; red requires a direct failure of that component; dependency impact marks dependants amber and
+never red; unknown, stale or unmonitored components are grey; replay mode reports only recorded
+statuses and is grey otherwise. Replay reports statuses exactly as recorded and never recomputes dependency impact, the `api`
+component reports measured budget tokens (`remaining`/`capacity`) and degrades only at zero, and the
+supervisor accepts `LIVELENS_DATA_MODE=replay`. Contract in `docs/HEALTH_CONTRACT.md`, live capture in
+`evidence/health_snapshot_2026-12-06.log`.
+
 V1-14 label-flip invariant: 85 events ingested through a real broker and consumer group while the
 workload label flipped STREAMING → UNKNOWN → MICRO_BATCH — 85 sent, 85 consumed, 85 inserted,
 0 duplicates, one assignment and no revoke (`evidence/label_flip_invariants_2026-12-06.log`); an
@@ -182,7 +194,9 @@ Nothing. The 2026-12-05 blockers (no Docker, no network, no packages) are gone. 
 blocker is an open task or an unmerged branch, not a missing capability.
 
 ## Executable next, in order
-1. V1-18 CI workflow running the Python and frontend suites plus PIPELINE_REPLAY (AC-V1-02, AC-V1-08).
+1. V1-18: get the committed CI workflow onto `main` so GitHub Actions produces the first run artifact
+   (the steps pass on this host; see `evidence/ci_local_run_2026-12-06.log`), then add a broker-backed
+   job for `scripts/verify_pipeline_replay.py` (AC-V1-02, AC-V1-08).
 2. V1-10 anomaly evaluation: injected ≥5σ spikes and a false-alarm rate over 1,000 clean windows.
 3. V1-19 gate pack: fresh-clone timed start on a clean 4 GB machine.
 
@@ -200,5 +214,15 @@ Detector config hash `b8fb072880a5cc1c`. Any threshold change needs a new hash, 
 - `ModeTracker` has an unused import (`BATCH`).
 - The dashboard has no override-with-audit-trail UI, and its loading/error/stale states are covered
   only by earlier frontend logs, not by the current e2e script (AC-V1-11 partial).
-- No stored `pip-audit` run and no stored secret scan (AC-V1-13 partial).
-- No pytest, no CI; tests run with `python3 -m unittest`.
+- `pip-audit` and `npm audit` run in `.github/workflows/ci.yml` and their raw output is stored
+  (`evidence/audit_python_2026-12-06.log`, `evidence/audit_npm_2026-12-06.log`). The 7 `starlette`
+  advisories are **resolved**, not accepted: fastapi 0.165.2 + starlette 1.6.0 are pinned and
+  `pip-audit -r requirements.txt` reports nothing (`evidence/fastapi_bump_2026-12-06.log`), so the
+  triage file is empty. No stored secret scan yet (AC-V1-13 partial).
+- No `pytest`; tests run with `python3 -m unittest`, locally and in CI. The CI run #1 failure was an
+  environment dependency, not logic: `csv_ingest.CsvState` locked a hardcoded `~/.capy/work`, which
+  does not exist on a GitHub runner, so 15 CSV tests died with FileNotFoundError. The lock now lives in
+  the state database's own directory and the suite passes with `HOME` at an empty temp dir
+  (`evidence/ci_hermeticity_2026-12-06.log`).
+- The 5 `LIVELENS_TEST_KAFKA` tests are still skipped in CI; `scripts/verify_pipeline_replay.py` now
+  runs there against a Kafka service container (`evidence/ci_replay_job_2026-12-06.log`).
