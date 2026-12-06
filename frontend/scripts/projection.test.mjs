@@ -68,20 +68,25 @@ test('validates instantaneous classification and source identity', () => {
   assert.throws(() => parseClassification({ ...row, raw_confidence: 5 }, row.source));
 });
 test('validates scored and unscored anomalies and bounded rows', () => {
-  const base = { source: 'upload.csv', method: 'rolling_mad_observed_windows', calibration: 'uncalibrated heuristic, not a probability' };
+  const base = { source: 'upload.csv', method: 'rolling_mad_observed_windows', calibration: 'uncalibrated heuristic, not a probability', threshold: 3.5, baseline_min: 5, baseline_limit: 20 };
   const unscored = { minute: '2026-12-05T12:00:00Z', count: 7, status: 'zero_mad', score: null, is_anomaly: null };
-  assert.equal(parseAnomalies({ ...base, windows: [unscored] }, 'upload.csv')[0].isAnomaly, null);
+  assert.equal(parseAnomalies({ ...base, windows: [unscored] }, 'upload.csv').windows[0].isAnomaly, null);
+  assert.equal(parseAnomalies({ ...base, windows: [unscored] }, 'upload.csv').threshold, 3.5);
+  assert.throws(() => parseAnomalies({ ...base, threshold: -1, windows: [] }, 'upload.csv'));
   assert.throws(() => parseAnomalies({ ...base, windows: [{ ...unscored, is_anomaly: false }] }, 'upload.csv'));
   assert.throws(() => parseAnomalies({ ...base, windows: Array(1441).fill(unscored) }, 'upload.csv'));
 });
 test('preserves unknown USGS state and uncertain loss counters', () => {
   assert.equal(parseUsgs({ status: 'unknown', checked_at: '2026-12-05T12:00:00Z' }).status, 'unknown');
-  const state = { status: 'observed', checked_at: '2026-12-05T12:00:00Z', historical_loss: 'unknown', attempts: 3, completed: 2, unknown_loss_batches: 1, potential_unacknowledged_observations: 4, inflight_unresolved: false };
+  const state = { status: 'observed', checked_at: '2026-12-05T12:00:00Z', counters_since: '2026-12-05T11:00:00Z', historical_loss: 'unknown', attempts: 3, completed: 2, unknown_loss_batches: 1, potential_unacknowledged_observations: 4, inflight_unresolved: false };
   assert.equal(parseUsgs(state).uncertain, 1);
   const active = parseUsgs({ ...state, inflight_unresolved: true, unknown_loss_batches: 0, potential_unacknowledged_observations: 0 });
   assert.equal(active.inFlight, true);
   assert.equal(active.uncertain, 0);
   assert.equal(active.potential, 0);
+  assert.equal(active.countersSince, '2026-12-05T11:00:00Z');
+  assert.equal(parseUsgs({ ...state, counters_since: null }).countersSince, null);
+  assert.throws(() => parseUsgs({ ...state, counters_since: 'invalid' }));
   assert.throws(() => parseUsgs({ ...state, inflight_unresolved: undefined }));
   assert.throws(() => parseUsgs({ ...state, historical_loss: 'none' }));
 });
