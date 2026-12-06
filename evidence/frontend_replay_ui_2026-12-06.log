@@ -1,0 +1,10 @@
+$ LIVELENS_FRONTEND_PORT=5184 LIVELENS_REPLAY_PORT=8004 node scripts/replay-check.mjs
+{"viewport":"desktop","page":"Overview","historical":true,"recorded":true,"attribution":true,"overflow":false,"sticky":true,"violations":[],"incomplete":["color-contrast"]}
+{"viewport":"desktop","page":"Source Inspector","historical":true,"recorded":true,"attribution":true,"overflow":false,"sticky":true,"violations":[],"incomplete":["color-contrast"]}
+{"viewport":"desktop","page":"Alerts","historical":true,"recorded":true,"attribution":true,"overflow":false,"sticky":true,"violations":[],"incomplete":["color-contrast"]}
+{"viewport":"mobile","page":"Overview","historical":true,"recorded":true,"attribution":true,"overflow":false,"sticky":true,"violations":[],"incomplete":[]}
+{"viewport":"mobile","page":"Source Inspector","historical":true,"recorded":true,"attribution":true,"overflow":false,"sticky":true,"violations":[],"incomplete":[]}
+{"viewport":"mobile","page":"Alerts","historical":true,"recorded":true,"attribution":true,"overflow":false,"sticky":true,"violations":[],"incomplete":["color-contrast"]}
+network error true
+tamper rejected true
+retry recovered true

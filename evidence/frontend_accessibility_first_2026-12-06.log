@@ -1,0 +1,31 @@
+{"viewport":"desktop","mode":"projection","page":"Overview","violations":[],"incomplete":["color-contrast"],"passes":24}
+{"viewport":"desktop","mode":"projection","page":"Source Inspector","violations":[],"incomplete":["color-contrast"],"passes":17}
+{"viewport":"desktop","mode":"projection","page":"Alerts","violations":[],"incomplete":["color-contrast"],"passes":17}
+{"viewport":"desktop","mode":"fixture","page":"Overview","violations":[],"incomplete":["color-contrast"],"passes":17}
+{"viewport":"desktop","mode":"fixture","page":"Source Inspector","violations":[],"incomplete":["color-contrast"],"passes":22}
+{"viewport":"desktop","mode":"fixture","page":"Alerts","violations":[],"incomplete":["color-contrast"],"passes":17}
+{"viewport":"mobile","mode":"projection","page":"Overview","violations":[],"incomplete":["color-contrast"],"passes":24}
+{"viewport":"mobile","mode":"projection","page":"Source Inspector","violations":[],"incomplete":[],"passes":17}
+{"viewport":"mobile","mode":"projection","page":"Alerts","violations":[],"incomplete":[],"passes":17}
+{"viewport":"mobile","mode":"fixture","page":"Overview","violations":[],"incomplete":["color-contrast"],"passes":17}
+{"viewport":"mobile","mode":"fixture","page":"Source Inspector","violations":[],"incomplete":["color-contrast"],"passes":22}
+{"viewport":"mobile","mode":"fixture","page":"Alerts","violations":[],"incomplete":["color-contrast"],"passes":17}
+keyboard focus [{"name":"Skip to content","visible":true,"outline":"solid"},{"name":"Open development fixtures","visible":true,"outline":"solid"},{"name":"▦Overview","visible":true,"outline":"solid"},{"name":"◫Source Inspector","visible":true,"outline":"solid"},{"name":"△Alerts","visible":true,"outline":"solid"},{"name":"Skip to contentLOCAL PROJECTION · Mode: synthetic (operator configured; not verified) · Replay status unknown Open development fixturesL LiveLens / stream observability◇ PROJECTION ONLYWORKSPACE▦Overview◫Source Inspector△AlertsLOCAL PROJECTIONAPI scope: projection onlyWORKSPACE / OVERVIEWOverviewPhase B projection · source liveness and replay status unknown.▲ DEGRADED Overall probe status: degradedRecent acknowledgement is not proof of process liveness or feed completeness; broker metadata does not prove delivery.What did the component probes report?Projectionreadable · checked 2026-12-05T21:46:30.204ZBroker metadataunknown · checked not availableSource acknowledgementunknown · checked 2026-12-05T21:46:30.204ZSource process liveness: unknown · No end-to-end delivery guarantee established.How many events are in each minute?Source event-time minute counts, newest first. These are stored counts, not current throughput. Replay status is unknown.EVENT MINUTE (UTC)COUNT2026-12-05T12:00:00Z7Source: Wikimedia projects, CC BY-SA 4.0Which sources need attention?Source liveness, transport and verdicts are not available from this API.LiveLens · Local projection · Read-only API","visible":false,"outline":"none"}]
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(focus.every(f => f.visible && f.outline !== 'none'))
+
+    at file:///home/geeteshsingh/.capy/work/wt-GNAR-12/frontend/scripts/accessibility-check.mjs:41:1 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.1

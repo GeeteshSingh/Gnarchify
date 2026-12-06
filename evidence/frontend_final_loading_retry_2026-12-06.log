@@ -1,0 +1,7 @@
+desktop {"realCount":true,"operatorMode":true,"replayUnknown":true,"sourceUnknown":true,"degraded":true,"overflow":false}
+mobile {"realCount":true,"operatorMode":true,"replayUnknown":true,"sourceUnknown":true,"degraded":true,"overflow":false}
+fixture label true
+stale status region true
+initial error alert true
+retry recovered true
+loading status region true

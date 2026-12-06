@@ -1,0 +1,5 @@
+⚠️ DEGRADED: single-context screenshot review; the vetted Impeccable installation excludes the detector engine and forbids its launcher, so the full independent two-assessment workflow was not run.
+
+Reviewed `frontend_observations_inspector_desktop_2026-12-06.png` and `frontend_observations_alerts_mobile_2026-12-06.png`, rendered against the real backend with synthetic SQLite data. Inspector presents the UNKNOWN sample, time, sample size and qualifications together. Alerts separates flagged and unscored windows and states that these are not persisted alerts. The first narrow render split timestamps excessively; the final render stacks table cells. The narrow view remains text-heavy and the list is a bounded scroll region.
+
+An initial axe run reported `scrollable-region-focusable` for the anomaly table; the anomaly and overview window regions were made keyboard-focusable. The final four axe runs have zero violations, with color-contrast incomplete in three. This is not accessibility certification. Questions skipped: implementation handoff to the Captain.

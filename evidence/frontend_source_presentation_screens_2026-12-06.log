@@ -1,0 +1,5 @@
+USGS observed labels {"inflight":true,"zeroUncertainty":true,"zeroPotential":true,"counterStart":true,"scope":true}
+USGS accounting refresh true
+source axe {"violations":[],"incomplete":["color-contrast"]}
+anomaly threshold and scope true
+axe {"violations":[],"incomplete":["color-contrast"]}

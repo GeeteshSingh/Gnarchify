@@ -1,0 +1,16 @@
+$ google-chrome --version
+Google Chrome 154.0.8037.57 
+$ node frontend/scripts/browser-check.mjs
+{"viewport":"desktop","page":"Overview","h1":"Overview","overflow":false,"fixture":true}
+{"viewport":"desktop","page":"Source Inspector","h1":"Source Inspector","overflow":false,"fixture":true}
+{"viewport":"desktop","page":"Alerts","h1":"Alerts","overflow":false,"fixture":true}
+{"viewport":"mobile","page":"Overview","h1":"Overview","overflow":false,"fixture":true}
+{"viewport":"mobile","page":"Source Inspector","h1":"Source Inspector","overflow":false,"fixture":true}
+{"viewport":"mobile","page":"Alerts","h1":"Alerts","overflow":false,"fixture":true}
+focus {"text":"Skip to content","outline":"solid","visible":true}
+focus {"text":"▦Overview","outline":"solid","visible":true}
+focus {"text":"◫Source Inspector","outline":"solid","visible":true}
+focus {"text":"△Alerts","outline":"solid","visible":true}
+focus {"text":"Review alert →","outline":"solid","visible":true}
+keyboard activation Alerts
+fixture network []

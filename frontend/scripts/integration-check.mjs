@@ -1,0 +1,38 @@
+import { writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const output = process.env.SCREENSHOT_DIR || '/tmp';
+const tabs = await (await fetch('http://localhost:9227/json')).json();
+const socket = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
+await new Promise(resolve => socket.addEventListener('open', resolve, { once: true }));
+let id = 0;
+const pending = new Map();
+socket.addEventListener('message', event => { const m = JSON.parse(event.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(Error(m.error.message)) : p.resolve(m.result); } });
+const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); socket.send(JSON.stringify({ id: n, method, params })); });
+const ev = async expression => (await c('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
+for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 320, 800]]) {
+  await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  await c('Page.navigate', { url: 'http://localhost:5173' }); await wait(2000);
+  const text = await ev('document.body.innerText');
+  const result = { realCount: text.includes('2026-12-05T12:00:00Z') && text.includes('7'), operatorMode: text.includes('synthetic (operator configured; not verified)'), replayUnknown: text.includes('Replay status unknown'), sourceUnknown: text.includes('Source process liveness: unknown'), degraded: text.includes('Overall probe status: degraded'), overflow: await ev('document.documentElement.scrollWidth > innerWidth') };
+  console.log(name, JSON.stringify(result)); assert(result.realCount && result.operatorMode && result.replayUnknown && result.sourceUnknown && result.degraded && !result.overflow);
+  const shot = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${output}/${name}.png`, Buffer.from(shot.data, 'base64'));
+}
+await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Open development fixtures')).click()`); await wait(300);
+const fixture = await ev(`document.body.innerText.includes('DEVELOPMENT FIXTURES')`); console.log('fixture label', fixture); assert(fixture);
+await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Return to projection')).click()`); await wait(1500);
+await c('Network.setBlockedURLs', { urls: ['*://localhost:5173/api/*'] });
+await wait(31500);
+const stale = await ev(`!!document.querySelector('[role="status"]') && document.body.innerText.includes('STALE · Refresh failed')`); console.log('stale status region', stale); assert(stale);
+await c('Page.reload'); await wait(2000);
+const error = await ev(`!!document.querySelector('[role="alert"]') && document.body.innerText.includes('Could not load the local projection')`); console.log('initial error alert', error); assert(error);
+await c('Network.setBlockedURLs', { urls: [] });
+await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Retry').click()`); await wait(1500);
+const recovered = await ev(`document.body.innerText.includes('2026-12-05T12:00:00Z')`); console.log('retry recovered', recovered); assert(recovered);
+await c('Fetch.enable', { patterns: [{ urlPattern: '*://localhost:5173/api/*', requestStage: 'Request' }] });
+await c('Page.reload'); await wait(1500);
+const loading = await ev(`!!document.querySelector('[role="status"]') && document.body.innerText.includes('Loading projection')`);
+console.log('loading status region', loading); assert(loading);
+await c('Fetch.disable');
+socket.close();

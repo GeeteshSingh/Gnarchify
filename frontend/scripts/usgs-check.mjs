@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+const tabs = await (await fetch('http://localhost:9227/json')).json();
+const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r, { once: true }));
+let id = 0; const pending = new Map();
+ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(Error(m.error.message)) : p.resolve(m.result); } });
+const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (expression, awaitPromise = false) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }); if (r.exceptionDetails) throw Error(r.exceptionDetails.text); return r.result.value; };
+await c('Page.enable'); await c('Runtime.enable'); await c('Page.navigate', { url: 'http://localhost:5173' }); await new Promise(r => setTimeout(r, 1500));
+await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Source Inspector')).click()`);
+await ev(`(()=>{const s=document.querySelector('#api-source');s.value='usgs.earthquake.summary';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+await new Promise(r => setTimeout(r, 1200));
+const result = await ev(`(()=>{const panel=Array.from(document.querySelectorAll('section')).find(e=>e.innerText.includes('What does local USGS poll accounting report?'));const t=panel.innerText;return {inflight:/In-flight batch unresolved\\s+Yes/.test(t),zeroUncertainty:/Uncertain-loss batches\\s+0/.test(t),zeroPotential:/Potential unacknowledged observations\\s+0/.test(t),counterStart:/Accounting counters since\\s+2026-12-05T12:00:00Z/.test(t),scope:t.includes('only within observed failed batches') && t.includes('excludes unseen upstream events') && t.includes('not a bound on all loss')};})()`);
+console.log('USGS observed labels', JSON.stringify(result)); assert(Object.values(result).every(Boolean));
+await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Refresh USGS accounting').click()`);
+await new Promise(r => setTimeout(r, 1000));
+const refreshed = await ev(`document.body.innerText.includes('Accounting counters since') && document.body.innerText.includes('2026-12-05T12:00:00Z')`);
+console.log('USGS accounting refresh', refreshed); assert(refreshed);
+await ev(await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8'));
+const sourceAxe = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>v.id),incomplete:r.incomplete.map(v=>v.id)}))`, true);
+console.log('source axe', JSON.stringify(sourceAxe)); assert.deepEqual(sourceAxe.violations, []);
+if (process.env.SCREENSHOT_DIR) { await ev(`Array.from(document.querySelectorAll('section')).find(e=>e.innerText.includes('What does local USGS poll accounting report?')).scrollIntoView()`); const shot = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${process.env.SCREENSHOT_DIR}/usgs-accounting.png`, Buffer.from(shot.data, 'base64')); }
+await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Alerts')).click()`);
+await new Promise(r => setTimeout(r, 1000));
+await ev(`(()=>{const s=document.querySelector('#api-source');s.value='wikimedia.recentchange';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+await new Promise(r => setTimeout(r, 1000));
+const anomaly = await ev(`document.body.innerText.includes('Absolute-score threshold: 3.5') && document.body.innerText.includes('prior observed windows: 5–20') && document.body.innerText.includes('not persisted alerts')`);
+console.log('anomaly threshold and scope', anomaly); assert(anomaly);
+if (process.env.SCREENSHOT_DIR) { await ev(`Array.from(document.querySelectorAll('section')).find(e=>e.innerText.includes('Which observed windows were flagged?')).scrollIntoView()`); const shot = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${process.env.SCREENSHOT_DIR}/anomaly-threshold.png`, Buffer.from(shot.data, 'base64')); }
+const axe = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>v.id),incomplete:r.incomplete.map(v=>v.id)}))`, true);
+console.log('axe', JSON.stringify(axe)); assert.deepEqual(axe.violations, []);
+ws.close();
