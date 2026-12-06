@@ -184,6 +184,9 @@ for (const theme of ['light', 'dark']) {
     await wait(1200);
     await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
     await waitFor(async () => (await ev(`document.querySelector('#analytics-source')?.value ?? ''`)) !== '', 'sources to load');
+    await waitFor(async () => (await textOf('[data-testid="data-mode-badge"]')) !== 'DATA MODE · checking', 'ingest data mode');
+    const badge = await textOf('[data-testid="data-mode-badge"]');
+    assert.match(badge, /^(LIVE|IDLE|REPLAY) · (operator set|derived from sources)$/, `unexpected data-mode badge: ${badge}`);
     const first = await selectAndVerify('wikimedia.recentchange', 1);
     const second = await selectAndVerify('usgs.earthquake.summary', 15);
     checks.push({ theme, viewport: vp, first, second });
@@ -230,5 +233,5 @@ for (const theme of ['light', 'dark']) {
 }
 
 await writeFile(`${out}/${prefix}_transcript.json`, JSON.stringify(transcript, null, 2));
-console.log(JSON.stringify({ base, api, checks, accessibility, transcript, screenshots: 4 }, null, 1));
+console.log(JSON.stringify({ base, api, dataModeBadge: await textOf('[data-testid="data-mode-badge"]'), checks, accessibility, transcript, screenshots: 4 }, null, 1));
 ws.close();

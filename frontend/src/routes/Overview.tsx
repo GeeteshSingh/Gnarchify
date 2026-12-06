@@ -235,7 +235,7 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
       <details className="secondary">
         <summary>Provenance and data mode</summary>
         <div className="secondary-body">
-          <Kv label="Recorded mode">{data.mode} <span className="muted small">(operator assert, unverified)</span></Kv>
+          <Kv label="Recorded mode">{data.mode === 'unspecified' ? 'Not reported' : data.mode} <span className="muted small">(provenance assert, unverified)</span></Kv>
           <Kv label="Replay">Unknown</Kv>
           <Kv label="Delivery">No end-to-end guarantee established</Kv>
           <Kv label="Attribution"><span className="small">{data.attribution}</span></Kv>

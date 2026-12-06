@@ -1,6 +1,7 @@
 {
  "base": "http://127.0.0.1:5288",
  "api": "http://127.0.0.1:8129",
+ "dataModeBadge": "IDLE · derived from sources",
  "checks": [
   {
    "theme": "light",
@@ -214,22 +215,22 @@
  "accessibility": {
   "light_1440x900": {
    "contrastMin": 5.54,
-   "measured": 422,
+   "measured": 423,
    "axe": []
   },
   "light_390x844": {
    "contrastMin": 5.54,
-   "measured": 419,
+   "measured": 420,
    "axe": []
   },
   "dark_1440x900": {
    "contrastMin": 6.41,
-   "measured": 422,
+   "measured": 423,
    "axe": []
   },
   "dark_390x844": {
    "contrastMin": 6.41,
-   "measured": 419,
+   "measured": 420,
    "axe": []
   }
  },
