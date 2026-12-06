@@ -1,0 +1,93 @@
+# GEE-40 loud-dashboard-failure transcript (A: dashboard child dies at startup)
+# command: LIVELENS_PROJECT=gnar15-loud-ev ... python scripts/local_up.py
+# host: opstree-Latitude-3410  python: Python 3.12.3  repo head: 51a726764312338e885a3496e083a7f6eb1c9e7c  date: 2026-12-07T00:16:40+05:30
+
+A throwaway copy of the branch is used, so the committed code is exercised and the repo is untouched.
+The dashboard child is replaced with a script that fails the way vite does when node_modules is broken:
+  frontend/node_modules/.bin/vite -> prints 'Cannot find module .../vite/bin/vite.js' and exits 1
+
+starting isolated project gnar15-loud-ev (state: /tmp/gnar15-ev-a)
+{
+  "api_url": "http://127.0.0.1:8131",
+  "dashboard_url": "http://127.0.0.1:5181",
+  "data_mode": "unspecified",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8131",
+    "/demo.json": "http://127.0.0.1:9462"
+  },
+  "kafka_bootstrap": "127.0.0.1:9461",
+  "project": "gnar15-loud-ev",
+  "replay_url": "http://127.0.0.1:9462",
+  "secrets_included": false,
+  "source": "none",
+  "state_dir": "/tmp/gnar15-ev-a",
+  "topic": "livelens.bronze.raw.v1"
+}
+dashboard: http://127.0.0.1:5181 (supervised child of this command)
+--- last 2 line(s) of /tmp/gnar15-ev-a/logs/dashboard.log ---
+    error when starting dev server:
+    Error: Cannot find module /workspace/frontend/node_modules/vite/bin/vite.js
+FAILED: dashboard child exited with code 1 before answering on 127.0.0.1:5181; the run stops here
+exit=1
+
+--- state file after the failure (/tmp/gnar15-ev-a/runtime.json) ---
+{
+  "state": "failed",
+  "dashboard_url": "http://127.0.0.1:5181",
+  "last_error": "dashboard child exited with code 1 before answering on 127.0.0.1:5181; the run stops here"
+}
+components.dashboard: {"pid": null, "reason": "exited with code 1", "state": "failed"}
+
+--- python scripts/local_up.py --status (same env) ---
+{
+  "api_port": 8131,
+  "bootstrap": "127.0.0.1:9461",
+  "components": {
+    "api": {
+      "pid": 602798,
+      "state": "stopped"
+    },
+    "broker": {
+      "pid": null,
+      "state": "stopped"
+    },
+    "consumer": {
+      "pid": 602796,
+      "state": "stopped"
+    },
+    "dashboard": {
+      "pid": null,
+      "reason": "no HTTP answer on http://127.0.0.1:5181/ ([Errno 111] Connection refused)",
+      "state": "failed"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "dashboard_url": "http://127.0.0.1:5181",
+  "data_mode": "unspecified",
+  "frontend_port": 5181,
+  "kafka_port": 9461,
+  "last_error": "dashboard child exited with code 1 before answering on 127.0.0.1:5181; the run stops here",
+  "probes": {
+    "api_reachable": false,
+    "broker_container_healthy": false,
+    "dashboard_reachable": false,
+    "dashboard_reason": "no HTTP answer on http://127.0.0.1:5181/ ([Errno 111] Connection refused)",
+    "kafka_reachable": false
+  },
+  "project": "gnar15-loud-ev",
+  "replay_port": 9462,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T18:46:41.686Z",
+  "state": "failed",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T18:46:56.226Z"
+}
+status: degraded or failed — dashboard: no HTTP answer on http://127.0.0.1:5181/ ([Errno 111] Connection refused)
+exit=1
+--- teardown (--down) ---
+stopped project gnar15-loud-ev (volumes preserved)

@@ -1,0 +1,82 @@
+# GEE-40 headless-by-configuration transcript (B: dashboard disabled on purpose)
+# command: LIVELENS_PROJECT=gnar15-loud-ev-b ... python scripts/local_up.py --no-dashboard
+# host: opstree-Latitude-3410  python: Python 3.12.3  repo head: 51a726764312338e885a3496e083a7f6eb1c9e7c  date: 2026-12-07T00:16:58+05:30
+
+The disabled case names itself in the banner and in the state contract, so a reader cannot
+mistake it for a frontend that failed. --status is run while the stack is live.
+
+starting isolated project gnar15-loud-ev-b (state: /tmp/gnar15-ev-b)
+{
+  "api_url": "http://127.0.0.1:8132",
+  "dashboard_url": null,
+  "data_mode": "unspecified",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8132",
+    "/demo.json": "http://127.0.0.1:9472"
+  },
+  "kafka_bootstrap": "127.0.0.1:9471",
+  "project": "gnar15-loud-ev-b",
+  "replay_url": "http://127.0.0.1:9472",
+  "secrets_included": false,
+  "source": "none",
+  "state_dir": "/tmp/gnar15-ev-b",
+  "topic": "livelens.bronze.raw.v1"
+}
+dashboard: disabled by configuration; the API alone is being started
+running: api http://127.0.0.1:8132, dashboard disabled
+
+--- python scripts/local_up.py --status while the run is live (same env) ---
+{
+  "api_port": 8132,
+  "bootstrap": "127.0.0.1:9471",
+  "components": {
+    "api": {
+      "pid": 606069,
+      "state": "healthy"
+    },
+    "broker": {
+      "pid": null,
+      "state": "healthy"
+    },
+    "consumer": {
+      "pid": 606068,
+      "state": "running"
+    },
+    "dashboard": {
+      "pid": null,
+      "reason": "disabled for this run",
+      "state": "disabled"
+    },
+    "source": {
+      "pid": null,
+      "state": "disabled"
+    }
+  },
+  "dashboard_url": null,
+  "data_mode": "unspecified",
+  "frontend_port": 5182,
+  "kafka_port": 9471,
+  "last_error": null,
+  "probes": {
+    "api_reachable": true,
+    "broker_container_healthy": true,
+    "dashboard_reachable": true,
+    "dashboard_reason": "disabled for this run",
+    "kafka_reachable": true
+  },
+  "project": "gnar15-loud-ev-b",
+  "replay_port": 9472,
+  "schema": "livelens.local-run/1",
+  "secrets_included": false,
+  "source": "none",
+  "started_at": "2026-12-06T18:46:59.394Z",
+  "state": "running",
+  "topic": "livelens.bronze.raw.v1",
+  "updated_at": "2026-12-06T18:47:10.923Z"
+}
+exit=0
+--- teardown (--down) ---
+stopped project gnar15-loud-ev-b (volumes preserved)
+dashboard: disabled by configuration; the API alone is being started
+running: api http://127.0.0.1:8132, dashboard disabled
+consumer stopped because another process ended this run (stopped); exiting quietly
