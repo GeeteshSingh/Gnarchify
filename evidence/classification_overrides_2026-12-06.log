@@ -1,0 +1,30 @@
+$ date -u
+Sun Dec  6 05:26:37 UTC 2026
+$ PYTHONPATH=src:tests python scripts/verify_override_audit.py
+{
+  "computed_label": "MICRO_BATCH",
+  "reported_label_with_override": "STREAMING",
+  "override_applied": true,
+  "computed_label_preserved": "MICRO_BATCH",
+  "missing_actor_status": 422,
+  "cleared_current": null,
+  "label_after_clear": "MICRO_BATCH",
+  "history_entries": 2,
+  "history_labels": [
+    "STREAMING",
+    null
+  ],
+  "chain_valid": true,
+  "tamper_attempts": [
+    "append-only",
+    "append-only"
+  ],
+  "store_tables": [
+    "classification_overrides",
+    "sqlite_sequence"
+  ],
+  "request_budget_delta": 2,
+  "capacity_per_source": 200,
+  "unconfigured_store_status": 503,
+  "scope": "reported label only; overrides never touch source connections, broker offsets or stored records"
+}

@@ -56,6 +56,25 @@ class ConfigTests(unittest.TestCase):
         cfg = local_run.config_from_env({"LIVELENS_SOURCE": "wikimedia", "LIVELENS_USER_AGENT": "LiveLensBot/0.1 (synthetic)"})
         self.assertEqual(cfg.child_env()["LIVELENS_USER_AGENT"], "LiveLensBot/0.1 (synthetic)")
 
+    def test_supervisor_sets_an_override_store_under_the_state_root(self):
+        from livelens import overrides
+        config = local_run.config_from_env({"LIVELENS_PROJECT": "override-run",
+                                           "LIVELENS_LOCAL_ROOT": os.path.join(tempfile.mkdtemp(), "state")})
+        env = config.child_env()
+        path = env["LIVELENS_OVERRIDE_DB"]
+        self.assertTrue(os.path.isabs(path))
+        self.assertEqual(path, str(config.root / "overrides.sqlite3"))
+        log = overrides.open_log(env)
+        self.assertIsNotNone(log)
+        try:
+            log.append("upload.csv", "operator", "supervisor default check", "UNKNOWN", "STREAMING")
+            state = log.read("upload.csv")
+        finally:
+            log.close()
+        self.assertEqual(state["current"]["label"], "STREAMING")
+        self.assertTrue(state["chain_valid"])
+        self.assertEqual(oct(os.stat(path).st_mode)[-3:], "600")
+
     def test_compose_command_namespaces_project_and_volumes(self):
         cfg = local_run.config_from_env({"LIVELENS_PROJECT": "gnar-check", "LIVELENS_KAFKA_PORT": "9192"})
         command = local_run.compose_command(cfg, "up", "-d", "kafka")
