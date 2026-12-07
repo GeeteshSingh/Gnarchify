@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from fastapi.testclient import TestClient
 
-from livelens import api, ingest_control, sources
+from livelens import api, csv_ingest, ingest_control, sources
 from support import clean_env, reset_request_budget
 
 
@@ -230,6 +230,84 @@ class ControlPlaneTests(unittest.TestCase):
         # partition 0: 10-7=3; partition 1: 9-3=6
         self.assertEqual(result["messages"], 9)
         self.assertEqual(result["group"], "preview-consumer")
+
+    def test_stderr_tail_keeps_whole_lines_within_the_budget(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log"
+            body = "\n".join(f"line {i}: " + "x" * 40 for i in range(1, 21)) + "\n"
+            path.write_text(body)
+            tail = ingest_control._stderr_tail(path)
+            self.assertLessEqual(len(tail), 500)
+            # whole lines only: no mid-token start or cut word
+            self.assertTrue(tail.startswith("line "))
+            self.assertTrue(tail.endswith("x"))
+            lines = tail.splitlines()
+            self.assertLessEqual(len(lines), 10)
+            for line in lines:
+                self.assertRegex(line, r"^line \d+: x+$")
+
+    def test_stderr_tail_drops_partial_first_and_last_lines(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log"
+            body = ("HEADER-" + "y" * 20000 + "\nfirst complete\nsecond complete")
+            path.write_text(body)
+            tail = ingest_control._stderr_tail(path)
+            self.assertNotIn("HEADER", tail)
+            self.assertNotIn("yyy", tail)
+            # no trailing newline => the unterminated last line is dropped
+            self.assertEqual(tail, "first complete")
+
+    def test_stderr_tail_strips_control_characters_and_caps_a_long_line(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log"
+            path.write_bytes(b"ok line\n\x1b[31mred\x00bell\x07\n" + b"z" * 1200 + b"\n")
+            tail = ingest_control._stderr_tail(path)
+            self.assertNotIn("\x00", tail)
+            self.assertNotIn("\x07", tail)
+            self.assertNotIn("\x1b", tail)
+            self.assertLessEqual(len(tail), 500)
+            # the last line alone exceeds the budget, so its bounded suffix is kept
+            self.assertTrue(tail.startswith("z"))
+
+    def test_stalled_publish_is_named_in_health_and_recovery_clears_it(self):
+        digest = "c" * 64
+        state = csv_ingest.CsvState(self.env["LIVELENS_CSV_STATE_DB"])
+        state.db.execute(
+            "INSERT INTO csv_batches(digest, file_mtime, total, acknowledged, stage, uncertain_runs, stage_at) "
+            "VALUES (?, ?, ?, ?, 'publishing', 0, ?)",
+            (digest, "2026-12-07T05:00:00+00:00", 10, 3, "2026-12-07T05:00:00.000Z"))
+        state.db.commit()
+        state.close()
+        reg = sources.SourceRegistry(self.env["LIVELENS_SOURCES_DB"])
+        try:
+            source_id, _ = reg.add(sources.CSV, {
+                "digest": digest, "filename": "stuck.csv", "rows": 10,
+                "spool_dir": str(self.root / "spool"), "file_mtime": "2026-12-07T05:00:00+00:00"})
+        finally:
+            reg.close()
+
+        def upload_component(body):
+            return next(c for c in body["components"] if c["id"] == "source:upload.csv")
+
+        named = upload_component(self.client.get("/health/snapshot").json())
+        self.assertIn(named["status"], ("amber", "fail"), named)
+        self.assertIn(digest[:12], named["check"]["reason"])
+        self.assertIn("stalled", named["check"]["reason"])
+        self.assertNotEqual(named["check"]["reason"], "batch metadata readable")
+
+        recovered = self.client.post(f"/sources/{source_id}/publish/abandon")
+        self.assertEqual(recovered.status_code, 200, recovered.text)
+        cleared = upload_component(self.client.get("/health/snapshot").json())
+        self.assertEqual(cleared["status"], "green", cleared)
+        self.assertEqual(cleared["check"]["reason"], "batch metadata readable")
+        self.assertEqual(cleared["metrics"]["unresolved"], 0)
+        self.assertEqual(cleared["metrics"]["uncertain_runs"], 0)
 
     def test_failed_adapter_records_a_bounded_stderr_tail(self):
         spool = self.root / "absent-spool"

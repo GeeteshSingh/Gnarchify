@@ -1,0 +1,61 @@
+{
+ "checks": {
+  "source_row_names_batch": {
+   "pass": true,
+   "detail": "Failed publish: batch bbbbbbbbbbbb for 1454s (acknowledged 3 of 10). publish stalled for more than 900 s; marked failedRetry publishAbandon publish"
+  },
+  "recovery_action_present": {
+   "pass": true,
+   "detail": {
+    "hasRecovery": 1
+   }
+  },
+  "pipeline_names_batch": {
+   "pass": true,
+   "detail": {
+    "healthStatus": "amber",
+    "healthReason": "CSV publish bbbbbbbbbbbb publish stalled for more than 900 s; marked failed",
+    "ui": "Failed publish for upload · csv: batch bbbbbbbbbbbb, started 2026-12-07 05:30:00Z, stuck 1456 s (acknowledged 3 of 10). publish stalled for more than 900 s; marked failed Clear it with Retry publish or Abandon publish in the Source Inspecto"
+   }
+  },
+  "recovery_clears_amber": {
+   "pass": true,
+   "detail": {
+    "status": "green",
+    "unresolved": 0,
+    "uncertain": 0,
+    "warningStillShown": 0
+   }
+  }
+ },
+ "transcript": [
+  {
+   "step": "health before",
+   "status": "amber",
+   "reason": "CSV publish bbbbbbbbbbbb publish stalled for more than 900 s; marked failed",
+   "metrics": [
+    {
+     "digest": "bbbbbbbbbbbb",
+     "stage": "failed",
+     "started_at": "2026-12-07T05:30:00.000Z",
+     "stuck_seconds": 1454,
+     "stalled": false,
+     "reason": "publish stalled for more than 900 s; marked failed",
+     "acknowledged": 3,
+     "total": 10
+    }
+   ]
+  },
+  {
+   "step": "health after abandon",
+   "status": "green",
+   "reason": "batch metadata readable",
+   "unresolved": 0,
+   "uncertain": 0
+  }
+ ],
+ "summary": {
+  "passed": 4,
+  "total": 4
+ }
+}

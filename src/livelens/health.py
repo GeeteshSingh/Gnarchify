@@ -243,13 +243,32 @@ def probe_source_csv(env):
     if not batches:
         return _check("unknown", "no CSV batch recorded yet", metrics={"batches": 0, "capacity": csv_ingest.MAX_BATCHES},
                       evidence_ref="probe:sqlite:LIVELENS_CSV_STATE_DB")
+    open_batches = csv_ingest.publish_batches(path)
+    stalled = [batch for batch in open_batches if batch["stalled"]]
     check = _check("pass", "batch metadata readable",
                    metrics={"batches": batches, "completed": completed, "failed": failed,
                             "unresolved": publishing, "uncertain_runs": uncertain,
-                            "capacity": csv_ingest.MAX_BATCHES},
+                            "capacity": csv_ingest.MAX_BATCHES,
+                            "publish_batches": [
+                                {"digest": batch["digest"][:12], "stage": batch["stage"],
+                                 "started_at": batch["started_at"], "stuck_seconds": batch["stuck_seconds"],
+                                 "stalled": batch["stalled"], "reason": batch["reason"],
+                                 "acknowledged": batch["acknowledged"], "total": batch["total"]}
+                                for batch in open_batches[:20]]},
                    evidence_ref="probe:sqlite:LIVELENS_CSV_STATE_DB")
-    if failed or publishing or uncertain:
+    if stalled:
+        worst = stalled[0]
+        check["status"] = "fail"
+        check["reason"] = (f"CSV publish {worst['digest'][:12]} stuck in publishing for "
+                           f"{worst['stuck_seconds']}s (threshold {csv_ingest.PUBLISH_STALE_SECONDS}s); "
+                           f"acknowledged {worst['acknowledged']} of {worst['total']}")
         check["data"] = "degraded"
+    elif failed or publishing or uncertain:
+        check["data"] = "degraded"
+        failed_batch = next((b for b in open_batches if b["stage"] == "failed" and b["reason"]), None)
+        if failed_batch:
+            check["reason"] = (f"CSV publish {failed_batch['digest'][:12]} {failed_batch['reason']}"
+                               if failed_batch['reason'] else "CSV publish failed")
     if isinstance(latest_mtime, str) and latest_mtime.endswith("+00:00"):
         check["observed_at"] = latest_mtime.replace("+00:00", "Z")
     elif isinstance(latest_mtime, str) and len(latest_mtime) == 10:

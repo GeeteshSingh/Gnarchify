@@ -166,3 +166,23 @@ explicitly as above.
 - The API never shells out with interpolated input; the worker is launched with an explicit argv
   from the stored config.
 - `Cache-Control: no-store` on every control-plane read.
+
+## Publish batches and stalled recovery
+
+CSV (`upload.csv`) publishing is tracked per digest in `csv_batches` (`publishing` → `complete` or
+`failed`). A batch that stays in `publishing` for longer than **900 s (`PUBLISH_STALE_SECONDS`,
+15 minutes)** is *stalled*: `/ingest/state` and `/health/snapshot` name it (digest, source, start
+time, age, acknowledged/total) instead of reporting a generic amber, and the server marks it
+`failed` with the reason `publish stalled for more than 900 s; marked failed`. Nothing ingested is
+ever deleted.
+
+`POST /sources/{id}/publish/{action}` (`action` ∈ `retry`, `abandon`) is the authorised per-source
+recovery:
+
+- `retry` reopens the batch as `publishing` and spawns the adapter again (deterministic
+  envelopes make this idempotent).
+- `abandon` marks the batch `abandoned`, clears its uncertainty counter, and clears the health
+  amber; already-ingested records are retained.
+
+`422 E_UNSUPPORTED` for non-CSV sources; `409 E_NO_BATCH` when there is no publishing or failed
+batch for that source.

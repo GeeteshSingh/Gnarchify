@@ -723,3 +723,15 @@ CDP `9230`.
 | `evidence/explorer_fields_harness_2026-12-07.log` | Real Chrome over CDP: every source has at least one populated allow-listed field, the detail route returns sanitised fields only, the Silver export contains all 12 display columns and CSV header columns, paging/export totals match the server, no horizontal document overflow at 390 px. | met |
 | `evidence/explorer_fields_{bronze,silver,gold}_{light,dark}_{1440,390}.png`, `evidence/explorer_fields_detail_{light_1440,dark_390}.png` | Each tier light/dark at 1440×900 and 390×844, plus the bounded record-detail panel. | met |
 | `evidence/explorer_fields_export.csv` | Exported Silver CSV with the display columns populated and `not provided` for genuinely absent fields. | met |
+
+## UAT honesty follow-up (GNAR-31-followup, 2026-12-07)
+
+Host `opstree-Latitude-3410`, Python 3.12.3, broker apache/kafka 4.4.0 on `127.0.0.1:9193`, API on
+`127.0.0.1:8042`, dashboard Vite on `127.0.0.1:5194`, replay on `127.0.0.1:8001`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar31_followup_2026-12-07.md` | Whole-line adapter tails, bounded-backoff auto-retry, and stalled-publish naming/recovery; commands and output. Backend `Ran 310 tests ... OK (skipped=5)`; frontend `tsc` clean, `npm test` 83 passed. | met |
+| `evidence/gnar31f/harness.json`, `harness.mjs` | 3/3: a real failed worker shows a whole-line tail, single-line UI + expander; a forced 503 shows the failure banner and recovers automatically (~2 attempts in 7.5 s), no click. | met |
+| `evidence/gnar31f/publish-harness.json`, `publish-harness.mjs` | 4/4: source row and Pipeline name the stuck batch; the Abandon-publish action clears the health amber (`source:upload.csv` → green, unresolved/uncertain 0). | met |
+| `evidence/gnar31f/0{1..6}-*.png` | Real failed tail, 503 banner, recovered view, stalled publish on the source row, named publish on Pipeline, post-recovery. | met |

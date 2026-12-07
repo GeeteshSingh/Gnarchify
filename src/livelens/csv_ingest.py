@@ -19,11 +19,88 @@ from pathlib import Path
 from livelens import bounded_sources, pipeline
 
 MAX_BATCHES = 1000
+PUBLISH_STALE_SECONDS = 900
 MAX_SPOOL_FILES = MAX_BATCHES
 DEFAULT_ROOT = "~/.capy/work/livelens-local"
 PROJECT_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,30}")
 REASONS = ("Q_PAYLOAD_TOO_LARGE", "Q_ENCODING_INVALID", "Q_SCHEMA_INVALID", "Q_FIELD_TOO_LARGE",
            "Q_FIELD_TYPE", "Q_EVENT_TIME_INVALID", "Q_SOURCE_SCHEMA_UNKNOWN")
+
+
+def _now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _age_seconds(started_at, now=None):
+    if not started_at:
+        return None
+    reference = now or datetime.now(timezone.utc)
+    try:
+        started = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    return max(0, int((reference - started).total_seconds()))
+
+
+def publish_batches(path, now=None, threshold=PUBLISH_STALE_SECONDS):
+    """Read-only publish-batch report, newest first. A batch past ``threshold`` is stalled."""
+    if not path or not os.path.isfile(path):
+        return []
+    try:
+        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True) as db:
+            rows = db.execute("""SELECT digest, file_mtime, total, acknowledged, stage,
+                uncertain_runs, stage_at, last_reason FROM csv_batches
+                WHERE stage IN ('publishing', 'failed') ORDER BY stage_at DESC""").fetchall()
+    except sqlite3.Error:
+        return []
+    batches = []
+    reference = now or datetime.now(timezone.utc)
+    for digest, file_mtime, total, acknowledged, stage, uncertain, stage_at, reason in rows:
+        age = _age_seconds(stage_at, reference)
+        batches.append({"digest": digest, "file_mtime": file_mtime, "total": total,
+                        "acknowledged": acknowledged, "stage": stage, "uncertain_runs": uncertain,
+                        "started_at": stage_at, "stuck_seconds": age,
+                        "reason": reason,
+                        "stalled": stage == "publishing" and age is not None and age >= threshold})
+    return batches
+
+
+def reap_stalled_publish(path, threshold=PUBLISH_STALE_SECONDS, now=None):
+    """Mark publishes stuck past the threshold failed with a reason. Never deletes data."""
+    if not path or not os.path.isfile(path):
+        return 0
+    reference = now or datetime.now(timezone.utc)
+    reason = f"publish stalled for more than {threshold} s; marked failed"
+    stale = [batch for batch in publish_batches(path, reference, threshold) if batch["stalled"]]
+    if not stale:
+        return 0
+    with sqlite3.connect(path) as db:
+        with db:
+            for batch in stale:
+                db.execute("UPDATE csv_batches SET stage='failed', uncertain_runs=uncertain_runs+1, "
+                           "last_reason=? WHERE digest=? AND stage='publishing'",
+                           (reason, batch["digest"]))
+    return len(stale)
+
+
+def mark_publish(path, digest, action):
+    """Operator recovery for one batch: 'abandon' clears it, 'retry' reopens it for a worker."""
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("invalid file digest")
+    if action not in ("abandon", "retry"):
+        raise ValueError("invalid publish action")
+    with sqlite3.connect(path) as db:
+        with db:
+            if action == "abandon":
+                row = db.execute("UPDATE csv_batches SET stage='abandoned', uncertain_runs=0, last_reason=? "
+                                 "WHERE digest=? AND stage IN ('publishing', 'failed')",
+                                 ("abandoned by an operator; ingested records are retained", digest))
+            else:
+                row = db.execute("UPDATE csv_batches SET stage='publishing', acknowledged=0, "
+                                 "stage_at=?, last_reason=NULL "
+                                 "WHERE digest=? AND stage IN ('publishing', 'failed')",
+                                 (_now_iso(), digest))
+            return row.rowcount == 1
 
 
 class CsvState:
@@ -44,10 +121,12 @@ class CsvState:
                 self.db.executescript("""
                     CREATE TABLE IF NOT EXISTS csv_batches (
                         digest TEXT PRIMARY KEY, file_mtime TEXT NOT NULL, total INTEGER NOT NULL,
-                        acknowledged INTEGER NOT NULL, stage TEXT NOT NULL, uncertain_runs INTEGER NOT NULL);
+                        acknowledged INTEGER NOT NULL, stage TEXT NOT NULL, uncertain_runs INTEGER NOT NULL,
+                        stage_at TEXT, last_reason TEXT);
                     CREATE TABLE IF NOT EXISTS csv_rejects (
                         reason TEXT PRIMARY KEY, count INTEGER NOT NULL);
                 """)
+                self._migrate()
                 self.db.commit()
             except BaseException:
                 self.db.close()
@@ -55,6 +134,13 @@ class CsvState:
         except BaseException:
             os.close(self.lock_fd)
             raise
+
+    def _migrate(self):
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(csv_batches)")}
+        if "stage_at" not in columns:
+            self.db.execute("ALTER TABLE csv_batches ADD COLUMN stage_at TEXT")
+        if "last_reason" not in columns:
+            self.db.execute("ALTER TABLE csv_batches ADD COLUMN last_reason TEXT")
 
     def _require_owner(self):
         if os.getpid() != self.owner_pid:
@@ -74,15 +160,17 @@ class CsvState:
             if row is None:
                 if self.db.execute("SELECT count(*) FROM csv_batches").fetchone()[0] >= MAX_BATCHES:
                     raise RuntimeError("CSV batch metadata capacity reached")
-                self.db.execute("INSERT INTO csv_batches VALUES (?, ?, ?, 0, 'publishing', 0)",
-                                (digest, file_mtime, total))
+                self.db.execute("INSERT INTO csv_batches(digest, file_mtime, total, acknowledged, stage, "
+                                "uncertain_runs, stage_at) VALUES (?, ?, ?, 0, 'publishing', 0, ?)",
+                                (digest, file_mtime, total, _now_iso()))
                 self.active_digest = digest
                 return file_mtime
             if row[1] != total:
                 raise ValueError("CSV batch identity conflict")
             self.db.execute("""UPDATE csv_batches SET
                 uncertain_runs=uncertain_runs+CASE WHEN stage='publishing' THEN 1 ELSE 0 END,
-                acknowledged=0, stage='publishing' WHERE digest=?""", (digest,))
+                acknowledged=0, stage='publishing', stage_at=?, last_reason=NULL WHERE digest=?""",
+                            (_now_iso(), digest))
             self.active_digest = digest
             return row[0]
 

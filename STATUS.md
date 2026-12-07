@@ -213,3 +213,13 @@ threshold, acknowledgement or history store and the threshold is frozen, so a fo
 anything real. Evidence: `evidence/analytics_tests_2026-12-07.log`,
 `evidence/analytics_harness_2026-12-07.log`, four screenshots and a source-change transcript under
 `evidence/analytics_2026-12-07_*`; indexed in `docs/EVIDENCE.md`. Overview's metric tiles now name their tables (`Silver records retained` vs `Recorded minute windows`) and reconcile an empty events table beside recorded windows explicitly, so the screen cannot contradict itself. The shell banner now reads `live`/`idle`/`replay` from `GET /ingest/state` (polled every 15 s) and says `DATA MODE · unavailable` when that read fails, never `unspecified`. Full suite: `PYTHONPATH=src python -m unittest discover -s tests` → `Ran 289 tests ... OK (skipped=5)`.
+
+## UAT honesty follow-up (GNAR-31-followup, 2026-12-07, branch `GNAR-31-followup`)
+
+Three QA findings on the live instance: adapter stderr tails are now whole lines (partial first/last
+dropped, ≤500 chars) rendered as one line with a details expander; failed reads auto re-attempt at
+3/6/12/30 s and recover without a click while the wording stays honest; a CSV publish stuck past
+900 s is named in `/health/snapshot` and `/ingest/state`, marked failed with a reason, and can be
+retried or abandoned per source (`POST /sources/{id}/publish/{retry,abandon}`) without deleting
+ingested data. Backend 310 tests OK, frontend 83 tests + clean `tsc`; browser harnesses 3/3 and 4/4.
+Evidence: `evidence/gnar31_followup_2026-12-07.md`.

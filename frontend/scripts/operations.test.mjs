@@ -109,3 +109,17 @@ test('a failed control-plane call surfaces, and it never sends a second action',
     assert.equal(calls.length, 1, 'start is not attempted when disconnect fails');
   } finally { globalThis.fetch = original; }
 });
+
+test('a publish batch from /ingest/state is attached to its source, by id', () => {
+  const ingest = {
+    ...INGEST,
+    sources: [{ id: 'ghi', kind: 'upload.csv', state: 'inactive', records_ingested: 12, lag: null,
+      publish: { digest: 'c'.repeat(64), stage: 'failed', started_at: '2026-12-07T05:30:00.000Z', stuck_seconds: 1400, stalled: false, acknowledged: 3, total: 10, reason: 'publish stalled for more than 900 s; marked failed' } }],
+  };
+  const source = parseOperations(ingest, SOURCES).sources.find(s => s.id === 'ghi');
+  assert.equal(source.publish.stuckSeconds, 1400);
+  assert.equal(source.publish.acknowledged, 3);
+  assert.match(source.publish.reason, /stalled/);
+  const other = parseOperations(ingest, SOURCES).sources.find(s => s.id === 'abc');
+  assert.equal(other.publish, null);
+});

@@ -100,15 +100,40 @@ def _alive(process):
 
 
 def _stderr_tail(path, lines=10, max_chars=500):
-    """Last ``lines`` of an adapter's log, control characters stripped and bounded."""
+    """Whole-line tail of an adapter's log, control characters stripped and bounded.
+
+    The last ``lines`` complete lines that fit within ``max_chars``. A window that starts
+    mid-file drops its partial first line; a file with no trailing newline drops its partial
+    last line. If a single line alone exceeds the budget its bounded suffix is returned.
+    """
+    window = 16384
     try:
-        data = Path(path).read_bytes()[-16384:]
+        size = Path(path).stat().st_size
+        data = Path(path).read_bytes()[-window:]
     except OSError:
         return ""
     text = data.decode("utf-8", "replace")
     clean = "".join(ch if ch in "\n\t" or ord(ch) >= 0x20 else " " for ch in text)
-    tail = "\n".join(line.rstrip() for line in clean.splitlines() if line.strip())[-max_chars:]
-    return "\n".join(tail.splitlines()[-lines:]).strip()
+    parts = clean.split("\n")
+    if size > window:
+        parts = parts[1:]
+    if not text.endswith("\n"):
+        parts = parts[:-1]
+    candidates = [line.rstrip() for line in parts if line.strip()]
+    selected = []
+    total = 0
+    for line in reversed(candidates):
+        if len(selected) >= lines:
+            break
+        extra = len(line) + (1 if selected else 0)
+        if total + extra > max_chars:
+            if not selected:
+                selected.append(line[-max_chars:])
+            break
+        selected.append(line)
+        total += extra
+    selected.reverse()
+    return "\n".join(selected).strip()
 
 
 def reap():
@@ -186,6 +211,32 @@ def disconnect(source_id, env=None):
             raise ControlError("E_NOT_FOUND", f"source {source_id} not found", 404)
         _terminate(_RUNNING.pop(source_id, None))
         reg.set_state(source_id, "inactive")
+        return reg.get(source_id)
+    finally:
+        reg.close()
+
+
+def publish_recover(source_id, action, env=None):
+    """Recover a stalled publish for one source: retry (reopen + spawn) or abandon (clear)."""
+    if action not in ("retry", "abandon"):
+        raise ControlError("E_INVALID_ACTION", "action must be retry or abandon", 422)
+    env = os.environ if env is None else env
+    reg = sources.SourceRegistry(sources.default_path(env))
+    try:
+        source = reg.get(source_id)
+        if source is None:
+            raise ControlError("E_NOT_FOUND", f"source {source_id} not found", 404)
+        if source["kind"] != sources.CSV:
+            raise ControlError("E_UNSUPPORTED", "only upload.csv sources publish in tracked batches", 422)
+        path = env.get("LIVELENS_CSV_STATE_DB")
+        if not path:
+            raise ControlError("E_UNSUPPORTED", "CSV batch state is not configured", 422)
+        if not csv_ingest.mark_publish(path, source["config"]["digest"], action):
+            raise ControlError("E_NO_BATCH", "no publishing or failed batch for this source", 409)
+        if action == "retry" and not _alive(_RUNNING.get(source_id)):
+            process = _spawn(source_id, env)
+            _RUNNING[source_id] = process
+            reg.set_state(source_id, "connecting", pid=process.pid, started_at_floor=_now())
         return reg.get(source_id)
     finally:
         reg.close()
@@ -489,6 +540,17 @@ def _consumer_probe(env):
     return {"running": 0 <= age <= 30, "reason": None, "last_heartbeat_at": row[0]}
 
 
+def _publish_view(item, publish_by_digest):
+    if item["kind"] != sources.CSV:
+        return None
+    batch = publish_by_digest.get(item["config"].get("digest"))
+    if batch is None:
+        return None
+    return {"digest": batch["digest"], "stage": batch["stage"], "started_at": batch["started_at"],
+            "stuck_seconds": batch["stuck_seconds"], "stalled": batch["stalled"],
+            "acknowledged": batch["acknowledged"], "total": batch["total"], "reason": batch["reason"]}
+
+
 def ingest_state(env=None):
     env = os.environ if env is None else env
     broker = _broker_probe(env)
@@ -503,6 +565,12 @@ def ingest_state(env=None):
     else:
         active = any(item["state"] in ("running", "connecting") for item in listed)
         data_mode, mode_source = ("live" if active else "idle"), "derived"
+    csv_path = env.get("LIVELENS_CSV_STATE_DB")
+    if csv_path:
+        csv_ingest.reap_stalled_publish(csv_path)
+    publish_by_digest = {}
+    for batch in csv_ingest.publish_batches(csv_path) if csv_path else []:
+        publish_by_digest[batch["digest"]] = batch
     topic = env.get("LIVELENS_TOPIC", pipeline.BRONZE)
     if not env.get("LIVELENS_KAFKA_BOOTSTRAP"):
         provision_detail = "broker not configured (LIVELENS_KAFKA_BOOTSTRAP)"
@@ -524,7 +592,8 @@ def ingest_state(env=None):
         "projection": _consumer_lag(env),
         "sources": [{"id": item["id"], "kind": item["kind"], "state": item["state"],
                      "records_ingested": item["records_ingested"], "lag": None,
-                     "lag_reason": "per-source lag is not separable from pipeline-wide offsets; see projection.lag"
+                     "lag_reason": "per-source lag is not separable from pipeline-wide offsets; see projection.lag",
+                     "publish": _publish_view(item, publish_by_digest)
                      } for item in listed],
         "provisioning": {"registry_ready": True, "topic_ready": bool(broker.get("topic_present")),
                          "detail": provision_detail},

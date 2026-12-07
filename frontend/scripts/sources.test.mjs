@@ -67,7 +67,7 @@ test('source parsing bounds text and keeps unknown states unknown', () => {
   assert.equal(parsed.adapter, 'upload.csv');
   assert.equal(parsed.state, 'unknown');
   assert.equal(parsed.name, 'CSV upload · x.example');
-  assert.equal(parsed.lastError, 'bad thing');
+  assert.equal(parsed.lastError, 'bad\nthing', 'the adapter tail keeps its lines for the expander');
   assert.equal(parsed.recordsIngested, null);
   assert.equal(parsed.lastEventAt, null);
   assert.deepEqual(parsed.config, { endpoint: 'https://x.example/feed', n: 1 });
@@ -120,6 +120,13 @@ test('ingest state carries measurable lag or an explicit reason, never an invent
   assert.match(unavailable.projection.reason, /broker not configured/);
   const missing = parseIngestState({ sources: [source()] });
   assert.equal(missing.projection.messages, null);
+});
+
+test('ingest state exposes a stalled publish batch by source', () => {
+  const state = parseIngestState({ sources: [source({ id: 'csv1' })], projection: { measured: false, messages: null, reason: 'x', observed_at: null }, sourcesRaw: null, publish: undefined, ...{ sources: [{ id: 'csv1', kind: 'upload.csv', state: 'inactive', publish: { digest: 'c'.repeat(64), stage: 'publishing', started_at: '2026-12-07T05:30:00.000Z', stuck_seconds: 1200, stalled: true, acknowledged: 3, total: 10, reason: 'publish stalled' } }] } });
+  assert.equal(state.publish.csv1.stalled, true);
+  assert.equal(state.publish.csv1.stuckSeconds, 1200);
+  assert.match(state.publish.csv1.reason, /stalled/);
 });
 
 test('removal copy never deletes data by default and reads differently when purging', () => {

@@ -305,3 +305,6 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .small-action:hover:not(:disabled) { background: var(--color-surface-raised); }
 .ops-sources th[scope="row"] { min-width: 180px; }
 .ops-sources td.small { max-width: 280px; overflow-wrap: anywhere; }
+
+.error-tail > summary { cursor: pointer; overflow-wrap: anywhere; }
+.error-tail-full { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; font-size: 0.78rem; background: var(--color-surface-raised, transparent); padding: 6px 8px; border-radius: 6px; }

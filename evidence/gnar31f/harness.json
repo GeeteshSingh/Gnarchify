@@ -1,0 +1,57 @@
+{
+ "checks": {
+  "failed_tail_whole_lines": {
+   "pass": true,
+   "detail": {
+    "first": "adapter process exited with status 1: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "last": "FileNotFoundError: [Errno 2] No such file or directory: '/nonexistent/gnar31f-spool/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "lines": 5
+   }
+  },
+  "failed_tail_single_line_and_expander": {
+   "pass": true,
+   "detail": {
+    "summary": "adapter process exited with status 1: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File \"/home/geeteshsingh/",
+    "hasExpander": 1,
+    "fullHasCause": true
+   }
+  },
+  "auto_recovery_from_503": {
+   "pass": true,
+   "detail": {
+    "failedBanner": "API REQUEST FAILED · The last request to the API failed at 2026-12-07T05:50:02.361Z: Projection request failed (503).No response has been shown yet. Retry now",
+    "failedPanel": 1,
+    "attemptsWhileDown": 2,
+    "recovered": true,
+    "bannerAfter": 0,
+    "panels": 5
+   }
+  }
+ },
+ "transcript": [
+  {
+   "step": "failed source",
+   "state": "failed",
+   "first": "adapter process exited with status 1: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+  },
+  {
+   "step": "api down",
+   "banner": "API REQUEST FAILED · The last request to the API failed at 2026-12-07T05:50:02.361Z: Projection request failed (503).No response has been shown yet. Retry now",
+   "failedPanel": 1
+  },
+  {
+   "step": "backoff",
+   "attemptsIn7_5s": 2
+  },
+  {
+   "step": "recovered",
+   "recovered": true,
+   "bannerAfter": 0,
+   "panels": 5
+  }
+ ],
+ "summary": {
+  "passed": 3,
+  "total": 3
+ }
+}
