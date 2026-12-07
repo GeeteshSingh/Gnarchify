@@ -114,6 +114,16 @@ class SnapshotTests(unittest.TestCase):
                       self.component(snapshot, "bronze")["dependency_impact"]["affected"])
         self.assertIn("depends on source:wikimedia.recentchange",
                       self.component(snapshot, "bronze")["dependency_impact"]["reason"])
+        # An amber component's reason must say why it is amber, not read like success.
+        self.assertIn("amber because it depends on", self.component(snapshot, "bronze")["check"]["reason"])
+        self.assertIn("stream ended", self.component(snapshot, "bronze")["check"]["reason"])
+        self.assertIn("amber because it depends on", self.component(snapshot, "api")["check"]["reason"])
+
+    def test_unmonitored_reasons_state_what_is_true_and_that_it_is_not_a_fault(self):
+        self.assertIn("not a fault", health.probe_registry({})["reason"])
+        self.assertIn("unknown does not mean", health.probe_dashboard({})["reason"])
+        self.assertIn("API answered", health.probe_api({}, None)["reason"])
+        self.assertEqual(health.probe_api({}, None)["result"], "pass")
 
     def test_recovery_returns_green(self):
         self.controlled()

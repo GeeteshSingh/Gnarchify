@@ -27,6 +27,14 @@ REASONS = ("Q_PAYLOAD_TOO_LARGE", "Q_ENCODING_INVALID", "Q_SCHEMA_INVALID", "Q_F
            "Q_FIELD_TYPE", "Q_EVENT_TIME_INVALID", "Q_SOURCE_SCHEMA_UNKNOWN")
 
 
+def _ensure_reason_columns(db):
+    columns = {row[1] for row in db.execute("PRAGMA table_info(csv_batches)")}
+    if "stage_at" not in columns:
+        db.execute("ALTER TABLE csv_batches ADD COLUMN stage_at TEXT")
+    if "last_reason" not in columns:
+        db.execute("ALTER TABLE csv_batches ADD COLUMN last_reason TEXT")
+
+
 def _now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
@@ -48,9 +56,12 @@ def publish_batches(path, now=None, threshold=PUBLISH_STALE_SECONDS):
         return []
     try:
         with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True) as db:
-            rows = db.execute("""SELECT digest, file_mtime, total, acknowledged, stage,
-                uncertain_runs, stage_at, last_reason FROM csv_batches
-                WHERE stage IN ('publishing', 'failed') ORDER BY stage_at DESC""").fetchall()
+            columns = {row[1] for row in db.execute("PRAGMA table_info(csv_batches)")}
+            stage_at = "stage_at" if "stage_at" in columns else "NULL"
+            last_reason = "last_reason" if "last_reason" in columns else "NULL"
+            rows = db.execute(f"""SELECT digest, file_mtime, total, acknowledged, stage,
+                uncertain_runs, {stage_at}, {last_reason} FROM csv_batches
+                WHERE stage IN ('publishing', 'failed') ORDER BY {stage_at} DESC""").fetchall()
     except sqlite3.Error:
         return []
     batches = []
@@ -61,7 +72,7 @@ def publish_batches(path, now=None, threshold=PUBLISH_STALE_SECONDS):
                         "acknowledged": acknowledged, "stage": stage, "uncertain_runs": uncertain,
                         "started_at": stage_at, "stuck_seconds": age,
                         "reason": reason,
-                        "stalled": stage == "publishing" and age is not None and age >= threshold})
+                        "stalled": stage == "publishing" and (age is None or age >= threshold)})
     return batches
 
 
@@ -70,11 +81,12 @@ def reap_stalled_publish(path, threshold=PUBLISH_STALE_SECONDS, now=None):
     if not path or not os.path.isfile(path):
         return 0
     reference = now or datetime.now(timezone.utc)
-    reason = f"publish stalled for more than {threshold} s; marked failed"
+    reason = f"publish stalled for more than {threshold} s (or has no start time); marked failed"
     stale = [batch for batch in publish_batches(path, reference, threshold) if batch["stalled"]]
     if not stale:
         return 0
     with sqlite3.connect(path) as db:
+        _ensure_reason_columns(db)
         with db:
             for batch in stale:
                 db.execute("UPDATE csv_batches SET stage='failed', uncertain_runs=uncertain_runs+1, "
@@ -90,6 +102,7 @@ def mark_publish(path, digest, action):
     if action not in ("abandon", "retry"):
         raise ValueError("invalid publish action")
     with sqlite3.connect(path) as db:
+        _ensure_reason_columns(db)
         with db:
             if action == "abandon":
                 row = db.execute("UPDATE csv_batches SET stage='abandoned', uncertain_runs=0, last_reason=? "

@@ -29,6 +29,7 @@ export type SourceOperation = {
 };
 
 export type PublishBatch = { digest: string; stage: string; startedAt: string | null; stuckSeconds: number | null; stalled: boolean; acknowledged: number; total: number; reason: string | null };
+export type BatchListing = PublishBatch & { sourceId: string | null };
 
 export type ProjectionLag = { measured: boolean; messages: number | null; reason: string | null; observedAt: string | null };
 
@@ -50,6 +51,7 @@ export type Operations = {
   modeSource: 'explicit' | 'derived';
   sources: SourceOperation[];
   projection: ProjectionLag;
+  batches: BatchListing[];
   components: ComponentOperation[];
   diagnostics: Diagnostic[];
   counts: Record<Tone, number>;
@@ -173,6 +175,21 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
     observedAt: instant(projectionRaw.observed_at),
   };
 
+  const batches: BatchListing[] = Array.isArray(ingest.batches) ? ingest.batches.slice(0, 64).map((raw: unknown) => {
+    const b = obj(raw);
+    return {
+      digest: typeof b.digest === 'string' ? b.digest.slice(0, 64) : '',
+      sourceId: typeof b.source_id === 'string' ? b.source_id : null,
+      stage: typeof b.stage === 'string' ? b.stage : 'unknown',
+      startedAt: instant(b.started_at),
+      stuckSeconds: typeof b.age_seconds === 'number' && Number.isFinite(b.age_seconds) ? b.age_seconds : null,
+      stalled: b.stalled === true,
+      acknowledged: typeof b.acknowledged === 'number' ? b.acknowledged : 0,
+      total: typeof b.total === 'number' ? b.total : 0,
+      reason: optionalText(b.reason, 200),
+    };
+  }) : [];
+
   if (!Array.isArray(sourcesRoot.sources) || sourcesRoot.sources.length > 64) throw new Error('Invalid source list');
   const lagById = new Map<string, number | null>();
   const publishById = new Map<string, unknown>();
@@ -249,6 +266,7 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
     modeSource,
     sources,
     projection,
+    batches,
     components,
     diagnostics,
     counts,
@@ -269,4 +287,11 @@ export async function reconnectSource(id: string, signal?: AbortSignal): Promise
 export async function loadOperations(signal: AbortSignal): Promise<Operations> {
   const [ingest, sources] = await Promise.all([readBounded('/api/ingest/state', signal), readBounded('/api/sources', signal)]);
   return parseOperations(ingest, sources);
+}
+
+/** Abandon a legacy publish batch that has no owning source by its digest. */
+export async function abandonBatch(digest: string, signal?: AbortSignal): Promise<void> {
+  if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error('Refusing an unsafe batch digest');
+  const response = await fetch(`/api/publish/${digest}/abandon`, { method: 'POST', signal, headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new RequestError(response.status, `Abandon failed (${response.status})`);
 }
