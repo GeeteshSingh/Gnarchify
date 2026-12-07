@@ -16,7 +16,7 @@ from confluent_kafka.admin import AdminClient
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
-from livelens import analytics, anomaly, explore, ingest_control, overrides, pipeline, sources
+from livelens import analytics, anomaly, csv_ingest, explore, ingest_control, overrides, pipeline, sources
 from livelens.health import build_snapshot as build_health_snapshot
 from livelens.api_limits import BoundedRequests, RequestBudget
 from livelens.detect.workload import WorkloadDetector
@@ -227,6 +227,9 @@ def read_override(source: Literal["wikimedia.recentchange", "usgs.earthquake.sum
 
 @app.get("/health/snapshot")
 def health_snapshot():
+    path = os.environ.get("LIVELENS_CSV_STATE_DB")
+    if path:
+        csv_ingest.reap_stalled_publish(path)
     return build_health_snapshot(budget=request_budget)
 
 
@@ -604,6 +607,17 @@ def resume_source(source_id: str):
 @app.post("/sources/{source_id}/disconnect")
 def disconnect_source(source_id: str):
     return _lifecycle(ingest_control.disconnect, source_id)
+
+
+@app.post("/sources/{source_id}/publish/{action}")
+def recover_publish(source_id: str, action: str):
+    if action not in ("retry", "abandon"):
+        return _error("E_INVALID_ACTION", "action must be retry or abandon", 422)
+    try:
+        source = ingest_control.publish_recover(source_id, action)
+    except ingest_control.ControlError as exc:
+        return _error(exc.code, exc.detail, exc.status)
+    return _no_store({"source": _public(source)})
 
 
 @app.delete("/sources/{source_id}")

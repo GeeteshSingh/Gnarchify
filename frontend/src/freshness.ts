@@ -29,3 +29,10 @@ export function viewFreshness(input: FreshnessInput): Freshness | null {
     text: `This view has not refreshed since ${new Date(fetchedAt).toISOString()}; the numbers below are from that response. The API itself may still be answering other panels.`,
   };
 }
+
+/** Bounded backoff between automatic re-attempts after a failed read: 3, 6, 12, then 30 s. */
+export const RETRY_BACKOFF_MS = [3000, 6000, 12000, 30000] as const;
+
+export function retryDelayMs(failures: number): number {
+  return RETRY_BACKOFF_MS[Math.min(Math.max(failures, 0), RETRY_BACKOFF_MS.length - 1)];
+}

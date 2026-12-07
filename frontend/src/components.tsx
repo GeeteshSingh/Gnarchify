@@ -153,3 +153,14 @@ export function ChartTable({ caption, bars }: { caption: string; bars: Bar[] }) 
     </details>
   );
 }
+
+/** A server-reported error tail: one honest line, with the full multi-line tail on demand. */
+export function LastError({ text }: { text: string }) {
+  const lines = text.split('\n');
+  const oneLine = lines.map(l => l.trim()).filter(Boolean).join(' ');
+  if (lines.length <= 1) return <span className="error-tail hash">{oneLine}</span>;
+  return <details className="error-tail">
+    <summary><span className="hash">{oneLine}</span></summary>
+    <pre className="error-tail-full">{text}</pre>
+  </details>;
+}

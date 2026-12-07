@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Panel, State, StatusTag } from '../components';
+import { LastError, Panel, State, StatusTag } from '../components';
 import {
   ADAPTERS, MAX_UPLOAD_BYTES, SourceApiError, createSourcesApi, errorView, formatCount,
   formatTime, removalCopy, sourceActions, sourceRowSummary, stateView, validateUpload,
 } from '../sources';
-import type { ActionKey, AdapterKind, PreviewResult, ProjectionLag, Source, SourcesData, ValidateResult } from '../sources';
+import type { ActionKey, AdapterKind, PreviewResult, ProjectionLag, PublishState, Source, SourcesData, ValidateResult } from '../sources';
 
 type Result =
   | { kind: 'validate'; ok: boolean; text: string }
@@ -19,6 +19,7 @@ export function Sources() {
   const api = useMemo(() => createSourcesApi(), []);
   const [data, setData] = useState<SourcesData | null>(null);
   const [lag, setLag] = useState<ProjectionLag | null>(null);
+  const [publish, setPublish] = useState<Record<string, PublishState>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -34,7 +35,7 @@ export function Sources() {
     try {
       const [next, ingest] = await Promise.all([api.list(), api.ingestState().catch(() => null)]);
       setData(next);
-      if (ingest) setLag(ingest.projection);
+      if (ingest) { setLag(ingest.projection); setPublish(ingest.publish); }
       setLoadError(null);
     } catch (error) {
       const status = error instanceof SourceApiError ? error.status : 0;
@@ -50,6 +51,23 @@ export function Sources() {
     const timer = window.setInterval(() => { if (!inFlight.current) void load(); }, 15_000);
     return () => window.clearInterval(timer);
   }, [load]);
+
+  async function recoverPublish(source: Source, action: 'retry' | 'abandon') {
+    if (inFlight.current) return;
+    inFlight.current = source.id;
+    setPending({ id: source.id, action: action === 'retry' ? 'start' : 'remove' });
+    setNotice(null);
+    try {
+      await api.recoverPublish(source.id, action);
+      await load();
+    } catch (error) {
+      fail(error, () => { void recoverPublish(source, action); });
+      await load();
+    } finally {
+      inFlight.current = null;
+      setPending(null);
+    }
+  }
 
   const fail = (error: unknown, retry: () => void) => {
     const status = error instanceof SourceApiError ? error.status : 0;
@@ -150,7 +168,7 @@ export function Sources() {
             </div>
             <div className="source-state">
               <StatusTag status={displayState.tone} word={displayState.word} />
-              <p className="small source-reason">{displayState.reason}</p>
+              <p className="small source-reason">{source.lastError ? <LastError text={source.lastError} /> : displayState.reason}</p>
             </div>
             <div className="source-meter">
               <div className="small muted">Records ingested</div>
@@ -170,6 +188,18 @@ export function Sources() {
               >{action.label}</button>)}
             </div>
             {busy && <p className="small muted source-pending" role="status">Requesting {pendingAction}…</p>}
+            {(() => {
+              const batch = publish[source.id];
+              if (!batch || (batch.stage !== 'publishing' && batch.stage !== 'failed')) return null;
+              const stuck = batch.stuckSeconds !== null ? `${batch.stuckSeconds}s` : 'an unknown time';
+              return <div className={`source-publish ${batch.stalled ? 'bad' : ''}`} role="status" data-testid="publish-batch">
+                <span className="small">{batch.stalled ? 'Stalled publish' : batch.stage === 'failed' ? 'Failed publish' : 'Publishing'}: batch <span className="num">{batch.digest.slice(0, 12)}</span> for {stuck} (acknowledged {batch.acknowledged} of {batch.total}). {batch.reason ?? 'The batch is still inside the publish budget.'}</span>
+                <span className="publish-actions">
+                  <button className="action small" disabled={busy} onClick={() => void recoverPublish(source, 'retry')}>Retry publish</button>
+                  <button className="action small danger-ghost" disabled={busy} onClick={() => void recoverPublish(source, 'abandon')}>Abandon publish</button>
+                </span>
+              </div>;
+            })()}
 
             {result?.kind === 'validate' && <div className={`source-result ${result.ok ? 'ok' : 'bad'}`} role="status" data-testid="validate-result">
               <StatusTag status={result.ok ? 'healthy' : 'failed'} word={result.ok ? 'Valid' : 'Invalid'} />

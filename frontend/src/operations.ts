@@ -25,7 +25,10 @@ export type SourceOperation = {
   lagMeasured: boolean;
   lagSeconds: number | null;
   configSummary: [string, string][];
+  publish: PublishBatch | null;
 };
+
+export type PublishBatch = { digest: string; stage: string; startedAt: string | null; stuckSeconds: number | null; stalled: boolean; acknowledged: number; total: number; reason: string | null };
 
 export type ProjectionLag = { measured: boolean; messages: number | null; reason: string | null; observedAt: string | null };
 
@@ -172,12 +175,14 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
 
   if (!Array.isArray(sourcesRoot.sources) || sourcesRoot.sources.length > 64) throw new Error('Invalid source list');
   const lagById = new Map<string, number | null>();
+  const publishById = new Map<string, unknown>();
   if (Array.isArray(ingest.sources)) {
     for (const raw of ingest.sources.slice(0, 64)) {
       const item = obj(raw);
       const id = str(item.id, 80);
       const lag = item.lag === null || item.lag === undefined ? null : (typeof item.lag === 'number' && Number.isFinite(item.lag) && item.lag >= 0 ? item.lag : null);
       lagById.set(id, lag);
+      if (item.publish !== undefined && item.publish !== null) publishById.set(id, item.publish);
     }
   }
   const sources: SourceOperation[] = sourcesRoot.sources.map((raw: unknown) => {
@@ -188,6 +193,21 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
     const lastError = optionalText(item.last_error, 500);
     const mapped = sourceTone(lastError, state);
     const lag = lagById.get(id) ?? null;
+    let publish: PublishBatch | null = null;
+    const publishRaw = publishById.get(id);
+    if (publishRaw && typeof publishRaw === 'object') {
+      const p = publishRaw as Record<string, unknown>;
+      publish = {
+        digest: typeof p.digest === 'string' ? p.digest.slice(0, 64) : '',
+        stage: typeof p.stage === 'string' ? p.stage : 'unknown',
+        startedAt: instant(p.started_at),
+        stuckSeconds: typeof p.stuck_seconds === 'number' && Number.isFinite(p.stuck_seconds) ? p.stuck_seconds : null,
+        stalled: p.stalled === true,
+        acknowledged: typeof p.acknowledged === 'number' ? p.acknowledged : 0,
+        total: typeof p.total === 'number' ? p.total : 0,
+        reason: optionalText(p.reason, 200),
+      };
+    }
     return {
       id,
       kind,
@@ -203,6 +223,7 @@ export function parseOperations(ingestRaw: unknown, sourcesRaw: unknown): Operat
       lagMeasured: lag !== null,
       lagSeconds: lag,
       configSummary: sortSummary(item.config_summary),
+      publish,
     };
   });
 

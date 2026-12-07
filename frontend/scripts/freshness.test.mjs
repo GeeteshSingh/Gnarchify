@@ -41,3 +41,8 @@ test('a fresh view shows no banner', () => {
   const fetchedAt = Date.parse('2026-12-07T09:25:00Z');
   assert.equal(viewFreshness({ now: fetchedAt + 1000, fetchedAt, attemptedAt: fetchedAt, failedReason: null, staleAfterMs: MINUTE }), null);
 });
+
+test('automatic retry backs off and is bounded', async () => {
+  const { retryDelayMs } = await import('../src/freshness.ts');
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(retryDelayMs), [3000, 6000, 12000, 30000, 30000, 30000]);
+});

@@ -50,6 +50,14 @@ function bounded(value: unknown, max = MAX_DETAIL): string | null {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
+/** Like bounded, but keeps line breaks so the UI can show the full adapter tail. */
+function errorTail(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const clean = value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/\r\n?/g, '\n').trim();
+  if (!clean) return null;
+  return clean.length > 1000 ? `${clean.slice(0, 999)}…` : clean;
+}
+
 function config(value: unknown): SourceConfig {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const out: SourceConfig = {};
@@ -81,7 +89,7 @@ export function parseSource(raw: unknown): Source {
     adapter,
     name: typeof cfg.endpoint === 'string' && cfg.endpoint.length <= 120 ? `${label} · ${cfg.endpoint.replace(/^https?:\/\//, '').split('/')[0]}` : label,
     state,
-    lastError: bounded(item.last_error ?? item.lastError),
+    lastError: errorTail(item.last_error ?? item.lastError),
     recordsIngested: typeof records === 'number' && Number.isSafeInteger(records) && records >= 0 ? records : null,
     lastEventAt: lastEvent && Number.isFinite(Date.parse(lastEvent)) ? lastEvent : null,
     config: cfg,
@@ -131,7 +139,8 @@ export function parseControl(value: unknown): Source | null {
 }
 
 export type ProjectionLag = { messages: number | null; reason: string | null; observedAt: string | null };
-export type IngestStateView = { sources: Source[]; projection: ProjectionLag };
+export type PublishState = { digest: string; stage: string; startedAt: string | null; stuckSeconds: number | null; stalled: boolean; acknowledged: number; total: number; reason: string | null };
+export type IngestStateView = { sources: Source[]; projection: ProjectionLag; publish: Record<string, PublishState> };
 
 export function parseIngestState(value: unknown): IngestStateView {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid /ingest/state response');
@@ -144,9 +153,29 @@ export function parseIngestState(value: unknown): IngestStateView {
     ? raw.messages : null;
   const reason = typeof raw.reason === 'string' ? bounded(raw.reason) : null;
   const observedAt = typeof raw.observed_at === 'string' && Number.isFinite(Date.parse(raw.observed_at)) ? raw.observed_at : null;
+  const publish: Record<string, PublishState> = {};
+  for (const raw of root.sources) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as Record<string, unknown>;
+    const id = typeof item.id === 'string' ? item.id : null;
+    const p = item.publish;
+    if (!id || !p || typeof p !== 'object') continue;
+    const x = p as Record<string, unknown>;
+    publish[id] = {
+      digest: typeof x.digest === 'string' ? x.digest.slice(0, 64) : '',
+      stage: typeof x.stage === 'string' ? x.stage : 'unknown',
+      startedAt: typeof x.started_at === 'string' ? x.started_at : null,
+      stuckSeconds: typeof x.stuck_seconds === 'number' && Number.isFinite(x.stuck_seconds) ? x.stuck_seconds : null,
+      stalled: x.stalled === true,
+      acknowledged: typeof x.acknowledged === 'number' ? x.acknowledged : 0,
+      total: typeof x.total === 'number' ? x.total : 0,
+      reason: typeof x.reason === 'string' ? bounded(x.reason) : null,
+    };
+  }
   return {
     sources: root.sources.map(parseSource),
     projection: { messages, reason, observedAt },
+    publish,
   };
 }
 
@@ -236,6 +265,7 @@ export function createSourcesApi(fetchImpl: FetchLike = fetch, base = DEFAULT_BA
     preview: (id: string) => json(`${sourcePath(id)}/preview`, { method: 'POST', body: '{}' }, parsePreview),
     control: (id: string, action: ControlAction) => json(`${sourcePath(id)}/${action}`, { method: 'POST', body: '{}' }, parseControl),
     ingestState: () => json('/ingest/state', { method: 'GET' }, parseIngestState),
+    recoverPublish: (id: string, action: 'retry' | 'abandon') => json(`${sourcePath(id)}/publish/${action}`, { method: 'POST', body: '{}' }, parseControl),
     remove: (id: string, purgeData = false) =>
       json(removePath(id, purgeData), { method: 'DELETE' }, () => true),
     uploadCsv: (file: File, onProgress?: Progress) => new Promise<Source>(async (resolve, reject) => {
