@@ -609,6 +609,17 @@ def disconnect_source(source_id: str):
     return _lifecycle(ingest_control.disconnect, source_id)
 
 
+@app.post("/publish/{digest}/{action}")
+def recover_publish_digest(digest: str, action: str):
+    if action not in ("retry", "abandon"):
+        return _error("E_INVALID_ACTION", "action must be retry or abandon", 422)
+    try:
+        result = ingest_control.publish_recover_digest(digest, action)
+    except ingest_control.ControlError as exc:
+        return _error(exc.code, exc.detail, exc.status)
+    return _no_store(result)
+
+
 @app.post("/sources/{source_id}/publish/{action}")
 def recover_publish(source_id: str, action: str):
     if action not in ("retry", "abandon"):

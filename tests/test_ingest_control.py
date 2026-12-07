@@ -305,9 +305,29 @@ class ControlPlaneTests(unittest.TestCase):
         self.assertEqual(recovered.status_code, 200, recovered.text)
         cleared = upload_component(self.client.get("/health/snapshot").json())
         self.assertEqual(cleared["status"], "green", cleared)
-        self.assertEqual(cleared["check"]["reason"], "batch metadata readable")
+        self.assertIn("no unresolved batch", cleared["check"]["reason"])
         self.assertEqual(cleared["metrics"]["unresolved"], 0)
         self.assertEqual(cleared["metrics"]["uncertain_runs"], 0)
+
+    def test_legacy_batch_without_owner_is_listed_and_abandonable_by_digest(self):
+        digest = "d" * 64
+        state = csv_ingest.CsvState(self.env["LIVELENS_CSV_STATE_DB"])
+        state.db.execute(
+            "INSERT INTO csv_batches(digest, file_mtime, total, acknowledged, stage, uncertain_runs, stage_at) "
+            "VALUES (?, ?, ?, ?, 'publishing', 0, NULL)",
+            (digest, "2026-12-06T20:30:00+00:00", 3, 0))
+        state.db.commit()
+        state.close()
+        body = self.client.get("/ingest/state").json()
+        batch = next(b for b in body["batches"] if b["digest"] == digest)
+        self.assertIsNone(batch["source_id"])
+        self.assertEqual(batch["acknowledged"], 0)
+        self.assertEqual(batch["total"], 3)
+        self.assertEqual(batch["stage"], "failed", batch)
+        self.assertIn("stalled", batch["reason"])
+        abandoned = self.client.post(f"/publish/{digest}/abandon")
+        self.assertEqual(abandoned.status_code, 200, abandoned.text)
+        self.assertFalse(any(b["digest"] == digest for b in self.client.get("/ingest/state").json()["batches"]))
 
     def test_failed_adapter_records_a_bounded_stderr_tail(self):
         spool = self.root / "absent-spool"

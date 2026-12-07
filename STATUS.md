@@ -223,3 +223,13 @@ dropped, ≤500 chars) rendered as one line with a details expander; failed read
 retried or abandoned per source (`POST /sources/{id}/publish/{retry,abandon}`) without deleting
 ingested data. Backend 310 tests OK, frontend 83 tests + clean `tsc`; browser harnesses 3/3 and 4/4.
 Evidence: `evidence/gnar31_followup_2026-12-07.md`.
+
+## Reason honesty (GNAR-31-followup, 2026-12-07)
+
+`/health/snapshot` reasons now state what is true and why: amber names the degraded dependency and
+its cause in operator words, unmonitored components say "not a fault", stale observations give their
+age and freshness window, and a source with no configuration reads absent rather than as an anomaly.
+`/ingest/state` lists every publish batch including legacy ones with no owning source
+(`source_id: null`), each abandonable via `POST /publish/{digest}/abandon`. Backend 312 tests OK,
+frontend 83; founder before/after captured read-only. Evidence:
+`evidence/gnar31_reason_honesty_2026-12-07.md`.

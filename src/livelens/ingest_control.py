@@ -242,6 +242,23 @@ def publish_recover(source_id, action, env=None):
         reg.close()
 
 
+def publish_recover_digest(digest, action, env=None):
+    """Recover a batch with no owning source by its digest (legacy uploads)."""
+    if action not in ("retry", "abandon"):
+        raise ControlError("E_INVALID_ACTION", "action must be retry or abandon", 422)
+    env = os.environ if env is None else env
+    path = env.get("LIVELENS_CSV_STATE_DB")
+    if not path:
+        raise ControlError("E_UNSUPPORTED", "CSV batch state is not configured", 422)
+    try:
+        changed = csv_ingest.mark_publish(path, digest, action)
+    except ValueError:
+        raise ControlError("E_INVALID_DIGEST", "digest must be 64 lowercase hex characters", 422) from None
+    if not changed:
+        raise ControlError("E_NOT_FOUND", "no publishing or failed batch with that digest", 404)
+    return {"digest": digest, "action": action}
+
+
 def stop_all():
     for process in list(_RUNNING.values()):
         _terminate(process)
@@ -571,6 +588,16 @@ def ingest_state(env=None):
     publish_by_digest = {}
     for batch in csv_ingest.publish_batches(csv_path) if csv_path else []:
         publish_by_digest[batch["digest"]] = batch
+    digest_owner = {item["config"].get("digest"): item["id"]
+                    for item in listed if item["kind"] == sources.CSV
+                    and isinstance(item.get("config"), dict)}
+    batch_list = [{
+        "digest": batch["digest"], "source_id": digest_owner.get(batch["digest"]),
+        "stage": batch["stage"], "started_at": batch["started_at"],
+        "age_seconds": batch["stuck_seconds"], "acknowledged": batch["acknowledged"],
+        "total": batch["total"], "stalled": batch["stalled"], "reason": batch["reason"],
+    } for batch in publish_by_digest.values()]
+    batch_list.sort(key=lambda b: b["started_at"] or "")
     topic = env.get("LIVELENS_TOPIC", pipeline.BRONZE)
     if not env.get("LIVELENS_KAFKA_BOOTSTRAP"):
         provision_detail = "broker not configured (LIVELENS_KAFKA_BOOTSTRAP)"
@@ -590,6 +617,7 @@ def ingest_state(env=None):
         "registry": _registry_probe(env),
         "consumer": _consumer_probe(env),
         "projection": _consumer_lag(env),
+        "batches": batch_list,
         "sources": [{"id": item["id"], "kind": item["kind"], "state": item["state"],
                      "records_ingested": item["records_ingested"], "lag": None,
                      "lag_reason": "per-source lag is not separable from pipeline-wide offsets; see projection.lag",

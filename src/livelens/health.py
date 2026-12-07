@@ -18,7 +18,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from livelens import csv_ingest, pipeline
+from livelens import csv_ingest, pipeline, sources
 
 GREEN, AMBER, RED, GREY = "green", "amber", "red", "grey"
 SCHEMA = "livelens.health/1"
@@ -62,6 +62,19 @@ def _check(result, reason, metrics=None, evidence_ref="", data="fresh"):
             "evidence_ref": evidence_ref, "data": data, "observed_at": measured_at()}
 
 
+def _human_age(seconds):
+    if seconds is None:
+        return "an unknown time"
+    seconds = int(seconds)
+    if seconds < 90:
+        return f"{seconds} s"
+    if seconds < 5400:
+        return f"{seconds // 60} min"
+    if seconds < 172800:
+        return f"{seconds // 3600} h"
+    return f"{seconds // 86400} d"
+
+
 def _readonly(path):
     return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=1.0)
 
@@ -102,20 +115,23 @@ def probe_topic(topic, absent="amber"):
         entry = metadata.topics.get(topic)
         if entry is None:
             if absent == "red":
-                return _check("fail", "topic not present in broker metadata", metrics={"present": False},
-                              evidence_ref="probe:kafka:topic")
+                return _check("fail", f"topic {topic} is missing on the broker; publishing cannot proceed",
+                              metrics={"present": False}, evidence_ref="probe:kafka:topic")
             if absent == "grey":
-                return _check("unknown", "topic not present in broker metadata", metrics={"present": False},
+                return _check("unknown", f"DLQ topic {topic} is not provisioned and no rejected frames "
+                              "are recorded; absent, not a fault", metrics={"present": False},
                               evidence_ref="probe:kafka:topic")
-            return _check("pass", "topic not present in broker metadata", metrics={"present": False},
+            return _check("pass", f"topic {topic} is missing on the broker; ingestion is degraded until it "
+                          "is provisioned", metrics={"present": False},
                           evidence_ref="probe:kafka:topic",
                           data="degraded" if absent == "amber" else "fresh")
         error = entry.error
         partitions = entry.partitions
         if error is not None and getattr(error, "code", lambda: 0)() != 0:
-            return _check("pass", "topic metadata reports an error", metrics={"present": True},
-                          evidence_ref="probe:kafka:topic", data="degraded")
-        return _check("pass", "topic present", metrics={"present": True, "partitions": len(partitions)},
+            return _check("pass", f"topic {topic} exists but broker metadata reports an error on it",
+                          metrics={"present": True}, evidence_ref="probe:kafka:topic", data="degraded")
+        return _check("pass", f"topic {topic} present with {len(partitions)} partitions",
+                      metrics={"present": True, "partitions": len(partitions)},
                       evidence_ref="probe:kafka:topic")
     return probe
 
@@ -134,14 +150,15 @@ def probe_silver(env):
         return _check("fail", "projection database unreadable", evidence_ref="probe:sqlite:LIVELENS_DB")
     metrics = {"event_count": events, "quarantine_count": quarantined}
     degraded = quarantined >= 100_000 or events >= 100_000
-    reason = "projection readable"
+    reason = f"projection database readable: {events} events, {quarantined} quarantined"
     if consumer is not None:
         metrics["consumer_consecutive_retriable_errors"] = consumer[0]
         if consumer[0] >= pipeline.RETRIABLE_DEGRADE_THRESHOLD:
             degraded = True
-            reason = "projection readable, consumer is failing to consume"
+            reason = (f"projection readable but the consumer has {consumer[0]} consecutive retriable "
+                      "errors; projection is behind")
     elif degraded:
-        reason = "projection readable, capacity reached"
+        reason = f"projection readable but near capacity: {events} events, {quarantined} quarantined"
     return _check("pass", reason, metrics=metrics, evidence_ref="probe:sqlite:LIVELENS_DB",
                   data="degraded" if degraded else "fresh")
 
@@ -159,7 +176,8 @@ def probe_gold(env):
     if not rows:
         return _check("unknown", "no aggregate windows recorded yet",
                       metrics={"window_count": 0}, evidence_ref="probe:sqlite:LIVELENS_DB#gold")
-    check = _check("pass", "aggregate windows readable",
+    check = _check("pass", f"aggregate windows readable: {rows} windows from {sources} sources; "
+                   f"latest window {latest}",
                    metrics={"window_count": rows, "latest_window": latest, "sources": sources},
                    evidence_ref="probe:sqlite:LIVELENS_DB#gold")
     if isinstance(latest, str) and latest.endswith("Z"):
@@ -167,7 +185,22 @@ def probe_gold(env):
     return check
 
 
+def _configured_kinds(env):
+    path = env.get("LIVELENS_SOURCES_DB")
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        with _readonly(path) as db:
+            return {row[0] for row in db.execute("SELECT DISTINCT kind FROM sources")}
+    except sqlite3.Error:
+        return None
+
+
 def probe_source_wikimedia(env):
+    kinds = _configured_kinds(env)
+    if kinds is not None and sources.WIKIMEDIA not in kinds:
+        return _check("unknown", "no Wikimedia source is configured; its acknowledgement state is "
+                      "absent, not a fault", evidence_ref="probe:sqlite:LIVELENS_SOURCE_DB")
     path = env.get("LIVELENS_SOURCE_DB")
     if not path or not os.path.isfile(path):
         return _check("unknown", "source state not configured or missing (LIVELENS_SOURCE_DB)")
@@ -178,12 +211,14 @@ def probe_source_wikimedia(env):
     except sqlite3.Error:
         return _check("fail", "source state unreadable", evidence_ref="probe:sqlite:LIVELENS_SOURCE_DB")
     if not rows:
-        return _check("unknown", "no source state row recorded yet",
-                      evidence_ref="probe:sqlite:LIVELENS_SOURCE_DB")
-    if len(rows) != 1:
-        return _check("unknown", "expected exactly one source state row",
-                      evidence_ref="probe:sqlite:LIVELENS_SOURCE_DB")
-    acknowledged_at, rejected, last_reason, rejected_at = rows[0]
+        return _check("unknown", "no Wikimedia source is configured; its acknowledgement state is "
+                      "absent, not a fault", evidence_ref="probe:sqlite:LIVELENS_SOURCE_DB")
+    # Several historic source rows can coexist; report the most recent acknowledgement and the
+    # worst rejection across them rather than calling a multi-row store an anomaly.
+    acknowledged_at = max((r[0] for r in rows if r[0]), default=None)
+    rejected = sum(r[1] or 0 for r in rows)
+    last_reason = next((r[2] for r in rows if r[2]), None)
+    rejected_at = max((r[3] for r in rows if r[3]), default=None)
     metrics = {"rejected_total": rejected, "last_rejection_reason": last_reason,
                "last_rejection_at": rejected_at}
     if not acknowledged_at:
@@ -217,7 +252,15 @@ def probe_source_usgs(env):
     attempted, attempts, completed, unknown_loss, stage, reason = rows[0]
     observed_at = datetime.fromtimestamp(attempted, timezone.utc).isoformat(
         timespec="milliseconds").replace("+00:00", "Z")
-    check = _check("pass", "poll attempt recorded",
+    if stage in ("fetching", "publishing"):
+        summary = (f"last poll is still in stage {stage} ({completed} of {attempts} attempts complete); "
+                   f"the batch has not been acknowledged, so data is not yet projected")
+    elif unknown_loss:
+        summary = (f"{unknown_loss} poll batch(es) have unknown loss and are counted, not proven lost; "
+                   f"{completed} of {attempts} attempts complete")
+    else:
+        summary = f"polling normally: {completed} of {attempts} attempts complete, last stage {stage}"
+    check = _check("pass", summary,
                    metrics={"attempts": attempts, "completed": completed,
                             "unknown_loss_batches": unknown_loss, "last_stage": stage,
                             "last_reason": reason},
@@ -258,17 +301,23 @@ def probe_source_csv(env):
                    evidence_ref="probe:sqlite:LIVELENS_CSV_STATE_DB")
     if stalled:
         worst = stalled[0]
-        check["status"] = "fail"
-        check["reason"] = (f"CSV publish {worst['digest'][:12]} stuck in publishing for "
-                           f"{worst['stuck_seconds']}s (threshold {csv_ingest.PUBLISH_STALE_SECONDS}s); "
-                           f"acknowledged {worst['acknowledged']} of {worst['total']}")
+        check["result"] = "fail"
+        check["reason"] = (f"{len(stalled)} published batch{'es' if len(stalled) != 1 else ''} stalled "
+                           f"{_human_age(worst['stuck_seconds'])} ago (digest {worst['digest'][:12]}, "
+                           f"{worst['acknowledged']}/{worst['total']} acknowledged); retry or abandon")
         check["data"] = "degraded"
     elif failed or publishing or uncertain:
         check["data"] = "degraded"
-        failed_batch = next((b for b in open_batches if b["stage"] == "failed" and b["reason"]), None)
+        failed_batch = next((b for b in open_batches if b["stage"] == "failed"), None)
         if failed_batch:
-            check["reason"] = (f"CSV publish {failed_batch['digest'][:12]} {failed_batch['reason']}"
-                               if failed_batch['reason'] else "CSV publish failed")
+            detail = failed_batch["reason"] or "the adapter reported a failure"
+            check["reason"] = (f"CSV publish {failed_batch['digest'][:12]} failed "
+                               f"({detail}); retry or abandon. {failed} failed, {publishing} unfinished batch(es)")
+        else:
+            check["reason"] = (f"{publishing} CSV publish batch(es) in progress within the "
+                               f"{csv_ingest.PUBLISH_STALE_SECONDS} s budget; {completed} complete")
+    else:
+        check["reason"] = f"{completed} CSV publish batch(es) complete; no unresolved batch"
     if isinstance(latest_mtime, str) and latest_mtime.endswith("+00:00"):
         check["observed_at"] = latest_mtime.replace("+00:00", "Z")
     elif isinstance(latest_mtime, str) and len(latest_mtime) == 10:
@@ -279,7 +328,8 @@ def probe_source_csv(env):
 def probe_registry(env):
     url = env.get("LIVELENS_APICURIO_URL")
     if not url:
-        return _check("unknown", "schema registry not configured (LIVELENS_APICURIO_URL)")
+        return _check("unknown", "schema registry not configured (LIVELENS_APICURIO_URL unset); "
+                      "envelopes are validated locally, so this is not monitored, not a fault")
     from urllib.error import URLError
     from urllib.request import Request, urlopen
     try:
@@ -303,12 +353,17 @@ def probe_api(env, budget):
             db.execute("SELECT 1").fetchone()
     except sqlite3.Error:
         return _check("fail", "API cannot run local queries", evidence_ref="probe:api:self")
+    if degraded:
+        return _check("pass", "API answered this snapshot, but its request budget is exhausted "
+                      f"({metrics.get('remaining', 0)} of {metrics.get('capacity', '?')} remaining)",
+                      metrics=metrics, evidence_ref="probe:api:self", data="degraded")
     return _check("pass", "API answered this snapshot request", metrics=metrics,
-                  evidence_ref="probe:api:self", data="degraded" if degraded else "fresh")
+                  evidence_ref="probe:api:self", data="fresh")
 
 
 def probe_dashboard(env):
-    return _check("unknown", "no dashboard telemetry is recorded; dashboard liveness is not monitored")
+    return _check("unknown", "dashboard liveness is not monitored (no telemetry is recorded); "
+                  "unknown does not mean the dashboard is down")
 
 
 # --- composition ----------------------------------------------------------------------------
@@ -362,7 +417,9 @@ def _status_from(check, freshness):
 def _component(cid, kind, check, freshness, basis="probe"):
     status = _status_from(check, freshness)
     if status == GREY and check["result"] == "pass":
-        check = dict(check, reason=f"{check['reason']}; observation is stale")
+        age = _age(check["observed_at"])
+        check = dict(check, reason=f"{check['reason']}; the last observation is {_human_age(age)} old, "
+                     f"past the {_human_age(freshness)} freshness window, so this is stale, not a failure")
     observed_at = None if check["result"] == "unknown" else check["observed_at"]
     return {
         "id": cid, "kind": kind, "status": status, "basis": basis,
@@ -430,7 +487,10 @@ def _assemble(components, order, dependents, mode):
                 continue
             if target["status"] == GREEN:
                 target["status"] = AMBER
-                target["dependency_impact"]["reason"] = f"depends on {cid}, which is {component['status']}"
+                dependent_reason = f"depends on {cid}, which is {component['status']}: {component['check']['reason']}"
+                target["dependency_impact"]["reason"] = dependent_reason
+                if target["status"] == AMBER and dependent_reason not in target["check"]["reason"]:
+                    target["check"]["reason"] = f"{target['check']['reason']}; amber because it {dependent_reason}"
             target["dependency_impact"]["affected"].append(cid)
     worst = {component["status"] for component in components}
     overall = (RED if RED in worst else AMBER if AMBER in worst

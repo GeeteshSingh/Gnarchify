@@ -735,3 +735,10 @@ Host `opstree-Latitude-3410`, Python 3.12.3, broker apache/kafka 4.4.0 on `127.0
 | `evidence/gnar31f/harness.json`, `harness.mjs` | 3/3: a real failed worker shows a whole-line tail, single-line UI + expander; a forced 503 shows the failure banner and recovers automatically (~2 attempts in 7.5 s), no click. | met |
 | `evidence/gnar31f/publish-harness.json`, `publish-harness.mjs` | 4/4: source row and Pipeline name the stuck batch; the Abandon-publish action clears the health amber (`source:upload.csv` → green, unresolved/uncertain 0). | met |
 | `evidence/gnar31f/0{1..6}-*.png` | Real failed tail, 503 banner, recovered view, stalled publish on the source row, named publish on Pipeline, post-recovery. | met |
+
+## Reason honesty (GNAR-31-followup, 2026-12-07)
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar31_reason_honesty_2026-12-07.md` | Every `/health/snapshot` reason states what is true and why it maps to that colour; amber names its dependency and cause; unmonitored components say "not a fault". Legacy no-owner batches listed in `/ingest/state.batches` and abandonable by digest. Backend `Ran 312 tests ... OK (skipped=5)`; frontend 83 passed. | met |
+| `evidence/gnar31r/health_before.json`, `health_after.json`, `health_recovered.json`, `ingest_after.json` | Founder `/health/snapshot` before (old code) vs after (this branch on a copy of its DBs, founder data unmodified); after abandoning the legacy batch the overall status is green. | met |
