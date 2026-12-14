@@ -750,3 +750,17 @@ Host `opstree-Latitude-3410`, Python 3.12.3, broker apache/kafka 4.4.0 on `127.0
 | `evidence/product_audit_2026-12-14/README.md` | Phase 0 audit at `39dcb5cc`: environment (8 vCPU, Py3.12.3, Chrome-for-Testing 159), route/API/MCP/test inventory, and raw API facts (`/health/snapshot` 11 components, `/sources`, `/explore/tiers`). | met |
 | `evidence/product_audit_2026-12-14/{overview,pipeline,explore,sources,alerts,replay}.png` | Headless 1440×900 screenshots of each route (`#overview #pipeline #explore #sources #alerts #replay`). Existence/size only; pixels not inspected. | met |
 | `docs/PRODUCT_MATRIX.md` | One-table feasibility matrix with verdicts, plus functional / unreachable / fragile sections and next three tasks. | met |
+
+## Public landing page and IA shell (GNAR-34, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9511), Vite 7.3.8 on `127.0.0.1:5199`,
+no backend reachable for landing/playground.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/landing_ia_2026-12-14.md` | Landing at `/` renders with no API calls, both CTAs navigate, playground stage picker works, six workspace deep links resolve (`#replay` keeps NOT LIVE), no overflow at 390, axe 0 and painted contrast 0 in light and dark. Commands and raw results. | met |
+| `evidence/landing_ia_2026-12-14.log` | Full harness JSON: landing facts, playground facts, deep-link list, per-theme a11y (axe violations + contrast failures both empty). | met |
+| `evidence/landing_unit_tests_2026-12-14.log` | `npm test` 94/94 including 11 new routing + mode-indicator tests. | met |
+| `evidence/landing_build_2026-12-14.log` | `npm run build` (tsc --noEmit + vite build) exit 0. | met |
+| `evidence/impeccable_critique_2026-12-14.md` | One batched degraded (single-context) design critique of the final captures; two fixes applied once (hero display scale, mode-basis contrast). | met |
+| `evidence/{landing,playground,workspace}-{light,dark}-{1440,390}-2026-12-14.png` | 12 captures: landing, playground and workspace shell, light/dark at 1440x1000 and 390x844. | met |

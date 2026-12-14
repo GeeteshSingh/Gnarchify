@@ -150,3 +150,9 @@ V3-04 onward remain with the Lighthouse/demo threads. No merge was performed.
 | V2-29a | Overview analytics configuration: source from `GET /sources`, 1/5/15/60-minute windows, measured event rate and recorded window counts from additive `GET /metrics/analytics` | V2-25a | DONE | `src/livelens/analytics.py`, `src/livelens/api.py`, `frontend/src/analytics.ts`, `frontend/src/routes/Overview.tsx`; tests `tests/test_analytics.py`, `frontend/scripts/analytics.test.mjs`; evidence `evidence/analytics_*_2026-12-07.*` |
 | V2-29b | Anomaly-evidence panel on Overview for the selected source and window size | V2-29a | DONE | Latest score vs threshold, flagged windows and 60-window warm-up from existing `GET /metrics/anomalies`; the frozen detector still scores only native 1-minute windows (shown in the UI). |
 | V2-29c | Persisted alert configuration (threshold, acknowledgement, history) | V2-29b | NOT STARTED | Not shipped: no backend write endpoint and the anomaly threshold is frozen (`1c6a8834334bf7e0`), so a persisted control could not drive anything real. Needs an alert-store ADR. |
+
+## Public landing + IA shell (GNAR-34, 2026-12-14)
+
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| UI-34 | Public landing page at `/`, Playground route, and a Workspace IA shell with a shared LIVE/RECORDED/SIMULATION mode indicator | V1-16 | DONE | Static landing + playground (no backend), six workspace screens under a Workspace group with historical hashes unchanged (`#replay` keeps its NOT LIVE banner). Shared `ModeIndicator` (prop-driven, keyboard explanation) and `PipelineStages` (five real stages). Unit tests 94/94; browser harness axe 0 / painted contrast 0 in both themes, no overflow at 390. `evidence/landing_ia_2026-12-14.md`, `evidence/impeccable_critique_2026-12-14.md`, `evidence/{landing,playground,workspace}-*-2026-12-14.png` |

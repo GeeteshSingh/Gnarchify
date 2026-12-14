@@ -8,7 +8,7 @@ ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && 
 const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
 const ev = async (expression, awaitPromise = false) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }); if (r.exceptionDetails) throw Error(r.exceptionDetails.text); return r.result.value; };
 await c('Page.enable'); await c('Runtime.enable'); await c('Page.navigate', { url: 'http://localhost:5173' }); await new Promise(r => setTimeout(r, 1500));
-await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Source Inspector')).click()`);
+await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Sources')).click()`);
 await ev(`(()=>{const s=document.querySelector('#api-source');s.value='usgs.earthquake.summary';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
 await new Promise(r => setTimeout(r, 1200));
 const result = await ev(`(()=>{const panel=Array.from(document.querySelectorAll('section')).find(e=>e.innerText.includes('What does local USGS poll accounting report?'));const t=panel.innerText;return {inflight:/In-flight batch unresolved\\s+Yes/.test(t),zeroUncertainty:/Uncertain-loss batches\\s+0/.test(t),zeroPotential:/Potential unacknowledged observations\\s+0/.test(t),counterStart:/Accounting counters since\\s+2026-12-05T12:00:00Z/.test(t),scope:t.includes('only within observed failed batches') && t.includes('excludes unseen upstream events') && t.includes('not a bound on all loss')};})()`);

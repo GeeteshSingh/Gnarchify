@@ -11,55 +11,179 @@ import { Inspector } from './routes/Inspector';
 import { Alerts } from './routes/Alerts';
 import { Sources } from './routes/Sources';
 import { Explore } from './routes/Explore';
-import { applyTheme, readTheme } from './theme';
-import type { Theme } from './theme';
+import { Landing } from './routes/Landing';
+import { Playground } from './routes/Playground';
+import { Brand, ThemeToggle } from './ThemeToggle';
+import { ModeIndicator } from './ModeIndicator';
 import { sources } from './observations';
 import type { SourceId } from './observations';
 import { dataModeLabel, loadIngestState } from './ingestState';
 import type { IngestState } from './ingestState';
+import { modeFromIngest } from './mode';
+import type { DataMode } from './mode';
 import { Panel, State, StatusTag } from './components';
 import { viewFreshness } from './freshness';
+import { screenFromHash, hashForScreen, readHash } from './routes';
+import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style.css';
 
-type Route = 'overview' | 'pipeline' | 'explore' | 'sources' | 'alerts';
-const ROUTES: { id: Route; label: string; icon: React.ReactNode }[] = [
+const ROUTES: { id: WorkspaceRoute; label: string; icon: React.ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></> },
   { id: 'pipeline', label: 'Pipeline Health', icon: <><rect x="2" y="2" width="6" height="6" rx="1.5" /><rect x="12" y="12" width="6" height="6" rx="1.5" /><path d="M8 5h7v7M5 8v7h7" /></> },
   { id: 'explore', label: 'Data Explorer', icon: <><rect x="2.5" y="3" width="15" height="14" rx="2" /><path d="M2.5 7.5h15M8 7.5v9.5M12.5 7.5v9.5" /></> },
-  { id: 'sources', label: 'Source Inspector', icon: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></> },
+  { id: 'sources', label: 'Sources', icon: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></> },
   { id: 'alerts', label: 'Alerts', icon: <><path d="M4 14h12l-2-4V7a4 4 0 0 0-8 0v3zM8 17h4" /></> },
+  { id: 'replay', label: 'Recorded runs', icon: <><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></> },
 ];
-const TITLES: Record<Route, { eyebrow: string; title: string; lead: string }> = {
+
+const TITLES: Record<WorkspaceRoute, { eyebrow: string; title: string; lead: string }> = {
   overview: { eyebrow: 'WORKSPACE', title: 'Activity overview', lead: 'Recorded pipeline activity and what the probes currently report.' },
   pipeline: { eyebrow: 'ARCHITECTURE', title: 'Pipeline health', lead: 'Every component the API can check, with the evidence behind its state.' },
   explore: { eyebrow: 'DATA EXPLORER', title: 'Data explorer', lead: 'Bounded, read-only views of Bronze, Silver and Gold with server-side filters and safe CSV export.' },
-  sources: { eyebrow: 'SOURCE INSPECTOR', title: 'Source inspector', lead: 'How this source delivers data, and what has been inferred from arrivals.' },
+  sources: { eyebrow: 'SOURCES', title: 'Source inspector', lead: 'How this source delivers data, and what has been inferred from arrivals.' },
   alerts: { eyebrow: 'MONITORING', title: 'Alerts', lead: 'Anomaly evidence from recorded windows.' },
+  replay: { eyebrow: 'RECORDED RUNS', title: 'Recorded runs', lead: 'Verified artifacts from one recorded run, replayed without a live connection.' },
 };
-
-type Screen = Route | 'replay';
-const routeFromHash = (): Screen => {
-  const hash = location.hash.replace('#', '');
-  if (hash === 'replay') return 'replay';
-  return (ROUTES.some(r => r.id === hash) ? hash : 'overview') as Route;
-};
-
-function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(readTheme);
-  useEffect(() => { applyTheme(theme); }, [theme]);
-  const next: Theme = theme === 'system' ? 'light' : theme === 'light' ? 'dark' : 'system';
-  return <button className="icon-button" onClick={() => setTheme(next)} aria-label={`Theme: ${theme}. Switch to ${next}.`} title={`Theme: ${theme}`}>{theme === 'light' ? '☀' : theme === 'dark' ? '☾' : '◐'}</button>;
-}
 
 const STALE_AFTER_MS = 60_000;
 
-function ProjectionApp({ route, go, onOpenReplay }: { route: Route; go: (id: Screen) => void; onOpenReplay: () => void }) {
+/** The mode chip is driven only by real state. While ingest state is unknown the chip
+ * says so plainly instead of guessing a mode. */
+function WorkspaceMode({ ingest }: { ingest: { state: IngestState | null; unavailable: boolean } }) {
+  if (!ingest.state) {
+    return <span className="badge" data-testid="data-mode-badge">{dataModeLabel(null, ingest.unavailable)}</span>;
+  }
+  const mode: DataMode = modeFromIngest(ingest.state.dataMode);
+  const basis = ingest.state.dataModeSource === 'explicit' ? 'operator set' : 'derived from sources';
+  return <ModeIndicator mode={mode} basis={basis} />;
+}
+
+function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
+  return (
+    <nav className="rail" aria-label="Workspace">
+      <a className="nav nav-top" href="#playground" onClick={event => { event.preventDefault(); go('playground'); }}>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" /></svg>Playground
+      </a>
+      <div className="rail-label">WORKSPACE</div>
+      {ROUTES.map(item => (
+        <button key={item.id} className={`nav ${route === item.id ? 'active' : ''}`} aria-current={route === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">{item.icon}</svg>{item.label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function WorkspaceShell({ route, go, ingest, children }: { route: WorkspaceRoute; go: (screen: Screen) => void; ingest: { state: IngestState | null; unavailable: boolean }; children: React.ReactNode }) {
+  return <>
+    <a className="skip" href="#main">Skip to content</a>
+    <div className="topbar">
+      <Brand home={() => go('landing')} />
+      <span className="brand-sub muted small">Pipeline intelligence</span>
+      <span className="spacer" />
+      <WorkspaceMode ingest={ingest} />
+      <ThemeToggle />
+    </div>
+    <div className="layout">
+      <WorkspaceNav route={route} go={go} />
+      <main id="main" tabIndex={-1}>{children}</main>
+    </div>
+  </>;
+}
+
+function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (screen: Screen) => void; ingest: { state: IngestState | null; unavailable: boolean } }) {
   const [source, setSource] = useState<SourceId>('wikimedia.recentchange');
   const { result, retry } = useObservation('projection', loadProjection);
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const [attemptedAt, setAttemptedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setAttemptedAt(Date.now());
+    if (result.status === 'ready') setFetchedAt(Date.now());
+  }, [result]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  const data: Projection | null = result.status === 'ready' ? result.data : null;
+  const failedReason = result.status === 'error'
+    ? (result.error instanceof Error && result.error.message ? result.error.message : 'the request did not answer')
+    : null;
+  const freshness = viewFreshness({ now, fetchedAt, attemptedAt, failedReason, staleAfterMs: STALE_AFTER_MS });
+  const title = TITLES[route];
+
+  return <>
+    {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry}>Retry now</button></div>}
+    {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry}>Refresh now</button></div>}
+    <p className="eyebrow">{title.eyebrow}</p>
+    <h1>{title.title}</h1>
+    <p className="lead muted">{title.lead}</p>
+    <div className="content">
+      {result.status === 'loading' && route !== 'sources' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
+      {result.status === 'error' && route !== 'sources' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+      {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
+      {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
+      {data && route === 'explore' && <Explore />}
+      {route === 'sources' && <><Sources />{data && <Inspector source={source} setSource={setSource} />}</>}
+      {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
+    </div>
+    <footer className="foot">LiveLens · Local read-only API · {dataModeLabel(ingest.state, ingest.unavailable)} · Replay status unknown</footer>
+  </>;
+}
+
+const REPLAY_FAILURES: Record<ReplayFailure, { title: string; message: string }> = {
+  unavailable: {
+    title: 'Artifact server unavailable',
+    message: 'The local replay artifact server did not answer. Start the stack with scripts/local_up.py, or check that LIVELENS_REPLAY_PORT is free. No replay data is shown.',
+  },
+  missing: {
+    title: 'Artifacts not published',
+    message: 'The replay origin answered, but the verified artifacts are missing. Publish them with scripts/export_demo_replay.py (see docs/LOCAL_RUN_CONTRACT.md), then Retry. No replay data is shown.',
+  },
+  integrity: {
+    title: 'Integrity verification failed',
+    message: 'The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified.',
+  },
+};
+const replayFailure = (error: unknown): ReplayFailure => (error instanceof ReplayError ? error.kind : 'integrity');
+
+function ReplayScreens() {
+  const { result, retry } = useObservation('replay', loadReplay);
+  const replay = result.status === 'ready' ? result.data : null;
+  const failure = result.status === 'error' ? REPLAY_FAILURES[replayFailure(result.error)] : null;
+  const state = result.status === 'ready' ? 'ready' : result.status === 'error' ? replayFailure(result.error) : 'loading';
+  return <div data-replay-state={state}>
+    <div className="replaybar">HISTORICAL REPLAY · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>}</div>
+    <p className="eyebrow">DEMO REPLAY</p><h1>Recorded pipeline run</h1>
+    <p className="lead muted">Verified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock.</p>
+    {result.status === 'loading' && <Panel title="Checking artifacts"><State kind="loading">Loading and verifying replay artifacts…</State></Panel>}
+    {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry}>Retry</button></Panel>}
+    {replay && <div className="stack">
+      <div className="metrics">
+        <div className="metric"><div className="muted small">Recorded at</div><div className="num small-num">{replay.recordedAt}</div><div className="muted small">Artifact timestamp</div></div>
+        <div className="metric"><div className="muted small">Recorded windows</div><div className="num">{replay.windows.length}</div><div className="muted small">Event-time minutes</div></div>
+        <div className="metric"><div className="muted small">Integrity</div><div className="num healthy"><StatusTag status="healthy" word="Hash links match" /></div><div className="muted small">Integrity only, not authenticity</div></div>
+      </div>
+      <Panel title="Recorded windows">
+        <div className="table-scroll">
+        <table className="data-table">
+          <caption className="visually-hidden">Recorded anomaly scores</caption>
+          <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">State</th></tr></thead>
+          <tbody>{[...replay.anomalies.windows].reverse().map(row => <tr key={row.minute}>
+            <th scope="row">{row.minute}</th><td className="num">{row.count}</td>
+            <td>{row.status === 'scored' ? (row.isAnomaly ? <StatusTag status="degraded" word={`Flagged · ${row.score!.toFixed(2)}`} /> : <StatusTag status="healthy" word={`Not flagged · ${row.score!.toFixed(2)}`} />) : <StatusTag status="unknown" word={`Unscored · ${row.status.replaceAll('_', ' ')}`} />}</td>
+          </tr>)}</tbody>
+        </table>
+        </div>
+      </Panel>
+      <Panel title="Provenance"><p className="small">{replay.attribution}</p><p className="small muted num hash">Pipeline run {replay.runHash}</p><p className="small muted">Hashes establish file integrity. They do not authenticate the source.</p></Panel>
+    </div>}
+    <footer className="foot">LiveLens · DEMO_REPLAY · Historical recording, not a live connection</footer>
+  </div>;
+}
+
+function Workspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
   const [ingest, setIngest] = useState<{ state: IngestState | null; unavailable: boolean }>({ state: null, unavailable: false });
   useEffect(() => {
     let live = true;
@@ -80,136 +204,34 @@ function ProjectionApp({ route, go, onOpenReplay }: { route: Route; go: (id: Scr
     timer = setInterval(load, 15000);
     return () => { live = false; clearInterval(timer); };
   }, []);
-  useEffect(() => {
-    setAttemptedAt(Date.now());
-    if (result.status === 'ready') setFetchedAt(Date.now());
-  }, [result]);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 5000);
-    return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    setAttemptedAt(Date.now());
-    if (result.status === 'ready') setFetchedAt(Date.now());
-  }, [result]);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 5000);
-    return () => clearInterval(timer);
-  }, []);
-  const data: Projection | null = result.status === 'ready' ? result.data : null;
-  const failedReason = result.status === 'error'
-    ? (result.error instanceof Error && result.error.message ? result.error.message : 'the request did not answer')
-    : null;
-  const freshness = viewFreshness({ now, fetchedAt, attemptedAt, failedReason, staleAfterMs: STALE_AFTER_MS });
-
-  return <>
-    <a className="skip" href="#main">Skip to content</a>
-    <div className="topbar">
-      <div className="brand"><span className="logo" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28"><rect width="30" height="30" rx="8" className="logo-bg" /><path d="M4 15h5l3-8 4 16 4-8h6" className="logo-mark" /></svg></span>LiveLens<span className="muted small brand-sub">Pipeline intelligence</span></div>
-      <span className="spacer" />
-      <span className="badge" data-testid="data-mode-badge">{dataModeLabel(ingest.state, ingest.unavailable)}</span>
-      <button className="link small" onClick={onOpenReplay}>Historical replay</button>
-      <ThemeToggle />
-    </div>
-    <div className="layout">
-      <nav className="rail" aria-label="Primary">
-        <div className="rail-label">WORKSPACE</div>
-        {ROUTES.map(item => <button key={item.id} className={`nav ${route === item.id ? 'active' : ''}`} aria-current={route === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
-          <svg viewBox="0 0 20 20" aria-hidden="true">{item.icon}</svg>{item.label}
-        </button>)}
-      </nav>
-      <main id="main" tabIndex={-1}>
-        {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry}>Retry now</button></div>}
-        {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry}>Refresh now</button></div>}
-        <p className="eyebrow">{TITLES[route].eyebrow}</p>
-        <h1>{TITLES[route].title}</h1>
-        <p className="lead muted">{TITLES[route].lead}</p>
-        <div className="content">
-          {result.status === 'loading' && route !== 'sources' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
-          {result.status === 'error' && route !== 'sources' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
-          {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
-          {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
-          {data && route === 'explore' && <Explore />}
-          {route === 'sources' && <><Sources />{data && <Inspector source={source} setSource={setSource} />}</>}
-          {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
-        </div>
-        <footer className="foot">LiveLens · Local read-only API · {dataModeLabel(ingest.state, ingest.unavailable)} · Replay status unknown</footer>
-      </main>
-    </div>
-  </>;
-}
-
-const REPLAY_FAILURES: Record<ReplayFailure, { title: string; message: string }> = {
-  unavailable: {
-    title: 'Artifact server unavailable',
-    message: 'The local replay artifact server did not answer. Start the stack with scripts/local_up.py, or check that LIVELENS_REPLAY_PORT is free. No replay data is shown.',
-  },
-  missing: {
-    title: 'Artifacts not published',
-    message: 'The replay origin answered, but the verified artifacts are missing. Publish them with scripts/export_demo_replay.py (see docs/LOCAL_RUN_CONTRACT.md), then Retry. No replay data is shown.',
-  },
-  integrity: {
-    title: 'Integrity verification failed',
-    message: 'The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified.',
-  },
-};
-const replayFailure = (error: unknown): ReplayFailure =>
-  error instanceof ReplayError ? error.kind : 'integrity';
-
-function ReplayApp({ onExit }: { onExit: () => void }) {
-  const { result, retry } = useObservation('replay', loadReplay);
-  const replay = result.status === 'ready' ? result.data : null;
-  const failure = result.status === 'error' ? REPLAY_FAILURES[replayFailure(result.error)] : null;
-  const state = result.status === 'ready' ? 'ready' : result.status === 'error' ? replayFailure(result.error) : 'loading';
-  return <>
-    <a className="skip" href="#main">Skip to content</a>
-    <div className="replaybar">HISTORICAL REPLAY · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>} <button className="link" onClick={onExit}>Return to live projection</button></div>
-    <div className="topbar"><div className="brand"><span className="logo" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28"><rect width="30" height="30" rx="8" className="logo-bg" /><path d="M4 15h5l3-8 4 16 4-8h6" className="logo-mark" /></svg></span>LiveLens<span className="muted small brand-sub">Recorded run</span></div><span className="spacer" /><ThemeToggle /></div>
-    <div className="layout replay-layout"><main id="main" tabIndex={-1} className="replay-main" data-replay-state={state}>
-      <p className="eyebrow">DEMO REPLAY</p><h1>Recorded pipeline run</h1>
-      <p className="lead muted">Verified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock.</p>
-      {result.status === 'loading' && <Panel title="Checking artifacts"><State kind="loading">Loading and verifying replay artifacts…</State></Panel>}
-      {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry}>Retry</button></Panel>}
-      {replay && <div className="stack">
-        <div className="metrics">
-          <div className="metric"><div className="muted small">Recorded at</div><div className="num small-num">{replay.recordedAt}</div><div className="muted small">Artifact timestamp</div></div>
-          <div className="metric"><div className="muted small">Recorded windows</div><div className="num">{replay.windows.length}</div><div className="muted small">Event-time minutes</div></div>
-          <div className="metric"><div className="muted small">Integrity</div><div className="num healthy"><StatusTag status="healthy" word="Hash links match" /></div><div className="muted small">Integrity only, not authenticity</div></div>
-        </div>
-        <Panel title="Recorded windows">
-          <div className="table-scroll">
-          <table className="data-table">
-            <caption className="visually-hidden">Recorded anomaly scores</caption>
-            <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">State</th></tr></thead>
-            <tbody>{[...replay.anomalies.windows].reverse().map(row => <tr key={row.minute}>
-              <th scope="row">{row.minute}</th><td className="num">{row.count}</td>
-              <td>{row.status === 'scored' ? (row.isAnomaly ? <StatusTag status="degraded" word={`Flagged · ${row.score!.toFixed(2)}`} /> : <StatusTag status="healthy" word={`Not flagged · ${row.score!.toFixed(2)}`} />) : <StatusTag status="unknown" word={`Unscored · ${row.status.replaceAll('_', ' ')}`} />}</td>
-            </tr>)}</tbody>
-          </table>
-          </div>
-        </Panel>
-        <Panel title="Provenance"><p className="small">{replay.attribution}</p><p className="small muted num hash">Pipeline run {replay.runHash}</p><p className="small muted">Hashes establish file integrity. They do not authenticate the source.</p></Panel>
-      </div>}
-      <footer className="foot">LiveLens · DEMO_REPLAY · Historical recording, not a live connection</footer>
-    </main></div>
-  </>;
+  return <WorkspaceShell route={route} go={go} ingest={ingest}>
+    {route === 'replay' ? <ReplayScreens /> : <ProjectionScreens route={route} go={go} ingest={ingest} />}
+  </WorkspaceShell>;
 }
 
 function App() {
-  const [route, setRoute] = useState<Screen>(routeFromHash);
+  const [screen, setScreen] = useState<Screen>(() => screenFromHash(location.hash));
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash());
+    const onHash = () => setScreen(screenFromHash(location.hash));
     addEventListener('hashchange', onHash);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     return () => removeEventListener('hashchange', onHash);
   }, []);
-  useEffect(() => { window.scrollTo(0, 0); }, [route]);
-  const go = (id: Screen) => {
-    if (location.hash !== `#${id}`) location.hash = id;
-    setRoute(id);
+  useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+  const go = (next: Screen) => {
+    const hash = hashForScreen(next);
+    if (readHash(location.hash) !== hash) {
+      if (hash === '') {
+        history.pushState(null, '', location.pathname + location.search);
+      } else {
+        location.hash = hash;
+      }
+    }
+    setScreen(next);
   };
-  if (route === 'replay') return <ReplayApp onExit={() => go('overview')} />;
-  return <ProjectionApp route={route} go={go} onOpenReplay={() => go('replay')} />;
+  if (screen === 'landing') return <Landing go={go} />;
+  if (screen === 'playground') return <Playground go={go} />;
+  return <Workspace route={screen} go={go} />;
 }
 
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
