@@ -292,5 +292,5 @@ production build honours `VITE_BASE`/`LIVELENS_BASE` for subpath hosting; `docs/
 documents the commands and that the workspace needs the local runtime. Frontend 136 tests,
 `tsc` + `vite build` clean, 60-case harness with axe 0, painted contrast 0, 390 overflow 0 and
 full keyboard reach on all 15 surfaces. One batched critique applied once
-(`evidence/impeccable_critique_2026-12-14.md`). Evidence: `evidence/polish_2026-12-14.md`,
+(`evidence/impeccable_critique_polish_2026-12-14.md`). Evidence: `evidence/polish_2026-12-14.md`,
 `evidence/polish_2026-12-14/`.

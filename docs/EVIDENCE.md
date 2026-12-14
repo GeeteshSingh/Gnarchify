@@ -818,5 +818,5 @@ FastAPI on `127.0.0.1:8147` with a seeded projection. No broker, no paid service
 | `evidence/polish_2026-12-14/build.log` | `npm run build` exit 0. | met |
 | `evidence/polish_2026-12-14/subpath_build.log` | `VITE_BASE=/livelens/` build emits `/livelens/assets/…`; default build keeps `/assets/…`. | met |
 | `evidence/polish_2026-12-14/<surface>-<theme>-<width>.png` and `crops/` | 64 surface captures plus section crops used for the critique. | met |
-| `evidence/impeccable_critique_2026-12-14.md` | One batched critique (degraded single-context, documented), findings and the two applied once. | met |
+| `evidence/impeccable_critique_polish_2026-12-14.md` | One batched critique (degraded single-context, documented), findings and the two applied once. | met |
 | `docs/STATIC_DEPLOY.md` | Exact build/serve commands, subpath, and the workspace-runtime requirement. | met |
