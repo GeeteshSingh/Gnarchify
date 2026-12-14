@@ -19,7 +19,7 @@ export function Alerts({ source, setSource }: { source: SourceId; setSource: (s:
         <select id="alert-source" value={source} onChange={e => setSource(e.target.value as SourceId)}>
           {sources.map(s => <option key={s} value={s}>{sourceName(s)}</option>)}
         </select>
-        <span className="small muted">{source}</span>
+        <span className="small muted">Source id: <span className="hash">{source}</span></span>
       </div>
 
       {anomalies.result.status === 'loading' && <Panel title="Anomaly evidence"><State kind="loading">Loading anomaly scores…</State></Panel>}

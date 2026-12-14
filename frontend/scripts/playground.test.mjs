@@ -57,8 +57,11 @@ test('exactly four scenarios, each covering all five stages with every explanati
         assert.ok(STAGE_STATES.includes(stage.state), `${id}/${index}/${stage.id} invalid state`);
         assert.equal(stage.stateWord, STATE_WORD[stage.state]);
         assert.equal(stage.tone, STATE_TONE[stage.state]);
-        assert.ok(stage.purpose.length > 10 && stage.evidence.length > 5 && stage.dependency.length > 5);
+        assert.ok(stage.purpose.length > 10 && stage.dependency.length > 5);
+        assert.ok(stage.evidenceSummary.length > 20, `${id}/${index}/${stage.id} evidence summary is a sentence`);
+        assert.match(stage.evidencePath, /^(evidence|docs)\//, `${id}/${index}/${stage.id} evidence path points into the repo`);
         assert.match(stage.metricValue, /simulated$/);
+        assert.ok(!/\b(?:json|log|md)\b/.test(stage.evidenceSummary), `${id}/${index}/${stage.id} summary is prose, not a path`);
       }
       for (const [name, text] of Object.entries(step.notes)) {
         assert.ok(text.trim().length > 0, `${id}/${index} note ${name} is empty`);
@@ -67,6 +70,10 @@ test('exactly four scenarios, each covering all five stages with every explanati
       for (const stage of STAGE_IDS) {
         assert.ok(Number.isInteger(step.counts[stage]) && step.counts[stage] >= 0);
       }
+      assert.equal(step.reconciliation.received, step.counts.store, `${id}/${index} received is what reached validation`);
+      assert.equal(step.reconciliation.accepted, step.counts.clean, `${id}/${index} accepted is what validation kept`);
+      assert.equal(step.reconciliation.received, step.reconciliation.accepted + step.reconciliation.quarantined, `${id}/${index} received = accepted + quarantined`);
+      assert.equal(step.reconciliation.processed, step.stages.find(s => s.id === 'clean').state !== 'inactive' && step.counts.clean > 0, `${id}/${index} processed flag matches the Clean state`);
     }
     for (const stage of STAGE_IDS) {
       const counts = buildScenario(id).map(step => step.counts[stage]);

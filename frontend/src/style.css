@@ -425,6 +425,13 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .playground-notes + .records-heading, .records-heading { font-size: var(--font-size-title-sm); margin: var(--space-2xl) 0 var(--space-lg); }
 .playground .step-title { margin-bottom: var(--space-sm); }
 
+
+.stage-evidence { margin-top: var(--space-xs); }
+.stage-evidence > summary { cursor: pointer; color: var(--color-focus-ring); font-size: var(--font-size-caption); font-weight: 600; }
+.evidence-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-xs); }
+.evidence-path code { font-size: var(--font-size-caption); line-height: var(--font-line-height-caption); overflow-wrap: anywhere; }
+.reconciliation { margin: var(--space-sm) 0 var(--space-lg); padding: var(--space-md) var(--space-lg); border-left: 2px solid var(--color-rule-strong); background: var(--color-surface-raised); border-radius: var(--radius-control); color: var(--color-ink-secondary); }
+.reconciliation strong { color: var(--color-ink-primary); font-variant-numeric: tabular-nums; }
 /* ---- playground tabs + architecture checker ---- */
 .playground-tabs { display: flex; flex-wrap: wrap; gap: var(--space-xs); max-width: 1080px; margin: 0 auto; padding: var(--space-xl) var(--space-4xl) 0; }
 .playground-tabs a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-xl); border-radius: var(--radius-pill); color: var(--color-ink-secondary); text-decoration: none; font-size: var(--font-size-ui); font-weight: 600; border: 1px solid transparent; }

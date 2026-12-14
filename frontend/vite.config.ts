@@ -1,20 +1,31 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-function port(name: string, fallback: number): number {
-  const value = process.env[name];
-  if (value === undefined) return fallback;
+function number(name: string, value: string | undefined, fallback: number): number {
+  if (value === undefined || value === '') return fallback;
   if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 65535) throw new Error(`Invalid ${name}`);
   return Number(value);
 }
 
-export default defineConfig({
-  server: {
-    host: '127.0.0.1',
-    port: port('LIVELENS_FRONTEND_PORT', 5173),
-    strictPort: true,
-    proxy: {
-      '/api': { target: `http://127.0.0.1:${port('LIVELENS_API_PORT', 8000)}`, rewrite: path => path.replace(/^\/api/, '') },
-      '^/(demo|manifest|pipeline_run)\\.json$': { target: `http://127.0.0.1:${port('LIVELENS_REPLAY_PORT', 8001)}` }
+/** Subpath the built bundle is hosted under, e.g. LIVELENS_BASE=/livelens/. Public routes are
+ * hash fragments, so a subpath needs no server rewrite rules; only asset URLs change. */
+function basePath(value: string | undefined): string {
+  if (value === undefined || value === '') return '/';
+  if (value === './' || /^\/[^\s]*\/$/.test(value)) return value;
+  throw new Error('Invalid LIVELENS_BASE: use "/", "./", or a path that starts and ends with "/" such as "/livelens/"');
+}
+
+export default defineConfig(({ mode }) => {
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
+  return {
+    base: basePath(process.env.VITE_BASE ?? process.env.LIVELENS_BASE),
+    server: {
+      host: '127.0.0.1',
+      port: number('LIVELENS_FRONTEND_PORT', env.LIVELENS_FRONTEND_PORT, 5173),
+      strictPort: true,
+      proxy: {
+        '/api': { target: `http://127.0.0.1:${number('LIVELENS_API_PORT', env.LIVELENS_API_PORT, 8000)}`, rewrite: path => path.replace(/^\/api/, '') },
+        '^/(demo|manifest|pipeline_run)\\.json$': { target: `http://127.0.0.1:${number('LIVELENS_REPLAY_PORT', env.LIVELENS_REPLAY_PORT, 8001)}` }
+      }
     }
-  }
+  };
 });

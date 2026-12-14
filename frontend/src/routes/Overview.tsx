@@ -115,10 +115,10 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
       <Panel title="Event activity" aside={<div className="seg" role="group" aria-label="Time range">
         {RANGES.map(item => {
           const enabled = supported.some(s => s.label === item.label);
-          return <button key={item.label} className={range === item.label ? 'active' : ''} aria-pressed={range === item.label} disabled={!enabled} title={enabled ? undefined : 'No recorded data covers this range'} onClick={() => setRequested(item.label)}>{item.label}</button>;
+          return <button key={item.label} className={range === item.label ? 'active' : ''} aria-pressed={range === item.label} disabled={!enabled} title={enabled ? undefined : 'No recorded data covers this range'} aria-label={enabled ? undefined : `${item.label} range (disabled: no recorded data covers this range)`} onClick={() => setRequested(item.label)}>{item.label}</button>;
         })}
       </div>}>
-        <p className="small muted">Event-time counts per minute, recorded by the pipeline. Stored counts, not current throughput.</p>
+        <p className="small muted">Event-time counts per minute, recorded by the pipeline. Stored counts, not current throughput. Ranges with no recorded minute are disabled.</p>
         {data.windows.length === 0
           ? <p className="state-note empty">No windows have been recorded yet. The chart appears after the pipeline records its first event minute.</p>
           : bars.length === 0
@@ -131,6 +131,8 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
         <div className="row">
           <label className="small muted" htmlFor="analytics-source">Source</label>
           <select id="analytics-source" value={analyticsSource ?? ''} disabled={configured.length === 0}
+            title={configured.length === 0 ? 'No source is configured yet; add one in the Source Inspector' : undefined}
+            aria-label={configured.length === 0 ? 'Source (disabled: no source is configured)' : undefined}
             onChange={e => setRequestedSource((e.target.value || null) as SourceId | null)}>
             {configured.length === 0 && <option value="">No configured sources</option>}
             {configured.map(id => <option key={id} value={id}>{sourceName(id)}</option>)}

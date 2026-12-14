@@ -1,46 +1,89 @@
-# Impeccable critique — landing / playground / workspace shell (2026-12-14)
+# Impeccable critique — Phase 5 final capture set (2026-12-14)
 
-Method: ⚠️ DEGRADED: single-context (delegated run — the impeccable engine is not installed
-in this project; per `.agents/skills/impeccable/INSTALL-NOTE.md` the detector, live-server and
-`generate` commands are not used. Assessment A ran as a design review of the 12 captures;
-Assessment B (deterministic detector) unavailable for the same reason.)
+⚠️ DEGRADED: single-context (delegated run — the impeccable engine and its sub-agents are
+deliberately not installed here; see `.agents/skills/impeccable/INSTALL-NOTE.md`). Detector
+(`impeccable detect`) unavailable by that contract; Assessment B below uses the measured
+browser evidence instead, clearly labelled.
 
-Targets reviewed: `evidence/landing-{light,dark}-{1440,390}-2026-12-14.png`,
-`evidence/playground-*`, `evidence/workspace-*`, plus the source in `frontend/src`.
+**Target set.** The 60 viewport captures plus the idle-home matrix and section crops in
+`evidence/polish_2026-12-14/` (`*-{light,dark}-{1440,390}.png`, `crops/`), taken against the
+live local stack (seeded control plane + Vite + headless Chrome) at commit of this branch.
+One critique, one application pass; captures were re-shot after the applied changes.
 
-## Design specificity
+## Assessment A — design review
 
-Grounded: the five-stage strip names the real architecture (source adapters, Kafka/Bronze,
-Silver, Gold, API/dashboard) and the mode chip ties directly to the product's honesty about
-live vs recorded vs example data. It could not be lifted unchanged onto an unrelated product.
-Restraint suits the Operate/Read register the workspace needs; the landing reads as Persuade.
+**Design-specificity verdict.** Grounded. The evidence-first vocabulary ("not measured",
+recorded vs simulated chips, quarantine reason codes, the five-stage journey) could not belong
+to a generic dashboard. The restraint (no gradients, no decorative shadows, hairline rules,
+one accent) reads as instrument, not marketing, which fits the Operate/Read modes. The
+playground is the one place where expression is allowed, and it stays inside the same type
+scale.
 
-## Findings (all applied or consciously accepted in one pass)
+### Heuristic scores
 
-- **F1 (P2, hierarchy) — hero lacked display presence.** At 36px the headline sat at the same
-  scale as the section headings. *Fix applied:* hero h1 uses a display clamp
-  (`clamp(2.25rem, 1.4rem + 3.4vw, 3.4rem)`) so it leads at 1440 and stays 36px at 390.
-- **F2 (P2, contrast) — mode chip basis text failed contrast.** `opacity: 0.85` on the basis
-  span dropped axe `color-contrast` on `.mode-basis`. *Fix applied:* removed the opacity; the
-  basis now uses the same passing foreground as the label.
-- **F3 (P3, IA) — mode chip hidden on mobile while ingest state is unknown.** The
-  `DATA MODE · unavailable` badge is hidden under 768px (existing behaviour). When a real mode
-  exists it renders as `.mode` and is shown; the honest unavailable state is still named in the
-  footer. Accepted, not changed, to avoid inventing a mode on mobile.
-- **F4 (P3, redundancy) — simulation pill + explanatory sentence repeat.** Kept deliberately:
-  the brief requires a plain-language explanation and explicit labelling; erring on the side of
-  honesty is worth the small repetition.
-- **F5 (P3, decoration) — stage connector arrows are low-contrast.** They are structural, not
-  decorative, and the order is also carried by the numeric index and list semantics, so a
-  screen reader or a low-vision user never depends on the glyph. Accepted.
+| # | Heuristic | Score | Next point comes from |
+|---|---|---|---|
+| 1 | Visibility of status | 4 | — (playback status, stale bars, loading/error/empty states all present) |
+| 2 | Match with real world | 3 | F4 (checker still shows rule ids as the strongest tag in a row) |
+| 3 | User control and freedom | 4 | — (pause/step/reset, back links, no dead ends) |
+| 4 | Consistency and standards | 4 | — (one tag system, one panel rhythm, one disabled-explanation pattern) |
+| 5 | Error prevention | 3 | F5 (destructive remove confirm could state what is kept vs deleted in the button, not only the body) |
+| 6 | Recognition over recall | 3 | F6 (playground evidence disclosure now good; provenance column still asks the reader to parse a path) |
+| 7 | Flexibility and efficiency | 3 | F7 (no way to jump between playground steps from the step title) |
+| 8 | Aesthetic and minimalist design | 4 | — |
+| 9 | Error recovery | 3 | F5 |
+| 10 | Help and documentation | 3 | F1-resolved (evidence provenance is now one click away); F8 (static-deploy note lives in docs, not on the landing page) |
 
-## Strengths
+### Cognitive load
 
-1. The five-stage visual is a real reusable component (`PipelineStages`), not a decorative
-   chart, and is identical on landing and playground.
-2. The mode indicator is prop-driven with a keyboard-reachable explanation — no guess anywhere;
-   verified axe/contrast-clean in both themes.
-3. The workspace IA keeps every historical deep link and its honest error/absence states.
+Within budget on every workspace screen: one primary number set per panel, ≤4 decision chips
+visible at once. The playground deliberately carries more (scenario, controls, five stages,
+notes, records) but separates them into labelled sections and states the reconciliation
+arithmetic, so a first-time reader has one checkable fact instead of inferred subtraction.
 
-No new dependencies, no fabricated numbers, no decorative charts. Findings F1 and F2 were the
-only changes applied, in one batch, before the final capture set.
+### Emotional journey
+
+Idle home is the only valley (nothing is being measured) and it now reassures with a concrete
+next step plus a no-setup way to understand the system. Peak is the failure/active home, where
+the failing source leads and its recorded error is shown verbatim.
+
+### Strengths
+
+1. Honesty is structural: "not measured" cannot render as zero, and the new reconciliation
+   line refuses to show a split where validation has not run.
+2. One visual grammar across public and operator surfaces: same tag semantics, same panel head,
+   same type scale, so moving between playground and workspace does not re-teach the reader.
+3. Evidence is now one level deep everywhere it is claimed, with the exact path and a copy
+   control, which is what a reviewer actually needs.
+
+### Findings
+
+| id | P | Heuristic | Location | Wrong | Fix |
+|---|---|---|---|---|---|
+| F1 | P2 | 10 | `.stage-facts` (playground stage card) | "Current state: Working" repeated the state tag directly above it, costing a row of scarce card height. | **Applied once**: removed the row; the tag is the state. |
+| F2 | P2 | 8 | `.stage-evidence > summary` | The summary rendered as an uppercase micro label, so it looked like another fact heading rather than the disclosure it is. | **Applied once**: sentence-case caption-weight summary ("Show exact evidence path"). |
+| F3 | P3 | 6 | Playground record table, `Provenance` column | Long capture path wrapped mid-token and dominated the row. | Deferred: it is the column's purpose and is secondary text; shortening it would hide the provenance the page promises. |
+| F4 | P3 | 2 | Checker finding rows | The status chip is first and the rule id second, so the eye lands on `ARCH-00x`-adjacent chrome before the finding text. | Deferred: ids are stable references the rule doc cites; changing order would break muscle memory with the doc. |
+| F5 | P3 | 5/9 | Sources remove dialog | The confirm button says "Remove" while the keep-vs-purge consequence sits in the body copy. | Deferred: consequence is already explicit inline and the button is guarded; a second wording pass was not worth another capture cycle. |
+| F6 | P3 | 6 | Recorded runs | On a machine with no artifacts the screen is an error panel; a reader cannot tell artefact publishing is a one-command step. | Deferred: the message names `scripts/export_demo_replay.py` and the contract doc. |
+| F7 | P3 | 7 | Playground step title | No direct control to move between steps from the heading. | Deferred: Playback group already provides step/reset and is adjacent. |
+| F8 | P3 | 10 | Landing | A reader who wants to host the public build finds that in docs, not on the page. | Deferred for scope: the landing page is a product explanation, not a deploy guide; `docs/STATIC_DEPLOY.md` is linked from the frontend README. |
+
+## Assessment B — measured browser evidence
+
+Deterministic detector unavailable by the install contract; this is the substitute evidence,
+from `evidence/polish_2026-12-14/harness.log` and `polish-transcript.json`:
+
+- axe (wcag2a/2aa/21a/21aa/22aa): **0 violations** across 60 surface × theme × viewport cases.
+- Painted-surface contrast probe (resolves SVG fill and the nearest painted background):
+  **0 failures** across the same 60 cases.
+- Horizontal overflow at 390: **0** across 15 surface/theme cases.
+- Keyboard: every focusable control reached on all 15 surfaces; **0** focus-visible controls
+  without a ring; reduced motion stops the playback animation.
+
+## Disposition
+
+F1 and F2 applied in one pass; the final capture set was regenerated afterwards and is what
+this critique reviews. F3–F8 recorded as P3 with reasons; none blocks the phase gate.
+
+Questions skipped: delegated run.

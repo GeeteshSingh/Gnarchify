@@ -138,7 +138,7 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
     <div className="content">
       {result.status === 'loading' && needsProjection && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
       {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
-      {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} />}
+      {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} onOpenPlayground={() => go('playground')} />}
       {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
       {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
       {data && route === 'explore' && <Explore initialSource={hashQuery(location.hash, 'source')} />}
@@ -189,7 +189,7 @@ function ReplayScreens() {
         <div className="metric"><div className="muted small">Integrity</div><div className="num healthy"><StatusTag status="healthy" word="Hash links match" /></div><div className="muted small">Integrity only, not authenticity</div></div>
       </div>
       <Panel title="Recorded windows">
-        <div className="table-scroll">
+        <div className="table-scroll" role="region" aria-label="Recorded anomaly windows" tabIndex={0}>
         <table className="data-table">
           <caption className="visually-hidden">Recorded anomaly scores</caption>
           <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">State</th></tr></thead>

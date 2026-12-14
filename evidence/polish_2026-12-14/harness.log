@@ -1,0 +1,152 @@
+ok landing light 1440 contrast=n/a axe=0
+ok landing light 390 contrast=n/a axe=0
+ok landing dark 1440 contrast=n/a axe=0
+ok landing dark 390 contrast=n/a axe=0
+ok playground-normal light 1440 contrast=n/a axe=0
+ok playground-normal light 390 contrast=n/a axe=0
+ok playground-normal dark 1440 contrast=n/a axe=0
+ok playground-normal dark 390 contrast=n/a axe=0
+ok playground-quarantine light 1440 contrast=n/a axe=0
+ok playground-quarantine light 390 contrast=n/a axe=0
+ok playground-quarantine dark 1440 contrast=n/a axe=0
+ok playground-quarantine dark 390 contrast=n/a axe=0
+ok checker light 1440 contrast=n/a axe=0
+ok checker light 390 contrast=n/a axe=0
+ok checker dark 1440 contrast=n/a axe=0
+ok checker dark 390 contrast=n/a axe=0
+ok workspace-home-active light 1440 contrast=n/a axe=0
+ok workspace-home-active light 390 contrast=n/a axe=0
+ok workspace-home-active dark 1440 contrast=n/a axe=0
+ok workspace-home-active dark 390 contrast=n/a axe=0
+ok overview light 1440 contrast=5.54 axe=0
+ok overview light 390 contrast=5.54 axe=0
+ok overview dark 1440 contrast=6.41 axe=0
+ok overview dark 390 contrast=6.41 axe=0
+ok pipeline light 1440 contrast=n/a axe=0
+ok pipeline light 390 contrast=n/a axe=0
+ok pipeline dark 1440 contrast=n/a axe=0
+ok pipeline dark 390 contrast=n/a axe=0
+ok explorer light 1440 contrast=n/a axe=0
+ok explorer light 390 contrast=n/a axe=0
+ok explorer dark 1440 contrast=n/a axe=0
+ok explorer dark 390 contrast=n/a axe=0
+ok sources light 1440 contrast=n/a axe=0
+ok sources light 390 contrast=n/a axe=0
+ok sources dark 1440 contrast=n/a axe=0
+ok sources dark 390 contrast=n/a axe=0
+ok source-detail light 1440 contrast=n/a axe=0
+ok source-detail light 390 contrast=n/a axe=0
+ok source-detail dark 1440 contrast=n/a axe=0
+ok source-detail dark 390 contrast=n/a axe=0
+ok alerts light 1440 contrast=n/a axe=0
+ok alerts light 390 contrast=n/a axe=0
+ok alerts dark 1440 contrast=n/a axe=0
+ok alerts dark 390 contrast=n/a axe=0
+ok quarantine light 1440 contrast=n/a axe=0
+ok quarantine light 390 contrast=n/a axe=0
+ok quarantine dark 1440 contrast=n/a axe=0
+ok quarantine dark 390 contrast=n/a axe=0
+ok quality light 1440 contrast=n/a axe=0
+ok quality light 390 contrast=n/a axe=0
+ok quality dark 1440 contrast=n/a axe=0
+ok quality dark 390 contrast=n/a axe=0
+ok consumer light 1440 contrast=n/a axe=0
+ok consumer light 390 contrast=n/a axe=0
+ok consumer dark 1440 contrast=n/a axe=0
+ok consumer dark 390 contrast=n/a axe=0
+ok recorded-runs light 1440 contrast=n/a axe=0
+ok recorded-runs light 390 contrast=n/a axe=0
+ok recorded-runs dark 1440 contrast=n/a axe=0
+ok recorded-runs dark 390 contrast=n/a axe=0
+ok keyboard landing 9/9
+ok keyboard playground-normal 21/21
+ok keyboard playground-quarantine 21/21
+ok keyboard checker 41/41
+ok keyboard workspace-home-active 17/17
+ok keyboard overview 25/25
+ok keyboard pipeline 21/21
+ok keyboard explorer 16/16
+ok keyboard sources 24/24
+ok keyboard source-detail 16/16
+ok keyboard alerts 16/16
+ok keyboard quarantine 16/16
+ok keyboard quality 16/16
+ok keyboard consumer 17/17
+ok keyboard recorded-runs 16/16
+{
+ "cases": 60,
+ "keyboard": {
+  "landing": {
+   "focusable": 9,
+   "reached": 9
+  },
+  "playground-normal": {
+   "focusable": 21,
+   "reached": 21
+  },
+  "playground-quarantine": {
+   "focusable": 21,
+   "reached": 21
+  },
+  "checker": {
+   "focusable": 41,
+   "reached": 41
+  },
+  "workspace-home-active": {
+   "focusable": 17,
+   "reached": 17
+  },
+  "overview": {
+   "focusable": 25,
+   "reached": 25
+  },
+  "pipeline": {
+   "focusable": 21,
+   "reached": 21
+  },
+  "explorer": {
+   "focusable": 16,
+   "reached": 16
+  },
+  "sources": {
+   "focusable": 24,
+   "reached": 24
+  },
+  "source-detail": {
+   "focusable": 16,
+   "reached": 16
+  },
+  "alerts": {
+   "focusable": 16,
+   "reached": 16
+  },
+  "quarantine": {
+   "focusable": 16,
+   "reached": 16
+  },
+  "quality": {
+   "focusable": 16,
+   "reached": 16
+  },
+  "consumer": {
+   "focusable": 17,
+   "reached": 17
+  },
+  "recorded-runs": {
+   "focusable": 16,
+   "reached": 16
+  }
+ },
+ "reconciliation": {
+  "text": "Counters reconcile: 30 received = 12 accepted + 18 quarantined. Cumulative totals for this simulated run.",
+  "received": 30,
+  "accepted": 12,
+  "quarantined": 18,
+  "processed": true
+ },
+ "idleLabels": [
+  "Add a source",
+  "Open the playground",
+  "Open the recorded replay"
+ ]
+}

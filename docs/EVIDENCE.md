@@ -804,3 +804,19 @@ no backend reachable. The checker is static and evaluates locally.
 | `evidence/architecture_checker_2026-12-14/architecture-harness.json` | Full harness transcript: starter counts, modify/validate steps, keyboard, axe violations empty, painted-contrast failures empty at 1440 and 390 in both themes, 0 `/api/` calls. | met |
 | `evidence/architecture_checker_2026-12-14/arch-*.png` | 10 captures: passing and failing designs, expanded finding, light/dark at 1440 and 390. | met |
 | `frontend/src/playground/architecture-rules.v1.json` | The versioned rule set the checker evaluates (evidence for the rules themselves). | met |
+
+## Phase 5 polish (GNAR-38, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037 (CDP 9347), Vite 7.3.8 on `127.0.0.1:5247`,
+FastAPI on `127.0.0.1:8147` with a seeded projection. No broker, no paid service.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/polish_2026-12-14.md` | Named fixes with before/after, sweep list, verification table, static-deploy note, and what was deliberately left alone. | met |
+| `evidence/polish_2026-12-14/harness.log` + `polish-transcript.json` | 15 surfaces × light/dark × 1440/390: 0 axe violations, 0 painted-contrast failures, 0 overflow at 390; keyboard reach on all 15 surfaces; reduced motion; evidence disclosure; reconciliation identity. | met |
+| `evidence/polish_2026-12-14/tests.log` | `npm test` 136/136. | met |
+| `evidence/polish_2026-12-14/build.log` | `npm run build` exit 0. | met |
+| `evidence/polish_2026-12-14/subpath_build.log` | `VITE_BASE=/livelens/` build emits `/livelens/assets/…`; default build keeps `/assets/…`. | met |
+| `evidence/polish_2026-12-14/<surface>-<theme>-<width>.png` and `crops/` | 64 surface captures plus section crops used for the critique. | met |
+| `evidence/impeccable_critique_2026-12-14.md` | One batched critique (degraded single-context, documented), findings and the two applied once. | met |
+| `docs/STATIC_DEPLOY.md` | Exact build/serve commands, subpath, and the workspace-runtime requirement. | met |

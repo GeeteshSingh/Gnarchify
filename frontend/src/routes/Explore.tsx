@@ -117,6 +117,8 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
         </label>
         <label className="control"><span>Search {current && !current.searchable ? '(not supported here)' : ''}</span>
           <input className="field" type="search" value={draft.q} maxLength={100} disabled={!current?.searchable}
+            title={current?.searchable ? undefined : 'This tier has no text column to search'}
+            aria-label={current?.searchable ? undefined : `Search (disabled: ${current?.label ?? 'this tier'} has no text column)`}
             placeholder={current?.searchable ? 'entity or event id contains…' : 'No text column in this tier'}
             onChange={e => setDraft({ ...draft, q: e.target.value })} />
         </label>
@@ -154,7 +156,10 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
 
     <Panel title="Records" aside={page ? <span className="small muted num">{page.total.toLocaleString()} matching · {page.measuredMs} ms</span> : null}>
       <div className="explore-toolbar">
-        <button className="action" onClick={runExport} disabled={exporting || !page || page.total === 0}>{exporting ? 'Exporting…' : 'Export CSV (max 5,000)'}</button>
+        <button className="action" onClick={runExport} disabled={exporting || !page || page.total === 0}
+          title={exporting ? 'An export is already running' : !page ? 'Wait for the first page of records' : page.total === 0 ? 'No matching records to export' : undefined}
+          aria-label={exporting ? 'Export CSV (an export is already running)' : !page ? 'Export CSV (waiting for records)' : page.total === 0 ? 'Export CSV (no matching records)' : undefined}
+        >{exporting ? 'Exporting…' : 'Export CSV (max 5,000)'}</button>
         {exportNote && <span className="small" role="status">{exportNote}</span>}
       </div>
       {loading && <State kind="loading">Loading records…</State>}
@@ -178,9 +183,9 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
           </table>
         </div>
         <div className="pager">
-          <button className="action" disabled={cursorStack.length <= 1} onClick={() => setCursorStack(stack => stack.slice(0, -1))}>Previous</button>
+          <button className="action" disabled={cursorStack.length <= 1} title={cursorStack.length <= 1 ? 'This is the first page' : undefined} aria-label={cursorStack.length <= 1 ? 'Previous (already on the first page)' : undefined} onClick={() => setCursorStack(stack => stack.slice(0, -1))}>Previous</button>
           <span className="small muted num" role="status">Showing {range.start.toLocaleString()}–{range.end.toLocaleString()} of {page.total.toLocaleString()}{page.nextCursor ? ' · more pages' : ' · last page'}</span>
-          <button className="action" disabled={!page.nextCursor} onClick={() => page.nextCursor && setCursorStack(stack => [...stack, page.nextCursor])}>Next</button>
+          <button className="action" disabled={!page.nextCursor} title={!page.nextCursor ? 'This is the last page' : undefined} aria-label={!page.nextCursor ? 'Next (already on the last page)' : undefined} onClick={() => page.nextCursor && setCursorStack(stack => [...stack, page.nextCursor])}>Next</button>
         </div>
       </>}
     </Panel>

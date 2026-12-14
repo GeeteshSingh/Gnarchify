@@ -54,7 +54,8 @@ export type StageView = {
   tone: string;
   metricLabel: string;
   metricValue: string;
-  evidence: string;
+  evidenceSummary: string;
+  evidencePath: string;
   dependency: string;
 };
 
@@ -78,6 +79,8 @@ export type PlaygroundStep = {
   arriving: number;
   records: PlaygroundRecord[];
   counts: Record<StageId, number>;
+  /** Cumulative validation arithmetic for this step, so a reader can check the counts. */
+  reconciliation: { received: number; accepted: number; quarantined: number; processed: boolean };
   stages: StageView[];
   notes: StepNotes;
 };
@@ -128,34 +131,36 @@ const STAGE_METRIC_LABEL: Record<StageId, string> = {
   deliver: 'Records served',
 };
 
-const STAGE_EVIDENCE: Record<ScenarioId, Record<StageId, string>> = {
+type EvidenceRef = { summary: string; path: string };
+
+const STAGE_EVIDENCE: Record<ScenarioId, Record<StageId, EvidenceRef>> = {
   normal: {
-    collect: 'evidence/captures/wikimedia_sse_2026-12-06T050243Z.manifest.json · 33,922 frames, 0 parse errors',
-    store: 'evidence/admission_roundtrip_2026-12-06.md · producer to consumer round trip',
-    clean: 'docs/contracts · deterministic event id and quarantine reason codes',
-    analyse: 'docs/anomaly_evaluation_2026-12-06.md · window scoring',
-    deliver: 'docs/DATA_EXPLORER_CONTRACT.md · read-only tiers and capped export',
+    collect: { summary: 'The Wikimedia capture held 33,922 frames with zero parse errors.', path: 'evidence/captures/wikimedia_sse_2026-12-06T050243Z.manifest.json' },
+    store: { summary: 'A round-trip run showed producer-to-consumer delivery of a raw payload.', path: 'evidence/admission_roundtrip_2026-12-06.md' },
+    clean: { summary: 'Event ids are deterministic and the quarantine codes are fixed in the Bronze contract.', path: 'docs/contracts' },
+    analyse: { summary: 'Window scoring is defined and evaluated in the anomaly notes.', path: 'docs/anomaly_evaluation_2026-12-06.md' },
+    deliver: { summary: 'The explorer contract caps rows and export for the read-only tiers.', path: 'docs/DATA_EXPLORER_CONTRACT.md' },
   },
   'source-failure': {
-    collect: 'evidence/captures/usgs_geojson_2026-12-06T043942Z.manifest.json · recorded poll and HTTP status',
-    store: 'evidence/health_snapshot_2026-12-06.log · broker and consumer probes',
-    clean: 'docs/DELIVERY_SEMANTICS.md · last committed offset is retained',
-    analyse: 'docs/HEALTH_CONTRACT.md · stale windows are reported, not invented',
-    deliver: 'docs/HEALTH_CONTRACT.md · API keeps the last readable projection',
+    collect: { summary: 'The USGS poll capture records the HTTP status the source returned.', path: 'evidence/captures/usgs_geojson_2026-12-06T043942Z.manifest.json' },
+    store: { summary: 'Broker and consumer probes from the health snapshot show delivery stopping.', path: 'evidence/health_snapshot_2026-12-06.log' },
+    clean: { summary: 'The last committed offset is retained when a source fails.', path: 'docs/DELIVERY_SEMANTICS.md' },
+    analyse: { summary: 'Stale windows are reported as stale, never re-invented.', path: 'docs/HEALTH_CONTRACT.md' },
+    deliver: { summary: 'The API keeps serving the last readable projection during the outage.', path: 'docs/HEALTH_CONTRACT.md' },
   },
   quarantine: {
-    collect: 'evidence/captures/usgs_csv_2026-12-06T040601Z.manifest.json · recorded CSV batch',
-    store: 'evidence/admission_roundtrip_2026-12-06.md · raw payload kept before validation',
-    clean: 'docs/contracts · quarantine codes E_SCHEMA_* and E_DUPLICATE_EVENT_ID',
-    analyse: 'docs/ANOMALY_ESTIMATOR.md · accepted records only',
-    deliver: 'docs/DATA_EXPLORER_CONTRACT.md · quarantined rows remain inspectable',
+    collect: { summary: 'The CSV capture records the batch of rows as it was uploaded.', path: 'evidence/captures/usgs_csv_2026-12-06T040601Z.manifest.json' },
+    store: { summary: 'The raw payload is kept before validation, so rejected rows stay inspectable.', path: 'evidence/admission_roundtrip_2026-12-06.md' },
+    clean: { summary: 'Quarantine codes E_SCHEMA_* and E_DUPLICATE_EVENT_ID are defined in the contract.', path: 'docs/contracts' },
+    analyse: { summary: 'Only accepted records enter the aggregation.', path: 'docs/ANOMALY_ESTIMATOR.md' },
+    deliver: { summary: 'Quarantined rows remain inspectable through the read-only explorer.', path: 'docs/DATA_EXPLORER_CONTRACT.md' },
   },
   backlog: {
-    collect: 'evidence/captures/wikimedia_sse_2026-12-06T050243Z.manifest.json · burst arrivals in the recording',
-    store: 'docs/DELIVERY_SEMANTICS.md · bounded queue and no silent drops',
-    clean: 'docs/INGESTION_CONTROL_CONTRACT.md · pause and resume keep order',
-    analyse: 'docs/HEALTH_CONTRACT.md · freshness measured per stage',
-    deliver: 'docs/HEALTH_CONTRACT.md · stale reads are labelled stale',
+    collect: { summary: 'The Wikimedia capture preserves the burst of arrivals that caused the backlog.', path: 'evidence/captures/wikimedia_sse_2026-12-06T050243Z.manifest.json' },
+    store: { summary: 'The queue is bounded and a dropped event is counted, never silent.', path: 'docs/DELIVERY_SEMANTICS.md' },
+    clean: { summary: 'Pause and resume keep record order intact.', path: 'docs/INGESTION_CONTROL_CONTRACT.md' },
+    analyse: { summary: 'Freshness is measured per stage, so a backlog stays visible.', path: 'docs/HEALTH_CONTRACT.md' },
+    deliver: { summary: 'Stale reads are labelled stale rather than shown as fresh.', path: 'docs/HEALTH_CONTRACT.md' },
   },
 };
 
@@ -766,7 +771,8 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
         tone: STATE_TONE[state],
         metricLabel: STAGE_METRIC_LABEL[stageId],
         metricValue: `${spec.counts[stageId].toLocaleString('en-US')} records · simulated`,
-        evidence: STAGE_EVIDENCE[id][stageId],
+        evidenceSummary: STAGE_EVIDENCE[id][stageId].summary,
+        evidencePath: STAGE_EVIDENCE[id][stageId].path,
         dependency: dependencyFor(state),
       };
     });
@@ -780,6 +786,12 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
       arriving: spec.arriving,
       records,
       counts: spec.counts,
+      reconciliation: {
+        received: spec.counts.store,
+        accepted: spec.counts.clean,
+        quarantined: Math.max(0, spec.counts.store - spec.counts.clean),
+        processed: spec.states.clean !== 'inactive' && spec.counts.clean > 0,
+      },
       stages,
       notes: spec.notes,
     };

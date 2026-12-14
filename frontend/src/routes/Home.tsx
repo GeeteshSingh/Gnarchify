@@ -34,12 +34,13 @@ function SourceCard({ source, onOpen }: { source: Source; onOpen: (id: string) =
   </article>;
 }
 
-export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay }: {
+export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay, onOpenPlayground }: {
   data: Projection;
   dataMode: DataMode | null;
   onOpenSources: () => void;
   onOpenSource: (id: string) => void;
   onOpenReplay: () => void;
+  onOpenPlayground: () => void;
 }) {
   const workspace = useObservation('workspace-home', loadWorkspaceState);
   const sources = workspace.result.status === 'ready' ? workspace.result.data.sourceList.sources : [];
@@ -85,7 +86,11 @@ export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay
       </ol>
       <div className="row">
         <button className="action primary" onClick={onOpenSources}>{sources.length === 0 ? 'Add a source' : 'Open Sources'}</button>
-        <button className="link small" onClick={onOpenReplay}>Just want to understand the pipeline? Open the recorded replay</button>
+      </div>
+      <p className="small muted">Want to understand the pipeline before you operate it? Both of these work with no source configured.</p>
+      <div className="row">
+        <button className="button" onClick={onOpenPlayground}>Open the playground</button>
+        <button className="button" onClick={onOpenReplay}>Open the recorded replay</button>
       </div>
       {processed && <p className="small muted">Some records from an earlier run are already stored ({number(data.eventCount)} retained). That is stored data, not current collection.</p>}
     </Panel>}

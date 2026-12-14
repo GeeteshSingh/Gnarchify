@@ -279,3 +279,18 @@ and playback tests), `tsc` clean, browser harness walks all four scenarios with 
 axe 0 and painted contrast 0 in light and dark at 1440 and 390. Evidence:
 `evidence/playground_2026-12-14.md`, `evidence/playground_2026-12-14/`,
 `docs/PLAYGROUND_SCENARIOS.md`.
+
+## Phase 5 polish and static-build readiness (GNAR-38, 2026-12-14)
+
+Consolidated visual and interaction refinement across every surface. The three named defects are
+fixed: stage cards lead with a sentence and keep the exact evidence path behind a copyable
+disclosure; each playground step states `received = accepted + quarantined` with its numbers and
+shows no split where validation has not run; the idle home offers the playground beside the
+recorded replay. A sweep demoted raw ids used as primary labels, made every disabled control say
+why, added next steps to empty states, and made three table regions keyboard focusable. The
+production build honours `VITE_BASE`/`LIVELENS_BASE` for subpath hosting; `docs/STATIC_DEPLOY.md`
+documents the commands and that the workspace needs the local runtime. Frontend 136 tests,
+`tsc` + `vite build` clean, 60-case harness with axe 0, painted contrast 0, 390 overflow 0 and
+full keyboard reach on all 15 surfaces. One batched critique applied once
+(`evidence/impeccable_critique_2026-12-14.md`). Evidence: `evidence/polish_2026-12-14.md`,
+`evidence/polish_2026-12-14/`.
