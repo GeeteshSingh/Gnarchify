@@ -742,3 +742,11 @@ Host `opstree-Latitude-3410`, Python 3.12.3, broker apache/kafka 4.4.0 on `127.0
 |---|---|---|
 | `evidence/gnar31_reason_honesty_2026-12-07.md` | Every `/health/snapshot` reason states what is true and why it maps to that colour; amber names its dependency and cause; unmonitored components say "not a fault". Legacy no-owner batches listed in `/ingest/state.batches` and abandonable by digest. Backend `Ran 312 tests ... OK (skipped=5)`; frontend 83 passed. | met |
 | `evidence/gnar31r/health_before.json`, `health_after.json`, `health_recovered.json`, `ingest_after.json` | Founder `/health/snapshot` before (old code) vs after (this branch on a copy of its DBs, founder data unmodified); after abandoning the legacy batch the overall status is green. | met |
+
+## Product audit (GNAR-33, 2026-12-14)
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/product_audit_2026-12-14/README.md` | Phase 0 audit at `39dcb5cc`: environment (8 vCPU, Py3.12.3, Chrome-for-Testing 159), route/API/MCP/test inventory, and raw API facts (`/health/snapshot` 11 components, `/sources`, `/explore/tiers`). | met |
+| `evidence/product_audit_2026-12-14/{overview,pipeline,explore,sources,alerts,replay}.png` | Headless 1440×900 screenshots of each route (`#overview #pipeline #explore #sources #alerts #replay`). Existence/size only; pixels not inspected. | met |
+| `docs/PRODUCT_MATRIX.md` | One-table feasibility matrix with verdicts, plus functional / unreachable / fragile sections and next three tasks. | met |
