@@ -216,7 +216,7 @@ export function ArchitectureChecker() {
                 <div className="finding-body">
                   <p><strong>{f.finding}</strong></p>
                   <p>{f.explanation}</p>
-                  <div className="table-scroll">
+                  <div className="table-scroll" role="region" aria-label="Values the rule used" tabIndex={0}>
                     <table className="data-table values-used">
                       <caption>Values the rule used</caption>
                       <thead><tr><th scope="col">Input</th><th scope="col">Value</th></tr></thead>

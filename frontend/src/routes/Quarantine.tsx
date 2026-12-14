@@ -21,7 +21,7 @@ export function Quarantine() {
         </div>
         {data.total !== null && data.returned < data.total && <p className="small muted">Showing the first {data.returned} of {number(data.total)}; the endpoint pages by offset.</p>}
         {data.entries.length === 0
-          ? <State kind="empty">No quarantined records are recorded. This is a measured zero, not a missing value.</State>
+          ? <State kind="empty">No quarantined records are recorded. This is a measured zero, not a missing value; a rejected record would appear here with its reason code.</State>
           : <>
             <h3 className="small">Reasons</h3>
             <div className="reason-list">{reasons.map(item => <div className="reason-row" key={item.reason}><span className="num">{item.count.toLocaleString()}</span><span className="tag unknown"><span aria-hidden="true" className="tag-icon">?</span>{item.reason}</span></div>)}</div>

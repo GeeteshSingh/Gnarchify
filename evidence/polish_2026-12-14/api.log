@@ -1,0 +1,23 @@
+INFO:     Started server process [3664700]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8147 (Press CTRL+C to quit)
+INFO:     127.0.0.1:37534 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58992 - "GET /provenance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58988 - "GET /metrics/windows HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58984 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58976 - "GET /ingest/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59006 - "GET /ingest/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59010 - "GET /sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59008 - "GET /ingest/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33044 - "GET /provenance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33042 - "GET /metrics/windows HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33034 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33022 - "GET /ingest/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33056 - "GET /ingest/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33072 - "GET /sources HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33078 - "GET /ingest/state HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [3664700]

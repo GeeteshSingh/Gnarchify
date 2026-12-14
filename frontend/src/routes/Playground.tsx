@@ -36,7 +36,7 @@ function RecordTable({ records }: { records: PlaygroundRecord[] }) {
   const shown = records.slice(0, RECORD_LIMIT);
   return (
     <>
-      <div className="table-scroll">
+      <div className="table-scroll" role="region" aria-label="Records arriving in this step" tabIndex={0}>
         <table className="data-table">
           <caption className="visually-hidden">Records arriving in this step, labelled by origin</caption>
           <thead>
@@ -59,6 +59,23 @@ function RecordTable({ records }: { records: PlaygroundRecord[] }) {
   );
 }
 
+function CopyPath({ path }: { path: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(path);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* Clipboard permission can be denied; the path stays selectable as text. */
+    }
+  };
+  return <div className="evidence-path">
+    <code className="hash">{path}</code>
+    <button className="link small" type="button" onClick={copy} aria-label={`Copy evidence path ${path}`}>{copied ? 'Copied' : 'Copy path'}</button>
+  </div>;
+}
+
 function StageCard({ stage, index, count }: { stage: StageView; index: number; count: number }) {
   return (
     <li className={`stage stage-${stage.state}`} data-stage={stage.id} data-stage-state={stage.state} data-count={count}>
@@ -70,9 +87,13 @@ function StageCard({ stage, index, count }: { stage: StageView; index: number; c
       <span className="stage-tech">{stage.tech}</span>
       <p className="stage-purpose">{stage.purpose}</p>
       <dl className="stage-facts">
-        <div><dt>Current state</dt><dd>{stage.stateWord}</dd></div>
         <div><dt>{stage.metricLabel} (simulated)</dt><dd className="num">{stage.metricValue}</dd></div>
-        <div><dt>Evidence available</dt><dd>{stage.evidence}</dd></div>
+        <div><dt>Evidence available</dt><dd>{stage.evidenceSummary}
+          <details className="stage-evidence">
+            <summary>Show exact evidence path</summary>
+            <CopyPath path={stage.evidencePath} />
+          </details>
+        </dd></div>
         <div><dt>Dependency impact</dt><dd>{stage.dependency}</dd></div>
       </dl>
     </li>
@@ -139,8 +160,8 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
             <div className="playback-controls" role="group" aria-label="Playback controls">
               <div className="playback-buttons">
                 <button className="button small-button" data-control="play" onClick={() => dispatch({ type: 'PLAY' })}>Play</button>
-                <button className="button small-button" data-control="pause" onClick={() => dispatch({ type: 'PAUSE' })} disabled={!state.playing}>Pause</button>
-                <button className="button small-button" data-control="resume" onClick={() => dispatch({ type: 'RESUME' })} disabled={state.playing || state.completed}>Resume</button>
+                <button className="button small-button" data-control="pause" onClick={() => dispatch({ type: 'PAUSE' })} disabled={!state.playing} title={state.playing ? undefined : 'Playback is not running, so there is nothing to pause'} aria-label={state.playing ? undefined : 'Pause (playback is not running)'}>Pause</button>
+                <button className="button small-button" data-control="resume" onClick={() => dispatch({ type: 'RESUME' })} disabled={state.playing || state.completed} title={state.playing ? 'Playback is already running' : state.completed ? 'The scenario has finished; use Reset to play it again' : undefined} aria-label={state.playing ? 'Resume (playback is already running)' : state.completed ? 'Resume (scenario complete, use Reset)' : undefined}>Resume</button>
                 <button className="button small-button" data-control="reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
                 <button className="button small-button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step forward</button>
               </div>
@@ -162,6 +183,11 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
               <span className="tag example">SIMULATION</span>
             </div>
             <p className="step-title"><strong>Step {step.index + 1}: {step.title}</strong> · {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving</p>
+            <p className="reconciliation small" data-testid="reconciliation" data-received={step.reconciliation.received} data-accepted={step.reconciliation.accepted} data-quarantined={step.reconciliation.quarantined} data-processed={step.reconciliation.processed}>
+              {!step.reconciliation.processed
+                ? 'Validation has not run at this step, so there is no accepted/quarantined split to show.'
+                : <>Counters reconcile: <strong><span className="num">{step.reconciliation.received.toLocaleString('en-US')}</span> received = <span className="num">{step.reconciliation.accepted.toLocaleString('en-US')}</span> accepted + <span className="num">{step.reconciliation.quarantined.toLocaleString('en-US')}</span> quarantined</strong>. <span className="muted">Cumulative totals for this simulated run.</span></>}
+            </p>
             <ol className={`stages playground-stages${state.playing && !reduced ? ' advancing' : ''}`} aria-label="Five processing stages with current simulated state">
               {step.stages.map((stage, index) => <StageCard key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} />)}
             </ol>

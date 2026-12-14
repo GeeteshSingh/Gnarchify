@@ -149,7 +149,7 @@ function SourceTable({ sources, acting, onReconnect, onOpenSource }: {
             <td className="small">{source.lastError ? <LastError text={source.lastError} /> : <span className="muted">None recorded</span>}</td>
             <td>
               <div className="ops-actions">
-                <button className="action small-action" disabled={acting !== null} onClick={() => onReconnect(source.id)}>
+                <button className="action small-action" disabled={acting !== null} title={acting !== null ? 'Another reconnect is still running; wait for it to finish' : undefined} aria-label={acting !== null ? `Reconnect ${source.label} (another reconnect is running)` : undefined} onClick={() => onReconnect(source.id)}>
                   {acting === source.id ? 'Reconnecting…' : 'Reconnect'}
                 </button>
                 <button className="link small" onClick={() => onOpenSource(source.kind)}>Open in Sources</button>
@@ -301,7 +301,7 @@ export function Pipeline({ onOpenSource }: { onOpenSource: (kind: string) => voi
         </Panel>
 
         {detail && <div className="split">
-          <Panel title={detail.id}>
+          <Panel title={componentLabel(detail)} aside={<span className="small muted hash">{detail.id}</span>}>
             <div className="dense">
               <Kv label="Status"><HealthTag status={detail.status} /></Kv>
               <Kv label="Kind">{kindLabel(detail.kind)} <span className="muted small">({detail.kind})</span></Kv>

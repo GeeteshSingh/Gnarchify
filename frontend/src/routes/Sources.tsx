@@ -184,7 +184,8 @@ export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void 
                 className={`action small ${action.key === 'remove' ? 'danger-ghost' : ''}`}
                 data-action={action.key}
                 disabled={busy}
-                aria-label={`${action.label} ${source.name}`}
+                title={busy ? 'Another action is still running for this source' : undefined}
+                aria-label={`${action.label} ${source.name}${busy ? ' (disabled: another action is running)' : ''}`}
                 onClick={() => void perform(source, action.key)}
               >{action.label}</button>)}
             </div>
@@ -196,8 +197,8 @@ export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void 
               return <div className={`source-publish ${batch.stalled ? 'bad' : ''}`} role="status" data-testid="publish-batch">
                 <span className="small">{batch.stalled ? 'Stalled publish' : batch.stage === 'failed' ? 'Failed publish' : 'Publishing'}: batch <span className="num">{batch.digest.slice(0, 12)}</span> for {stuck} (acknowledged {batch.acknowledged} of {batch.total}). {batch.reason ?? 'The batch is still inside the publish budget.'}</span>
                 <span className="publish-actions">
-                  <button className="action small" disabled={busy} onClick={() => void recoverPublish(source, 'retry')}>Retry publish</button>
-                  <button className="action small danger-ghost" disabled={busy} onClick={() => void recoverPublish(source, 'abandon')}>Abandon publish</button>
+                  <button className="action small" disabled={busy} title={busy ? 'Another action is still running for this source' : undefined} aria-label={busy ? 'Retry publish (disabled: another action is running)' : undefined} onClick={() => void recoverPublish(source, 'retry')}>Retry publish</button>
+                  <button className="action small danger-ghost" disabled={busy} title={busy ? 'Another action is still running for this source' : undefined} aria-label={busy ? 'Abandon publish (disabled: another action is running)' : undefined} onClick={() => void recoverPublish(source, 'abandon')}>Abandon publish</button>
                 </span>
               </div>;
             })()}
