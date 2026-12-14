@@ -15,7 +15,7 @@ type Notice = { kind: 'unavailable' | 'permission' | 'validation' | 'other'; mes
 
 const adapterLabel = (kind: AdapterKind) => ADAPTERS.find(a => a.kind === kind)?.label ?? kind;
 
-export function Sources() {
+export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void } = {}) {
   const api = useMemo(() => createSourcesApi(), []);
   const [data, setData] = useState<SourcesData | null>(null);
   const [lag, setLag] = useState<ProjectionLag | null>(null);
@@ -178,6 +178,7 @@ export function Sources() {
               <div className="num-small">{formatTime(source.lastEventAt)}</div>
             </div>
             <div className="source-actions">
+              {onOpenSource && <button className="action small" data-action="inspect" aria-label={`Inspect ${source.name}`} onClick={() => onOpenSource(source.id)}>Inspect</button>}
               {sourceActions(source).map(action => <button
                 key={action.key}
                 className={`action small ${action.key === 'remove' ? 'danger-ghost' : ''}`}

@@ -743,6 +743,17 @@ Host `opstree-Latitude-3410`, Python 3.12.3, broker apache/kafka 4.4.0 on `127.0
 | `evidence/gnar31_reason_honesty_2026-12-07.md` | Every `/health/snapshot` reason states what is true and why it maps to that colour; amber names its dependency and cause; unmonitored components say "not a fault". Legacy no-owner batches listed in `/ingest/state.batches` and abandonable by digest. Backend `Ran 312 tests ... OK (skipped=5)`; frontend 83 passed. | met |
 | `evidence/gnar31r/health_before.json`, `health_after.json`, `health_recovered.json`, `ingest_after.json` | Founder `/health/snapshot` before (old code) vs after (this branch on a copy of its DBs, founder data unmodified); after abandoning the legacy batch the overall status is green. | met |
 
+## Phase 4 workspace home and read-only evidence (GNAR-37, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Node 22.23.1, Python 3.12.3, FastAPI 0.165.2, axe-core 4.11.1,
+headless Chrome. Live `livelens.api:app` on 8137, Vite proxy on 5237; no broker, no paid service.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar37_workspace_2026-12-14.md` | Commands and results: `npm test` 97 passed (14 new), `npm run build` clean, harness all cases pass. | met |
+| `evidence/gnar37/workspace-harness-transcript.json`, `harness.log` | Home picks idle / active / failure from real state; source detail, quarantine and quality numbers equal their endpoints; consumer lag shows "not measured" without evidence and the evidence numbers with it; axe 0 and painted contrast 0 for every screen and variant in light+dark at 1440 and 390. | met |
+| `evidence/gnar37/home-{idle,active,failure}-{light,dark}-1440.png`, `...(light)-390.png` | The three home variants rendered from real state; idle and failure do not read as healthy. | met |
+| `evidence/gnar37/{quarantine,quality,consumers,source-detail}-{light,dark}-1440.png` | Each new read-only screen and the per-source detail view. | met |
 ## Product audit (GNAR-33, 2026-12-14)
 
 | File | What it shows | Status |

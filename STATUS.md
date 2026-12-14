@@ -4,9 +4,18 @@
 > at `6e44d3c` (tag `v1.0.0-rc.1`, CI run 47681112656) with an explicit exception for AC-V1-10. The
 > state below is the release-candidate record and stays for history.
 
-Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 13 met, 0 partial,
+Updated: 2026-12-14. Version: **V1 release candidate**. Gate: **not reached** — 13 met, 0 partial,
 1 not met.
 
+## Phase 4 workspace home and evidence screens (GNAR-37, 2026-12-14)
+
+The first rail item is now a Workspace Home whose variant is chosen from real control-plane state:
+idle (first-time or stopped, with the add/validate/start steps), active (per-source cards, processed
+counts, pipeline summary) and failure (the failed source first with its recorded `last_error`).
+Three new read-only screens — Quarantine, Data quality, Consumer & recovery — each name their
+endpoint and render "not measured" rather than a guess. Source Inspector is now a per-source detail
+view reached from a Sources row. Evidence: `evidence/gnar37_workspace_2026-12-14.md`; frontend
+tests 97 passed, browser harness green, axe 0 / painted contrast 0.
 ## Playground: architecture feasibility checker (GNAR-36, 2026-12-14)
 
 Added `#playground/architecture`: a backend-free, deterministic checker that evaluates a

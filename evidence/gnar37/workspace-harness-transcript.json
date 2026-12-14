@@ -1,0 +1,216 @@
+{
+  "ui": "http://127.0.0.1:5237",
+  "apiBase": "http://127.0.0.1:8137",
+  "results": {
+    "home-idle": {
+      "variant": "idle"
+    },
+    "a11y-home-idle": {
+      "light_1440": {
+        "contrastMeasured": 34,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 32,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 34,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 32,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "home-active": {
+      "variant": "active",
+      "records": 128
+    },
+    "a11y-home-active": {
+      "light_1440": {
+        "contrastMeasured": 61,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 61,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "source-detail": {
+      "records": "128",
+      "lastEvent": "2026-12-14T08:03:00.000Z",
+      "lifecycle": "Running"
+    },
+    "a11y-source-detail": {
+      "light_1440": {
+        "contrastMeasured": 80,
+        "paintMin": 5.54,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 61,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 62,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "quarantine": {
+      "total": 2,
+      "reasons": [
+        "schema_mismatch",
+        "csv_injection_guard"
+      ]
+    },
+    "a11y-quarantine": {
+      "light_1440": {
+        "contrastMeasured": 62,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 62,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "quality": {
+      "events": 3,
+      "quarantined": 2
+    },
+    "a11y-quality": {
+      "light_1440": {
+        "contrastMeasured": 61,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 58,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 61,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 58,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "consumer-not-measured": {
+      "lag": false
+    },
+    "a11y-consumers": {
+      "light_1440": {
+        "contrastMeasured": 27,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 24,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 27,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 24,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "consumer-measured": {
+      "group": "livelens-silver",
+      "partitions": 1
+    },
+    "a11y-consumers-measured": {
+      "light_1440": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 56,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 59,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 56,
+        "paintMin": null,
+        "axe": 0
+      }
+    },
+    "home-failure": {
+      "variant": "failure",
+      "first": "USGS polling · earthquake.usgs.gov"
+    },
+    "a11y-home-failure": {
+      "light_1440": {
+        "contrastMeasured": 38,
+        "paintMin": null,
+        "axe": 0
+      },
+      "light_390": {
+        "contrastMeasured": 35,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_1440": {
+        "contrastMeasured": 38,
+        "paintMin": null,
+        "axe": 0
+      },
+      "dark_390": {
+        "contrastMeasured": 35,
+        "paintMin": null,
+        "axe": 0
+      }
+    }
+  }
+}

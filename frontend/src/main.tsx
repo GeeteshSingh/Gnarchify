@@ -7,10 +7,14 @@ import type { ReplayFailure } from './replay';
 import { useObservation } from './useObservation';
 import { Overview } from './routes/Overview';
 import { Pipeline } from './routes/Pipeline';
-import { Inspector } from './routes/Inspector';
 import { Alerts } from './routes/Alerts';
 import { Sources } from './routes/Sources';
 import { Explore } from './routes/Explore';
+import { Home } from './routes/Home';
+import { Quarantine } from './routes/Quarantine';
+import { Quality } from './routes/Quality';
+import { Consumer } from './routes/Consumer';
+import { SourceDetail } from './routes/SourceDetail';
 import { Landing } from './routes/Landing';
 import { Playground } from './routes/Playground';
 import { Brand, ThemeToggle } from './ThemeToggle';
@@ -23,27 +27,36 @@ import { modeFromIngest } from './mode';
 import type { DataMode } from './mode';
 import { Panel, State, StatusTag } from './components';
 import { viewFreshness } from './freshness';
-import { screenFromHash, hashForScreen, readHash } from './routes';
+import { screenFromHash, hashForScreen, readHash, hashQuery } from './routes';
 import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style.css';
 
 const ROUTES: { id: WorkspaceRoute; label: string; icon: React.ReactNode }[] = [
+  { id: 'home', label: 'Workspace', icon: <><path d="M3 9.5 10 3l7 6.5" /><rect x="4" y="9" width="12" height="8" rx="1.5" /></> },
   { id: 'overview', label: 'Overview', icon: <><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></> },
   { id: 'pipeline', label: 'Pipeline Health', icon: <><rect x="2" y="2" width="6" height="6" rx="1.5" /><rect x="12" y="12" width="6" height="6" rx="1.5" /><path d="M8 5h7v7M5 8v7h7" /></> },
   { id: 'explore', label: 'Data Explorer', icon: <><rect x="2.5" y="3" width="15" height="14" rx="2" /><path d="M2.5 7.5h15M8 7.5v9.5M12.5 7.5v9.5" /></> },
   { id: 'sources', label: 'Sources', icon: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></> },
+  { id: 'quarantine', label: 'Quarantine', icon: <><path d="M3 5h14M6 5v11h8V5M8 8v5M12 8v5" /></> },
+  { id: 'quality', label: 'Data quality', icon: <><path d="M4 16V8M10 16V4M16 16v-6" /></> },
+  { id: 'consumers', label: 'Consumer & recovery', icon: <><circle cx="10" cy="10" r="6" /><path d="M10 4v6l4 2" /></> },
   { id: 'alerts', label: 'Alerts', icon: <><path d="M4 14h12l-2-4V7a4 4 0 0 0-8 0v3zM8 17h4" /></> },
   { id: 'replay', label: 'Recorded runs', icon: <><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></> },
 ];
 
 const TITLES: Record<WorkspaceRoute, { eyebrow: string; title: string; lead: string }> = {
+  home: { eyebrow: 'WORKSPACE', title: 'Workspace home', lead: 'Is data being collected, where from, what has been processed, and what to do next.' },
   overview: { eyebrow: 'WORKSPACE', title: 'Activity overview', lead: 'Recorded pipeline activity and what the probes currently report.' },
   pipeline: { eyebrow: 'ARCHITECTURE', title: 'Pipeline health', lead: 'Every component the API can check, with the evidence behind its state.' },
   explore: { eyebrow: 'DATA EXPLORER', title: 'Data explorer', lead: 'Bounded, read-only views of Bronze, Silver and Gold with server-side filters and safe CSV export.' },
-  sources: { eyebrow: 'SOURCES', title: 'Source inspector', lead: 'How this source delivers data, and what has been inferred from arrivals.' },
+  sources: { eyebrow: 'SOURCES', title: 'Sources', lead: 'Configure, validate, preview and run this workspace’s source adapters.' },
+  quarantine: { eyebrow: 'EVIDENCE', title: 'Quarantine and dead letters', lead: 'Records the pipeline rejected, with the reason codes it recorded. Read-only.' },
+  quality: { eyebrow: 'EVIDENCE', title: 'Data quality', lead: 'Named expectations decided by the counters the API returns. Read-only.' },
+  consumers: { eyebrow: 'EVIDENCE', title: 'Consumer and recovery', lead: 'Consumer-group lag and recovery evidence where the API has it; “not measured” where it does not.' },
   alerts: { eyebrow: 'MONITORING', title: 'Alerts', lead: 'Anomaly evidence from recorded windows.' },
   replay: { eyebrow: 'RECORDED RUNS', title: 'Recorded runs', lead: 'Verified artifacts from one recorded run, replayed without a live connection.' },
+  source: { eyebrow: 'SOURCE INSPECTOR', title: 'Source detail', lead: 'Everything the API knows about one source, and where to go next.' },
 };
 
 const STALE_AFTER_MS = 60_000;
@@ -60,6 +73,7 @@ function WorkspaceMode({ ingest }: { ingest: { state: IngestState | null; unavai
 }
 
 function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
+  const active: WorkspaceRoute = route === 'source' ? 'sources' : route;
   return (
     <nav className="rail" aria-label="Workspace">
       <a className="nav nav-top" href="#playground" onClick={event => { event.preventDefault(); go('playground'); }}>
@@ -67,7 +81,7 @@ function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Scree
       </a>
       <div className="rail-label">WORKSPACE</div>
       {ROUTES.map(item => (
-        <button key={item.id} className={`nav ${route === item.id ? 'active' : ''}`} aria-current={route === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
+        <button key={item.id} className={`nav ${active === item.id ? 'active' : ''}`} aria-current={active === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
           <svg viewBox="0 0 20 20" aria-hidden="true">{item.icon}</svg>{item.label}
         </button>
       ))}
@@ -112,6 +126,8 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
     : null;
   const freshness = viewFreshness({ now, fetchedAt, attemptedAt, failedReason, staleAfterMs: STALE_AFTER_MS });
   const title = TITLES[route];
+  const needsProjection = route === 'home' || route === 'overview' || route === 'explore' || route === 'alerts';
+  const detailSourceId = hashQuery(location.hash, 'id');
 
   return <>
     {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry}>Retry now</button></div>}
@@ -120,12 +136,19 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
     <h1>{title.title}</h1>
     <p className="lead muted">{title.lead}</p>
     <div className="content">
-      {result.status === 'loading' && route !== 'sources' && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
-      {result.status === 'error' && route !== 'sources' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+      {result.status === 'loading' && needsProjection && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
+      {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+      {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} />}
       {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
       {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
-      {data && route === 'explore' && <Explore />}
-      {route === 'sources' && <><Sources />{data && <Inspector source={source} setSource={setSource} />}</>}
+      {data && route === 'explore' && <Explore initialSource={hashQuery(location.hash, 'source')} />}
+      {route === 'sources' && <Sources onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} />}
+      {route === 'source' && (detailSourceId
+        ? <SourceDetail sourceId={detailSourceId} onBack={() => go('sources')} onOpenExplorer={adapter => { location.hash = `explore?source=${encodeURIComponent(adapter)}`; }} />
+        : <Panel title="Source detail"><State kind="empty">Open a source from the Sources screen to inspect it.</State><button className="action" onClick={() => go('sources')}>Go to Sources</button></Panel>)}
+      {route === 'quarantine' && <Quarantine />}
+      {route === 'quality' && <Quality />}
+      {route === 'consumers' && <Consumer />}
       {data && route === 'alerts' && <Alerts source={source} setSource={setSource} />}
     </div>
     <footer className="foot">LiveLens · Local read-only API · {dataModeLabel(ingest.state, ingest.unavailable)} · Replay status unknown</footer>
