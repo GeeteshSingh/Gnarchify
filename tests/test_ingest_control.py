@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -277,18 +278,20 @@ class ControlPlaneTests(unittest.TestCase):
 
     def test_stalled_publish_is_named_in_health_and_recovery_clears_it(self):
         digest = "c" * 64
+        stage_at = (datetime.now(timezone.utc) - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        recent = (datetime.now(timezone.utc) - timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
         state = csv_ingest.CsvState(self.env["LIVELENS_CSV_STATE_DB"])
         state.db.execute(
             "INSERT INTO csv_batches(digest, file_mtime, total, acknowledged, stage, uncertain_runs, stage_at) "
             "VALUES (?, ?, ?, ?, 'publishing', 0, ?)",
-            (digest, "2026-12-07T05:00:00+00:00", 10, 3, "2026-12-07T05:00:00.000Z"))
+            (digest, recent, 10, 3, stage_at))
         state.db.commit()
         state.close()
         reg = sources.SourceRegistry(self.env["LIVELENS_SOURCES_DB"])
         try:
             source_id, _ = reg.add(sources.CSV, {
                 "digest": digest, "filename": "stuck.csv", "rows": 10,
-                "spool_dir": str(self.root / "spool"), "file_mtime": "2026-12-07T05:00:00+00:00"})
+                "spool_dir": str(self.root / "spool"), "file_mtime": recent})
         finally:
             reg.close()
 
