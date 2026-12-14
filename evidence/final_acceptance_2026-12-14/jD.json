@@ -1,0 +1,31 @@
+{
+  "pipeline": {
+    "hasUnknown": true,
+    "hasGrey": true,
+    "statesWords": [
+      "failed",
+      "Degraded",
+      "inactive",
+      "unknown",
+      "Degraded",
+      "working",
+      "Failed",
+      "failed",
+      "Inactive",
+      "inactive",
+      "Unknown",
+      "Inactive",
+      "failed",
+      "unknown"
+    ]
+  },
+  "playgroundMutation": {
+    "before": 7821,
+    "after": 7821,
+    "unchanged": true
+  },
+  "replay": {
+    "notLive": true,
+    "freshness": true
+  }
+}
