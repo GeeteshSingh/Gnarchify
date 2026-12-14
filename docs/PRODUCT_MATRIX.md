@@ -48,6 +48,10 @@ and covered by 29 backend test modules.
   topologies risk overlap. Overall health read `degraded` during the audit (grey/amber mix) — expected, but
   grey dominates (7 of 11 components), so the topology leans on "unknown" more than "healthy".
 - No frontend unit tests committed (`0` `*.test.ts*`); UI verification depends on off-repo harnesses.
+- `tests/test_ingest_control.py::test_stalled_publish_is_named_in_health_and_recovery_clears_it`
+  hardcodes a batch `stage_at` of `2026-12-07T05:00:00Z`; health applies a 24 h freshness window to
+  "now", so from 2026-12-08 onward the probe reports `grey` (stale) instead of `amber`, and the test
+  fails on any run after that date. Time-bomb test; unrelated to the docs-only PR that surfaced it.
 - No persisted alerts (flag absence is explicitly "not an all-clear"), which can read as a gap to users.
 - No production static hosting config; the SPA only runs via the Vite dev server today.
 
