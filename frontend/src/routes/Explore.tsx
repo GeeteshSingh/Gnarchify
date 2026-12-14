@@ -7,12 +7,12 @@ const EMPTY_FILTERS = { source: '', from: '', to: '', q: '' };
 
 const toIso = (local: string): string => (local ? new Date(local).toISOString() : '');
 
-export function Explore() {
+export function Explore({ initialSource }: { initialSource?: string | null } = {}) {
   const [tiers, setTiers] = useState<TierSummary[] | null>(null);
   const [tier, setTier] = useState<TierId>('bronze');
   const [columns, setColumns] = useState<Column[]>([]);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [draft, setDraft] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, source: initialSource ?? '' }));
+  const [draft, setDraft] = useState(filters);
   const [page, setPage] = useState<Page | null>(null);
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
   const [error, setError] = useState<string | null>(null);

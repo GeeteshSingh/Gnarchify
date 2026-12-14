@@ -308,3 +308,19 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 
 .error-tail > summary { cursor: pointer; overflow-wrap: anywhere; }
 .error-tail-full { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; font-size: 0.78rem; background: var(--color-surface-raised, transparent); padding: 6px 8px; border-radius: 6px; }
+
+/* ---- workspace home and read-only evidence ---- */
+.home .metric .num.small-num { font-size: var(--font-size-title); }
+.home-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-lg); }
+.home-source { display: grid; gap: var(--space-sm); padding: var(--space-xl); border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-control); background: var(--color-surface-raised); }
+.home-source .kv { padding: var(--space-sm) 0; }
+.steps { margin: var(--space-lg) 0; padding-left: var(--space-2xl); display: grid; gap: var(--space-md); }
+.steps li { color: var(--color-ink-secondary); }
+.reason-list { display: grid; gap: var(--space-sm); margin: var(--space-md) 0 var(--space-lg); }
+.reason-row { display: flex; align-items: center; gap: var(--space-lg); }
+.reason-row .num { min-width: 3ch; text-align: right; font-weight: 650; }
+.expectation-table th[scope="row"] { white-space: normal; }
+.expectation-table th[scope="row"] .small { font-weight: 400; margin-top: var(--space-2xs); }
+@media (max-width: 760px) {
+  .home-sources { grid-template-columns: 1fr; }
+}
