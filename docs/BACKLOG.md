@@ -156,3 +156,9 @@ V3-04 onward remain with the Lighthouse/demo threads. No merge was performed.
 | ID | Task | Depends on | Status | Evidence / note |
 |---|---|---|---|---|
 | UI-34 | Public landing page at `/`, Playground route, and a Workspace IA shell with a shared LIVE/RECORDED/SIMULATION mode indicator | V1-16 | DONE | Static landing + playground (no backend), six workspace screens under a Workspace group with historical hashes unchanged (`#replay` keeps its NOT LIVE banner). Shared `ModeIndicator` (prop-driven, keyboard explanation) and `PipelineStages` (five real stages). Unit tests 94/94; browser harness axe 0 / painted contrast 0 in both themes, no overflow at 390. `evidence/landing_ia_2026-12-14.md`, `evidence/impeccable_critique_2026-12-14.md`, `evidence/{landing,playground,workspace}-*-2026-12-14.png` |
+
+## Playground architecture feasibility checker (GNAR-36, 2026-12-14)
+
+| ID | Task | Depends on | Status | Evidence / note |
+|---|---|---|---|---|
+| UI-36 | Deterministic architecture feasibility checker at `#playground/architecture`: design-input form, four starter architectures, and a 10-rule engine defined in `architecture-rules.v1.json` (error/warning/recommendation/passed/insufficient/NA, expandable findings, computable-only resource estimates) | V1-16, UI-34 | DONE | Pure rule engine `frontend/src/playground/checker.ts` shared by UI and tests; `frontend/src/routes/ArchitectureChecker.tsx`; route in `routes.ts`. 112/112 unit tests (16 rule-engine + routing), build clean; Journey B harness with axe 0 / painted contrast 0 at 1440 and 390 in both themes, keyboard-operable, no backend calls. `evidence/architecture_checker_2026-12-14.md`, `evidence/architecture_checker_2026-12-14/` |

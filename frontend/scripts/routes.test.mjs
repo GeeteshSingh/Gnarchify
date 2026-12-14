@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screenFromHash, hashForScreen, readHash, WORKSPACE_ROUTES } from '../src/routes.ts';
+import { screenFromHash, hashForScreen, readHash, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash } from '../src/routes.ts';
 
 test('route `/` (no fragment) is the landing page', () => {
   assert.equal(screenFromHash(''), 'landing');
@@ -41,4 +41,18 @@ test('readHash strips one leading # and one leading slash only', () => {
   assert.equal(readHash('#overview'), 'overview');
   assert.equal(readHash('#/overview'), 'overview');
   assert.equal(readHash('overview'), 'overview');
+});
+
+test('the architecture checker is a playground sub-view at #playground/architecture', () => {
+  assert.equal(screenFromHash('#playground/architecture'), 'playground');
+  assert.equal(playgroundViewFromHash('#playground'), 'walkthrough');
+  assert.equal(playgroundViewFromHash('#playground/architecture'), 'architecture');
+  assert.equal(playgroundViewFromHash('#/playground/architecture'), 'architecture');
+  assert.equal(playgroundViewFromHash('#overview'), 'walkthrough');
+});
+
+test('playgroundHash round-trips each sub-view', () => {
+  assert.equal(playgroundHash('walkthrough'), 'playground');
+  assert.equal(playgroundHash('architecture'), 'playground/architecture');
+  assert.equal(playgroundViewFromHash(`#${playgroundHash('architecture')}`), 'architecture');
 });

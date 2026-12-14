@@ -1,0 +1,177 @@
+{
+  "version": "v1",
+  "title": "LiveLens architecture feasibility rules",
+  "updated": "2026-12-14",
+  "thresholds": {
+    "highRateEventsPerSecond": 500,
+    "sparkMinBytesPerSecond": 5000000,
+    "sparkMinEventsPerSecond": 2000,
+    "brokerNearCapacityRatio": 0.75
+  },
+  "rules": [
+    {
+      "id": "ARCH-001",
+      "title": "Continuous processing without a progress or recovery strategy",
+      "severity": "error",
+      "appliesWhen": {
+        "all": [
+          { "any": [ { "field": "workload", "op": "eq", "value": "streaming" }, { "field": "workload", "op": "eq", "value": "micro_batch" } ] },
+          { "any": [ { "field": "engine", "op": "eq", "value": "python_consumer" }, { "field": "engine", "op": "eq", "value": "spark" } ] }
+        ]
+      },
+      "trigger": { "field": "checkpointing", "op": "is_false" },
+      "finding": "A continuously running stateful job has checkpointing switched off.",
+      "explanation": "Streaming or micro-batch processing that keeps state or tracks progress needs a durable position (offsets, checkpoint or watermark) so a restart resumes instead of replaying from the start or losing events. Without one, a crash silently drops or double-counts data.",
+      "assumptions": [
+        "The processing engine is treated as stateful because it aggregates or deduplicates across events.",
+        "Checkpointing here means any durable progress marker (Kafka offsets committed with the job, Spark checkpoint directory, or a written cursor)."
+      ],
+      "correction": "Enable checkpointing, or commit consumer offsets only after the sink write succeeds, so restart resumes from a known position.",
+      "reference": "Kafka consumer offset commits; Spark Structured Streaming checkpointing (Apache Spark 3.x docs).",
+      "uses": ["workload", "engine", "checkpointing"]
+    },
+    {
+      "id": "ARCH-002",
+      "title": "Event-time analytics without a late-event policy",
+      "severity": "warning",
+      "appliesWhen": { "field": "timeSemantics", "op": "eq", "value": "event_time" },
+      "trigger": { "field": "lateEventPolicy", "op": "eq", "value": "none" },
+      "finding": "Windows are computed on event time but no late-event policy is defined.",
+      "explanation": "Event-time windows bucket by the timestamp inside each event. Events that arrive after their window closed (out-of-order or delayed delivery) are silently dropped unless a policy says whether to drop, reprocess, or route them to a side output. The reported counts then understate reality without any signal.",
+      "assumptions": [
+        "Event time comes from the event payload, not the processing clock.",
+        "A late event is one whose timestamp is older than the current watermark or window close."
+      ],
+      "correction": "Define a late-event policy: an allowed lateness window plus a drop-with-count, reprocess, or side-output action.",
+      "reference": "Apache Flink event-time and watermarks; Spark Structured Streaming watermark/allowed lateness.",
+      "uses": ["timeSemantics", "lateEventPolicy"]
+    },
+    {
+      "id": "ARCH-003",
+      "title": "Broker retention capacity smaller than the required retention",
+      "severity": "error",
+      "appliesWhen": { "field": "buffering", "op": "eq", "value": "kafka" },
+      "trigger": { "field": "derived.retainedOverCapacityRatio", "op": "gt", "value": 1 },
+      "finding": "The volume that must be retained exceeds the broker capacity you provided.",
+      "explanation": "Required retained bytes = event rate × event size × retention period. If that exceeds the broker's retention capacity, the broker rolls segments off before the retention requirement is met, and any replay or late consumer reads incomplete history.",
+      "assumptions": [
+        "Replication is not multiplied into the capacity figure; if you run replicas, divide the usable capacity accordingly.",
+        "Event size is the on-wire payload size, not the compressed or on-disk size."
+      ],
+      "correction": "Raise broker retention capacity, shorten the retention requirement, or reduce event volume (compaction, compression, or sampling).",
+      "reference": "Kafka log.retention.bytes / retention.ms behaviour (Apache Kafka documentation).",
+      "uses": ["eventRate", "eventBytes", "retentionDays", "brokerRetentionGb", "derived.retainedBytes", "derived.brokerCapacityBytes", "derived.retainedOverCapacityRatio"]
+    },
+    {
+      "id": "ARCH-004",
+      "title": "Near broker capacity leaves little headroom",
+      "severity": "warning",
+      "appliesWhen": { "field": "buffering", "op": "eq", "value": "kafka" },
+      "trigger": {
+        "all": [
+          { "field": "derived.retainedOverCapacityRatio", "op": "gt", "value": 0.75 },
+          { "field": "derived.retainedOverCapacityRatio", "op": "lte", "value": 1 }
+        ]
+      },
+      "finding": "Required retention uses more than 75% of broker capacity.",
+      "explanation": "Above roughly three-quarters full, a traffic spike, a stuck consumer, or normal segment churn can push the broker past capacity and start dropping the oldest segments before your stated retention.",
+      "assumptions": ["The provided capacity is usable disk, not raw disk minus replication."],
+      "correction": "Add headroom: increase capacity, shorten retention, or compress events so the working set stays well under capacity.",
+      "reference": "Kafka retention sizing guidance (Apache Kafka documentation).",
+      "uses": ["eventRate", "eventBytes", "retentionDays", "brokerRetentionGb", "derived.retainedOverCapacityRatio"]
+    },
+    {
+      "id": "ARCH-005",
+      "title": "Deduplication enabled without an identity strategy",
+      "severity": "warning",
+      "appliesWhen": {
+        "all": [
+          { "field": "deduplication", "op": "is_true" },
+          { "field": "engine", "op": "ne", "value": "none" }
+        ]
+      },
+      "trigger": { "field": "identityStrategy", "op": "eq", "value": "none" },
+      "finding": "Deduplication is on but no stable event identity is defined.",
+      "explanation": "Deduplication collapses events that share a key. Without a deterministic identity (a source event id, or a stable hash of the meaningful fields), retries and replays either cannot be recognised as duplicates or collapse distinct events that happen to look alike.",
+      "assumptions": ["Deduplication is expected to survive restarts, not just within one in-memory batch."],
+      "correction": "Derive a deterministic event id from stable source fields and deduplicate on it with a bounded window or store.",
+      "reference": "Idempotent consumer pattern; Kafka exactly-once / idempotent producer semantics.",
+      "uses": ["deduplication", "engine", "identityStrategy"]
+    },
+    {
+      "id": "ARCH-006",
+      "title": "Exactly-once claimed without evidence across processing and sink",
+      "severity": "error",
+      "appliesWhen": { "field": "deliveryGuarantee", "op": "eq", "value": "exactly_once" },
+      "trigger": {
+        "not": {
+          "all": [
+            { "field": "processingIdempotent", "op": "is_true" },
+            { "field": "sinkTransactional", "op": "is_true" }
+          ]
+        }
+      },
+      "finding": "An exactly-once guarantee is claimed without idempotent processing and a transactional or idempotent sink.",
+      "explanation": "Exactly-once is not a property of one component. It holds only when both the processing step is idempotent (a retried batch produces the same result) and the sink commits atomically or idempotently. Claiming it without both is a delivery guarantee the system cannot keep.",
+      "assumptions": ["The claim is about end-to-end delivery into the serving store, not just the broker write."],
+      "correction": "Either prove idempotent processing and an atomic/idempotent sink, or state at-least-once honestly and make the sink deduplicate.",
+      "reference": "Kafka transactions and exactly-once semantics; Spark Structured Streaming end-to-end exactly-once requirements.",
+      "uses": ["deliveryGuarantee", "processingIdempotent", "sinkTransactional"]
+    },
+    {
+      "id": "ARCH-007",
+      "title": "Kafka used for a bounded batch where it adds no value",
+      "severity": "warning",
+      "appliesWhen": { "field": "workload", "op": "eq", "value": "bounded_batch" },
+      "trigger": { "field": "buffering", "op": "eq", "value": "kafka" },
+      "finding": "A broker is used to stage a bounded batch that could be read directly.",
+      "explanation": "A bounded batch has a defined start and end. Introducing Kafka means running and operating a broker, choosing partitions and retention, and duplicating the file before the batch runs, for no replay or decoupling benefit that a direct file read does not already give.",
+      "assumptions": ["The batch is run on demand or on a schedule, not as an always-on consumer of an external live feed."],
+      "correction": "Read the bounded input directly (file or object store) unless another live consumer genuinely needs the same stream.",
+      "reference": "Kafka use-case guidance: log/stream transport vs batch ETL (Apache Kafka documentation).",
+      "uses": ["workload", "buffering"]
+    },
+    {
+      "id": "ARCH-008",
+      "title": "Spark chosen where the workload does not justify it",
+      "severity": "recommendation",
+      "appliesWhen": { "field": "engine", "op": "eq", "value": "spark" },
+      "trigger": { "field": "derived.sparkJustified", "op": "is_false" },
+      "finding": "Spark is heavier than this volume and rate appear to need.",
+      "explanation": "Spark carries a JVM, a scheduler, a cluster and shuffle overhead. At low throughput a single Python consumer or a plain batch script does the same work with far less operational cost. Spark pays off at sustained high volume or when you already run a cluster.",
+      "assumptions": [
+        "No existing shared Spark cluster is already paid for and idle.",
+        "The justification threshold is roughly 5 MB/s or 2,000 events/s; below it the overhead usually dominates."
+      ],
+      "correction": "Drop to a Python consumer or batch script, or record why an existing Spark cluster already makes Spark free to adopt.",
+      "reference": "Spark overhead vs throughput trade-off; Spark Structured Streaming performance tuning guide.",
+      "uses": ["engine", "eventRate", "eventBytes", "derived.sparkJustified"]
+    },
+    {
+      "id": "ARCH-009",
+      "title": "Unbounded in-memory buffering under a high rate",
+      "severity": "error",
+      "appliesWhen": { "field": "buffering", "op": "eq", "value": "in_memory" },
+      "trigger": { "field": "derived.highRate", "op": "is_true" },
+      "finding": "Events buffer in process memory at a rate that will exhaust RAM.",
+      "explanation": "An in-memory queue holds events until the consumer catches up. At a sustained high rate, any slowdown grows the queue without limit until the process is killed, losing everything it held. Memory is not a durable buffer.",
+      "assumptions": ["The in-memory buffer has no backpressure limit that stops the producer when full.", "High rate is treated as at or above 500 events/second."],
+      "correction": "Use a durable broker or bounded queue with backpressure, or persist to disk before acknowledging the source.",
+      "reference": "Backpressure and bounded queues in stream processing; Little's law on queue growth.",
+      "uses": ["buffering", "eventRate", "derived.highRate"]
+    },
+    {
+      "id": "ARCH-010",
+      "title": "Schema validation disabled for a source that can change shape",
+      "severity": "warning",
+      "appliesWhen": { "field": "derived.sourceVolatile", "op": "is_true" },
+      "trigger": { "field": "schemaValidation", "op": "is_false" },
+      "finding": "A source that can change its event shape is ingested without schema validation.",
+      "explanation": "Push feeds, polling APIs and CDC streams can add, rename or retype fields without notice. Without validation, a shape change flows straight into parsing and aggregation, where it fails late and silently or corrupts downstream windows instead of being quarantined at the boundary.",
+      "assumptions": ["Static files uploaded once are assumed not to change shape between runs.", "Validation means checking each event against a schema at ingest, before parsing."],
+      "correction": "Validate each event against a versioned schema at the boundary and route failures to quarantine with a reason.",
+      "reference": "Schema-on-read hazards and schema registries; Avro/JSON Schema validation at ingest.",
+      "uses": ["sourceType", "schemaValidation", "derived.sourceVolatile"]
+    }
+  ]
+}
