@@ -1,0 +1,160 @@
+{
+  "transcript": [
+    {
+      "step": "load",
+      "heading": "Check a design against published engineering guidance.",
+      "url": "#playground/architecture"
+    },
+    {
+      "step": "starter",
+      "name": "sse-kafka-spark",
+      "counts": {
+        "Error": 0,
+        "Warning": 0,
+        "Recommendation": 0,
+        "Info": 0,
+        "Insufficient information": 0,
+        "Passed": 8,
+        "Not applicable": 2
+      }
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-passing-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-passing-findings-light-1440"
+    },
+    {
+      "step": "modify+validate",
+      "change": "workload=bounded_batch",
+      "counts": {
+        "Error": 0,
+        "Warning": 1,
+        "Recommendation": 0,
+        "Info": 0,
+        "Insufficient information": 0,
+        "Passed": 7,
+        "Not applicable": 2
+      }
+    },
+    {
+      "step": "inspect-finding",
+      "id": "ARCH-007",
+      "expanded": true
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-modified-warning-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-modified-warning-open-light-1440"
+    },
+    {
+      "step": "modify+rerun",
+      "change": "buffering=file",
+      "counts": {
+        "Error": 0,
+        "Warning": 0,
+        "Recommendation": 0,
+        "Info": 0,
+        "Insufficient information": 0,
+        "Passed": 6,
+        "Not applicable": 4
+      },
+      "arch007": "passed"
+    },
+    {
+      "step": "keyboard",
+      "activatedWith": "Space"
+    },
+    {
+      "step": "starter",
+      "name": "memory-stream",
+      "counts": {
+        "Error": 2,
+        "Warning": 3,
+        "Recommendation": 0,
+        "Info": 0,
+        "Insufficient information": 0,
+        "Passed": 0,
+        "Not applicable": 5
+      }
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-findings-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-dark-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-findings-dark-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-light-390"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-dark-390"
+    }
+  ],
+  "failCounts": {
+    "Error": 2,
+    "Warning": 3,
+    "Recommendation": 0,
+    "Info": 0,
+    "Insufficient information": 0,
+    "Passed": 0,
+    "Not applicable": 5
+  },
+  "passCounts": {
+    "Error": 0,
+    "Warning": 0,
+    "Recommendation": 0,
+    "Info": 0,
+    "Insufficient information": 0,
+    "Passed": 8,
+    "Not applicable": 2
+  },
+  "a11y": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 377
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 377
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 377
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 377
+    }
+  ],
+  "apiCalls": []
+}
