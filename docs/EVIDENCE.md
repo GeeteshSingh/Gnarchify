@@ -765,6 +765,21 @@ no backend reachable for landing/playground.
 | `evidence/impeccable_critique_2026-12-14.md` | One batched degraded (single-context) design critique of the final captures; two fixes applied once (hero display scale, mode-basis contrast). | met |
 | `evidence/{landing,playground,workspace}-{light,dark}-{1440,390}-2026-12-14.png` | 12 captures: landing, playground and workspace shell, light/dark at 1440x1000 and 390x844. | met |
 
+## Deterministic playground (GNAR-35, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9512), Vite 7.3.8 on `127.0.0.1:5188`, no
+backend reachable. Four scenarios, seeded engine, playback and reduced motion verified over CDP.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/playground_2026-12-14.md` | Commands, determinism proof, browser results and limits. | met |
+| `evidence/playground_2026-12-14/unit.log` | `node --test scripts/playground.test.mjs`: 9/9 pass (determinism, no `Math.random`, scenario coverage, labelling, playback reducer, state mapping). | met |
+| `evidence/playground_2026-12-14/harness.log` | Full harness transcript: per-scenario step states, SIMULATION chips, zero backend requests, keyboard operation of every control, reduced-motion behaviour, axe 0 and painted contrast 0 in light and dark at 1440 and 390. Exit 0. | met |
+| `evidence/playground_2026-12-14/playground-harness-transcript.json` | Machine-readable transcript with the same facts. | met |
+| `evidence/playground_2026-12-14/playground-*-step-*-light-1440.png` | 32 step captures: every step of all four scenarios. | met |
+| `evidence/playground_2026-12-14/playground-*-{light,dark}-{1440,390}.png` | 16 scenario/theme/viewport full-page captures. | met |
+| `docs/PLAYGROUND_SCENARIOS.md` | Scenario reference table: sources, affected stages, records, recovery, evidence. | met |
+
 ## Architecture feasibility checker (GNAR-36, 2026-12-14)
 
 Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9511), Vite 7.3.8 on `127.0.0.1:5201`,

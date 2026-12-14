@@ -95,9 +95,13 @@ assert.equal(playground.hash, '#playground');
 assert.match(playground.h1, /five stages/i);
 assert.equal(playground.stages, 5);
 assert.equal(playground.mode, 'simulation');
-// stage picker is interactive
-await ev(`Array.from(document.querySelectorAll('.stage-picker button')).find(b => b.textContent === 'Analyse').click()`); await wait(200);
-assert.match(await ev(`document.querySelector('.landing-section h2').textContent`), /Analyse/);
+// playback controls and scenario picker are present and interactive
+const playback = await ev(`({ scenarios: document.querySelectorAll('#scenario-select option').length, step: !!document.querySelector('[data-control="step"]'), reset: !!document.querySelector('[data-control="reset"]'), status: document.querySelector('[data-playback-status]')?.textContent })`);
+assert.equal(playback.scenarios, 4);
+assert.ok(playback.step && playback.reset);
+assert.match(playback.status, /Step 1 of/);
+await ev(`document.querySelector('[data-control="step"]').click()`); await wait(200);
+assert.match(await ev(`document.querySelector('[data-playback-status]').textContent`), /Step 2 of/);
 
 // 3. Secondary CTA -> workspace overview.
 await c('Page.navigate', { url: `${base}/` }); await wait(900);
