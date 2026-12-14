@@ -7,6 +7,17 @@
 Updated: 2026-12-06. Version: **V1 release candidate**. Gate: **not reached** — 13 met, 0 partial,
 1 not met.
 
+## Playground: architecture feasibility checker (GNAR-36, 2026-12-14)
+
+Added `#playground/architecture`: a backend-free, deterministic checker that evaluates a
+described pipeline against a versioned rule set (`frontend/src/playground/architecture-rules.v1.json`,
+10 rules). It reports error / warning / recommendation / passed / insufficient-information /
+not-applicable findings, each expandable to the values it used, with computable-only resource
+estimates and the arithmetic shown. It is explicitly a conceptual check, not a deployment plan
+and not a guarantee, and shows no score. Verified: 112/112 unit tests, build clean, Journey B
+harness with axe 0 and painted contrast 0 at 1440 and 390 in both themes. Evidence:
+`evidence/architecture_checker_2026-12-14.md`.
+
 
 ## V2 foundations (GNAR-21, 2026-12-06, branch `GNAR-21-v2-foundations`)
 

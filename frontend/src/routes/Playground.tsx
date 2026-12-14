@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { ModeIndicator } from '../ModeIndicator';
 import { PublicShell } from '../PublicShell';
-import type { Screen } from '../routes';
+import { ArchitectureChecker } from './ArchitectureChecker';
+import { playgroundViewFromHash, playgroundHash } from '../routes';
+import type { PlaygroundView, Screen } from '../routes';
 import { buildScenario, SCENARIOS, SCENARIO_IDS } from '../playground/scenarios';
 import type { PlaygroundRecord, StageView } from '../playground/scenarios';
 import { createPlayback, playbackReducer, SPEEDS, tickInterval } from '../playground/playback';
-import type { Speed } from '../playground/playback';
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -16,6 +17,16 @@ function useReducedMotion(): boolean {
     return () => query.removeEventListener('change', sync);
   }, []);
   return reduced;
+}
+
+function usePlaygroundView(): PlaygroundView {
+  const [view, setView] = useState<PlaygroundView>(() => playgroundViewFromHash(location.hash));
+  useEffect(() => {
+    const sync = () => setView(playgroundViewFromHash(location.hash));
+    addEventListener('hashchange', sync);
+    return () => removeEventListener('hashchange', sync);
+  }, []);
+  return view;
 }
 
 const RECORD_LIMIT = 6;
@@ -69,6 +80,7 @@ function StageCard({ stage, index, count }: { stage: StageView; index: number; c
 }
 
 export function Playground({ go }: { go: (screen: Screen) => void }) {
+  const view = usePlaygroundView();
   const [state, dispatch] = useReducer(playbackReducer, undefined, () => createPlayback('normal'));
   const steps = useMemo(() => buildScenario(state.scenario), [state.scenario]);
   const step = steps[Math.min(state.index, steps.length - 1)];
@@ -87,88 +99,94 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
 
   return (
     <PublicShell screen="playground" go={go}>
-      <main className="landing playground" id="main" tabIndex={-1}>
-        <section className="hero">
-          <p className="eyebrow">PLAYGROUND</p>
-          <h1>Follow one event through five stages.</h1>
-          <p className="hero-lead muted">Pick a scenario and step through what each stage does, where it breaks, and what stays working. Everything runs locally in this page with no backend, account or credential.</p>
-          <p className="hero-mode muted">
-            <ModeIndicator mode="simulation" basis="deterministic scenario" /> The playground is never live; every state and count is generated in your browser.
-          </p>
-        </section>
+      <nav className="playground-tabs" aria-label="Playground sections">
+        <a href={`#${playgroundHash('walkthrough')}`} aria-current={view === 'walkthrough' ? 'page' : undefined}>Scenario playback</a>
+        <a href={`#${playgroundHash('architecture')}`} aria-current={view === 'architecture' ? 'page' : undefined}>Architecture checker</a>
+      </nav>
+      {view === 'architecture' ? <ArchitectureChecker /> : (
+        <main className="landing playground" id="main" tabIndex={-1}>
+          <section className="hero">
+            <p className="eyebrow">PLAYGROUND · SCENARIO PLAYBACK</p>
+            <h1>Follow one event through five stages.</h1>
+            <p className="hero-lead muted">Pick a scenario and step through what each stage does, where it breaks, and what stays working. Everything runs locally in this page with no backend, account or credential.</p>
+            <p className="hero-mode muted">
+              <ModeIndicator mode="simulation" basis="deterministic scenario" /> The playground is never live; every state and count is generated in your browser.
+            </p>
+          </section>
 
-        <section className="landing-section" aria-labelledby="simulated-heading">
-          <h2 id="simulated-heading">What is simulated here</h2>
-          <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
-          <p className="example-note"><span className="tag example">SIMULATION</span> Nothing on this page is a live measurement or a production claim.</p>
-        </section>
+          <section className="landing-section" aria-labelledby="simulated-heading">
+            <h2 id="simulated-heading">What is simulated here</h2>
+            <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
+            <p className="example-note"><span className="tag example">SIMULATION</span> Nothing on this page is a live measurement or a production claim.</p>
+          </section>
 
-        <section className="landing-section" aria-labelledby="scenario-heading">
-          <h2 id="scenario-heading">Scenario</h2>
-          <div className="scenario-picker">
-            <label htmlFor="scenario-select">Choose a scenario</label>
-            <select id="scenario-select" className="action" value={state.scenario} onChange={event => selectScenario(event.target.value)}>
-              {SCENARIO_IDS.map(id => <option key={id} value={id}>{SCENARIOS[id].name}</option>)}
-            </select>
-            <span className="tag example" aria-hidden="true">SIMULATION</span>
-          </div>
-          <p>{scenario.summary}</p>
-          <p className="muted">{scenario.whatToWatch}</p>
-          <p className="small muted">Source: {scenario.sourceName} · {scenario.transport}. {scenario.evidence}</p>
-        </section>
-
-        <section className="landing-section" aria-labelledby="controls-heading">
-          <h2 id="controls-heading">Playback</h2>
-          <div className="playback-controls" role="group" aria-label="Playback controls">
-            <div className="playback-buttons">
-              <button className="button small-button" data-control="play" onClick={() => dispatch({ type: 'PLAY' })}>Play</button>
-              <button className="button small-button" data-control="pause" onClick={() => dispatch({ type: 'PAUSE' })} disabled={!state.playing}>Pause</button>
-              <button className="button small-button" data-control="resume" onClick={() => dispatch({ type: 'RESUME' })} disabled={state.playing || state.completed}>Resume</button>
-              <button className="button small-button" data-control="reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
-              <button className="button small-button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step forward</button>
+          <section className="landing-section" aria-labelledby="scenario-heading">
+            <h2 id="scenario-heading">Scenario</h2>
+            <div className="scenario-picker">
+              <label htmlFor="scenario-select">Choose a scenario</label>
+              <select id="scenario-select" className="action" value={state.scenario} onChange={event => selectScenario(event.target.value)}>
+                {SCENARIO_IDS.map(id => <option key={id} value={id}>{SCENARIOS[id].name}</option>)}
+              </select>
+              <span className="tag example" aria-hidden="true">SIMULATION</span>
             </div>
-            <div className="seg" role="group" aria-label="Playback speed">
-              {SPEEDS.map(speed => (
-                <button key={speed} data-speed={speed} aria-pressed={state.speed === speed} className={state.speed === speed ? 'active' : ''} onClick={() => dispatch({ type: 'SET_SPEED', speed })}>{speed}×</button>
-              ))}
+            <p>{scenario.summary}</p>
+            <p className="muted">{scenario.whatToWatch}</p>
+            <p className="small muted">Source: {scenario.sourceName} · {scenario.transport}. {scenario.evidence}</p>
+          </section>
+
+          <section className="landing-section" aria-labelledby="controls-heading">
+            <h2 id="controls-heading">Playback</h2>
+            <div className="playback-controls" role="group" aria-label="Playback controls">
+              <div className="playback-buttons">
+                <button className="button small-button" data-control="play" onClick={() => dispatch({ type: 'PLAY' })}>Play</button>
+                <button className="button small-button" data-control="pause" onClick={() => dispatch({ type: 'PAUSE' })} disabled={!state.playing}>Pause</button>
+                <button className="button small-button" data-control="resume" onClick={() => dispatch({ type: 'RESUME' })} disabled={state.playing || state.completed}>Resume</button>
+                <button className="button small-button" data-control="reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
+                <button className="button small-button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step forward</button>
+              </div>
+              <div className="seg" role="group" aria-label="Playback speed">
+                {SPEEDS.map(speed => (
+                  <button key={speed} data-speed={speed} aria-pressed={state.speed === speed} className={state.speed === speed ? 'active' : ''} onClick={() => dispatch({ type: 'SET_SPEED', speed })}>{speed}×</button>
+                ))}
+              </div>
             </div>
-          </div>
-          <p className="playback-status" aria-live="polite" data-playback-status>
-            Step {state.index + 1} of {state.total} · {state.playing ? `playing at ${state.speed}×` : state.completed ? 'scenario complete' : 'paused'}
-          </p>
-          <p className="muted small">Every control is a native button or select: Tab to it and press Enter or Space. {reduced ? 'Reduced motion is on, so the flow does not animate; counts still update.' : 'The flow animates only while playback is advancing.'}</p>
-        </section>
+            <p className="playback-status" aria-live="polite" data-playback-status>
+              Step {state.index + 1} of {state.total} · {state.playing ? `playing at ${state.speed}×` : state.completed ? 'scenario complete' : 'paused'}
+            </p>
+            <p className="muted small">Every control is a native button or select: Tab to it and press Enter or Space. {reduced ? 'Reduced motion is on, so the flow does not animate; counts still update.' : 'The flow animates only while playback is advancing.'}</p>
+          </section>
 
-        <section className="landing-section wide" aria-labelledby="journey-heading" data-scenario={state.scenario} data-step-index={state.index} data-step-title={step.title}>
-          <div className="section-head">
-            <h2 id="journey-heading">Data journey</h2>
-            <span className="tag example">SIMULATION</span>
-          </div>
-          <p className="step-title"><strong>Step {step.index + 1}: {step.title}</strong> · {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving</p>
-          <ol className={`stages playground-stages${state.playing && !reduced ? ' advancing' : ''}`} aria-label="Five processing stages with current simulated state">
-            {step.stages.map((stage, index) => <StageCard key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} />)}
-          </ol>
-        </section>
+          <section className="landing-section wide" aria-labelledby="journey-heading" data-scenario={state.scenario} data-step-index={state.index} data-step-title={step.title}>
+            <div className="section-head">
+              <h2 id="journey-heading">Data journey</h2>
+              <span className="tag example">SIMULATION</span>
+            </div>
+            <p className="step-title"><strong>Step {step.index + 1}: {step.title}</strong> · {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving</p>
+            <ol className={`stages playground-stages${state.playing && !reduced ? ' advancing' : ''}`} aria-label="Five processing stages with current simulated state">
+              {step.stages.map((stage, index) => <StageCard key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} />)}
+            </ol>
+          </section>
 
-        <section className="landing-section wide" aria-labelledby="detail-heading">
-          <div className="section-head">
-            <h2 id="detail-heading">{step.title}</h2>
-            <span className="tag example">SIMULATION</span>
-          </div>
-          <dl className="playground-notes">
-            <div><dt>What happened</dt><dd>{step.notes.whatHappened}</dd></div>
-            <div><dt>Why in this example</dt><dd>{step.notes.why}</dd></div>
-            <div><dt>Stage affected</dt><dd>{step.notes.affected}</dd></div>
-            <div><dt>Other stages still functioning</dt><dd>{step.notes.othersWorking}</dd></div>
-            <div><dt>New records</dt><dd>{step.notes.newRecords}</dd></div>
-            <div><dt>Existing records</dt><dd>{step.notes.existingRecords}</dd></div>
-            <div><dt>Appropriate recovery</dt><dd>{step.notes.recovery}</dd></div>
-            <div><dt>Evidence that supports it</dt><dd>{step.notes.evidence}</dd></div>
-          </dl>
-          <h3 className="records-heading">Records arriving in this step</h3>
-          <RecordTable records={step.records} />
-        </section>
-      </main>
+          <section className="landing-section wide" aria-labelledby="detail-heading">
+            <div className="section-head">
+              <h2 id="detail-heading">{step.title}</h2>
+              <span className="tag example">SIMULATION</span>
+            </div>
+            <dl className="playground-notes">
+              <div><dt>What happened</dt><dd>{step.notes.whatHappened}</dd></div>
+              <div><dt>Why in this example</dt><dd>{step.notes.why}</dd></div>
+              <div><dt>Stage affected</dt><dd>{step.notes.affected}</dd></div>
+              <div><dt>Other stages still functioning</dt><dd>{step.notes.othersWorking}</dd></div>
+              <div><dt>New records</dt><dd>{step.notes.newRecords}</dd></div>
+              <div><dt>Existing records</dt><dd>{step.notes.existingRecords}</dd></div>
+              <div><dt>Appropriate recovery</dt><dd>{step.notes.recovery}</dd></div>
+              <div><dt>Evidence that supports it</dt><dd>{step.notes.evidence}</dd></div>
+            </dl>
+            <h3 className="records-heading">Records arriving in this step</h3>
+            <RecordTable records={step.records} />
+          </section>
+        </main>
+      )}
     </PublicShell>
   );
 }

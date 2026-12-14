@@ -50,3 +50,19 @@ made. The four scenarios are the complete set; no further scenario was added bef
 Full suite and production build, same host:
 - `npm test` exit 0, 103/103 tests (`evidence/playground_2026-12-14/npm_test_all.log`).
 - `npm run build` exit 0, 65 modules, gzip js 111.73 kB (`evidence/playground_2026-12-14/build.log`).
+
+## After merging main (GNAR-36 architecture checker)
+
+`origin/main` advanced to `db4af46`, which added a Playground tabs shell and the architecture checker
+at `#playground/architecture`. The branch was merged (not rebased); the shared `Playground.tsx`,
+`style.css`, `package.json`, `BACKLOG.md` and `EVIDENCE.md` conflicts were resolved by keeping both
+features: the default `#playground` is the scenario playback, the architecture checker keeps its tab.
+
+Re-verified on the merged tree:
+
+- `npm test` exit 0, 121/121 (architecture + playground suites together):
+  `evidence/playground_2026-12-14/after_merge/npm_test_all.log`.
+- `npm run build` exit 0: `after_merge/build.log`.
+- Full harness exit 0; axe 0 and painted contrast 0 in light/dark at 1440 and 390; zero non-local
+  requests. New captures and transcript are in `after_merge/`, the earlier pre-merge set stays
+  untouched as a historical record.

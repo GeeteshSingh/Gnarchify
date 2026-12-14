@@ -779,3 +779,17 @@ backend reachable. Four scenarios, seeded engine, playback and reduced motion ve
 | `evidence/playground_2026-12-14/playground-*-step-*-light-1440.png` | 32 step captures: every step of all four scenarios. | met |
 | `evidence/playground_2026-12-14/playground-*-{light,dark}-{1440,390}.png` | 16 scenario/theme/viewport full-page captures. | met |
 | `docs/PLAYGROUND_SCENARIOS.md` | Scenario reference table: sources, affected stages, records, recovery, evidence. | met |
+
+## Architecture feasibility checker (GNAR-36, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9511), Vite 7.3.8 on `127.0.0.1:5201`,
+no backend reachable. The checker is static and evaluates locally.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/architecture_checker_2026-12-14.md` | Rule inventory (10 rules with severities), rule-by-rule positive/negative/ambiguous/not-applicable test table, Journey B harness transcript, screenshots, and what is deliberately not checked. | met |
+| `evidence/architecture_checker_2026-12-14/unit_tests_2026-12-14.log` | `npm test` 112/112 including 16 new architecture tests and 2 new routing tests. | met |
+| `evidence/architecture_checker_2026-12-14/build_2026-12-14.log` | `npm run build` (tsc --noEmit + vite build) exit 0. | met |
+| `evidence/architecture_checker_2026-12-14/architecture-harness.json` | Full harness transcript: starter counts, modify/validate steps, keyboard, axe violations empty, painted-contrast failures empty at 1440 and 390 in both themes, 0 `/api/` calls. | met |
+| `evidence/architecture_checker_2026-12-14/arch-*.png` | 10 captures: passing and failing designs, expanded finding, light/dark at 1440 and 390. | met |
+| `frontend/src/playground/architecture-rules.v1.json` | The versioned rule set the checker evaluates (evidence for the rules themselves). | met |
