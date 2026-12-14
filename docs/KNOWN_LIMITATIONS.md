@@ -1,0 +1,166 @@
+# Known limitations — the honest list
+
+One consolidated list of everything LiveLens does not do, does not prove, or proves only inside a
+narrow scope. Each item states what a reader should **not** assume. The measured release record is
+[`PREVIEW_RELEASE_V1.md`](PREVIEW_RELEASE_V1.md); per-criterion status is
+[`ACCEPTANCE_CRITERIA.md`](ACCEPTANCE_CRITERIA.md). Nothing here is rounded toward the flattering
+side, and no item may be edited to read better than the evidence behind it.
+
+---
+
+### 1. The anomaly false-alarm target is measured and missed
+
+AC-V1-10 targets **at most 1 false alarm per 1,000 scored windows**. The shipped estimator **v2**
+(config hash `1c6a8834334bf7e0`: 3σ-clipped standard deviation, 120-window maximum baseline,
+60-window minimum, c4 small-sample correction, 3.5σ two-sided threshold) misses it on the upper 95%
+confidence bound at every tested mean:
+
+| Mean events/window | False alarms / 1,000 | Upper 95% | +5σ recall | Precision |
+|---|---|---|---|---|
+| 25 | 0.83 | 1.30 | 100% | 0.87 |
+| 250 | 1.05 | 1.57 | 100% | 0.91 |
+| 2,500 | 0.97 | 1.46 | 100% | 0.89 |
+
+For comparison the original 20-window MAD measured 11.3–11.8 false alarms per 1,000. A
+pre-registered v3 was rejected by the same upper-bound rule. The first **60 windows** after any start
+or restart are `insufficient_baseline` and never scored.
+
+**Do not assume** the alert panel is calibrated, that a flag is an incident, or that the score is a
+probability. A flag is a question, not an alarm. Evidence:
+`evidence/anomaly_evaluation_heldout_2026-12-06.md`,
+`evidence/anomaly_evaluation_heldout_v3_2026-12-06.md`, [`ANOMALY_ESTIMATOR.md`](ANOMALY_ESTIMATOR.md).
+
+### 2. The 4 GiB figure is a cgroup cap, not a 4 GB machine
+
+The measured run puts the host processes in a `systemd` scope with `MemoryMax=4G`, swap disabled and
+the broker capped at 1024 MiB. It peaks at **654 MiB of 4096** on an **8 vCPU / 15.4 GiB** host.
+
+**Do not assume** a run on a physical 4 GB box, low-core machine or constrained cloud instance has
+been tested. It shows the stack *fits* inside 4 GiB; it does not show it runs on a 4 GB machine.
+Evidence: `evidence/4gb_start_2026-12-06_b.log`.
+
+### 3. Detector and calibration scope
+
+Every detector accuracy figure is on synthetic data and is true by construction. Calibration is
+stated as **"not demonstrated"** because the held-out suite has zero strict errors. The confidence
+value is an uncalibrated heuristic score. The detector has **named bad regions** — period jitter ≥0.6,
+two-event batches, spread/period 0.25, rate ratios ≥64, sparse rates ≤0.1 events/s, and the 900 s
+boundary — where `UNKNOWN` is the correct answer.
+
+**Do not assume** the detector generalises to arbitrary real traffic or that a non-`UNKNOWN` label is
+always right. Evidence: `evidence/detector_eval_heldout.md`, `evidence/stress_sweep.md`,
+[`DETECTOR_EVAL.md`](DETECTOR_EVAL.md).
+
+### 4. Real-feed results are conformance, not accuracy
+
+The nine labelled windows (3 STREAMING / 3 MICRO_BATCH / 3 BATCH) come from captures labelled by a
+written rule that **shares the detector's cut-offs**; the frozen detector agrees 9/9. That is agreement
+on one day's bounded windows, not independent ground truth.
+
+**Do not assume** 9/9 means "correct on real feeds". It is a conformance check against labels that
+were not independent of the thing being checked. Evidence:
+`evidence/real_feed_classification_2026-12-06.md`, [`REAL_FEED_VALIDATION.md`](REAL_FEED_VALIDATION.md).
+
+### 5. CSV is a trust boundary with no egress isolation
+
+An uploaded file is validated whole under caps (1 MiB, 1,000 rows, 64 columns, 4,096-character
+fields), written to a digest-named `0600` spool with `O_EXCL` under a crash-released lock, and
+published only with operator confirmation. It is **not** isolated from the network: an internal Docker
+network was able to reach a host-gateway listener during testing.
+
+**Do not assume** a CSV upload is sandboxed, or that publishing can only reach a safe endpoint. Publish
+only to a broker the operator controls; the broker endpoint is operator configuration, never derived
+from input or from a file. Evidence: `evidence/csv_spool_2026-12-06.log`, [`DATA_SOURCES.md`](DATA_SOURCES.md).
+
+### 6. Per-source consumer lag is not measurable on the default path
+
+The consumer-lag and recovery views read a configured evidence file (`LIVELENS_V3_EVIDENCE`); with no
+such file they return `available: false` and the screen renders **"not measured"**. The product has no
+live broker lag query on the default path.
+
+**Do not assume** a blank lag value means zero lag, or that the Consumer & recovery screen reflects
+the live broker. It says "not measured" precisely because it cannot measure it here. Source:
+`src/livelens/api_v3.py` (`/consumer-lag`, `/recovery`), `evidence/gnar37_workspace_2026-12-14.md`.
+
+### 7. Dead-letter and data-quality screens are evidence-backed, not live snapshots
+
+The Quarantine screen reads the local `quarantine` table; the Data quality screen reads counts from
+the local `events` and `quarantine` tables and the `consumer_health` row. They show what the local
+projection recorded. Broker retention may differ from what the projection kept, and pre-Bronze
+quarantine keeps only a reason code and digest, never payload bytes.
+
+**Do not assume** the dead-letter screen can replay a rejected frame — it cannot, because the payload
+was never stored — or that its counts equal what is on the broker. Evidence:
+`src/livelens/api_v3.py` (`/dead-letters`, `/data-quality`), `docs/DELIVERY_SEMANTICS.md`.
+
+### 8. The schema registry is not started by default
+
+Apicurio Registry 3.3.6 is defined in `docker-compose.local.yml` under the `registry` profile and is
+**not** brought up by the default one-command start. The admission gate uses a frozen JSON Schema
+bundled in the repository, not a live registry lookup.
+
+**Do not assume** a default run has a registry, schema-evolution enforcement, or a registry-backed
+contract. Evidence: `docker-compose.local.yml` (`profiles: ["registry"]`),
+`docs/adr/ADR-001-broker-and-registry.md`.
+
+### 9. There is no screen-reader pass
+
+axe-core reports zero WCAG A/AA violations across the audited screens, states and both appearances, and
+a painted-surface contrast probe measures real rendered text colours. But there is **no**
+screen-reader transcript and **no** whole-state audit with assistive technology.
+
+**Do not assume** the product has been used with a screen reader or verified for one. Evidence:
+`evidence/web_quality_2026-12-07.md`, `evidence/polish_2026-12-14.md`.
+
+### 10. Automated accessibility scans are not WCAG conformance
+
+Zero axe violations is a scan result. It is **not** a WCAG 2.2 AA conformance claim, and there is no
+independent accessibility review.
+
+**Do not assume** "axe: 0" means "accessible". It means the automated rules found nothing on the states
+that were scanned. Evidence: `evidence/web_quality_2026-12-07.md`.
+
+### 11. Single-node, single-consumer design
+
+Kafka runs at replication factor 1; the SQLite projection accepts one consumer; there is no failover.
+State is capped at 100,000 events and 100,000 quarantine rows and never expires; dedup state is
+permanent. The API's request budget is per process; there are no distributed rate limits.
+
+**Do not assume** high availability, horizontal scale, or exactly-once / effectively-once / lossless
+delivery. No end-to-end delivery guarantee is claimed; the only measured behaviour is offset
+commit/re-delivery around the broker. Evidence: `docs/DELIVERY_SEMANTICS.md`,
+`evidence/label_flip_invariants_10k_2026-12-06.log`.
+
+### 12. Spark is opt-in and its limits are measured
+
+Spark is an extra (`requirements-spark.txt`, `scripts/spark_stream.py`), never imported by
+`scripts/local_up.py`, the tests, or the CI `verify`/`replay` jobs. On a 12,000-record Bronze fixture
+it processed ~222 events/s and finished the whole run in 67.7 s including JVM start; peak driver RSS
+1.17 GiB. It is **not** deployed to Azure or Databricks.
+
+**Do not assume** the default pipeline uses Spark, or that the Spark throughput numbers transfer to a
+real cluster. Spark exists to show a measured equivalence and its limits, not as the product path.
+Evidence: `evidence/spark_benchmark_2026-12-06.md`, `evidence/spark_equivalence_2026-12-06.md`,
+`docs/adr/ADR-005-spark-runtime.md`.
+
+### 13. The playground is a hand-authored simulation
+
+The playground at `#playground` is a client-only, seeded simulation. It never calls the API, and every
+stage count and state is fabricated and labelled `simulated`. Records are copied from real captures
+(RECORDED) or fabricated (SYNTHETIC), but the timeline, queue depths and per-stage counts are not
+measured.
+
+**Do not assume** the playground runs the pipeline, that its counts are real, or that a green stage in
+the sandbox is evidence a source is healthy. It makes **no delivery claim**. Evidence:
+`docs/PLAYGROUND_SCENARIOS.md`, `frontend/src/playground/scenarios.ts`.
+
+### 14. The architecture checker is conceptual
+
+The checker at `#playground/architecture` evaluates a described design against a versioned rule set
+using user-supplied inputs and computable-only resource estimates. It is not a deployment plan, not a
+sizing tool, and not a guarantee; it shows no score.
+
+**Do not assume** a "passed" design will run at the stated rate, or that an "error" is impossible to
+deploy — it is a rule of thumb expressed as a versioned check. Evidence:
+`evidence/architecture_checker_2026-12-14.md`,
+`frontend/src/playground/architecture-rules.v1.json`.
