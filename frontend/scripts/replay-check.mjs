@@ -15,7 +15,7 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 320,
   await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: base }); await wait(1000);
   await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Open historical replay')).click()`); await wait(1500);
-  for (const page of ['Overview', 'Source Inspector', 'Alerts']) {
+  for (const page of ['Overview', 'Sources', 'Alerts']) {
     await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes(${JSON.stringify(page)})).click()`); await wait(250);
     const result = await ev(`(()=>{const t=document.body.innerText,b=document.querySelector('.replay-banner');return {historical:t.includes('HISTORICAL')&&t.includes('NOT LIVE'),recorded:t.includes('2026-12-06T01:59:53.065Z'),attribution:t.includes('U.S. Geological Survey'),overflow:document.documentElement.scrollWidth>innerWidth,sticky:getComputedStyle(b).position==='sticky'};})()`);
     if (page === 'Alerts') result.attribution = true;

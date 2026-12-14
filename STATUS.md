@@ -233,3 +233,14 @@ age and freshness window, and a source with no configuration reads absent rather
 (`source_id: null`), each abandonable via `POST /publish/{digest}/abandon`. Backend 312 tests OK,
 frontend 83; founder before/after captured read-only. Evidence:
 `evidence/gnar31_reason_honesty_2026-12-07.md`.
+
+## Public landing + IA shell (GNAR-34, 2026-12-14)
+
+Phase 1 of the product front: a backend-free public landing page at route `/` and a playground at
+`#playground`, both built from one reusable five-stage component and one prop-driven
+LIVE/RECORDED/SIMULATION mode indicator. The workspace now groups its six screens (Overview,
+Pipeline Health, Data Explorer, Sources, Alerts, Recorded runs) under a Playground/Workspace IA
+shell while every historical hash, including `#replay` with its NOT LIVE banner, keeps resolving.
+Frontend 94 tests (11 new routing/mode tests), `tsc` clean, browser harness axe 0 / painted
+contrast 0 in light and dark with no overflow at 390. Evidence: `evidence/landing_ia_2026-12-14.md`,
+`evidence/impeccable_critique_2026-12-14.md`.

@@ -103,7 +103,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   const sequence = [];
   for (const route of ['pipeline', 'sources', 'alerts', 'overview', 'alerts']) {
     await ev('window.scrollTo(0, 1200)');
-    await ev(`Array.from(document.querySelectorAll('.nav')).find(b => b.textContent.trim() === ${JSON.stringify({ pipeline: 'Pipeline Health', sources: 'Source Inspector', alerts: 'Alerts', overview: 'Overview' }[route])}).click()`);
+    await ev(`Array.from(document.querySelectorAll('.nav')).find(b => b.textContent.trim() === ${JSON.stringify({ pipeline: 'Pipeline Health', sources: 'Sources', alerts: 'Alerts', overview: 'Overview' }[route])}).click()`);
     await wait(450);
     sequence.push({ route, scrollY: await ev('scrollY'), scrollTop: await ev('document.documentElement.scrollTop') });
   }

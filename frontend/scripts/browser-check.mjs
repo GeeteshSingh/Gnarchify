@@ -22,7 +22,7 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 320, 800
   await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: 'http://localhost:5173' });
   await new Promise(r => setTimeout(r, 1500));
-  for (const page of ['Overview', 'Source Inspector', 'Alerts']) {
+  for (const page of ['Overview', 'Sources', 'Alerts']) {
     await evaluate(`Array.from(document.querySelectorAll('nav button')).find(b => b.textContent.includes(${JSON.stringify(page)})).click()`);
     await new Promise(r => setTimeout(r, 250));
     await shot(`${name}-${page.replaceAll(' ', '-')}`);
