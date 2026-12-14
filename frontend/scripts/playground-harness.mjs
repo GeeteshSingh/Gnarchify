@@ -1,0 +1,314 @@
+/**
+ * Browser harness for the deterministic playground. Walks all four scenarios end to end at
+ * 1440x900, screenshots every step, asserts the stage states, the SIMULATION chips, zero
+ * backend requests, keyboard operation of every control, reduced-motion behaviour, and axe 0
+ * violations plus painted-surface contrast 0 failures in light and dark at 1440 and 390.
+ *
+ * Requires a Chrome with --remote-debugging-port (CDP default 9512) and the dev server at
+ * LIVELENS_FRONTEND_PORT (default 5199). Writes screenshots and a JSON transcript.
+ */
+import { readFile, writeFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const base = `http://127.0.0.1:${process.env.LIVELENS_FRONTEND_PORT || '5199'}`;
+const cdp = process.env.CHROME_DEVTOOLS || '9512';
+const out = process.env.SCREENSHOT_DIR || '/tmp';
+const tabs = await (await fetch(`http://127.0.0.1:${cdp}/json`)).json();
+const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
+await new Promise(resolve => ws.addEventListener('open', resolve, { once: true }));
+let id = 0;
+const pending = new Map();
+let requests = [];
+ws.addEventListener('message', event => {
+  const message = JSON.parse(event.data);
+  if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
+  if (message.id && pending.has(message.id)) {
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    message.error ? reject(new Error(message.error.message)) : resolve(message.result);
+  }
+});
+const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (expression, awaitPromise = false) => {
+  const result = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise });
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'eval failed');
+  return result.result.value;
+};
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+
+const shot = async name => {
+  const { data } = await c('Page.captureScreenshot', { format: 'png' });
+  await writeFile(`${out}/${name}.png`, Buffer.from(data, 'base64'));
+};
+const fullShot = async name => {
+  const metrics = await c('Page.getLayoutMetrics');
+  const { width, height } = metrics.cssContentSize;
+  const { data } = await c('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } });
+  await writeFile(`${out}/${name}.png`, Buffer.from(data, 'base64'));
+};
+const setTheme = theme => ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
+let navigation = 0;
+const navigate = async (hash = '#playground') => { navigation += 1; await c('Page.navigate', { url: `${base}/?h=${navigation}${hash}` }); await wait(900); };
+const selectScenario = value => ev(`(() => { const select = document.querySelector('#scenario-select'); select.value = ${JSON.stringify(value)}; select.dispatchEvent(new Event('change', { bubbles: true })); return select.value; })()`);
+const stageFacts = () => ev(`(() => {
+  const states = Object.fromEntries(Array.from(document.querySelectorAll('[data-stage]')).map(el => [el.dataset.stage, el.dataset.stageState]));
+  const counts = Object.fromEntries(Array.from(document.querySelectorAll('[data-stage]')).map(el => [el.dataset.stage, Number(el.dataset.count)]));
+  const section = document.querySelector('[data-step-index]');
+  return { states, counts, index: Number(section.dataset.stepIndex), title: section.dataset.stepTitle, scenario: section.dataset.scenario };
+})()`);
+const press = async (key, code, windowsVirtualKeyCode, text) => {
+  const printable = text === undefined ? {} : { text, unmodifiedText: text };
+  await c('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, ...printable });
+  await c('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
+};
+
+const CONTRAST_PROBE = `(() => {
+  const parse = value => (value.match(/[\\d.]+/g) || []).map(Number);
+  const channel = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = rgb => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  const background = el => {
+    for (let node = el; node; node = node.parentElement) {
+      const bg = parse(getComputedStyle(node).backgroundColor);
+      if (bg.length >= 3 && (bg[3] === undefined || bg[3] > 0.95)) return bg.slice(0, 3);
+    }
+    return [255, 255, 255];
+  };
+  const failures = []; let measured = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.childNodes.length) continue;
+    const text = Array.from(el.childNodes).filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent).join(' ').trim();
+    if (!text) continue;
+    if (['title', 'desc', 'style', 'script'].includes(el.tagName.toLowerCase())) continue;
+    const style = getComputedStyle(el);
+    if (style.visibility === 'hidden' || style.display === 'none' || style.opacity === '0') continue;
+    const size = parseFloat(style.fontSize); const weight = Number(style.fontWeight) || 400;
+    const large = size >= 24 || (size >= 18.66 && weight >= 700);
+    const fg = parse(style.color).slice(0, 3);
+    const bg = background(el);
+    const l1 = lum(fg), l2 = lum(bg);
+    const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    measured++;
+    if (ratio < (large ? 3 : 4.5)) failures.push({ text: text.slice(0, 40), ratio: Number(ratio.toFixed(2)) });
+  }
+  return { failures, measured };
+})()`;
+
+const audit = async () => {
+  await ev(axeSource);
+  return ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>({id:v.id,target:v.nodes[0]?.target})),incomplete:r.incomplete.map(v=>v.id)}))`, true);
+};
+
+await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
+await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+const transcript = { base, scenarios: {}, a11y: [], keyboard: {}, reducedMotion: null, requests: [], screenshots: [] };
+
+// 1. Every scenario, walked step by step, with state assertions and per-step screenshots.
+requests = [];
+await navigate();
+const chips = await ev(`(() => ({
+  simulation: Array.from(document.querySelectorAll('.playground .tag.example, .playground [data-mode="simulation"]')).filter(el => /SIMULATION/i.test(el.textContent)).length,
+  live: Array.from(document.querySelectorAll('.playground *')).filter(el => el.children.length === 0 && /^LIVE$/.test(el.textContent.trim())).length,
+  modeChips: Array.from(document.querySelectorAll('.playground [data-mode]')).map(el => el.dataset.mode)
+}))()`);
+assert.ok(chips.simulation >= 4, `expected a SIMULATION chip on each playground surface, saw ${chips.simulation}`);
+assert.equal(chips.live, 0, 'the playground must never say LIVE');
+assert.ok(chips.modeChips.every(mode => mode === 'simulation'), 'mode chips are all simulation');
+
+const scenarioMeta = {
+  normal: { final: 'working', expectInactive: true },
+  'source-failure': { failedStage: 'collect', final: 'working' },
+  quarantine: { degradedStage: 'clean', final: 'working' },
+  backlog: { final: 'working' }
+};
+
+for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
+  assert.equal(await selectScenario(scenario), scenario);
+  await wait(150);
+  const first = await stageFacts();
+  assert.equal(first.scenario, scenario);
+  assert.equal(first.index, 0);
+  await ev(`document.querySelector('[data-control="reset"]').click()`);
+  await wait(50);
+  const walked = [];
+  let sawFailed = false;
+  let sawDegraded = false;
+  let sawInactive = false;
+  let sawBacklog = false;
+  let sawSynthetic = false;
+  let sawRecorded = false;
+  let sawReasonCode = false;
+  let sawProvenance = false;
+  const total = Number((await ev(`document.querySelector('[data-playback-status]').textContent`)).match(/of (\d+)/)[1]);
+  for (let step = 0; step < total; step += 1) {
+    const facts = await stageFacts();
+    assert.equal(facts.index, step, `${scenario}: expected step ${step}, saw ${facts.index}`);
+    assert.equal(Object.keys(facts.states).length, 5, 'all five stages render');
+    if (Object.values(facts.states).includes('failed')) sawFailed = true;
+    if (Object.values(facts.states).includes('degraded')) sawDegraded = true;
+    if (Object.values(facts.states).includes('inactive')) sawInactive = true;
+    if (facts.counts.collect - facts.counts.deliver >= 100) sawBacklog = true;
+    const recordFacts = await ev(`(() => {
+      const cells = Array.from(document.querySelectorAll('.data-table td')).map(cell => cell.textContent);
+      return {
+        synthetic: document.querySelectorAll('.data-table .tag.example').length,
+        recorded: document.querySelectorAll('.data-table .tag.recorded').length,
+        reasonCode: cells.some(text => /E_[A-Z_]+/.test(text)),
+        provenance: cells.some(text => text.includes('evidence/captures/'))
+      };
+    })()`);
+    if (recordFacts.synthetic > 0) sawSynthetic = true;
+    if (recordFacts.recorded > 0) sawRecorded = true;
+    if (recordFacts.reasonCode) sawReasonCode = true;
+    if (recordFacts.provenance) sawProvenance = true;
+    walked.push(facts);
+    await ev(`document.querySelector('[data-step-index]').scrollIntoView({ block: 'start' })`);
+    await wait(80);
+    await shot(`playground-${scenario}-step-${step + 1}-light-1440`);
+    transcript.screenshots.push(`playground-${scenario}-step-${step + 1}-light-1440.png`);
+    if (step < total - 1) {
+      await ev(`document.querySelector('[data-control="step"]').click()`);
+      await wait(60);
+    }
+  }
+  const last = walked.at(-1);
+  assert.equal(Object.values(last.states).every(state => state === scenarioMeta[scenario].final), true, `${scenario}: final state should be all working`);
+  if (scenarioMeta[scenario].expectInactive) assert.ok(sawInactive, 'normal scenario starts with neutral inactive stages');
+  if (scenarioMeta[scenario].failedStage) {
+    assert.ok(sawFailed, 'source failure reaches a direct failure');
+    const outage = walked.find(step => step.states.collect === 'failed');
+    assert.ok(outage, 'collect fails directly');
+    assert.deepEqual(Object.entries(outage.states).filter(([stage]) => stage !== 'collect').map(([, state]) => state).filter(state => state === 'failed'), [], 'no dependant fails directly');
+    assert.ok(Object.values(outage.states).some(state => state === 'degraded'), 'dependants turn amber');
+    assert.equal(walked.some(step => Object.values(step.states).every(state => state === 'failed')), false, 'never all-red');
+  }
+  if (scenarioMeta[scenario].degradedStage) assert.ok(sawDegraded, 'quarantine turns clean amber');
+  if (scenario === 'backlog') assert.ok(sawBacklog, 'a real backlog forms before draining');
+  if (scenario === 'quarantine') {
+    assert.ok(sawSynthetic && sawRecorded, 'both origins are labelled');
+    assert.ok(sawReasonCode && sawProvenance, 'reason codes and provenance are visible');
+    transcript.scenarios[scenario] = { ...transcript.scenarios[scenario], records: { sawSynthetic, sawRecorded, sawReasonCode, sawProvenance } };
+  }
+  transcript.scenarios[scenario] = { ...transcript.scenarios[scenario], steps: walked.length, sawFailed, sawDegraded, sawBacklog, first: walked[0], last };
+}
+
+const backend = [...new Set(requests)].filter(url => url.startsWith('http') && !url.startsWith(base));
+assert.deepEqual(backend, [], `playground made requests outside its own static page: ${backend.join(', ')}`);
+transcript.requests = [...new Set(requests)].filter(url => url.startsWith(base)).slice(0, 20);
+transcript.uniqueRequestHosts = [...new Set([...new Set(requests)].filter(url => url.startsWith('http')).map(url => new URL(url).host))];
+
+// 2. Keyboard operation of every playback control.
+requests = [];
+await navigate();
+await wait(150);
+const focusControl = selector => ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); el.focus(); return document.activeElement === el; })()`);
+const status = () => ev(`document.querySelector('[data-playback-status]').textContent`);
+
+assert.equal(await focusControl('[data-control="play"]'), true);
+await press('Enter', 'Enter', 13, '\r');
+await wait(100);
+assert.match(await status(), /playing/, 'Enter starts playback');
+await press('Tab', 'Tab', 9);
+
+assert.equal(await focusControl('[data-control="pause"]'), true);
+await press('Enter', 'Enter', 13, '\r');
+await wait(120);
+assert.match(await status(), /paused/, 'Enter pauses playback');
+
+assert.equal(await focusControl('[data-control="resume"]'), true);
+await press(' ', 'Space', 32, ' ');
+await wait(120);
+assert.match(await status(), /playing/, 'Space resumes playback');
+
+assert.equal(await focusControl('[data-control="pause"]'), true);
+await press('Enter', 'Enter', 13, '\r');
+await wait(80);
+const beforeStep = (await stageFacts()).index;
+assert.equal(await focusControl('[data-control="step"]'), true);
+await press('Enter', 'Enter', 13, '\r');
+await wait(80);
+assert.equal((await stageFacts()).index, beforeStep + 1, 'Enter steps forward');
+
+assert.equal(await focusControl('[data-control="reset"]'), true);
+await press(' ', 'Space', 32, ' ');
+await wait(80);
+assert.equal((await stageFacts()).index, 0, 'Space resets to the first step');
+assert.match(await status(), /Step 1 of/, 'reset status is current');
+
+assert.equal(await focusControl('[data-speed="2"]'), true);
+await press('Enter', 'Enter', 13, '\r');
+await wait(50);
+assert.equal(await ev(`document.querySelector('[data-speed="2"]').getAttribute('aria-pressed')`), 'true', 'speed is keyboard selectable');
+
+const scenarioBefore = await ev(`document.querySelector('#scenario-select').value`);
+assert.equal(await focusControl('#scenario-select'), true);
+await press('ArrowDown', 'ArrowDown', 40);
+await wait(100);
+const scenarioAfter = await ev(`document.querySelector('#scenario-select').value`);
+assert.notEqual(scenarioAfter, scenarioBefore, 'the scenario select changes with the keyboard');
+assert.equal(await stageFacts().then(f => f.index), 0, 'a scenario change resets to step one');
+
+const focusable = await ev(`(() => Array.from(document.querySelectorAll('[data-control], [data-speed], #scenario-select')).map(el => ({ label: el.dataset.control || el.dataset.speed || 'scenario', tag: el.tagName, tabIndex: el.tabIndex, width: el.getBoundingClientRect().width, disabled: el.disabled })))()`);
+assert.ok(focusable.every(el => el.tabIndex !== -1 && el.width > 0), 'every control is focusable and painted');
+transcript.keyboard = { stageAfterStep: beforeStep + 1, speed: '2x', scenarioFrom: scenarioBefore, scenarioTo: scenarioAfter, controls: focusable };
+
+// 3. Reduced motion: no flow animation, counts still update.
+await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await navigate();
+await selectScenario('normal');
+await wait(100);
+const reducedBefore = (await stageFacts()).index;
+await ev(`document.querySelector('[data-control="play"]').click()`);
+await wait(1900);
+const reduced = await ev(`(() => {
+  const list = document.querySelector('.playground-stages');
+  const stage = document.querySelector('[data-stage="collect"]');
+  return { advancing: list.classList.contains('advancing'), animation: getComputedStyle(stage, '::after').animationName, index: Number(document.querySelector('[data-step-index]').dataset.stepIndex) };
+})()`);
+assert.equal(reduced.advancing, false, 'reduced motion removes the advancing class');
+assert.equal(reduced.animation, 'none', 'reduced motion disables the flow animation');
+assert.ok(reduced.index > reducedBefore, 'counts and steps still advance under reduced motion');
+transcript.reducedMotion = { before: reducedBefore, ...reduced };
+await c('Emulation.setEmulatedMedia', { features: [] });
+
+// 4. axe and painted contrast, both themes and viewports, on a step with amber and red states.
+for (const [viewport, width, height, mobile] of [['1440', 1440, 900, false], ['390', 390, 844, true]]) {
+  await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  for (const theme of ['light', 'dark']) {
+    await navigate();
+    await setTheme(theme);
+    await selectScenario('source-failure');
+    for (let i = 0; i < 3; i += 1) { await ev(`document.querySelector('[data-control="step"]').click()`); await wait(30); }
+    await wait(150);
+    const contrast = await ev(CONTRAST_PROBE);
+    const result = await audit();
+    const overflow = await ev('document.documentElement.scrollWidth > innerWidth + 1');
+    assert.deepEqual(contrast.failures, [], `${theme}/${viewport} painted contrast failures: ${JSON.stringify(contrast.failures)}`);
+    assert.deepEqual(result.violations, [], `${theme}/${viewport} axe violations: ${JSON.stringify(result.violations)}`);
+    assert.equal(overflow, false, `${theme}/${viewport} horizontal overflow`);
+    transcript.a11y.push({ theme, viewport, contrastFailures: contrast.failures.length, measured: contrast.measured, axeViolations: result.violations.length, overflow });
+  }
+}
+
+// 5. Evidence screenshots per scenario, theme and viewport (final step, full page).
+for (const [viewport, width, height, mobile] of [['1440', 1440, 900, false], ['390', 390, 844, true]]) {
+  await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  for (const theme of ['light', 'dark']) {
+    for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
+      await navigate();
+      await setTheme(theme);
+      await selectScenario(scenario);
+      const total = Number((await ev(`document.querySelector('[data-playback-status]').textContent`)).match(/of (\d+)/)[1]);
+      for (let i = 0; i < total - 1; i += 1) { await ev(`document.querySelector('[data-control="step"]').click()`); await wait(15); }
+      await wait(120);
+      const name = `playground-${scenario}-${theme}-${viewport}`;
+      await fullShot(name);
+      transcript.screenshots.push(`${name}.png`);
+    }
+  }
+}
+
+await writeFile(`${out}/playground-harness-transcript.json`, JSON.stringify(transcript, null, 1));
+console.log(JSON.stringify(transcript, null, 1));
+ws.close();

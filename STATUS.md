@@ -244,3 +244,18 @@ shell while every historical hash, including `#replay` with its NOT LIVE banner,
 Frontend 94 tests (11 new routing/mode tests), `tsc` clean, browser harness axe 0 / painted
 contrast 0 in light and dark with no overflow at 390. Evidence: `evidence/landing_ia_2026-12-14.md`,
 `evidence/impeccable_critique_2026-12-14.md`.
+
+## Live playground (GNAR-35, 2026-12-14)
+
+Phase 2: the playground at `#playground` is now a deterministic, client-only simulator rather than a
+static stage picker. A seeded engine drives four scenarios — normal processing, a source connection
+failure (one red stage, amber dependants, never all-red), invalid and duplicate records quarantined
+with reason codes, and a processing backlog — over recorded Wikimedia, USGS and CSV records or
+explicitly labelled SYNTHETIC rows. Play/Pause/Resume/Reset/Step, 0.5×/1×/2× speed and scenario
+selection are keyboard operable; flow animation runs only while playback advances and stops under
+`prefers-reduced-motion` while counts still update. Every stage card adds purpose, technology,
+semantic state, simulated metrics, evidence and dependency impact. Frontend 103 tests (9 new engine
+and playback tests), `tsc` clean, browser harness walks all four scenarios with zero backend requests,
+axe 0 and painted contrast 0 in light and dark at 1440 and 390. Evidence:
+`evidence/playground_2026-12-14.md`, `evidence/playground_2026-12-14/`,
+`docs/PLAYGROUND_SCENARIOS.md`.
