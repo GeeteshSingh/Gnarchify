@@ -754,3 +754,53 @@ headless Chrome. Live `livelens.api:app` on 8137, Vite proxy on 5237; no broker,
 | `evidence/gnar37/workspace-harness-transcript.json`, `harness.log` | Home picks idle / active / failure from real state; source detail, quarantine and quality numbers equal their endpoints; consumer lag shows "not measured" without evidence and the evidence numbers with it; axe 0 and painted contrast 0 for every screen and variant in light+dark at 1440 and 390. | met |
 | `evidence/gnar37/home-{idle,active,failure}-{light,dark}-1440.png`, `...(light)-390.png` | The three home variants rendered from real state; idle and failure do not read as healthy. | met |
 | `evidence/gnar37/{quarantine,quality,consumers,source-detail}-{light,dark}-1440.png` | Each new read-only screen and the per-source detail view. | met |
+## Product audit (GNAR-33, 2026-12-14)
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/product_audit_2026-12-14/README.md` | Phase 0 audit at `39dcb5cc`: environment (8 vCPU, Py3.12.3, Chrome-for-Testing 159), route/API/MCP/test inventory, and raw API facts (`/health/snapshot` 11 components, `/sources`, `/explore/tiers`). | met |
+| `evidence/product_audit_2026-12-14/{overview,pipeline,explore,sources,alerts,replay}.png` | Headless 1440×900 screenshots of each route (`#overview #pipeline #explore #sources #alerts #replay`). Existence/size only; pixels not inspected. | met |
+| `docs/PRODUCT_MATRIX.md` | One-table feasibility matrix with verdicts, plus functional / unreachable / fragile sections and next three tasks. | met |
+
+## Public landing page and IA shell (GNAR-34, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9511), Vite 7.3.8 on `127.0.0.1:5199`,
+no backend reachable for landing/playground.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/landing_ia_2026-12-14.md` | Landing at `/` renders with no API calls, both CTAs navigate, playground stage picker works, six workspace deep links resolve (`#replay` keeps NOT LIVE), no overflow at 390, axe 0 and painted contrast 0 in light and dark. Commands and raw results. | met |
+| `evidence/landing_ia_2026-12-14.log` | Full harness JSON: landing facts, playground facts, deep-link list, per-theme a11y (axe violations + contrast failures both empty). | met |
+| `evidence/landing_unit_tests_2026-12-14.log` | `npm test` 94/94 including 11 new routing + mode-indicator tests. | met |
+| `evidence/landing_build_2026-12-14.log` | `npm run build` (tsc --noEmit + vite build) exit 0. | met |
+| `evidence/impeccable_critique_2026-12-14.md` | One batched degraded (single-context) design critique of the final captures; two fixes applied once (hero display scale, mode-basis contrast). | met |
+| `evidence/{landing,playground,workspace}-{light,dark}-{1440,390}-2026-12-14.png` | 12 captures: landing, playground and workspace shell, light/dark at 1440x1000 and 390x844. | met |
+
+## Deterministic playground (GNAR-35, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9512), Vite 7.3.8 on `127.0.0.1:5188`, no
+backend reachable. Four scenarios, seeded engine, playback and reduced motion verified over CDP.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/playground_2026-12-14.md` | Commands, determinism proof, browser results and limits. | met |
+| `evidence/playground_2026-12-14/unit.log` | `node --test scripts/playground.test.mjs`: 9/9 pass (determinism, no `Math.random`, scenario coverage, labelling, playback reducer, state mapping). | met |
+| `evidence/playground_2026-12-14/harness.log` | Full harness transcript: per-scenario step states, SIMULATION chips, zero backend requests, keyboard operation of every control, reduced-motion behaviour, axe 0 and painted contrast 0 in light and dark at 1440 and 390. Exit 0. | met |
+| `evidence/playground_2026-12-14/playground-harness-transcript.json` | Machine-readable transcript with the same facts. | met |
+| `evidence/playground_2026-12-14/playground-*-step-*-light-1440.png` | 32 step captures: every step of all four scenarios. | met |
+| `evidence/playground_2026-12-14/playground-*-{light,dark}-{1440,390}.png` | 16 scenario/theme/viewport full-page captures. | met |
+| `docs/PLAYGROUND_SCENARIOS.md` | Scenario reference table: sources, affected stages, records, recovery, evidence. | met |
+
+## Architecture feasibility checker (GNAR-36, 2026-12-14)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9511), Vite 7.3.8 on `127.0.0.1:5201`,
+no backend reachable. The checker is static and evaluates locally.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/architecture_checker_2026-12-14.md` | Rule inventory (10 rules with severities), rule-by-rule positive/negative/ambiguous/not-applicable test table, Journey B harness transcript, screenshots, and what is deliberately not checked. | met |
+| `evidence/architecture_checker_2026-12-14/unit_tests_2026-12-14.log` | `npm test` 112/112 including 16 new architecture tests and 2 new routing tests. | met |
+| `evidence/architecture_checker_2026-12-14/build_2026-12-14.log` | `npm run build` (tsc --noEmit + vite build) exit 0. | met |
+| `evidence/architecture_checker_2026-12-14/architecture-harness.json` | Full harness transcript: starter counts, modify/validate steps, keyboard, axe violations empty, painted-contrast failures empty at 1440 and 390 in both themes, 0 `/api/` calls. | met |
+| `evidence/architecture_checker_2026-12-14/arch-*.png` | 10 captures: passing and failing designs, expanded finding, light/dark at 1440 and 390. | met |
+| `frontend/src/playground/architecture-rules.v1.json` | The versioned rule set the checker evaluates (evidence for the rules themselves). | met |

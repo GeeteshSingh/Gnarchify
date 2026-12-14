@@ -1,0 +1,72 @@
+{
+ "base": "http://127.0.0.1:5199",
+ "landing": {
+  "h1": "See the whole journey of live data.",
+  "stages": [
+   "Collect",
+   "Store",
+   "Clean",
+   "Analyse",
+   "Deliver"
+  ],
+  "techs": [
+   "Source adapters",
+   "Kafka and Bronze",
+   "Silver",
+   "Gold",
+   "API and dashboard"
+  ],
+  "ctas": [
+   "Open the playground",
+   "Open the workspace",
+   "Open the playground",
+   "Open the workspace"
+  ],
+  "mode": "simulation",
+  "overflow": false
+ },
+ "playground": {
+  "hash": "#playground",
+  "h1": "Follow one event through five stages.",
+  "stages": 5,
+  "mode": "simulation"
+ },
+ "deepLinks": [
+  "overview",
+  "pipeline",
+  "explore",
+  "sources",
+  "alerts",
+  "replay"
+ ],
+ "a11y": [
+  {
+   "theme": "light",
+   "route": "landing",
+   "contrastFailures": [],
+   "measured": 50,
+   "axeViolations": []
+  },
+  {
+   "theme": "light",
+   "route": "workspace",
+   "contrastFailures": [],
+   "measured": 23,
+   "axeViolations": []
+  },
+  {
+   "theme": "dark",
+   "route": "landing",
+   "contrastFailures": [],
+   "measured": 50,
+   "axeViolations": []
+  },
+  {
+   "theme": "dark",
+   "route": "workspace",
+   "contrastFailures": [],
+   "measured": 23,
+   "axeViolations": []
+  }
+ ]
+}

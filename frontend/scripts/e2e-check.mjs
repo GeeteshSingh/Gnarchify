@@ -24,7 +24,7 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 320,
     assert.equal(geometry.content, 1088); assert.equal(geometry.pairGap, 16); assert.equal(geometry.left, 696); assert.equal(geometry.right, 360); assert.equal(geometry.mainGap, 32);
   }
 
-  await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Source Inspector')).click()`); await wait(1500);
+  await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Sources')).click()`); await wait(1500);
   const inspector = await ev(`document.body.innerText.includes('Instantaneous sample') && document.body.innerText.includes('uncalibrated')`);
   assert(inspector);
   await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Alerts')).click()`); await wait(1500);

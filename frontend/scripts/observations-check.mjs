@@ -14,17 +14,17 @@ await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
 for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 320, 800]]) {
   await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: 'http://localhost:5173' }); await wait(1800);
-  for (const page of ['Source Inspector', 'Alerts']) {
+  for (const page of ['Sources', 'Alerts']) {
     await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes(${JSON.stringify(page)})).click()`); await wait(1200);
     const text = await ev('document.body.innerText');
-    const expected = page === 'Source Inspector' ? ['UNKNOWN', 'Instantaneous sample', 'uncalibrated'] : ['FLAGGED', 'UNSCORED', 'not persisted alerts'];
+    const expected = page === 'Sources' ? ['UNKNOWN', 'Instantaneous sample', 'uncalibrated'] : ['FLAGGED', 'UNSCORED', 'not persisted alerts'];
     assert(expected.every(s => text.includes(s)), `${name} ${page} missing expected text`);
     const overflow = await ev('document.documentElement.scrollWidth > innerWidth'); assert.equal(overflow, false);
     await ev(axe); const result = await ev(`axe.run(document, {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>v.id),incomplete:r.incomplete.map(v=>v.id)}))`, true);
     console.log(JSON.stringify({ viewport: name, page, expected: true, overflow, ...result })); assert.deepEqual(result.violations, []);
     const { data } = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${output}/phase-c-${name}-${page.replaceAll(' ', '-')}.png`, Buffer.from(data, 'base64'));
   }
-  await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Source Inspector')).click()`); await wait(200);
+  await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes('Sources')).click()`); await wait(200);
   await ev(`(()=>{const s=document.querySelector('#api-source');s.value='usgs.earthquake.summary';s.dispatchEvent(new Event('change',{bubbles:true}));})()`); await wait(1200);
   const usgs = await ev(`document.body.innerText.includes('Poll state: unknown') && document.body.innerText.includes('Historical loss and upstream completeness are unknown')`);
   console.log(name, 'usgs unknown', usgs); assert(usgs);

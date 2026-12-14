@@ -16,6 +16,16 @@ Three new read-only screens — Quarantine, Data quality, Consumer & recovery �
 endpoint and render "not measured" rather than a guess. Source Inspector is now a per-source detail
 view reached from a Sources row. Evidence: `evidence/gnar37_workspace_2026-12-14.md`; frontend
 tests 97 passed, browser harness green, axe 0 / painted contrast 0.
+## Playground: architecture feasibility checker (GNAR-36, 2026-12-14)
+
+Added `#playground/architecture`: a backend-free, deterministic checker that evaluates a
+described pipeline against a versioned rule set (`frontend/src/playground/architecture-rules.v1.json`,
+10 rules). It reports error / warning / recommendation / passed / insufficient-information /
+not-applicable findings, each expandable to the values it used, with computable-only resource
+estimates and the arithmetic shown. It is explicitly a conceptual check, not a deployment plan
+and not a guarantee, and shows no score. Verified: 112/112 unit tests, build clean, Journey B
+harness with axe 0 and painted contrast 0 at 1440 and 390 in both themes. Evidence:
+`evidence/architecture_checker_2026-12-14.md`.
 
 
 ## V2 foundations (GNAR-21, 2026-12-06, branch `GNAR-21-v2-foundations`)
@@ -243,3 +253,29 @@ age and freshness window, and a source with no configuration reads absent rather
 (`source_id: null`), each abandonable via `POST /publish/{digest}/abandon`. Backend 312 tests OK,
 frontend 83; founder before/after captured read-only. Evidence:
 `evidence/gnar31_reason_honesty_2026-12-07.md`.
+
+## Public landing + IA shell (GNAR-34, 2026-12-14)
+
+Phase 1 of the product front: a backend-free public landing page at route `/` and a playground at
+`#playground`, both built from one reusable five-stage component and one prop-driven
+LIVE/RECORDED/SIMULATION mode indicator. The workspace now groups its six screens (Overview,
+Pipeline Health, Data Explorer, Sources, Alerts, Recorded runs) under a Playground/Workspace IA
+shell while every historical hash, including `#replay` with its NOT LIVE banner, keeps resolving.
+Frontend 94 tests (11 new routing/mode tests), `tsc` clean, browser harness axe 0 / painted
+contrast 0 in light and dark with no overflow at 390. Evidence: `evidence/landing_ia_2026-12-14.md`,
+`evidence/impeccable_critique_2026-12-14.md`.
+
+## Live playground (GNAR-35, 2026-12-14)
+
+Phase 2: the playground at `#playground` is now a deterministic, client-only simulator rather than a
+static stage picker. A seeded engine drives four scenarios — normal processing, a source connection
+failure (one red stage, amber dependants, never all-red), invalid and duplicate records quarantined
+with reason codes, and a processing backlog — over recorded Wikimedia, USGS and CSV records or
+explicitly labelled SYNTHETIC rows. Play/Pause/Resume/Reset/Step, 0.5×/1×/2× speed and scenario
+selection are keyboard operable; flow animation runs only while playback advances and stops under
+`prefers-reduced-motion` while counts still update. Every stage card adds purpose, technology,
+semantic state, simulated metrics, evidence and dependency impact. Frontend 103 tests (9 new engine
+and playback tests), `tsc` clean, browser harness walks all four scenarios with zero backend requests,
+axe 0 and painted contrast 0 in light and dark at 1440 and 390. Evidence:
+`evidence/playground_2026-12-14.md`, `evidence/playground_2026-12-14/`,
+`docs/PLAYGROUND_SCENARIOS.md`.

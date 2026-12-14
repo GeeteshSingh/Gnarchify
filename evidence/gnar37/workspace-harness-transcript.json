@@ -7,22 +7,22 @@
     },
     "a11y-home-idle": {
       "light_1440": {
-        "contrastMeasured": 32,
+        "contrastMeasured": 34,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 29,
-        "paintMin": null,
-        "axe": 0
-      },
-      "dark_1440": {
         "contrastMeasured": 32,
         "paintMin": null,
         "axe": 0
       },
+      "dark_1440": {
+        "contrastMeasured": 34,
+        "paintMin": null,
+        "axe": 0
+      },
       "dark_390": {
-        "contrastMeasured": 29,
+        "contrastMeasured": 32,
         "paintMin": null,
         "axe": 0
       }
@@ -33,22 +33,22 @@
     },
     "a11y-home-active": {
       "light_1440": {
-        "contrastMeasured": 59,
+        "contrastMeasured": 61,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 56,
-        "paintMin": null,
-        "axe": 0
-      },
-      "dark_1440": {
         "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       },
+      "dark_1440": {
+        "contrastMeasured": 61,
+        "paintMin": null,
+        "axe": 0
+      },
       "dark_390": {
-        "contrastMeasured": 56,
+        "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       }
@@ -60,22 +60,22 @@
     },
     "a11y-source-detail": {
       "light_1440": {
-        "contrastMeasured": 78,
+        "contrastMeasured": 80,
         "paintMin": 5.54,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 58,
-        "paintMin": null,
-        "axe": 0
-      },
-      "dark_1440": {
         "contrastMeasured": 61,
         "paintMin": null,
         "axe": 0
       },
+      "dark_1440": {
+        "contrastMeasured": 62,
+        "paintMin": null,
+        "axe": 0
+      },
       "dark_390": {
-        "contrastMeasured": 58,
+        "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       }
@@ -89,22 +89,22 @@
     },
     "a11y-quarantine": {
       "light_1440": {
-        "contrastMeasured": 61,
+        "contrastMeasured": 62,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 58,
+        "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       },
       "dark_1440": {
-        "contrastMeasured": 61,
+        "contrastMeasured": 62,
         "paintMin": null,
         "axe": 0
       },
       "dark_390": {
-        "contrastMeasured": 58,
+        "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       }
@@ -115,22 +115,22 @@
     },
     "a11y-quality": {
       "light_1440": {
-        "contrastMeasured": 60,
+        "contrastMeasured": 61,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 57,
+        "contrastMeasured": 58,
         "paintMin": null,
         "axe": 0
       },
       "dark_1440": {
-        "contrastMeasured": 60,
+        "contrastMeasured": 61,
         "paintMin": null,
         "axe": 0
       },
       "dark_390": {
-        "contrastMeasured": 57,
+        "contrastMeasured": 58,
         "paintMin": null,
         "axe": 0
       }
@@ -140,22 +140,22 @@
     },
     "a11y-consumers": {
       "light_1440": {
-        "contrastMeasured": 26,
+        "contrastMeasured": 27,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 23,
+        "contrastMeasured": 24,
         "paintMin": null,
         "axe": 0
       },
       "dark_1440": {
-        "contrastMeasured": 26,
+        "contrastMeasured": 27,
         "paintMin": null,
         "axe": 0
       },
       "dark_390": {
-        "contrastMeasured": 23,
+        "contrastMeasured": 24,
         "paintMin": null,
         "axe": 0
       }
@@ -166,22 +166,22 @@
     },
     "a11y-consumers-measured": {
       "light_1440": {
-        "contrastMeasured": 58,
+        "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 55,
+        "contrastMeasured": 56,
         "paintMin": null,
         "axe": 0
       },
       "dark_1440": {
-        "contrastMeasured": 58,
+        "contrastMeasured": 59,
         "paintMin": null,
         "axe": 0
       },
       "dark_390": {
-        "contrastMeasured": 55,
+        "contrastMeasured": 56,
         "paintMin": null,
         "axe": 0
       }
@@ -192,22 +192,22 @@
     },
     "a11y-home-failure": {
       "light_1440": {
-        "contrastMeasured": 37,
+        "contrastMeasured": 38,
         "paintMin": null,
         "axe": 0
       },
       "light_390": {
-        "contrastMeasured": 34,
+        "contrastMeasured": 35,
         "paintMin": null,
         "axe": 0
       },
       "dark_1440": {
-        "contrastMeasured": 37,
+        "contrastMeasured": 38,
         "paintMin": null,
         "axe": 0
       },
       "dark_390": {
-        "contrastMeasured": 34,
+        "contrastMeasured": 35,
         "paintMin": null,
         "axe": 0
       }

@@ -21,7 +21,7 @@ for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 320,
   await c('Page.navigate', { url: 'http://localhost:5173' }); await wait(2000);
   for (const mode of ['projection', 'fixture']) {
     if (mode === 'fixture') { await ev(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Open development fixtures')).click()`); await wait(200); }
-    for (const page of ['Overview', 'Source Inspector', 'Alerts']) {
+    for (const page of ['Overview', 'Sources', 'Alerts']) {
       await ev(`Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.includes(${JSON.stringify(page)})).click()`); await wait(200);
       await ev(axe);
       const result = await ev(`axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] } }).then(r=>({violations:r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:r.incomplete.map(v=>v.id),passes:r.passes.length}))`, true);
@@ -46,7 +46,7 @@ await wait(300);
 const activated = await ev(`document.querySelector('h1').textContent`);
 console.log('keyboard activated page', activated);
 assert.equal(activated, 'Alerts');
-for (const expected of ['Source Inspector', 'Overview']) {
+for (const expected of ['Sources', 'Overview']) {
   await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
   await c('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
   await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', unmodifiedText: '\r', windowsVirtualKeyCode: 13 });
