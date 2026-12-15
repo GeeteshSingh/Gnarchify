@@ -17,6 +17,14 @@ ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && 
 const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
 const ev = async (expression, awaitPromise = false) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? 'eval failed'); return r.result.value; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const waitForSelector = async (sel, ms = 8000) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    if (await ev(`Boolean(document.querySelector(${JSON.stringify(sel)}))`)) return true;
+    await wait(100);
+  }
+  return false;
+};
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 
 await c('Page.enable'); await c('Runtime.enable');
@@ -170,7 +178,8 @@ for (const theme of ['light', 'dark']) {
   await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(1800);
   await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
-  await wait(600);
+  await waitForSelector('g.node > rect.node-box');
+  await wait(300);
   const clean = await ev(CONTRAST_PROBE);
   assert.equal(clean.measured > 0, true, `${theme}: contrast probe measured no text at all`);
   assert.equal(clean.failures.length, 0, `${theme}: unmodified page already fails contrast: ${JSON.stringify(clean.failures)}`);
@@ -192,6 +201,7 @@ for (const theme of ['light', 'dark']) {
 // Focus visibility: every focusable control must paint a ring.
 await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(2000);
+await waitForSelector('g.node > rect.node-box');
 const focus = [];
 for (let i = 0; i < 8; i++) {
   await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
