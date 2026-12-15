@@ -45,6 +45,14 @@ const ev = async (expression, awaitPromise = false) => {
   return result.result.value;
 };
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const waitFor = async (selector, ms = 3000) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    if (await ev(`Boolean(document.querySelector(${JSON.stringify(selector)}))`)) return true;
+    await wait(30);
+  }
+  return false;
+};
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 
 const shot = async name => {
@@ -526,7 +534,8 @@ await navigate('#landing');
 await wait(250);
 const landingBase = await landingMotionGeometry();
 await ev(`document.querySelector('.hero-demo [data-control="step"]').click()`);
-await wait(16);
+await waitFor('.stage-event[data-event-marker="active"]', 600);
+await wait(10);
 motion.eventAnimation = await ev(`getComputedStyle(document.querySelector('.stage-event[data-event-marker="active"]')).animationName`);
 assertStable('landing event movement mid-transition', landingBase, await landingMotionGeometry());
 await wait(300);
@@ -552,7 +561,7 @@ motion.reduced = await ev(`(() => {
 })()`);
 assert.equal(motion.reduced.stageTransition, '0s', 'reduced motion removes the selection/press transition');
 await navigate('#landing');
-await wait(200);
+await waitFor('.stage-event', 3000);
 motion.reduced.eventAnimation = await ev(`getComputedStyle(document.querySelector('.stage-event')).animationName`);
 assert.equal(motion.reduced.eventAnimation, 'none', 'reduced motion removes the event movement');
 await c('Emulation.setEmulatedMedia', { features: [] });

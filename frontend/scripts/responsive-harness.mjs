@@ -229,7 +229,14 @@ for (const hash of WORKSPACE_ROUTES) {
   for (const [w, h] of [[390, 844], [768, 1024]]) {
     await setViewport(w, h);
     await c('Page.navigate', { url: `${base}/?run=${Date.now()}${hash}` });
-    await wait(900);
+    // Wait (bounded) for the workspace shell to paint before probing; a loaded CI
+    // runner can take longer than a fixed delay to mount the rail.
+    const t0 = Date.now();
+    while (Date.now() - t0 < 6000) {
+      if (await ev(`Boolean(document.querySelector('.rail'))`)) break;
+      await wait(100);
+    }
+    await wait(120);
     const probe = await ev(RAIL_PROBE);
     assert.ok(probe.found, `rail present on direct link ${hash}`);
     assert.ok(probe.items.length > 0, `active rail tab present on direct link ${hash} ${w}`);
