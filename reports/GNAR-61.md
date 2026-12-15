@@ -62,13 +62,13 @@ geometry 0 px vs main `196d699` (header 64, logo 119.5×28.6, gutter 32, button 
 
 ## PR
 - PR **#55** — https://github.com/GeeteshSingh/Gnarchify/pull/55
-- Final integrated SHA **c9e99aa01b6b20a43f11b14be17bb697896fa2af**
-- CI run **49581632093** (RELEASE_GATE + Tests + PIPELINE_REPLAY + SPARK_PROFILE)
+- Final head SHA **a8e997a87adba522670c96d33f5a16be624b160c** — CI run **49583312155** (all 4 jobs success; RELEASE_GATE PASSED)
+- Integrated code commit **c9e99aa01b6b20a43f11b14be17bb697896fa2af** — CI run **49581632093** (green, same gate table)
 - Not merged, not deployed.
 
 ## Verification
 - `npm test`: 160/160. `tsc --noEmit` + `vite build`: clean. axe 0.
-- RELEASE_GATE (CI, run 49581632093, commit c9e99aa) — **PASSED**, all 7 harnesses:
+- RELEASE_GATE (CI, runs 49581632093 / 49583312155) — **PASSED**, all 7 harnesses:
   ```
   PASS  capture identity            (landing-harness.mjs)
   PASS  playground scenarios        (playground-harness.mjs)
