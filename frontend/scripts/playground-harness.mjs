@@ -28,7 +28,17 @@ ws.addEventListener('message', event => {
     message.error ? reject(new Error(message.error.message)) : resolve(message.result);
   }
 });
-const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
+// Every CDP round-trip is bounded so a wedged renderer fails the gate loudly instead of
+// hanging the CI job forever.
+const c = (method, params = {}) => new Promise((resolve, reject) => {
+  const n = ++id;
+  const timer = setTimeout(() => { pending.delete(n); reject(new Error(`CDP ${method} timed out`)); }, 30000);
+  pending.set(n, {
+    resolve: value => { clearTimeout(timer); resolve(value); },
+    reject: error => { clearTimeout(timer); reject(error); },
+  });
+  ws.send(JSON.stringify({ id: n, method, params }));
+});
 const ev = async (expression, awaitPromise = false) => {
   const result = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise });
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'eval failed');
@@ -497,7 +507,7 @@ const scrub = await ev(`(async () => {
   setter.call(range, range.max);
   range.dispatchEvent(new Event('input', { bubbles: true }));
   range.dispatchEvent(new Event('change', { bubbles: true }));
-  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 800))]);
   const after = Number(label.dataset.stepIndex);
   return { before, after, ms: Number((performance.now() - t0).toFixed(1)), transition: getComputedStyle(range).transitionDuration };
 })()`, true);
