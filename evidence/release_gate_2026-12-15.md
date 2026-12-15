@@ -85,3 +85,10 @@ is not claimed here.
 - `frontend/src/health.ts` raised `check.reason`/`impact.reason` parse bounds from 160→400 chars;
   before this, the seeded API's own snapshot (reason 188 chars) failed to parse and the Overview
   displayed "The health snapshot could not be read."
+
+## CI run
+
+The `release-gate` job ran on the first push of this branch (CI run `49502725662`): **success**,
+job wall-clock **307 s** on `ubuntu-latest` (`Tests, build and audits` 64 s, `PIPELINE_REPLAY` 44 s,
+`SPARK_PROFILE` 104 s all green in the same workflow). The job runs the identical
+`frontend/scripts/gate-release.sh`.
