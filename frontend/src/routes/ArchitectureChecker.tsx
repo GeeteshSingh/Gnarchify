@@ -222,7 +222,7 @@ export function ArchitectureChecker() {
       </div>
 
       <div className="cw-grid">
-        <aside className={`cw-col cw-config${pane === 'config' ? ' is-active' : ''}`} id="cw-panel-config" role="tabpanel" aria-labelledby="cw-tab-config">
+        <aside className={`cw-col cw-config${pane === 'config' ? ' is-active' : ''}`} id="cw-panel-config" role="tabpanel" aria-labelledby="cw-tab-config" tabIndex={0}>
           <h2 id="design-heading">Configuration</h2>
           <div className="cw-starters" role="group" aria-label="Starting points">
             {STARTERS.map(s => (
@@ -302,7 +302,7 @@ export function ArchitectureChecker() {
           </form>
         </aside>
 
-        <section className={`cw-col cw-diagram${pane === 'diagram' ? ' is-active' : ''}`} id="cw-panel-diagram" role="tabpanel" aria-labelledby="cw-tab-diagram">
+        <section className={`cw-col cw-diagram${pane === 'diagram' ? ' is-active' : ''}`} id="cw-panel-diagram" role="tabpanel" aria-labelledby="cw-tab-diagram" tabIndex={0}>
           <div className="cw-col-head">
             <h2 id="diagram-heading">Architecture</h2>
             <span className="tag example">SIMULATION</span>
@@ -323,7 +323,7 @@ export function ArchitectureChecker() {
           </div>
         </section>
 
-        <section className={`cw-col cw-findings${pane === 'findings' ? ' is-active' : ''}`} id="cw-panel-findings" role="tabpanel" aria-labelledby="cw-tab-findings" aria-live="polite">
+        <section className={`cw-col cw-findings${pane === 'findings' ? ' is-active' : ''}`} id="cw-panel-findings" role="tabpanel" aria-labelledby="cw-tab-findings" aria-live="polite" tabIndex={0}>
           <div className="cw-col-head">
             <h2 id="result-heading">Findings for “{design.name}”</h2>
           </div>

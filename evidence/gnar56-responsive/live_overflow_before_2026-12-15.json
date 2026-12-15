@@ -1,0 +1,400 @@
+[
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "light",
+    "de": 390,
+    "body": 390,
+    "iw": 390,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 390,
+    "theme": "dark",
+    "de": 390,
+    "body": 390,
+    "iw": 390,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "theme": "light",
+    "de": 753,
+    "body": 753,
+    "iw": 768,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "theme": "dark",
+    "de": 753,
+    "body": 753,
+    "iw": 768,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1363,
+    "theme": "light",
+    "de": 1363,
+    "body": 1363,
+    "iw": 1363,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1363,
+    "theme": "dark",
+    "de": 1363,
+    "body": 1363,
+    "iw": 1363,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "theme": "light",
+    "de": 1440,
+    "body": 1440,
+    "iw": 1440,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/",
+    "width": 1440,
+    "theme": "dark",
+    "de": 1440,
+    "body": 1440,
+    "iw": 1440,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/#playground",
+    "width": 390,
+    "theme": "light",
+    "de": 390,
+    "body": 390,
+    "iw": 390,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": [
+      {
+        "tag": "TABLE",
+        "cls": "data-table",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "Records arriving in this step, labelled "
+      },
+      {
+        "tag": "THEAD",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "OriginRecordOutcomeProvenance"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "OriginRecordOutcomeProvenance"
+      },
+      {
+        "tag": "TH",
+        "cls": "",
+        "right": 538,
+        "left": 309.8,
+        "width": 228.1,
+        "text": "Provenance"
+      },
+      {
+        "tag": "TBODY",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "RECORDEDeu.wikipedia.org · new page · bo"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "RECORDEDeu.wikipedia.org · new page · bo"
+      }
+    ]
+  },
+  {
+    "route": "/#playground",
+    "width": 390,
+    "theme": "dark",
+    "de": 390,
+    "body": 390,
+    "iw": 390,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": [
+      {
+        "tag": "TABLE",
+        "cls": "data-table",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "Records arriving in this step, labelled "
+      },
+      {
+        "tag": "THEAD",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "OriginRecordOutcomeProvenance"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "OriginRecordOutcomeProvenance"
+      },
+      {
+        "tag": "TH",
+        "cls": "",
+        "right": 538,
+        "left": 309.8,
+        "width": 228.1,
+        "text": "Provenance"
+      },
+      {
+        "tag": "TBODY",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "RECORDEDeu.wikipedia.org · new page · bo"
+      },
+      {
+        "tag": "TR",
+        "cls": "",
+        "right": 538,
+        "left": 29,
+        "width": 509,
+        "text": "RECORDEDeu.wikipedia.org · new page · bo"
+      }
+    ]
+  },
+  {
+    "route": "/#playground",
+    "width": 768,
+    "theme": "light",
+    "de": 786,
+    "body": 786,
+    "iw": 768,
+    "deDelta": 18,
+    "bodyDelta": 18,
+    "offenders": [
+      {
+        "tag": "SPAN",
+        "cls": "mode-explain",
+        "right": 786.1,
+        "left": 506.1,
+        "width": 280,
+        "text": "SIMULATION · deterministic scenario is a"
+      }
+    ]
+  },
+  {
+    "route": "/#playground",
+    "width": 768,
+    "theme": "dark",
+    "de": 786,
+    "body": 786,
+    "iw": 768,
+    "deDelta": 18,
+    "bodyDelta": 18,
+    "offenders": [
+      {
+        "tag": "SPAN",
+        "cls": "mode-explain",
+        "right": 786.1,
+        "left": 506.1,
+        "width": 280,
+        "text": "SIMULATION · deterministic scenario is a"
+      }
+    ]
+  },
+  {
+    "route": "/#playground",
+    "width": 1363,
+    "theme": "light",
+    "de": 1381,
+    "body": 1381,
+    "iw": 1363,
+    "deDelta": 18,
+    "bodyDelta": 18,
+    "offenders": [
+      {
+        "tag": "SPAN",
+        "cls": "mode-explain",
+        "right": 1381.1,
+        "left": 1101.1,
+        "width": 280,
+        "text": "SIMULATION · deterministic scenario is a"
+      }
+    ]
+  },
+  {
+    "route": "/#playground",
+    "width": 1363,
+    "theme": "dark",
+    "de": 1381,
+    "body": 1381,
+    "iw": 1363,
+    "deDelta": 18,
+    "bodyDelta": 18,
+    "offenders": [
+      {
+        "tag": "SPAN",
+        "cls": "mode-explain",
+        "right": 1381.1,
+        "left": 1101.1,
+        "width": 280,
+        "text": "SIMULATION · deterministic scenario is a"
+      }
+    ]
+  },
+  {
+    "route": "/#playground",
+    "width": 1440,
+    "theme": "light",
+    "de": 1426,
+    "body": 1426,
+    "iw": 1440,
+    "deDelta": -14,
+    "bodyDelta": -14,
+    "offenders": []
+  },
+  {
+    "route": "/#playground",
+    "width": 1440,
+    "theme": "dark",
+    "de": 1426,
+    "body": 1426,
+    "iw": 1440,
+    "deDelta": -14,
+    "bodyDelta": -14,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 390,
+    "theme": "light",
+    "de": 390,
+    "body": 390,
+    "iw": 390,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 390,
+    "theme": "dark",
+    "de": 390,
+    "body": 390,
+    "iw": 390,
+    "deDelta": 0,
+    "bodyDelta": 0,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 768,
+    "theme": "light",
+    "de": 753,
+    "body": 753,
+    "iw": 768,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 768,
+    "theme": "dark",
+    "de": 753,
+    "body": 753,
+    "iw": 768,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 1363,
+    "theme": "light",
+    "de": 1348,
+    "body": 1348,
+    "iw": 1363,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 1363,
+    "theme": "dark",
+    "de": 1348,
+    "body": 1348,
+    "iw": 1363,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 1440,
+    "theme": "light",
+    "de": 1425,
+    "body": 1425,
+    "iw": 1440,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  },
+  {
+    "route": "/#playground/architecture",
+    "width": 1440,
+    "theme": "dark",
+    "de": 1425,
+    "body": 1425,
+    "iw": 1440,
+    "deDelta": -15,
+    "bodyDelta": -15,
+    "offenders": []
+  }
+]

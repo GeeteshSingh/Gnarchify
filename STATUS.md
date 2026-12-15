@@ -25,6 +25,7 @@ this file is the short resume point.
   facts; a bounded batch blocks volume/retention until a duration or total event count is supplied;
   every estimate carries its assumption labels; invalid numeric input is rejected inline and never
   clamped (GNAR-51, `evidence/gnar51_reproduction_2026-12-15.md`).
+- **Responsive and checker gear (GNAR-56).** The only horizontal overflow found on the live site (`/#playground` at 768–1363 px, both themes) came from the right-aligned mode tooltip anchored `left:0`; it now flips to `right:0`, and long unbroken copy wraps via scoped `overflow-wrap`. On desktop the checker configuration pane scrolls independently with a sticky **Validate** and stable neighbouring panes. `frontend/scripts/responsive-harness.mjs` runs the 64-case matrix in `gate-release.sh` (`evidence/gnar56_responsive_2026-12-15.md`).
 - **Two experiences, two runtime needs.** Landing + playground + checker + `#replay` are a static,
   backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; on the public
   site it now opens a local-setup screen (GNAR-51) that names the real start commands, offers the
