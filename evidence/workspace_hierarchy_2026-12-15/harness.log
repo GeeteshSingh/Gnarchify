@@ -1,0 +1,39 @@
+{
+ "result": "pass",
+ "captures": 13,
+ "viewport": [
+  {
+   "key": "now",
+   "top": 218,
+   "bottom": 387,
+   "height": 170
+  },
+  {
+   "key": "attention",
+   "top": 218,
+   "bottom": 387,
+   "height": 170
+  },
+  {
+   "key": "action",
+   "top": 218,
+   "bottom": 387,
+   "height": 170
+  }
+ ],
+ "railOrder": [
+  "Playground",
+  "Overview",
+  "Sources",
+  "Data Journey",
+  "Explore Data",
+  "Alerts",
+  "Recorded Runs"
+ ],
+ "empty": {
+  "now": "Not measured",
+  "attention": "?IdleNo source is configured, so there is nothing to watch yet.",
+  "action": "Add a source",
+  "variant": "idle"
+ }
+}

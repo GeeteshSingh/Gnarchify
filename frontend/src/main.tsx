@@ -27,29 +27,30 @@ import { modeFromIngest } from './mode';
 import type { DataMode } from './mode';
 import { Panel, State, StatusTag } from './components';
 import { viewFreshness } from './freshness';
-import { screenFromHash, hashForScreen, readHash, hashQuery } from './routes';
+import { screenFromHash, hashForScreen, readHash, hashQuery, PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from './routes';
 import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style.css';
 
-const ROUTES: { id: WorkspaceRoute; label: string; icon: React.ReactNode }[] = [
-  { id: 'home', label: 'Workspace', icon: <><path d="M3 9.5 10 3l7 6.5" /><rect x="4" y="9" width="12" height="8" rx="1.5" /></> },
-  { id: 'overview', label: 'Overview', icon: <><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></> },
-  { id: 'pipeline', label: 'Pipeline Health', icon: <><rect x="2" y="2" width="6" height="6" rx="1.5" /><rect x="12" y="12" width="6" height="6" rx="1.5" /><path d="M8 5h7v7M5 8v7h7" /></> },
-  { id: 'explore', label: 'Data Explorer', icon: <><rect x="2.5" y="3" width="15" height="14" rx="2" /><path d="M2.5 7.5h15M8 7.5v9.5M12.5 7.5v9.5" /></> },
-  { id: 'sources', label: 'Sources', icon: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></> },
-  { id: 'quarantine', label: 'Quarantine', icon: <><path d="M3 5h14M6 5v11h8V5M8 8v5M12 8v5" /></> },
-  { id: 'quality', label: 'Data quality', icon: <><path d="M4 16V8M10 16V4M16 16v-6" /></> },
-  { id: 'consumers', label: 'Consumer & recovery', icon: <><circle cx="10" cy="10" r="6" /><path d="M10 4v6l4 2" /></> },
-  { id: 'alerts', label: 'Alerts', icon: <><path d="M4 14h12l-2-4V7a4 4 0 0 0-8 0v3zM8 17h4" /></> },
-  { id: 'replay', label: 'Recorded runs', icon: <><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></> },
-];
+const ICONS: Record<WorkspaceRoute, React.ReactNode> = {
+  home: <><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></>,
+  overview: <><path d="M3 16V8M10 16V4M17 16v-5" /></>,
+  pipeline: <><rect x="2" y="2" width="6" height="6" rx="1.5" /><rect x="12" y="12" width="6" height="6" rx="1.5" /><path d="M8 5h7v7M5 8v7h7" /></>,
+  explore: <><rect x="2.5" y="3" width="15" height="14" rx="2" /><path d="M2.5 7.5h15M8 7.5v9.5M12.5 7.5v9.5" /></>,
+  sources: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></>,
+  quarantine: <><path d="M3 5h14M6 5v11h8V5M8 8v5M12 8v5" /></>,
+  quality: <><path d="M4 16V8M10 16V4M16 16v-6" /></>,
+  consumers: <><circle cx="10" cy="10" r="6" /><path d="M10 4v6l4 2" /></>,
+  alerts: <><path d="M4 14h12l-2-4V7a4 4 0 0 0-8 0v3zM8 17h4" /></>,
+  replay: <><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></>,
+  source: <><circle cx="8.5" cy="8.5" r="5" /><path d="m12.5 12.5 4.5 4.5" /></>,
+};
 
 const TITLES: Record<WorkspaceRoute, { eyebrow: string; title: string; lead: string }> = {
-  home: { eyebrow: 'WORKSPACE', title: 'Workspace home', lead: 'Is data being collected, where from, what has been processed, and what to do next.' },
-  overview: { eyebrow: 'WORKSPACE', title: 'Activity overview', lead: 'Recorded pipeline activity and what the probes currently report.' },
-  pipeline: { eyebrow: 'ARCHITECTURE', title: 'Pipeline health', lead: 'Every component the API can check, with the evidence behind its state.' },
-  explore: { eyebrow: 'DATA EXPLORER', title: 'Data explorer', lead: 'Bounded, read-only views of Bronze, Silver and Gold with server-side filters and safe CSV export.' },
+  home: { eyebrow: 'OVERVIEW', title: 'Overview', lead: 'What is happening now, what needs attention, and the next useful action.' },
+  overview: { eyebrow: 'ACTIVITY', title: 'Activity and analytics', lead: 'Recorded activity detail, analytics and anomaly evidence behind the Overview.' },
+  pipeline: { eyebrow: 'ARCHITECTURE', title: 'Data journey', lead: 'Every component the API can check, with the evidence behind its state.' },
+  explore: { eyebrow: 'DATA EXPLORER', title: 'Explore data', lead: 'Bounded, read-only views of Bronze, Silver and Gold with server-side filters and safe CSV export.' },
   sources: { eyebrow: 'SOURCES', title: 'Sources', lead: 'Configure, validate, preview and run this workspace’s source adapters.' },
   quarantine: { eyebrow: 'EVIDENCE', title: 'Quarantine and dead letters', lead: 'Records the pipeline rejected, with the reason codes it recorded. Read-only.' },
   quality: { eyebrow: 'EVIDENCE', title: 'Data quality', lead: 'Named expectations decided by the counters the API returns. Read-only.' },
@@ -72,19 +73,43 @@ function WorkspaceMode({ ingest }: { ingest: { state: IngestState | null; unavai
   return <ModeIndicator mode={mode} basis={basis} />;
 }
 
+const ADVANCED_KEY = 'livelens.rail.advanced';
+
+function readAdvancedOpen(): boolean {
+  try { return localStorage.getItem(ADVANCED_KEY) === 'open'; } catch { return false; }
+}
+
 function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
-  const active: WorkspaceRoute = route === 'source' ? 'sources' : route;
+  const active = activeNavId(route);
+  const advancedRoute = isAdvancedRoute(route);
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(() => advancedRoute || readAdvancedOpen());
+  useEffect(() => { if (advancedRoute) setAdvancedOpen(true); }, [advancedRoute]);
+  const toggleAdvanced = () => setAdvancedOpen(current => {
+    const next = !current;
+    try { localStorage.setItem(ADVANCED_KEY, next ? 'open' : 'closed'); } catch { /* storage unavailable */ }
+    return next;
+  });
+  const navButton = (item: { id: WorkspaceRoute; label: string }) => (
+    <button key={item.id} className={`nav ${active === item.id ? 'active' : ''}`} aria-current={active === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
+      <svg viewBox="0 0 20 20" aria-hidden="true">{ICONS[item.id]}</svg>{item.label}
+    </button>
+  );
   return (
     <nav className="rail" aria-label="Workspace">
       <a className="nav nav-top" href="#playground" onClick={event => { event.preventDefault(); go('playground'); }}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" /></svg>Playground
       </a>
       <div className="rail-label">WORKSPACE</div>
-      {ROUTES.map(item => (
-        <button key={item.id} className={`nav ${active === item.id ? 'active' : ''}`} aria-current={active === item.id ? 'page' : undefined} onClick={() => go(item.id)}>
-          <svg viewBox="0 0 20 20" aria-hidden="true">{item.icon}</svg>{item.label}
+      {PRIMARY_NAV.map(navButton)}
+      <div className="rail-advanced">
+        <button type="button" className={`nav rail-advanced-toggle ${advancedRoute ? 'active' : ''}`} aria-expanded={advancedOpen} aria-controls="rail-advanced" onClick={toggleAdvanced}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">{ICONS.quality}</svg>
+          Advanced <span className="chev" aria-hidden="true">{advancedOpen ? '▾' : '▸'}</span>
         </button>
-      ))}
+        <div id="rail-advanced" className="rail-group" hidden={!advancedOpen}>
+          {ADVANCED_NAV.map(navButton)}
+        </div>
+      </div>
     </nav>
   );
 }
@@ -138,7 +163,7 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
     <div className="content">
       {result.status === 'loading' && needsProjection && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
       {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
-      {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} onOpenPlayground={() => go('playground')} />}
+      {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} onOpenPlayground={() => go('playground')} onOpenOverview={() => go('overview')} onOpenPipeline={() => go('pipeline')} onOpenExplore={() => go('explore')} onOpenQuality={() => go('quality')} onOpenQuarantine={() => go('quarantine')} />}
       {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
       {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
       {data && route === 'explore' && <Explore initialSource={hashQuery(location.hash, 'source')} />}
@@ -240,6 +265,11 @@ function App() {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     return () => removeEventListener('hashchange', onHash);
   }, []);
+  useEffect(() => {
+    const root = document.getElementById('root');
+    if (root) root.dataset.route = screen;
+    document.documentElement.dataset.route = screen;
+  }, [screen]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);
   const go = (next: Screen) => {
     const hash = hashForScreen(next);

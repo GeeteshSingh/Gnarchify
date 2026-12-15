@@ -496,3 +496,37 @@ select.field { min-height: 36px; }
   .playground-tabs { padding: var(--space-lg) var(--space-lg) 0; }
   .checker-form { padding: var(--space-3xl) 0; }
 }
+
+/* ---- workspace hierarchy: advanced rail group, priority viewport, related links ---- */
+.rail-advanced { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs); }
+.rail-advanced-toggle { justify-content: flex-start; color: var(--color-ink-secondary); }
+.rail-advanced-toggle .chev { margin-left: auto; color: var(--color-ink-tertiary); font-size: var(--font-size-caption); }
+.rail-group { display: flex; flex-direction: column; gap: var(--space-xs); padding-left: var(--space-md); border-left: 1px solid var(--color-rule-hairline); margin-left: var(--space-md); }
+.rail-group[hidden] { display: none; }
+
+.related-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm) var(--space-md); }
+
+.priority-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); }
+.priority-card { background: var(--color-surface-panel); border-radius: var(--radius-panel); padding: var(--space-2xl); display: grid; gap: var(--space-sm); align-content: start; min-width: 0; }
+.priority-card .eyebrow { margin: 0; }
+.priority-figures { display: grid; gap: var(--space-md); }
+.priority-figure { display: grid; gap: 2px; }
+.priority-num { font-size: var(--font-size-metric); line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; }
+.attention-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.attention-list li { display: grid; gap: 2px; }
+.attention-list .tag { justify-self: start; }
+.tier-detail { margin-top: var(--space-sm); padding: var(--space-md) var(--space-xl); }
+.schema-detail { margin-top: 0; }
+
+@media (max-width: 1023px) {
+  .rail-advanced { flex: none; margin-top: 0; }
+  .rail-advanced-toggle .chev { display: none; }
+  .rail-group { flex-direction: row; border-left: 0; padding-left: 0; margin-left: 0; }
+}
+@media (max-width: 767px) {
+  .priority-grid { grid-template-columns: 1fr; }
+  .priority-card { padding: var(--space-xl); }
+}
+.attention-empty { display: grid; gap: var(--space-sm); justify-items: start; }
+.attention-empty .tag { justify-self: start; }
+.attention-empty p { margin: 0; }

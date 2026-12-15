@@ -9,8 +9,38 @@ export type Screen = 'landing' | 'playground' | WorkspaceRoute;
 export type PlaygroundView = 'walkthrough' | 'architecture';
 export const PLAYGROUND_VIEWS: PlaygroundView[] = ['walkthrough', 'architecture'];
 
-/** The six workspace screens, in rail order. `replay` keeps its historical hash. */
+/** Every workspace screen hash the router must still resolve. `replay` keeps its historical hash. */
 export const WORKSPACE_ROUTES: WorkspaceRoute[] = ['home', 'overview', 'pipeline', 'explore', 'sources', 'quarantine', 'quality', 'consumers', 'alerts', 'replay', 'source'];
+
+export type NavItem = { id: WorkspaceRoute; label: string };
+
+/** Primary rail, in the required order and names. `home` is the Overview hub. */
+export const PRIMARY_NAV: NavItem[] = [
+  { id: 'home', label: 'Overview' },
+  { id: 'sources', label: 'Sources' },
+  { id: 'pipeline', label: 'Data Journey' },
+  { id: 'explore', label: 'Explore Data' },
+  { id: 'alerts', label: 'Alerts' },
+  { id: 'replay', label: 'Recorded Runs' },
+];
+
+/** Evidence screens grouped under Advanced, collapsed by default but reachable in one click. */
+export const ADVANCED_NAV: NavItem[] = [
+  { id: 'quarantine', label: 'Quarantine' },
+  { id: 'quality', label: 'Data quality' },
+  { id: 'consumers', label: 'Consumer & recovery' },
+];
+
+/** The rail item that should read as current for a screen. Secondary screens keep a parent lit. */
+export function activeNavId(route: WorkspaceRoute): WorkspaceRoute {
+  if (route === 'source') return 'sources';
+  if (route === 'overview') return 'home';
+  return route;
+}
+
+export function isAdvancedRoute(route: WorkspaceRoute): boolean {
+  return ADVANCED_NAV.some(item => item.id === activeNavId(route));
+}
 
 export function readHash(hash: string): string {
   return hash.replace(/^#/, '').replace(/^\//, '');

@@ -16,16 +16,23 @@ function basePath(value: string | undefined): string {
 
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
+  const proxy = {
+    '/api': { target: `http://127.0.0.1:${number('LIVELENS_API_PORT', env.LIVELENS_API_PORT, 8000)}`, rewrite: (path: string) => path.replace(/^\/api/, '') },
+    '^/(demo|manifest|pipeline_run)\\.json$': { target: `http://127.0.0.1:${number('LIVELENS_REPLAY_PORT', env.LIVELENS_REPLAY_PORT, 8001)}` }
+  };
   return {
     base: basePath(process.env.VITE_BASE ?? process.env.LIVELENS_BASE),
     server: {
       host: '127.0.0.1',
       port: number('LIVELENS_FRONTEND_PORT', env.LIVELENS_FRONTEND_PORT, 5173),
       strictPort: true,
-      proxy: {
-        '/api': { target: `http://127.0.0.1:${number('LIVELENS_API_PORT', env.LIVELENS_API_PORT, 8000)}`, rewrite: path => path.replace(/^\/api/, '') },
-        '^/(demo|manifest|pipeline_run)\\.json$': { target: `http://127.0.0.1:${number('LIVELENS_REPLAY_PORT', env.LIVELENS_REPLAY_PORT, 8001)}` }
-      }
+      proxy,
+    },
+    preview: {
+      host: '127.0.0.1',
+      port: number('LIVELENS_FRONTEND_PORT', env.LIVELENS_FRONTEND_PORT, 4173),
+      strictPort: true,
+      proxy,
     }
   };
 });
