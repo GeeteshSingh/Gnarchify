@@ -1033,3 +1033,5 @@ or new dependency. Verified on the built bundle via `vite preview` and the full 
 | `evidence/polish-residuals/marker-counts.json` | Visible SIMULATION markers: landing 2→1, playground 3→1, checker 1→1 (1440 and 390 light) | met |
 | `evidence/polish-residuals/base-*.png`, `branch-*.png` | Landing / playground / checker at 1440 and 390 light, main `196d699` vs this branch | met |
 | `evidence/polish-residuals/gate-release.log` | Full `gate-release.sh` PASSED (7 harnesses), including the new 11-route × 390/768 "active tab fully inside the rail" assertion in `responsive-harness.mjs` | met |
+| `evidence/polish-residuals/session-1440-light.webm`, `capture-stats.json`, `recording-verification.md` | Continuous 34.8 s session recorded via `Page.startScreencast` with an rAF cursor overlay: source capture 51.3 fps avg (96% of intervals <33 ms; step/scrub/selection segments 60.2–60.8 fps, 100% <33 ms); container 60 fps / 60 tbr, 2089 frames, ends on theme change | met |
+| `frontend/scripts/landing-harness.mjs` (header identity) | `.public-bar` DOM node preserved across SPA landing→playground→landing (`sameBar=true`) after lifting `PublicShell` to `App` | met |
