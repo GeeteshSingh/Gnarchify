@@ -18,6 +18,7 @@ import { SourceDetail } from './routes/SourceDetail';
 import { Landing } from './routes/Landing';
 import { Playground } from './routes/Playground';
 import { Brand, ThemeToggle } from './ThemeToggle';
+import { PublicShell } from './PublicShell';
 import { ModeIndicator } from './ModeIndicator';
 import { sources } from './observations';
 import type { SourceId } from './observations';
@@ -352,8 +353,15 @@ function App() {
     }
     setScreen(next);
   };
-  if (screen === 'landing') return <Landing go={go} />;
-  if (screen === 'playground') return <Playground go={go} />;
+  if (screen === 'landing' || screen === 'playground') {
+    // One PublicShell instance spans both backend-free routes so the public header DOM
+    // node survives a landing <-> playground switch instead of being recreated.
+    return (
+      <PublicShell screen={screen} go={go}>
+        {screen === 'landing' ? <Landing go={go} /> : <Playground go={go} />}
+      </PublicShell>
+    );
+  }
   return <Workspace route={screen} go={go} />;
 }
 

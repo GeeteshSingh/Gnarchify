@@ -198,6 +198,14 @@ assert.match(playback.status, /Step 1 of/);
 await ev(`document.querySelector('[data-control="step"]').click()`); await wait(200);
 assert.match(await ev(`document.querySelector('[data-playback-status]').textContent`), /Step 2 of/);
 
+// 4b. The public header DOM node survives a landing -> playground -> landing SPA switch.
+await c('Page.navigate', { url: `${base}/` }); await wait(900);
+await ev(`(() => { window.__bar = document.querySelector('.public-bar'); return true; })()`);
+await ev(`document.querySelector('.public-nav a[href="#playground"]').click()`); await wait(600);
+assert.equal(await ev(`document.querySelector('.public-bar') === window.__bar`), true, 'public header node is preserved landing -> playground');
+await ev(`document.querySelector('.brand-link').click()`); await wait(600);
+assert.equal(await ev(`document.querySelector('.public-bar') === window.__bar`), true, 'public header node is preserved playground -> landing');
+
 // 5. Secondary CTA -> workspace Overview (GNAR-51: the entry opens the Overview view, not Activity).
 await c('Page.navigate', { url: `${base}/` }); await wait(900);
 await ev(`Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /workspace/i.test(a.textContent)).click()`); await wait(900);

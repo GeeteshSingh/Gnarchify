@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ModeIndicator } from '../ModeIndicator';
-import { PublicShell } from '../PublicShell';
 import { ArchitectureChecker } from './ArchitectureChecker';
 import { playgroundViewFromHash, playgroundHash } from '../routes';
 import type { PlaygroundView, Screen } from '../routes';
@@ -165,7 +164,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   const toggleState = state.playing ? 'pause' : state.completed ? 'restart' : state.index > 0 ? 'resume' : 'play';
 
   return (
-    <PublicShell screen="playground" go={go}>
+    <>
       <nav className="playground-tabs" aria-label="Playground sections">
         <a href={`#${playgroundHash('walkthrough')}`} aria-current={view === 'walkthrough' ? 'page' : undefined}>Scenario playback</a>
         <a href={`#${playgroundHash('architecture')}`} aria-current={view === 'architecture' ? 'page' : undefined}>Architecture checker</a>
@@ -302,6 +301,6 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
           </details>
         </main>
       )}
-    </PublicShell>
+    </>
   );
 }

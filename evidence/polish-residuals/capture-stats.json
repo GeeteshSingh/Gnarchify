@@ -1,0 +1,179 @@
+{
+  "out": "/home/geeteshsingh/.capy/work/wt-GNAR-61/evidence/polish-residuals/session-1440-light.webm",
+  "captureRoute": "Page.startScreencast (jpeg) with an rAF-driven visible cursor overlay; immediate frame ack; constant-60fps presentation timeline built from frame metadata.timestamp",
+  "width": 1440,
+  "height": 900,
+  "theme": "light",
+  "capturedFrames": 1788,
+  "outFrames": 2089,
+  "durationSeconds": 34.86,
+  "capturedAvgFps": 51.3,
+  "capturedMeanIntervalMs": 19.5,
+  "capturedMinIntervalMs": 7.1,
+  "capturedMaxIntervalMs": 109.1,
+  "capturedPctUnder33ms": 96,
+  "interactivePctUnder33ms": 96,
+  "segments": [
+    {
+      "label": "landing: hero playback running",
+      "frames": 174,
+      "capturedFps": 58.4,
+      "maxIntervalMs": 29.2,
+      "meanIntervalMs": 17.2,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "navigate into the playground",
+      "frames": 89,
+      "capturedFps": 45.6,
+      "maxIntervalMs": 45.2,
+      "meanIntervalMs": 22.2,
+      "pctUnder33ms": 93.2
+    },
+    {
+      "label": "play",
+      "frames": 96,
+      "capturedFps": 47.2,
+      "maxIntervalMs": 44.8,
+      "meanIntervalMs": 21.4,
+      "pctUnder33ms": 96.8
+    },
+    {
+      "label": "pause",
+      "frames": 64,
+      "capturedFps": 47.1,
+      "maxIntervalMs": 43.3,
+      "meanIntervalMs": 21.6,
+      "pctUnder33ms": 90.5
+    },
+    {
+      "label": "resume",
+      "frames": 87,
+      "capturedFps": 45.7,
+      "maxIntervalMs": 50.2,
+      "meanIntervalMs": 22.1,
+      "pctUnder33ms": 94.2
+    },
+    {
+      "label": "restart",
+      "frames": 68,
+      "capturedFps": 52.6,
+      "maxIntervalMs": 55,
+      "meanIntervalMs": 19.3,
+      "pctUnder33ms": 95.5
+    },
+    {
+      "label": "step",
+      "frames": 76,
+      "capturedFps": 60.8,
+      "maxIntervalMs": 21.5,
+      "meanIntervalMs": 16.7,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "step again",
+      "frames": 77,
+      "capturedFps": 60.2,
+      "maxIntervalMs": 20.4,
+      "meanIntervalMs": 16.8,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "scrub",
+      "frames": 73,
+      "capturedFps": 60.8,
+      "maxIntervalMs": 20.6,
+      "meanIntervalMs": 16.7,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "stage selection",
+      "frames": 108,
+      "capturedFps": 60.7,
+      "maxIntervalMs": 22.7,
+      "meanIntervalMs": 16.6,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "failure scenario preselected",
+      "frames": 69,
+      "capturedFps": 58.4,
+      "maxIntervalMs": 31,
+      "meanIntervalMs": 17.4,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "failure propagation",
+      "frames": 142,
+      "capturedFps": 47.5,
+      "maxIntervalMs": 132.1,
+      "meanIntervalMs": 21.2,
+      "pctUnder33ms": 93.6
+    },
+    {
+      "label": "root cause selected",
+      "frames": 57,
+      "capturedFps": 48,
+      "maxIntervalMs": 45.6,
+      "meanIntervalMs": 21.2,
+      "pctUnder33ms": 92.9
+    },
+    {
+      "label": "open architecture checker",
+      "frames": 83,
+      "capturedFps": 44.9,
+      "maxIntervalMs": 109.1,
+      "meanIntervalMs": 22.5,
+      "pctUnder33ms": 92.7
+    },
+    {
+      "label": "choose a preset",
+      "frames": 71,
+      "capturedFps": 46.4,
+      "maxIntervalMs": 51.9,
+      "meanIntervalMs": 21.8,
+      "pctUnder33ms": 92.9
+    },
+    {
+      "label": "validate",
+      "frames": 105,
+      "capturedFps": 55.3,
+      "maxIntervalMs": 48.3,
+      "meanIntervalMs": 18.3,
+      "pctUnder33ms": 97.1
+    },
+    {
+      "label": "show findings pane",
+      "frames": 68,
+      "capturedFps": 57.5,
+      "maxIntervalMs": 32.9,
+      "meanIntervalMs": 17.7,
+      "pctUnder33ms": 100
+    },
+    {
+      "label": "open a passing rule outcome",
+      "frames": 90,
+      "capturedFps": 58.8,
+      "maxIntervalMs": 33.4,
+      "meanIntervalMs": 17.2,
+      "pctUnder33ms": 98.9
+    },
+    {
+      "label": "back to landing",
+      "frames": 90,
+      "capturedFps": 46.2,
+      "maxIntervalMs": 59.3,
+      "meanIntervalMs": 21.9,
+      "pctUnder33ms": 91
+    },
+    {
+      "label": "theme change",
+      "frames": 60,
+      "capturedFps": 49.9,
+      "maxIntervalMs": 38.7,
+      "meanIntervalMs": 20.4,
+      "pctUnder33ms": 89.8
+    }
+  ],
+  "ffmpeg": "/home/geeteshsingh/.cache/ms-playwright/ffmpeg-1013/ffmpeg-linux"
+}

@@ -89,6 +89,21 @@ async function open(hash, theme = 'light', width = 1440, height = width < 500 ? 
     await ev(`(()=>{try{localStorage.setItem('livelens.theme',${JSON.stringify(theme)});}catch(e){} document.documentElement.dataset.theme=${JSON.stringify(theme)};return true;})()`);
     await wait(1500);
   }
+  if (hash.startsWith('#home')) {
+    // The projection is fetched asynchronously; on a loaded CI runner 1500ms can elapse
+    // before Home has painted. Poll (bounded) for the priority items or an error state
+    // instead of probing a blank tree — this waits, it does not relax any assertion.
+    const ready = `(async () => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < 6000) {
+        if (document.querySelector('[data-priority]')) return true;
+        if (/API REQUEST FAILED|DATA MODE · unavailable/i.test(document.body.innerText || '')) return false;
+        await new Promise(r => setTimeout(r, 100));
+      }
+      return false;
+    })()`;
+    await ev(ready, true);
+  }
 }
 
 const sha = buf => createHash('sha256').update(buf).digest('hex');
