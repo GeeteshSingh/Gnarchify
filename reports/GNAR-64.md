@@ -40,8 +40,9 @@ checker get no loading chrome (they render from local state); the scrubber handl
 panel height changes stay native/instant (only opacity/transform animate) so geometry never jumps.
 
 ## PR
-- Commit `92b19e8` (this code + evidence). PR opened against `main` with `pr_create` — see the
-  thread/PR link for the number; **not merged, not deployed** (per brief).
+- PR **#56** (https://github.com/GeeteshSingh/Gnarchify/pull/56), branch `GNAR-64-motion-loading`.
+  CI run **49633995649** (RELEASE_GATE + tests/build/audits). Code + evidence commit `92b19e8`.
+  **Not merged, not deployed** (per brief).
 - The PR adds the `motion and loading system` step to `frontend/scripts/gate-release.sh`.
 
 ## Verification (real browser, built bundle)
