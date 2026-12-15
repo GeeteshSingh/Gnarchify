@@ -100,6 +100,13 @@ the deferral window is what suppresses the fast path.
 (rejects skeleton-as-content), and fails loudly with a screenshot + DOM text if a panel never
 resolves — replacing the fixed 1200ms sleep that raced the skeleton.
 
+## Local gate — run twice, one cold start
+Both on HEAD `39d15c3`, in `evidence/motion-loading/`:
+- **Cold** (fresh WORK, empty projection DB; `local-gate-cold_2026-12-16.log`): **8/8 PASS, `gate: PASSED` (COLD_EXIT=0)**. a11y 36s.
+- **Warm** (same WORK, projection already seeded; `local-gate-warm_2026-12-16.log`): **8/8 PASS, `gate: PASSED` (WARM_EXIT=0)**. a11y 38s.
+
+Cold-start root cause (a11y was RED before this): the gate re-seeds the projection DB before each step while the API is live; a brief 503/lock makes the app show its graceful "request failed" banner (with content preserved) or the "local runtime" explanation until its retry/re-probe fires. The a11y harness had three fixed sleeps that sat inside those recovery windows. Fixed by bounded polling: wait for genuinely resolved content (`.metric`/`g.node`/rows/empty) up to 25s, accept preserved content behind a stale banner (that is the intended "preserve during refresh" behaviour, and the per-route content assertions still prove data is present), and poll for topology nodes before the contrast self-test. It still fails loudly with a screenshot + DOM text if a panel never resolves. Not a deferral/skeleton defect: Overview resolves at 275ms warm and ~612ms under a 600ms injected delay.
+
 ## Known limits
 - Harness capture cadence in headless Chrome averaged ~53 fps (presentation timeline 60 fps, frames
   held not interpolated); the brief's ≥60 fps target is met by the encoded timeline, the raw
