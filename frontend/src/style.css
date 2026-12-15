@@ -382,7 +382,8 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .mode-simulation { color: var(--color-state-degraded-fg); background: var(--color-state-degraded-bg); border-color: var(--color-state-degraded-border); }
 .mode-explain { position: absolute; top: calc(100% + var(--space-sm)); left: 0; z-index: 20; width: max-content; max-width: min(280px, calc(100vw - var(--space-4xl))); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-control); background: var(--color-surface-overlay); border: 1px solid var(--color-rule-strong); color: var(--color-ink-secondary); font-size: var(--font-size-caption); font-weight: 500; letter-spacing: var(--font-letter-spacing-normal); text-transform: none; white-space: normal; line-height: var(--font-line-height-caption); box-shadow: var(--elevation-overlay); opacity: 0; visibility: hidden; transition: opacity var(--duration-micro) var(--easing-standard); }
 .mode:hover .mode-explain, .mode:focus-visible .mode-explain, .mode:focus-within .mode-explain { opacity: 1; visibility: visible; }
-.topbar .mode-explain { left: auto; right: 0; }
+.topbar .mode-explain, .pg-head .mode-explain { left: auto; right: 0; }
+.mode-explain { overflow-wrap: anywhere; }
 .nav-top { text-decoration: none; font-weight: 600; }
 
 @media (max-width: 1023px) {
@@ -495,7 +496,9 @@ select.field { min-height: 36px; }
 .finding-id { font-size: var(--font-size-caption); color: var(--color-ink-tertiary); }
 .finding-title { font-size: var(--font-size-ui); font-weight: 600; flex: 1 1 240px; min-width: 0; }
 .finding-body { padding: 0 var(--space-lg) var(--space-lg); display: grid; gap: var(--space-sm); border-top: 1px solid var(--color-rule-hairline); }
-.finding-body p { margin: var(--space-md) 0 0; color: var(--color-ink-secondary); }
+.finding-body p { margin: var(--space-md) 0 0; color: var(--color-ink-secondary); overflow-wrap: anywhere; }
+.finding-body { overflow-wrap: anywhere; }
+.count-chip { max-width: 100%; overflow-wrap: anywhere; }
 .finding-body strong { color: var(--color-ink-primary); }
 .values-used { margin: var(--space-md) 0 0; }
 .values-used caption { text-align: left; color: var(--color-ink-tertiary); font-size: var(--font-size-micro); text-transform: uppercase; letter-spacing: var(--font-letter-spacing-label); padding: var(--space-xs) 0; }
@@ -639,6 +642,7 @@ select.field { min-height: 36px; }
 }
 
 /* ---- architecture checker workspace (P2): three columns on desktop ---- */
+.checker-workspace, .landing, .pg { overflow-wrap: anywhere; }
 .checker-workspace { width: 100%; max-width: 1680px; margin: 0 auto; padding: var(--space-md) var(--space-4xl) var(--space-5xl); display: grid; gap: var(--space-lg); }
 .cw-head { display: flex; align-items: baseline; gap: var(--space-xl); flex-wrap: wrap; }
 .cw-head h1 { font-size: var(--font-size-title-lg); margin: 0; letter-spacing: -0.02em; }
@@ -704,6 +708,14 @@ select.field { min-height: 36px; }
 @media (max-width: 767px) {
   .arch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .arch-node:not(:last-child)::after { display: none; }
+}
+
+/* ---- desktop checker: independent scroll panes, persistent Validate (GNAR-56) ---- */
+@media (min-width: 1280px) {
+  .cw-grid { align-items: stretch; }
+  .cw-col { max-height: calc(100dvh - 196px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .cw-col:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .cw-config .cw-actions { position: sticky; bottom: calc(-1 * var(--space-lg)); background: var(--color-surface-panel); z-index: 2; padding-bottom: var(--space-lg); }
 }
 
 /* ---- landing hero recomposed around the interactive pipeline (P1) ---- */

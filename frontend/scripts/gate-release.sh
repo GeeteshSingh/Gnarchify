@@ -78,6 +78,7 @@ STEPS=(
   "capture identity|landing-harness.mjs|active"
   "playground scenarios and playback|playground-harness.mjs|active"
   "checker rules|architecture-harness.mjs|active"
+  "responsive overflow and desktop panes|responsive-harness.mjs|active"
   "workspace hierarchy|workspace-hierarchy-harness.mjs|active"
   "accessibility and contrast|a11y-check.mjs|active"
 )
