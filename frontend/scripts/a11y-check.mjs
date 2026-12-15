@@ -107,7 +107,17 @@ for (const theme of ['light', 'dark']) {
     await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
     for (const route of ROUTES) {
       await ev(`(location.hash = ${JSON.stringify(route)}, true)`);
-      await wait(1200);
+      // The projection is fetched asynchronously; on a loaded runner a fixed wait can
+      // expire before the data routes paint. Poll (bounded) for the route's data or an
+      // error/empty state instead of asserting against a blank tree.
+      const readySel = { overview: '.metric', pipeline: 'g.node', sources: '.source-row, table.data-table tbody tr', alerts: 'table.data-table tbody tr' }[route];
+      const t0 = Date.now();
+      while (Date.now() - t0 < 6000) {
+        const ready = await ev(`Boolean(document.querySelector(${JSON.stringify(readySel)})) || /did not answer|could not be read|No window is flagged/.test(document.body.innerText)`);
+        if (ready) break;
+        await wait(100);
+      }
+      await wait(250);
       const facts = await ev(`(()=>{const t=document.body.innerText;return {
         errorState: t.includes('did not answer') || t.includes('could not be read'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
