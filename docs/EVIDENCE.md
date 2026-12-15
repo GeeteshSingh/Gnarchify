@@ -903,6 +903,24 @@ No backend, no paid service, no external request.
 | `evidence/ux_review_2026-12-15-gnar44/landing-*.png`, `playground-*.png`, `a11y-*.png` | Landing and playground in every playback state, light and dark, at 1440 and 390. | met |
 | `evidence/harness-gnar44/playground-harness-transcript.json` | Four scenarios walked end to end; keyboard operation of toggle, scrubber and secondary toolbar; reduced motion disables the record tick; 0 backend requests. | met |
 
+## Post-refinement targeted verification (GNAR-9-post, 2026-12-15)
+
+Independent re-check of `main` `6df427a` (PR #40 checker/workspace, PR #41 landing/playground).
+Built frontend served by Vite 7.3.8 preview; headless Chrome 154 over CDP; live local stack
+project `gnar9post` (Kafka 9200, consumer, API 8100, replay 8101). No product code changed, $0, no
+external dependency. The harness asserts the DOM and computed styles; visual judgement is the
+Founder's.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/post_refinement_2026-12-15/REPORT.md` | Per-item pass/partial/unsupported with DOM-level evidence for the five targeted checks. | met |
+| `evidence/post_refinement_2026-12-15/item1_playback.json` | Single control cycles Play→Pause→Resume→Restart, paused does not advance, no running animation while paused, toolbar Step/Reset/speed, scrubber exact on last/first/step-4, reduced-motion zero animation, 0 interaction network. | met |
+| `evidence/post_refinement_2026-12-15/item2_checker.json` | Basic/Advanced persists across reload; mobile tablist arrow-key + roving tabindex with one pane; ARCH-001 and ARCH-003 values equal a hand recomputation (retained 884,736,000,000 B, ratio 8.85). | met |
+| `evidence/post_refinement_2026-12-15/item3_workspace.json` | Overview Now/attention/Next-action, mobile action-before-attention, all rail controls, ten screens with no 404 and no same-origin 4xx/5xx. | met |
+| `evidence/post_refinement_2026-12-15/item4_journey.json` | Journey C live smoke: add/validate/preview/start, records 0→361 (projection 762→846), pause/resume/disconnect, no hidden screen. | met |
+| `evidence/post_refinement_2026-12-15/item5_safety.json` | Playground/landing make no backend call; advanced screens one click; unknown state uses the grey token (#EEEEEF), not healthy green. | met |
+| `evidence/post_refinement_2026-12-15/*.png` | Playback states, checker desktop/mobile, Overview desktop/mobile, Journey C steps, unknown-state grey. | met |
+
 ## Playground counter semantics: pending vs quarantined (GNAR-46, 2026-12-15)
 
 Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1:5271`, headless Chrome over CDP.
