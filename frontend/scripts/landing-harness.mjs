@@ -163,11 +163,11 @@ assert.match(await ev(`document.querySelector('[data-playback-status]').textCont
 await c('Page.navigate', { url: `${base}/` }); await wait(900);
 await ev(`Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /workspace/i.test(a.textContent)).click()`); await wait(900);
 assert.equal(await ev('location.hash'), '#overview');
-assert.equal(await ev('document.querySelector("main h1")?.textContent'), 'Activity overview');
+assert.equal(await ev('document.querySelector("main h1")?.textContent'), 'Activity and analytics');
 assert.equal(await ev('document.querySelectorAll(".rail .nav").length >= 6'), true, 'six workspace nav entries present');
 
 // 6. All six workspace deep links still resolve.
-const expected = { overview: 'Activity overview', pipeline: 'Pipeline health', explore: 'Data explorer', sources: 'Sources', alerts: 'Alerts', replay: 'Recorded pipeline run' };
+const expected = { overview: 'Activity and analytics', pipeline: 'Data journey', explore: 'Explore data', sources: 'Sources', alerts: 'Alerts', replay: 'Recorded pipeline run' };
 for (const [hash, title] of Object.entries(expected)) {
   await ev(`(location.hash = ${JSON.stringify(hash)}, true)`); await wait(700);
   assert.equal(await ev('document.querySelector("main h1")?.textContent'), title, `${hash} h1`);
@@ -176,7 +176,7 @@ for (const [hash, title] of Object.entries(expected)) {
 
 // 7. Overflow at 390 on landing, playground and workspace.
 await setViewport(390, 844);
-for (const [route, ready] of [['', /journey/i], ['#playground', /playground/i], ['#overview', /Activity overview/]]) {
+for (const [route, ready] of [['', /journey/i], ['#playground', /playground/i], ['#overview', /Activity and analytics/]]) {
   await c('Page.navigate', { url: `${base}/${route}` }); await wait(900);
   assert.match(await ev('document.querySelector("h1")?.textContent || ""'), ready, `390 ${route} h1`);
   assert.equal(await ev('document.documentElement.scrollWidth > innerWidth + 1'), false, `390 ${route} horizontal overflow`);

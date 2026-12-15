@@ -30,8 +30,8 @@ trap cleanup EXIT
 "$PY" -m uvicorn livelens.api:app --host 127.0.0.1 --port "$API_PORT" >"$WORK/api.log" 2>&1 &
 for i in $(seq 1 60); do curl -sf "http://127.0.0.1:$API_PORT/health" >/dev/null && break; sleep 0.5; done
 
-( cd "$ROOT/frontend" && npm run dev >"$WORK/vite.log" 2>&1 ) &
-for i in $(seq 1 60); do curl -sf "http://127.0.0.1:$UI_PORT/" >/dev/null && break; sleep 0.5; done
+( cd "$ROOT/frontend" && npm run build >"$WORK/build.log" 2>&1 && npx vite preview --host 127.0.0.1 --port "$UI_PORT" --strictPort >"$WORK/vite.log" 2>&1 ) &
+for i in $(seq 1 120); do curl -sf "http://127.0.0.1:$UI_PORT/" >/dev/null && break; sleep 0.5; done
 
 google-chrome --headless=new --disable-gpu --no-sandbox --remote-debugging-port="$CDP_PORT" \
   --user-data-dir="$WORK/chrome" about:blank >"$WORK/chrome.log" 2>&1 &

@@ -313,3 +313,56 @@ jobs:
             echo '```'
             echo "Local Spark Structured Streaming, single machine. Not a distributed or cloud claim."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  release-gate:
+    name: RELEASE_GATE (built bundle + browser harnesses)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install API dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      # Builds the production bundle, serves it with `vite preview` (never `vite dev`), seeds a
+      # SQLite projection, starts the local API and headless Chrome, then runs the maintained
+      # harnesses in sequence. Chrome is preinstalled on ubuntu-latest.
+      - name: Run the release gate
+        env:
+          LIVELENS_PYTHON: ${{ github.workspace }}/.venv/bin/python
+          CHROME: google-chrome
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          bash frontend/scripts/gate-release.sh 2>&1 | tee release-gate.log
+          status=${PIPESTATUS[0]}
+          secs=$(( $(date +%s) - start ))
+          {
+            echo "### Release gate"
+            echo '```'
+            grep -E '^  (PASS|FAIL)' release-gate.log || tail -40 release-gate.log
+            echo '```'
+            echo "Measured wall-clock duration: ${secs}s (build + serve + 5 harnesses)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

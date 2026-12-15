@@ -945,6 +945,8 @@ directly against the public URL. No local server, no product code changed, no ex
 | `evidence/deployed_demo_2026-12-15/assertions.json` | Machine assertions: landing, cold deep links, playback counters and `received = accepted + quarantined + pending`, one-red failure, checker findings with reasoning, artifact hashes, NOT LIVE, 390 overflow, keyboard tabs, request audit. | met |
 | `evidence/deployed_demo_2026-12-15/requests.json` | Every request observed: one host `livelens.pages.dev`; replay is the only route that fetched `/api/ingest/state`. | met |
 | `evidence/deployed_demo_2026-12-15/01..10-*.png` | Landing, both deep links, playback states, failure, checker, replay, mobile tabs. | met |
+| `evidence/release_gate_2026-12-15.md` | First recorded `npm run gate:release` run: build + five harnesses in sequence — landing capture identity, playground scenarios/playback, checker rules, workspace hierarchy, axe/contrast — all PASS, end-to-end 296 s on the dev host. | met |
+| `evidence/release_gate_2026-12-15/gate.log` + per-harness logs | Raw gate summary and each harness's stdout, with build/api/vite/chrome logs. | met |
 
 ## Replay route makes zero backend calls (GNAR-49, 2026-12-15)
 
