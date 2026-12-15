@@ -82,8 +82,8 @@ export function parseSnapshot(value: unknown): Snapshot {
       basis: c.basis === 'recorded' ? 'recorded' : 'probe',
       observedAt: instant(c.observed_at),
       freshnessDeadline: instant(c.freshness_deadline),
-      check: { result: text(check.result, 20), reason: check.reason === null || check.reason === undefined ? null : text(check.reason, 160) },
-      impact: { affected: impact.affected.map((a: unknown) => text(a, 80)), reason: impact.reason === null || impact.reason === undefined ? null : text(impact.reason, 160) },
+      check: { result: text(check.result, 20), reason: check.reason === null || check.reason === undefined ? null : text(check.reason, 400) },
+      impact: { affected: impact.affected.map((a: unknown) => text(a, 80)), reason: impact.reason === null || impact.reason === undefined ? null : text(impact.reason, 400) },
       metrics: Object.entries(metrics).map(([k, v]) => [k, String(v).slice(0, 60)] as [string, string]),
       evidenceRef: c.evidence_ref === null || c.evidence_ref === undefined ? null : text(c.evidence_ref, 120),
     };

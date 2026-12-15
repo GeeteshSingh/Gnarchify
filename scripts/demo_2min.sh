@@ -76,12 +76,13 @@ STEP2=$(elapsed "$t")
 
 # ---- Step 3 ---------------------------------------------------------------
 t=$(now_ms)
-( cd "$ROOT/frontend" && LIVELENS_FRONTEND_PORT="$FRONTEND_PORT" LIVELENS_REPLAY_PORT="$REPLAY_PORT" \
-    exec npm run dev ) >/dev/null 2>&1 &
+( cd "$ROOT/frontend" && npm run build >/dev/null 2>&1 && \
+    LIVELENS_FRONTEND_PORT="$FRONTEND_PORT" LIVELENS_REPLAY_PORT="$REPLAY_PORT" \
+    exec npx vite preview --host 127.0.0.1 --port "$FRONTEND_PORT" --strictPort ) >/dev/null 2>&1 &
 PIDS+=($!)
-wait_http "http://127.0.0.1:$FRONTEND_PORT/" 30
-echo "[3/6] Start the dashboard; Vite proxies /demo.json, /manifest.json, /pipeline_run.json to the replay server"
-echo "      \$ cd frontend && LIVELENS_FRONTEND_PORT=$FRONTEND_PORT LIVELENS_REPLAY_PORT=$REPLAY_PORT npm run dev"
+wait_http "http://127.0.0.1:$FRONTEND_PORT/" 60
+echo "[3/6] Build and serve the dashboard; vite preview proxies /demo.json, /manifest.json, /pipeline_run.json to the replay server"
+echo "      \$ cd frontend && npm run build && LIVELENS_FRONTEND_PORT=$FRONTEND_PORT LIVELENS_REPLAY_PORT=$REPLAY_PORT npx vite preview --host 127.0.0.1 --port $FRONTEND_PORT"
 STEP3=$(elapsed "$t")
 
 # ---- Step 4 ---------------------------------------------------------------
