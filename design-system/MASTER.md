@@ -700,9 +700,11 @@ caption. Sparkline 24px tall, 1px line, no fill, no axis. Stale variant: value a
 
 ### 13.6 Panel
 
-Fill `color.surface.panel`, 1px `color.rule.hairline`, radius 4, no shadow. 36px header with the question as
-its title, 16px body padding (0 for tables). One panel, one question. Panels are never nested
-and never have their own scrollbar.
+Fill `color.surface.panel`, no border, radius `radius.panel` (14), no shadow. Panel body padding is the
+single shared `size.panel-pad` (24) on every route, so density matches across pages; tables run edge to
+edge. One panel, one question. Panels are never nested and never have their own scrollbar. The public
+`hero-demo`, playground `pg-toolbar`/`pg-visual`/`pg-stage-detail`/`pg-step`, checker `cw-col` and
+`cw-notes` all use the same inner padding.
 
 ### 13.7 Banner
 
@@ -713,8 +715,13 @@ for `replaying` (the fact must stay visible).
 
 ### 13.8 Buttons and inputs
 
-- Primary: `color.surface.raised` fill, 1px `color.rule.control` border, ink.primary text, 32px tall, radius
-  3, 13px 500. No filled chromatic button exists in the product.
+- Primary: LiveLens blue (`color.focus.ring`) fill with `color.ink.inverse` text, no separate border, 36px
+  (`size.control`) tall, radius `radius.control`, 13px 650. This is the one filled chromatic button, used
+  identically on public and workspace routes so they read as the same product. `primary-pill` on the
+  playground transport is the same blue.
+- Button geometry is shared: `.button`, `.action` and `.primary-pill` are all `size.control` (36px); the
+  compact `size.control-sm` (30px) variant is for inline row actions. Below 768px every control rises to
+  the 44px touch target.
 - Secondary: transparent, 1px `color.rule.control`, `color.ink.secondary` text at rest, `color.ink.primary` on
   hover.
 - Destructive: same shape, 1px `color.state.failed.border`, `color.state.failed.fg` text. It is never filled.
@@ -849,3 +856,47 @@ document, and its **category** as meaningless.
 
 *Generated once, at Phase D's start, and changed only by a re-vet. Context for the next owner:
 the vendor skill's raw output, the token report and the render are all in `evidence/`.*
+
+---
+
+## 16. Shipped primitives and tokens (GNAR-59)
+
+This section describes what is implemented, not what is aspirational. The React primitives live in
+`frontend/src/ui.tsx` (PageHeading, SectionHeading, Button) and `frontend/src/components.tsx`/`ThemeToggle.tsx`
+(Panel, StatusTag, Kv, State, Brand, ThemeToggle). The token source is `design-system/tokens.json`;
+`python3 scripts/build_tokens.py` projects it to `tokens.css`. Add a token there, never a hardcoded value.
+
+### 16.1 Tokens that carry the shared metrics
+- `size.header-bar` (64px) — height of both the public header (`.public-bar`) and the workspace header
+  (`.topbar`). They are the same height so the product does not jump between routes.
+- `size.logo` (28px) — the brand mark box in every header; identical size and vertical centring.
+- `size.content-gutter` (32px) — the horizontal content gutter for every route's main column.
+- `size.control` / `size.control-sm` (36px / 30px) — button, input, select and icon-button heights.
+- `size.panel-pad` (24px) — the one inner padding for every panel-like surface.
+- Typography: `font.size.title-lg` (24px) is the page-title step on every app route (playground, checker,
+  replay, workspace) via the shared `.page-title` / PageHeading; the landing hero is the one Persuade-mode
+  exception with a larger clamp. `font.size.title-sm` is the section-heading step.
+- Motion: `duration.micro` (120ms) press, `duration.standard` (180ms) selection, `duration.emphasis`
+  (240ms) movement/highlight; easings `easing.standard` / `easing.enter`. All collapse to instant under
+  `prefers-reduced-motion`.
+
+### 16.2 Structural rules the primitives pin
+- **Header identity is persistent.** Both shells render the same `Brand` and `ThemeToggle`; only the
+  surrounding nav differs. The header never changes height between routes.
+- **Badges never collide.** In `PipelineStages` the event and degraded badges live in one flex slot
+  (`.stage-badge-slot`) with a real gap; the degraded flag is in normal flow, not absolutely positioned, so
+  the two can never overlap at any width or stage state.
+- **Tooltips and sticky banners.** The recorded-run banner (`.replaybar`) sticks below the header
+  (`top: size.header-bar`) with a z-index below the header, so the header and its mode-chip tooltip are
+  never covered.
+- **Sidebar coverage.** The workspace grid (`.layout`) paints the full-height rail column with a background
+  gradient plus a 1px rule at `size.nav`, so the sidebar column is filled at every content height even when
+  the sticky rail box is shorter than the main column.
+- **One primary action colour.** Primary actions are LiveLens blue everywhere; there is no black/blue mix.
+
+### 16.3 Usage rules
+- Build screens from `PageHeading` (eyebrow → title → lead), `Panel`, `SectionHeading` and the button/field
+  classes; do not re-declare header height, gutters, panel padding or title sizes per route.
+- One simulation/recorded disclosure per screen, with engineering evidence behind `<details>` progressive
+  disclosure; never repeat the same warning in several places.
+- When a route disagrees with another, fix the shared primitive or token, not the page.

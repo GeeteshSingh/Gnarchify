@@ -3,6 +3,7 @@ import RULE_DOC from '../playground/architecture-rules.v1.json';
 import { evaluate, formatBytes, parseNumberInput } from '../playground/checker.ts';
 import type { Design, NumberField, Report, RuleDoc, Status } from '../playground/checker.ts';
 import { STARTERS, DEFAULT_DESIGN } from '../playground/starters.ts';
+import { PageHeading } from '../ui';
 
 const DOC = RULE_DOC as unknown as RuleDoc;
 
@@ -207,11 +208,7 @@ export function ArchitectureChecker() {
   return (
     <main className="checker-workspace" id="main" data-route="architecture" tabIndex={-1}>
       <header className="cw-head">
-        <div>
-          <p className="eyebrow">PLAYGROUND · ARCHITECTURE CHECKER</p>
-          <h1>Architecture checker</h1>
-        </div>
-        <p className="cw-lead">Describe a pipeline; the diagram redraws from your choices and a versioned rule set reports what could fail.</p>
+        <PageHeading eyebrow="PLAYGROUND · ARCHITECTURE CHECKER" title="Architecture checker" lead="Describe a pipeline; the diagram redraws from your choices and a versioned rule set reports what could fail." />
       </header>
 
       <div className="cw-tabs" role="tablist" aria-label="Checker panes">

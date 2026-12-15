@@ -81,6 +81,7 @@ STEPS=(
   "responsive overflow and desktop panes|responsive-harness.mjs|active"
   "workspace hierarchy|workspace-hierarchy-harness.mjs|active"
   "accessibility and contrast|a11y-check.mjs|active"
+  "design-system parity, collision and coverage|design-consistency-harness.mjs|active"
 )
 
 declare -a RESULTS=()
