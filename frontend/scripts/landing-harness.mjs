@@ -13,7 +13,13 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+
+const revision = (() => {
+  try { return execSync('git rev-parse --short HEAD', { cwd: new URL('..', import.meta.url).pathname }).toString().trim() || 'dev'; }
+  catch { return 'dev'; }
+})();
 
 const base = `http://127.0.0.1:${process.env.LIVELENS_FRONTEND_PORT || '5199'}`;
 const cdp = process.env.CHROME_DEVTOOLS || '9511';
@@ -124,6 +130,37 @@ for (const [name, rect] of Object.entries(composition)) {
   assert.ok(rect, `${name} resolves to a box`);
   assert.ok(insideViewport(rect, 1440, 900), `${name} must be inside the first 1440x900 viewport: ${JSON.stringify(rect)}`);
 }
+
+// 2a. Build revision id: the served page exposes a build id matching the revision it was built from.
+const build = await ev(`({
+  meta: document.querySelector('meta[name="livelens-build"]')?.getAttribute('content') ?? null,
+  line: document.querySelector('[data-testid="build-id"]')?.textContent?.trim() ?? null
+})`);
+assert.equal(build.meta, revision, `served meta livelens-build "${build.meta}" must match git revision "${revision}"`);
+assert.ok(build.line && build.line.includes(revision), `footer build line "${build.line}" must name revision "${revision}"`);
+
+// 2b. Landing copy names all three modes: simulated walkthrough, recorded real run, connected ingestion.
+const modes = await ev(`(() => { const t = document.body.innerText.toLowerCase(); return {
+  simulated: /simulated walkthrough/.test(t) && /architecture checker/.test(t),
+  recorded: /recorded run/.test(t) && /2026-12-06/.test(t) && /not live/.test(t),
+  connected: /connected ingestion/.test(t) && /runs locally/.test(t)
+}; })()`);
+assert.equal(modes.simulated, true, 'landing must call the playground/checker a simulated walkthrough');
+assert.equal(modes.recorded, true, 'landing must name the recorded run, its date and that it is not live');
+assert.equal(modes.connected, true, 'landing must say connected ingestion is local-workspace only, not the public site');
+
+// 2c. Every workspace entry point states the local-runtime requirement before the click.
+const entry = await ev(`(() => {
+  const wsCta = Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /workspace/i.test(a.textContent));
+  const reqNote = document.querySelector('[data-testid="workspace-requirement"]');
+  const headerLink = Array.from(document.querySelectorAll('.public-nav a')).find(a => /workspace/i.test(a.textContent));
+  return {
+    ctaHasNote: !!wsCta && !!reqNote && /local runtime/i.test(reqNote.textContent),
+    headerQualified: !!headerLink && /local runtime/i.test(headerLink.textContent)
+  };
+})()`);
+assert.equal(entry.ctaHasNote, true, 'the landing workspace CTA needs an adjacent local-runtime note');
+assert.equal(entry.headerQualified, true, 'the header workspace link must carry the local-runtime requirement inline');
 
 // 3. The single degrade control visibly degrades one stage and propagates it.
 const cleanBefore = await ev(`document.querySelector('[data-stage="clean"]').getAttribute('data-stage-state')`);

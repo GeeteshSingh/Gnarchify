@@ -334,7 +334,15 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .public-nav a { color: var(--color-ink-secondary); text-decoration: none; padding: var(--space-xs) 0; border-bottom: 2px solid transparent; }
 .public-nav a:hover { color: var(--color-ink-primary); }
 .public-nav a[aria-current="page"] { color: var(--color-focus-ring); border-bottom-color: var(--color-focus-ring); }
-.public-foot { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl); justify-content: space-between; padding: var(--space-3xl) var(--space-4xl); font-size: var(--font-size-caption); color: var(--color-ink-secondary); border-top: 1px solid var(--color-rule-hairline); margin-top: auto; }
+.public-foot { position: relative; display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl); justify-content: space-between; padding: var(--space-3xl) var(--space-4xl); font-size: var(--font-size-caption); color: var(--color-ink-secondary); border-top: 1px solid var(--color-rule-hairline); margin-top: auto; }
+.public-build { position: absolute; inset-inline-start: var(--space-4xl); inset-block-end: var(--space-lg); font-size: var(--font-size-micro); letter-spacing: 0; line-height: 1; pointer-events: none; }
+.public-nav .entry-req { font-size: var(--font-size-micro); font-weight: 500; }
+.public-nav .entry-req-short { display: none; }
+@media (max-width: 767px) {
+  .public-nav .entry-req-full { display: none; }
+  .public-nav .entry-req-short { display: inline; }
+  .public-build { inset-inline-start: var(--space-lg); }
+}
 
 .landing { width: 100%; max-width: 1080px; margin: 0 auto; padding: var(--space-7xl) var(--space-4xl) var(--space-6xl); }
 .hero { max-width: 62ch; }

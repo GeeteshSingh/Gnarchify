@@ -54,8 +54,8 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
               <a className="button primary" href="#playground" onClick={link('playground')}>Open Live Playground</a>
               <a className="button" href="#home" onClick={link('home')}>Open Engineering Workspace</a>
             </div>
-            <p className="hero-mode muted">
-              <ModeIndicator mode="simulation" basis="illustrative" /> Example values only; nothing here is a live measurement.
+            <p className="hero-mode muted" data-testid="workspace-requirement">
+              <ModeIndicator mode="simulation" basis="illustrative" /> Simulated walkthrough — the playground and architecture checker use example values; the Engineering Workspace needs a local runtime.
             </p>
           </section>
 
@@ -98,7 +98,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
         <div className="landing-blocks">
           <section className="landing-block" aria-labelledby="what-heading">
             <h2 id="what-heading">What it is</h2>
-            <p>A local-first pipeline: source → broker → Bronze → Silver → Gold → read-only API. No credentials, cloud or paid services.</p>
+            <p>A local-first pipeline: source → broker → Bronze → Silver → Gold → read-only API. Connected ingestion runs locally, not here.</p>
             <a className="link" href="#playground" onClick={link('playground')}>Walk the stages in the playground</a>
           </section>
           <section className="landing-block" aria-labelledby="who-heading">
@@ -113,8 +113,8 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           </section>
           <section className="landing-block" aria-labelledby="experiment-heading">
             <h2 id="experiment-heading">How to experiment</h2>
-            <p>Step the demonstration above, or open the playground to walk each scenario with example values always labelled example.</p>
-            <a className="link" href="#playground" onClick={link('playground')}>Open Live Playground</a>
+            <p data-testid="recorded-run-note">Step each scenario in the playground. The recorded run at #replay is a real USGS run from 2026-12-06, replayed — not live.</p>
+            <a className="link" href="#replay" onClick={link('replay')}>Open the recorded run</a>
           </section>
         </div>
       </main>
