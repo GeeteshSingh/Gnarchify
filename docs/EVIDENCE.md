@@ -821,6 +821,21 @@ FastAPI on `127.0.0.1:8147` with a seeded projection. No broker, no paid service
 | `evidence/impeccable_critique_polish_2026-12-14.md` | One batched critique (degraded single-context, documented), findings and the two applied once. | met |
 | `docs/STATIC_DEPLOY.md` | Exact build/serve commands, subpath, and the workspace-runtime requirement. | met |
 
+## Playground + checker workspaces (GNAR-41, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9561), Vite 7.3.8 on `127.0.0.1:5261`,
+public routes only, no backend.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ux_review_2026-12-15.md` | Change summary, verification table, route-identity result, measured first-viewport fit, accessibility result, and what stays below the fold | met |
+| `evidence/ux_review_2026-12-15/assertions.md` + `assertions.json` | Raw harness log: per-capture h1/data-route/sha256, nine P0 rectangles at 1440x900, failure state map, axe and painted-contrast sweep | met |
+| `evidence/ux_review_2026-12-15/*.png` | Playground before playback, mid normal, mid failure; checker with findings; light captures at 1440 and 390 | met |
+| `evidence/ux_review_2026-12-15/unit_tests_2026-12-15.log` | `npm test` 136/136 | met |
+| `evidence/ux_review_2026-12-15/build_2026-12-15.log` | `npm run build` exit 0 | met |
+| `evidence/impeccable_critique_2026-12-15.md` | One critique for this screen change; three findings applied, the rest verified unchanged | met |
+| `frontend/scripts/ux-review-2026-12-15.mjs` + `run-ux-review-2026-12-15.sh` | The harness and runner that produced the captures and assertions | met |
+
 ## Final independent acceptance, journeys A–E (2026-12-14, main `2f59eb9`)
 
 Independent reviewer on host `opstree-Latitude-3410`; frontend built from source and served as a
