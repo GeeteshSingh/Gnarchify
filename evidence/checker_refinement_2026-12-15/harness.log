@@ -1,0 +1,42 @@
+== node tests ==
+# tests 145
+# suites 0
+# pass 145
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1669.962626
+
+== build ==
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.36 kB │ gzip:   0.26 kB
+dist/assets/index-BETeljCf.css   67.31 kB │ gzip:  10.74 kB
+dist/assets/index-CYWfkqje.js   453.62 kB │ gzip: 132.40 kB
+✓ built in 2.05s
+== checker harness ==
+desktop {
+  tabsDisplay: 'none',
+  panes: [ 'block', 'block', 'block' ],
+  advancedDefault: 'false',
+  basicLegend: [ 'Basic', 'Volume and retention', 'Processing and delivery' ]
+}
+finding {
+  status: 'error',
+  rows: [
+    [ 'Workload', 'streaming' ],
+    [ 'Processing engine', 'python_consumer' ],
+    [ 'Checkpointing', 'no' ]
+  ]
+}
+{"ok":true,"out":"/tmp/gnar45-shots"}
+
+== overview harness ==
+condition {
+  condition: '●Healthy2 of 2 sources running; no failure or degraded component is reported right now.',
+  variant: 'active',
+  action: 'Explore Data'
+}
+mobile order { actionTop: 443, attentionTop: 592, sourcesTop: 1391 }
+{"ok":true}

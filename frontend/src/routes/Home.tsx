@@ -105,6 +105,21 @@ export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay
     return { label: 'Explore Data', reason: 'Records are flowing; inspect the stored rows and filters.', onClick: onOpenExplore };
   }, [variant, failed.length, sources.length, attention.length, onOpenSources, onOpenPipeline, onOpenExplore]);
 
+  const condition = useMemo<{ tone: 'healthy' | 'failed' | 'degraded' | 'unknown'; word: string; reason: string }>(() => {
+    if (variant === 'failure') {
+      return { tone: 'failed', word: 'Degraded', reason: `${failed.length} source${failed.length === 1 ? ' has' : 's have'} failed; the recorded reason is in the list below.` };
+    }
+    if (variant === 'idle') {
+      return sources.length === 0
+        ? { tone: 'unknown', word: 'Not collecting', reason: 'No source is configured, so nothing is being collected.' }
+        : { tone: 'unknown', word: 'Not collecting', reason: `${sources.length} source${sources.length === 1 ? ' is' : 's are'} configured but none is collecting.` };
+    }
+    if (attention.length > 0) {
+      return { tone: 'degraded', word: 'Degraded', reason: `${attention.length} item${attention.length === 1 ? '' : 's'} need attention, starting with ${attention[0].title}.` };
+    }
+    return { tone: 'healthy', word: 'Healthy', reason: `${running} of ${sources.length} sources running; no failure or degraded component is reported right now.` };
+  }, [variant, failed.length, sources.length, attention, running]);
+
   if (workspace.result.status === 'loading') {
     return <Panel title="Overview"><State kind="loading">Reading sources and pipeline state…</State></Panel>;
   }
@@ -132,13 +147,16 @@ export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay
       </section>
 
       <section className="priority-card" data-priority="attention" aria-labelledby="priority-attention">
-        <p className="eyebrow" id="priority-attention">Needs attention</p>
+        <p className="eyebrow" id="priority-attention">System condition</p>
+        <p className="system-condition" data-testid="overview-condition">
+          <StatusTag status={condition.tone} word={condition.word} />
+          <span className="small muted">{condition.reason}</span>
+        </p>
         {attention.length === 0
           ? <div className="attention-empty" data-testid="attention-none">
-              <StatusTag status="unknown" word={variant === 'idle' ? 'Idle' : 'None measured'} />
-              <p className="small muted">{variant === 'idle' ? 'No source is configured, so there is nothing to watch yet.' : 'No failure or degraded component is reported right now. That is not a guarantee of health.'}</p>
+              <p className="small muted">{variant === 'idle' ? 'No source is configured, so there is nothing to watch yet.' : 'That is not a guarantee of health.'}</p>
             </div>
-          : <ul className="attention-list">
+          : <ul className="attention-list" aria-label="Needs attention">
             {attention.map(item => <li key={item.key} data-tone={item.tone}>
               <StatusTag status={item.tone === 'failed' ? 'failed' : 'degraded'} word={item.title} />
               <span className="small muted">{item.reason}</span>

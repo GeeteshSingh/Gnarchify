@@ -6,6 +6,18 @@ import { STARTERS, DEFAULT_DESIGN } from '../playground/starters.ts';
 
 const DOC = RULE_DOC as unknown as RuleDoc;
 
+const ADVANCED_KEY = 'livelens.checker.advanced';
+function readAdvancedOpen(): boolean {
+  try { return localStorage.getItem(ADVANCED_KEY) === 'open'; } catch { return false; }
+}
+
+type Pane = 'config' | 'diagram' | 'findings';
+const PANES: { id: Pane; label: string }[] = [
+  { id: 'config', label: 'Configure' },
+  { id: 'diagram', label: 'Architecture' },
+  { id: 'findings', label: 'Findings' },
+];
+
 const STATUS_LABEL: Record<Status, string> = {
   error: 'Error', warning: 'Warning', recommendation: 'Recommendation', info: 'Info',
   passed: 'Passed', insufficient_information: 'Insufficient information', not_applicable: 'Not applicable',
@@ -135,7 +147,29 @@ export function ArchitectureChecker() {
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [report, setReport] = useState<Report>(() => evaluate(DEFAULT_DESIGN, DOC));
   const [activeStarter, setActiveStarter] = useState(STARTERS[0].id);
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(() => readAdvancedOpen());
+  const [pane, setPane] = useState<Pane>('config');
   const set = <K extends keyof Design>(key: K, value: Design[K]) => setDesign(d => ({ ...d, [key]: value }));
+
+  const toggleAdvanced = () => setAdvancedOpen(current => {
+    const next = !current;
+    try { localStorage.setItem(ADVANCED_KEY, next ? 'open' : 'closed'); } catch { /* storage unavailable */ }
+    return next;
+  });
+
+  const onTabKey = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const idx = PANES.findIndex(p => p.id === pane);
+    let next = idx;
+    if (event.key === 'ArrowRight') next = (idx + 1) % PANES.length;
+    else if (event.key === 'ArrowLeft') next = (idx + PANES.length - 1) % PANES.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = PANES.length - 1;
+    else return;
+    event.preventDefault();
+    const id = PANES[next].id;
+    setPane(id);
+    requestAnimationFrame(() => document.getElementById(`cw-tab-${id}`)?.focus());
+  };
 
   const loadStarter = (id: string) => {
     const starter = STARTERS.find(s => s.id === id);
@@ -166,8 +200,18 @@ export function ArchitectureChecker() {
         <p className="cw-lead">Describe a pipeline; the diagram redraws from your choices and a versioned rule set reports what could fail.</p>
       </header>
 
+      <div className="cw-tabs" role="tablist" aria-label="Checker panes">
+        {PANES.map(p => (
+          <button key={p.id} type="button" role="tab" id={`cw-tab-${p.id}`} aria-selected={pane === p.id}
+            aria-controls={`cw-panel-${p.id}`} tabIndex={pane === p.id ? 0 : -1}
+            className={`cw-tab${pane === p.id ? ' active' : ''}`} onClick={() => setPane(p.id)} onKeyDown={onTabKey}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+
       <div className="cw-grid">
-        <aside className="cw-col cw-config" aria-labelledby="design-heading">
+        <aside className={`cw-col cw-config${pane === 'config' ? ' is-active' : ''}`} id="cw-panel-config" role="tabpanel" aria-labelledby="cw-tab-config">
           <h2 id="design-heading">Configuration</h2>
           <div className="cw-starters" role="group" aria-label="Starting points">
             {STARTERS.map(s => (
@@ -179,7 +223,7 @@ export function ArchitectureChecker() {
           </div>
           <form className="checker-form compact" onSubmit={run} aria-label="Design inputs">
             <fieldset>
-              <legend>Source and workload</legend>
+              <legend>Basic</legend>
               <div className="cw-fields">
                 <Select label="Source type" value={design.sourceType} onChange={v => set('sourceType', v)}
                   options={[['push_stream', 'Push stream (SSE / websocket)'], ['polling_api', 'Polling API'], ['static_file', 'Static file / upload'], ['database_cdc', 'Database change feed'], ['unspecified', 'Not specified']]} />
@@ -187,45 +231,52 @@ export function ArchitectureChecker() {
                   options={[['streaming', 'Streaming (continuous)'], ['micro_batch', 'Micro-batch (short interval)'], ['bounded_batch', 'Bounded batch (one run)'], ['unspecified', 'Not specified']]} />
                 <Select label="Latency requirement" value={design.latency} onChange={v => set('latency', v)}
                   options={[['realtime', 'Real time (< 1 s)'], ['near_realtime', 'Near real time (seconds–minutes)'], ['batch', 'Batch (minutes+)'], ['unspecified', 'Not specified']]} />
-                <Select label="Time semantics" value={design.timeSemantics} onChange={v => set('timeSemantics', v)}
-                  options={[['event_time', 'Event time (from payload)'], ['processing_time', 'Processing time (clock at ingest)'], ['unspecified', 'Not specified']]} />
-                <Select label="Late-event policy" value={design.lateEventPolicy} onChange={v => set('lateEventPolicy', v)}
-                  options={[['none', 'None'], ['drop', 'Drop after allowed lateness'], ['reprocess', 'Reprocess into corrected window'], ['side_output', 'Route to a side output'], ['unspecified', 'Not specified']]} />
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend>Volume and retention</legend>
-              <div className="cw-fields">
                 <Num label="Estimated event rate (events/s)" value={design.eventRate} onChange={v => set('eventRate', v)} placeholder="e.g. 2500" />
-                <Num label="Average event size (bytes)" value={design.eventBytes} onChange={v => set('eventBytes', v)} placeholder="e.g. 2048" />
-                <Num label="Retention requirement (days)" value={design.retentionDays} onChange={v => set('retentionDays', v)} placeholder="e.g. 7" />
-                <Num label="Broker retention capacity (GB)" value={design.brokerRetentionGb} onChange={v => set('brokerRetentionGb', v)} placeholder="e.g. 500" hint="Only when buffering is Kafka" />
-              </div>
-            </fieldset>
-
-            <fieldset>
-              <legend>Processing and delivery</legend>
-              <div className="cw-fields">
                 <Select label="Processing engine" value={design.engine} onChange={v => set('engine', v)}
                   options={[['python_consumer', 'Python consumer'], ['spark', 'Spark'], ['none', 'None (batch script)'], ['unspecified', 'Not specified']]} />
                 <Select label="Buffering strategy" value={design.buffering} onChange={v => set('buffering', v)}
                   options={[['kafka', 'Kafka (broker)'], ['file', 'File / object store'], ['in_memory', 'In-memory queue'], ['none', 'None'], ['unspecified', 'Not specified']]} />
-                <Select label="Identity strategy" value={design.identityStrategy} onChange={v => set('identityStrategy', v)}
-                  options={[['deterministic_key', 'Deterministic event id'], ['none', 'None'], ['unspecified', 'Not specified']]} />
-                <Select label="Error handling" value={design.errorHandling} onChange={v => set('errorHandling', v)}
-                  options={[['quarantine', 'Quarantine with reason'], ['fail_fast', 'Fail fast'], ['drop', 'Drop'], ['unspecified', 'Not specified']]} />
-                <Select label="Delivery guarantee" value={design.deliveryGuarantee} onChange={v => set('deliveryGuarantee', v)}
-                  options={[['at_most_once', 'At most once'], ['at_least_once', 'At least once'], ['exactly_once', 'Exactly once'], ['unspecified', 'Not specified']]} />
-                <Select label="Storage and serving" value={design.storage} onChange={v => set('storage', v)}
-                  options={[['parquet', 'Parquet files'], ['sqlite', 'SQLite'], ['object_store', 'Object store'], ['none', 'None'], ['unspecified', 'Not specified']]} />
-                <Bool label="Checkpointing" value={design.checkpointing} onChange={v => set('checkpointing', v)} />
-                <Bool label="Schema validation" value={design.schemaValidation} onChange={v => set('schemaValidation', v)} />
-                <Bool label="Deduplication" value={design.deduplication} onChange={v => set('deduplication', v)} />
-                <Bool label="Processing idempotent (evidence)" value={design.processingIdempotent} onChange={v => set('processingIdempotent', v)} />
-                <Bool label="Sink transactional / idempotent (evidence)" value={design.sinkTransactional} onChange={v => set('sinkTransactional', v)} />
               </div>
             </fieldset>
+
+            <div className="cw-advanced">
+              <button type="button" className="cw-advanced-toggle" aria-expanded={advancedOpen} aria-controls="cw-advanced-fields" onClick={toggleAdvanced}>
+                Advanced settings <span className="chev" aria-hidden="true">{advancedOpen ? '▾' : '▸'}</span>
+              </button>
+              <div id="cw-advanced-fields" className="cw-advanced-group" hidden={!advancedOpen}>
+                <fieldset>
+                  <legend>Volume and retention</legend>
+                  <div className="cw-fields">
+                    <Num label="Average event size (bytes)" value={design.eventBytes} onChange={v => set('eventBytes', v)} placeholder="e.g. 2048" />
+                    <Num label="Retention requirement (days)" value={design.retentionDays} onChange={v => set('retentionDays', v)} placeholder="e.g. 7" />
+                    <Num label="Broker retention capacity (GB)" value={design.brokerRetentionGb} onChange={v => set('brokerRetentionGb', v)} placeholder="e.g. 500" hint="Only when buffering is Kafka" />
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend>Processing and delivery</legend>
+                  <div className="cw-fields">
+                    <Select label="Time semantics" value={design.timeSemantics} onChange={v => set('timeSemantics', v)}
+                      options={[['event_time', 'Event time (from payload)'], ['processing_time', 'Processing time (clock at ingest)'], ['unspecified', 'Not specified']]} />
+                    <Select label="Late-event policy" value={design.lateEventPolicy} onChange={v => set('lateEventPolicy', v)}
+                      options={[['none', 'None'], ['drop', 'Drop after allowed lateness'], ['reprocess', 'Reprocess into corrected window'], ['side_output', 'Route to a side output'], ['unspecified', 'Not specified']]} />
+                    <Select label="Identity strategy" value={design.identityStrategy} onChange={v => set('identityStrategy', v)}
+                      options={[['deterministic_key', 'Deterministic event id'], ['none', 'None'], ['unspecified', 'Not specified']]} />
+                    <Select label="Error handling" value={design.errorHandling} onChange={v => set('errorHandling', v)}
+                      options={[['quarantine', 'Quarantine with reason'], ['fail_fast', 'Fail fast'], ['drop', 'Drop'], ['unspecified', 'Not specified']]} />
+                    <Select label="Delivery guarantee" value={design.deliveryGuarantee} onChange={v => set('deliveryGuarantee', v)}
+                      options={[['at_most_once', 'At most once'], ['at_least_once', 'At least once'], ['exactly_once', 'Exactly once'], ['unspecified', 'Not specified']]} />
+                    <Select label="Storage and serving" value={design.storage} onChange={v => set('storage', v)}
+                      options={[['parquet', 'Parquet files'], ['sqlite', 'SQLite'], ['object_store', 'Object store'], ['none', 'None'], ['unspecified', 'Not specified']]} />
+                    <Bool label="Checkpointing" value={design.checkpointing} onChange={v => set('checkpointing', v)} />
+                    <Bool label="Schema validation" value={design.schemaValidation} onChange={v => set('schemaValidation', v)} />
+                    <Bool label="Deduplication" value={design.deduplication} onChange={v => set('deduplication', v)} />
+                    <Bool label="Processing idempotent (evidence)" value={design.processingIdempotent} onChange={v => set('processingIdempotent', v)} />
+                    <Bool label="Sink transactional / idempotent (evidence)" value={design.sinkTransactional} onChange={v => set('sinkTransactional', v)} />
+                  </div>
+                </fieldset>
+              </div>
+            </div>
 
             <div className="cw-actions">
               <button type="submit" className="button primary">Validate design</button>
@@ -234,7 +285,7 @@ export function ArchitectureChecker() {
           </form>
         </aside>
 
-        <section className="cw-col cw-diagram" aria-labelledby="diagram-heading">
+        <section className={`cw-col cw-diagram${pane === 'diagram' ? ' is-active' : ''}`} id="cw-panel-diagram" role="tabpanel" aria-labelledby="cw-tab-diagram">
           <div className="cw-col-head">
             <h2 id="diagram-heading">Architecture</h2>
             <span className="tag example">SIMULATION</span>
@@ -254,7 +305,7 @@ export function ArchitectureChecker() {
           </div>
         </section>
 
-        <section className="cw-col cw-findings" aria-labelledby="result-heading" aria-live="polite">
+        <section className={`cw-col cw-findings${pane === 'findings' ? ' is-active' : ''}`} id="cw-panel-findings" role="tabpanel" aria-labelledby="cw-tab-findings" aria-live="polite">
           <div className="cw-col-head">
             <h2 id="result-heading">Findings for “{design.name}”</h2>
           </div>
@@ -273,14 +324,14 @@ export function ArchitectureChecker() {
                 <ol className="finding-list">
                   {group.items.map(f => (
                     <li key={f.id}>
-                      <details className="finding" data-status={f.status}>
+                      <details className="finding" data-status={f.status} data-rule={f.id}>
                         <summary>
                           <StatusTag status={f.status} />
                           <span className="finding-id mono">{f.id}</span>
-                          <span className="finding-title">{f.title}</span>
+                          <span className="finding-title">{f.finding}</span>
                         </summary>
                         <div className="finding-body">
-                          <p><strong>{f.finding}</strong></p>
+                          <p className="finding-rule"><strong>{f.title}</strong></p>
                           <p>{f.explanation}</p>
                           <div className="table-scroll" role="region" aria-label="Values the rule used" tabIndex={0}>
                             <table className="data-table values-used">
