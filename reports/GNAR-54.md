@@ -1,8 +1,9 @@
 # GNAR-54 — Deployment truth, build revision id, honest landing copy
 
-PR: GeeteshSingh/Gnarchify#51 · branch `GNAR-54-Deployment-truth` · commit `2188d115ec5ccffdf7c76351f6042ad6804dd3c0`
-CI run: 49525307134 (CI workflow; RELEASE_GATE job 152475203158)
-Base: `8a902ee` (`origin/main` = `main` = `8a902ee`). No merge, no deploy.
+PR: GeeteshSingh/Gnarchify#51 · branch `GNAR-54-Deployment-truth`
+Base after rebase: `d6a1a09` (main, after #50/GNAR-55 merged). No merge, no deploy.
+
+Conflict resolution: rebase onto `d6a1a09` had one conflict in `docs/EVIDENCE.md` (both appended a section) — kept both. Their GNAR-55 changes (stage-named reconciliation, zero-pending omission, shared rule-outcome formatter, their harness files) auto-merged and are untouched. My additions re-applied on top. Geometry re-measured against `d6a1a09`.
 
 ## A. Deployment-truth table
 
@@ -41,7 +42,7 @@ Full detail: `evidence/dot_retest_deployment_truth_2026-12-15.md`.
 | Secondary CTA | 0.00 px | 0.00 px |
 | Footer children | 0.00 px | 0.00 px (page-flow only; see note) |
 
-The landing fits exactly in the 1440×900 viewport on `8a902ee`, so copy was tuned to stay at 900 px total (no scrollbar introduced → no 15 px width shift). Raw measure: `evidence/gnar54_2026-12-15/geometry.json`.
+The landing fits exactly in the 1440×900 viewport on the base, so copy was tuned to stay at 900 px total (no scrollbar introduced → no 15 px width shift). Raw measure: `evidence/gnar54_2026-12-15/geometry.json` (re-run vs `d6a1a09`: header/h1/CTAs 0.00 px at 1440 and 390).
 
 ## Verify
 
