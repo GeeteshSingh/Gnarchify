@@ -2,7 +2,7 @@
 
 ## Outcome
 
-One coordinated design-system correction on branch `GNAR-59-design-system`, base `08f3115`. The
+One coordinated design-system correction on branch `GNAR-59-design-system`, base `08f3115`, head `6de9e01`. The
 product now renders from shared primitives and tokens across landing, playground, architecture
 checker, replay and the workspace, and all six reported defects are fixed at their cause.
 
@@ -58,6 +58,11 @@ to instant under `prefers-reduced-motion` (the global rule and the landing `useR
 - Clean checkout: copied the repo to `/tmp/clean-checkout`, ran exactly the three rendered commands;
   the stack came up — API health `ok`, Kafka broker reachable, replay artifacts published
   (`evidence/design-consistency/clean-checkout-setup.log`), then `--down`.
+- Lighthouse (built bundle of `6de9e01`): landing + playground, mobile perf **99**, mobile a11y **100**,
+  desktop perf **100**, desktop a11y **100**. Raw JSON in evidence.
+- Contact sheets captured from a preview of `6de9e01`; the workspace panel asserts the portable `.venv`
+  commands (capture fails on `capy/work` or `/home/`). Light vs dark sheets: mean luminance 172.4 vs
+  31.3, 68.4% differing pixels (bar: >25%) — the dark sheet is a real theme (`theme-and-lighthouse.md`).
 
 ### Bounding-box parity (1440×900 light; identical at 390 and in dark)
 
@@ -83,5 +88,4 @@ Harnesses: `frontend/scripts/design-consistency-harness.mjs` (wired into `gate-r
 - The landing hero keeps its larger clamp title (Persuade mode); app-route titles are the 24px step.
   This is the one intentional type-hierarchy exception and is documented in MASTER.md §16.1.
 - No backend, dependency, icon pack, CSS framework or animation library was added. No deploy, no merge.
-- Not verified here: real Lighthouse re-run (mobile perf ≥ 90 / a11y ≥ 95) — out of this session's
-  budget; the a11y-check harness passed at axe 0. The recording was regenerated from the final build.
+- Nothing outstanding. The recording was regenerated light→dark from the final build.

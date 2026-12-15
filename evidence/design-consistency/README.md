@@ -15,7 +15,9 @@ file and in `reports/GNAR-59.md`.
 | `before-after.md` | Per-defect before/after measurements and screenshots |
 | `leakage-audit.md` | Dev-environment leakage audit table (bundle + DOM) and what changed |
 | `clean-checkout-setup.log` | Transcript of the rendered setup commands on a fresh copy of the repo, stack coming up |
-| `session-light.webm` | Continuous real-time 60.6s recording of a full pointer session |
+| `session-light.webm` | Continuous real-time recording of a full pointer session, light→dark |
+| `theme-and-lighthouse.md` | Theme-reality measurements and Lighthouse scores |
+| `lighthouse-*.json` | Raw Lighthouse reports (landing/playground, mobile/desktop) |
 
 ## Harnesses added / extended
 
@@ -23,6 +25,7 @@ file and in `reports/GNAR-59.md`.
   tooltip/banner stacking, sidebar coverage. Wired into `frontend/scripts/gate-release.sh`.
 - `frontend/scripts/design-contact-sheet.mjs` — composes the contact sheets.
 - `frontend/scripts/design-recording.mjs` — the continuous recording with a visible cursor.
+- `frontend/scripts/design-sheet-verify.mjs` — fails if the light and dark sheets are not materially different.
 
 ## Reproduce
 

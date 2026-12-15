@@ -44,13 +44,23 @@ const ROUTES = [
 ];
 
 const shots = [];
+let workspaceText = '';
 for (const [label, hash] of ROUTES) {
   await c('Page.navigate', { url: `${base}/${hash}` });
+  await wait(900);
+  // Force the theme through the app's own persisted preference, then reload so the header and
+  // page paint in that theme (the CSS honours [data-theme]; prefers-color-scheme is not enough).
+  await ev(`localStorage.setItem('livelens.theme', ${JSON.stringify(theme)})`);
+  await c('Page.reload');
   await wait(1500);
-  await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
-  await wait(300);
+  const applied = await ev(`document.documentElement.dataset.theme || 'system'`);
+  if (applied !== theme) throw new Error(`theme ${theme} not applied (got ${applied}) on ${label}`);
+  if (hash === '#home') workspaceText = await ev(`document.querySelector('pre.runtime-cmd')?.textContent || ''`);
   const { data } = await c('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   shots.push({ label, data });
+}
+if (!/\.venv\/bin\/pip install/.test(workspaceText) || /capy\/work|\/home\//.test(workspaceText)) {
+  throw new Error('workspace local-setup commands are not the portable ones: ' + JSON.stringify(workspaceText));
 }
 
 const cols = width >= 700 ? 2 : 1;
@@ -84,5 +94,5 @@ await c('Page.navigate', { url: `file://${htmlPath}` });
 await wait(1200);
 const { data } = await c('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
 await writeFile(out, Buffer.from(data, 'base64'));
-console.log(JSON.stringify({ out, theme, width, height, routes: ROUTES.map(r => r[0]) }));
+console.log(JSON.stringify({ out, theme, width, height, routes: ROUTES.map(r => r[0]), workspaceCmd: workspaceText.replace(/\s+/g, ' ') }));
 socket.close();

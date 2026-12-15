@@ -64,7 +64,11 @@ await c('Page.enable'); await c('Runtime.enable');
 await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
 await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
 await ev(`(localStorage.setItem('livelens.theme','light'), document.documentElement.dataset.theme='light', true)`);
-await c('Page.navigate', { url: `${base}/` }); await wait(1500);
+await c('Page.navigate', { url: `${base}/` }); await wait(1200);
+// Force a light start through the app's own preference so the recording opens light and the final
+// theme toggle visibly changes to dark (a stored dark theme from a previous run would invert it).
+await ev(`localStorage.setItem('livelens.theme','light')`);
+await c('Page.reload'); await wait(1600);
 await ev(CURSOR);
 
 capturing = true;

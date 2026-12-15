@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15T13:52:16.129Z",
-  "base": "http://127.0.0.1:5881",
+  "generatedAt": "2026-12-15T13:59:20.785Z",
+  "base": "http://127.0.0.1:5301",
   "assertions": [
     {
       "label": "light 1440: header height identical across routes",
@@ -187,12 +187,12 @@
     {
       "label": "sidebar paints the full column on #home",
       "pass": true,
-      "detail": "{\"layoutBottom\":1270,\"railBottom\":900,\"painted\":true}"
+      "detail": "{\"layoutBottom\":953,\"railBottom\":900,\"painted\":true}"
     },
     {
       "label": "sidebar paints the full column on #sources",
       "pass": true,
-      "detail": "{\"layoutBottom\":900,\"railBottom\":900,\"painted\":true}"
+      "detail": "{\"layoutBottom\":953,\"railBottom\":900,\"painted\":true}"
     },
     {
       "label": "sidebar paints the full column on #replay",
@@ -990,13 +990,13 @@
   "sidebar": [
     {
       "hash": "#home",
-      "layoutBottom": 1270,
+      "layoutBottom": 953,
       "railBottom": 900,
       "painted": true
     },
     {
       "hash": "#sources",
-      "layoutBottom": 900,
+      "layoutBottom": 953,
       "railBottom": 900,
       "painted": true
     },
