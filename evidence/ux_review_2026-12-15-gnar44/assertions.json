@@ -2,7 +2,7 @@
   "harness": "frontend/scripts/ux-review-2026-12-15.mjs",
   "servedBy": "vite preview over the production build (vite dev is unusable on this host: inotify EMFILE)",
   "date": "2026-12-15",
-  "base": "http://127.0.0.1:5274",
+  "base": "http://127.0.0.1:5284",
   "routeIdentity": {
     "captures": [
       {
@@ -43,7 +43,7 @@
       },
       {
         "name": "checker-findings-1440x900",
-        "sha": "60039da51978847d1c815661e3f73428b7691044ac0182bfe9f4fb6b0e47f410",
+        "sha": "f090a5bf08f47c4b9a0cd2e94a11b8b687ed57a2458dae6b91907c1202e828b6",
         "viewport": "1440x900",
         "state": "high-rate stream, errors expanded",
         "route": "playground/architecture",
@@ -91,7 +91,7 @@
       },
       {
         "name": "checker-findings-390x844",
-        "sha": "6f691b0b55e9fb99563ea3bb67aff5859f9c1904ec2f114aaac9fd7da09252e4",
+        "sha": "37cff7ba62defe7747dcf76870f585e51a2efad98ea9ab9a71d42eab3571e444",
         "viewport": "390x844",
         "state": "high-rate stream, errors expanded",
         "route": "playground/architecture",
@@ -151,62 +151,62 @@
       },
       {
         "name": "playground-playing-1440-light",
-        "sha": "54fed17f51fa415223c0709f1081c8e597aa3791c869663b7653bc97913f5d98",
+        "sha": "2f618d0d4393772f8e0eac36cd904e83fd0bcefd73d7692725b126b734b69d91",
         "viewport": "1440",
         "state": "playing-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "1",
         "captureId": "playground#playing-light#1440"
       },
       {
         "name": "playground-paused-1440-light",
-        "sha": "13ccbf58bb8973d02fda90b0453c3cb0edc8a7082521a35859e528595cc27c08",
+        "sha": "f0b30222a30cd9d79d7249081ab550662760d714c0101e0cf1c488c59a7e6cbb",
         "viewport": "1440",
         "state": "paused-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "3",
         "captureId": "playground#paused-light#1440"
       },
       {
         "name": "playground-resumed-1440-light",
-        "sha": "cc5405e2ee644f784932029447fd05d60202788cea677588edc720ff21bf2dcd",
+        "sha": "3feac53a88ac4000f8218d6d8ff208ce00363e8b6ccac3ed6e6590d6ec08d378",
         "viewport": "1440",
         "state": "resumed-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "4",
         "captureId": "playground#resumed-light#1440"
       },
       {
         "name": "playground-stepped-1440-light",
-        "sha": "d1a6f46e12dbe81005bc947aa515faf4973b220f626443390e66ded4e1857b26",
+        "sha": "c10da2c3c15350d43dde06e1a1b7dfafb0b60e7f0b0f4c917f9a520d4c36bcc8",
         "viewport": "1440",
         "state": "stepped-speed2-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "1",
+        "step": "6",
         "captureId": "playground#stepped-speed2-light#1440"
       },
       {
         "name": "playground-scrubbed-1440-light",
-        "sha": "4efe1bab7796602341c5278c51f54d6b8e9a86e1d55ea5805363e12406a5fe30",
+        "sha": "7d8f4b29714c9cde011eec6e76164ded6908b92338909c14a003880cea310f40",
         "viewport": "1440",
         "state": "scrubbed-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "2",
+        "step": "5",
         "captureId": "playground#scrubbed-light#1440"
       },
       {
@@ -259,67 +259,67 @@
       },
       {
         "name": "playground-playing-1440-dark",
-        "sha": "3126e13d26f06006194f7448832021adc901fd3079145eded8ca7da12fd11134",
+        "sha": "8174b2b1c0b9755e46cec1c0dfbbdbed305add17d7d91510af97532643bd59c6",
         "viewport": "1440",
         "state": "playing-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "1",
         "captureId": "playground#playing-dark#1440"
       },
       {
         "name": "playground-paused-1440-dark",
-        "sha": "ed08be9074b617179334ff9d0d679a77dc5e71fc94d977f5324aefac1d905953",
+        "sha": "e250eb0e5596805eef0bc6f5abf7243c49d74e908bc54ea2ab4ebe18a10fb2c0",
         "viewport": "1440",
         "state": "paused-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "3",
         "captureId": "playground#paused-dark#1440"
       },
       {
         "name": "playground-resumed-1440-dark",
-        "sha": "394cc08739c95bbb960d2d2d4fa9ff8a511614cc901cdbd8ef0fe64a4039da24",
+        "sha": "c6ce1573ae43fac77ef9ea86fab0e5faa1b8b03d5da084321c677ad28b57f929",
         "viewport": "1440",
         "state": "resumed-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "4",
         "captureId": "playground#resumed-dark#1440"
       },
       {
         "name": "playground-stepped-1440-dark",
-        "sha": "f4383d382f51d0536850eb38c65c6449659d2201c2f3436b04eed5651436ab84",
+        "sha": "d6a93020ffbb563d6a3e48922fe42c95ce44175245067f7585715dd9609e861b",
         "viewport": "1440",
         "state": "stepped-speed2-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "1",
+        "step": "6",
         "captureId": "playground#stepped-speed2-dark#1440"
       },
       {
         "name": "playground-scrubbed-1440-dark",
-        "sha": "4bf41982dea79bbcceaf6e34c09acef9626b5f2e39244b4b598ed08fd3eb89be",
+        "sha": "ad19b7dcf18704e066f7e34131f55481757e4b6255658e6da529f5e615684e6d",
         "viewport": "1440",
         "state": "scrubbed-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "2",
+        "step": "5",
         "captureId": "playground#scrubbed-dark#1440"
       },
       {
         "name": "landing-playing-390-light",
-        "sha": "690caf176274785fb39f556f633abd5f78a2dfe4659eb8cebe662f0028da2cf3",
+        "sha": "9db0f992a1aacfa9d1ff429b7489030b7dcfa940875e79b9e54fddf718e1835a",
         "viewport": "390",
         "state": "playing-light",
         "route": "landing",
@@ -331,7 +331,7 @@
       },
       {
         "name": "landing-paused-390-light",
-        "sha": "81b97196955e845ad220f6bb54f6f2a409d4ba229b46eded7c7890a950212a95",
+        "sha": "c944b68c9de4749e82c91c9df116834db41b25afcb731532c0a3ed20d40260f3",
         "viewport": "390",
         "state": "paused-light",
         "route": "landing",
@@ -367,62 +367,62 @@
       },
       {
         "name": "playground-playing-390-light",
-        "sha": "65f9bc625fd15fb30c8613b6f839d248fd46bf1dff19dbf9125ffb42c95df216",
+        "sha": "840ee5bf6bdc68c9f8535f23cc3d8c8a487356b530469b6f75f1f97ed3777f02",
         "viewport": "390",
         "state": "playing-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "1",
         "captureId": "playground#playing-light#390"
       },
       {
         "name": "playground-paused-390-light",
-        "sha": "422a7489091103f949bebe4a703f038be578749bf69f7a975dec7a5a144babdd",
+        "sha": "8f7a3315e359cca58fad2837b132f842cf6494cb1bcbbb16919d0c7260d2f5c7",
         "viewport": "390",
         "state": "paused-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "3",
         "captureId": "playground#paused-light#390"
       },
       {
         "name": "playground-resumed-390-light",
-        "sha": "4f2e68f25c46a0052ed8a46df89060875997c16f901c83d57592f181159b519e",
+        "sha": "153563b17f100c31fd8153f879119323f49fec1ff1e08a693ec87e5d8c0298de",
         "viewport": "390",
         "state": "resumed-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "4",
         "captureId": "playground#resumed-light#390"
       },
       {
         "name": "playground-stepped-390-light",
-        "sha": "ae2299b56ab6dad5474b382645ac845aa51d58cf011f8649bee2ecace6a8d19d",
+        "sha": "4a07df59fbc933e909d419452cf72ee6203e4bd37e18e89b046cd836ec949bcf",
         "viewport": "390",
         "state": "stepped-speed2-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "1",
+        "step": "6",
         "captureId": "playground#stepped-speed2-light#390"
       },
       {
         "name": "playground-scrubbed-390-light",
-        "sha": "d852a6d0e71f6dd582539e02aee0d57a7dc6792d01799b4e89699195f72fea1d",
+        "sha": "7ebd004a9af0a96990f91af9147134f9b8d910b9c204f2d77ea52bf836d268d3",
         "viewport": "390",
         "state": "scrubbed-light",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "2",
+        "step": "5",
         "captureId": "playground#scrubbed-light#390"
       },
       {
@@ -439,7 +439,7 @@
       },
       {
         "name": "landing-paused-390-dark",
-        "sha": "c66fbaba3e5ea577cd205902a81e35e4dbabe21ce2661f19a10abe6ded7a8a9a",
+        "sha": "c364f6ded047005bdaca11b0b282a82edec81d9c62b743ca62d83df50ed6d7f8",
         "viewport": "390",
         "state": "paused-dark",
         "route": "landing",
@@ -475,62 +475,62 @@
       },
       {
         "name": "playground-playing-390-dark",
-        "sha": "b007d06d87c7cdc54a375885ceef44d70a7735b274c12e386d92c694382346d9",
+        "sha": "75af0625f892d26f280b36e22077138244e5ecfa8234bc0338c38217d63daa78",
         "viewport": "390",
         "state": "playing-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "1",
         "captureId": "playground#playing-dark#390"
       },
       {
         "name": "playground-paused-390-dark",
-        "sha": "273b40d6ac90844deeb4af21d711897b9e6ee3ad97f62cf7da337bab2a1e3e34",
+        "sha": "0c2825aaf99bc61f413a0dbf6fd5b8549e5e38a243654d2533d1dcbb2ee35f78",
         "viewport": "390",
         "state": "paused-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "3",
         "captureId": "playground#paused-dark#390"
       },
       {
         "name": "playground-resumed-390-dark",
-        "sha": "94ca81b1dc426d6f7140335d2217e1845418386bcd2ee74b1a57c141f476b1d2",
+        "sha": "f062a469e2f813bbb0f6d3591f75c071b88fd1b888ee3c309edcbf592f25f289",
         "viewport": "390",
         "state": "resumed-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "0",
+        "step": "4",
         "captureId": "playground#resumed-dark#390"
       },
       {
         "name": "playground-stepped-390-dark",
-        "sha": "93eb77e1ef630d39277f033e8e10b2a7e7b361092b0002d51ea397319388fd4d",
+        "sha": "d1435c0742819e818011a1ea4aa8d71cf6bdd739c422cffb7a3fb36cd897ff27",
         "viewport": "390",
         "state": "stepped-speed2-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "1",
+        "step": "6",
         "captureId": "playground#stepped-speed2-dark#390"
       },
       {
         "name": "playground-scrubbed-390-dark",
-        "sha": "dc9bc9a50aaec50378dbfa6461a54bb1eb37d0ddca4f66b0689619f509d99e6b",
+        "sha": "b48f346b2d2a931963900ce5d1a37edd1b55e3a4f2492a803ffba1d503aad506",
         "viewport": "390",
         "state": "scrubbed-dark",
         "route": "playground",
         "h1": "Pipeline playground",
         "h1Count": 1,
         "scenario": "normal",
-        "step": "2",
+        "step": "5",
         "captureId": "playground#scrubbed-dark#390"
       }
     ],
@@ -833,7 +833,7 @@
       "theme": "light",
       "axeViolations": 0,
       "contrastFailures": 0,
-      "contrastMeasured": 377
+      "contrastMeasured": 382
     },
     {
       "route": "checker",
@@ -841,7 +841,7 @@
       "theme": "dark",
       "axeViolations": 0,
       "contrastFailures": 0,
-      "contrastMeasured": 377
+      "contrastMeasured": 382
     },
     {
       "route": "checker",
@@ -849,7 +849,7 @@
       "theme": "light",
       "axeViolations": 0,
       "contrastFailures": 0,
-      "contrastMeasured": 377
+      "contrastMeasured": 382
     },
     {
       "route": "checker",
@@ -857,7 +857,7 @@
       "theme": "dark",
       "axeViolations": 0,
       "contrastFailures": 0,
-      "contrastMeasured": 377
+      "contrastMeasured": 382
     }
   ]
 }

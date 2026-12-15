@@ -1,6 +1,6 @@
 # GNAR-41 UX review — capture assertions (2026-12-15)
 
-Base: http://127.0.0.1:5274 (built bundle served with `vite preview`; `vite dev` is unusable on this host)
+Base: http://127.0.0.1:5284 (built bundle served with `vite preview`; `vite dev` is unusable on this host)
 
 ## Route identity
 
@@ -9,47 +9,47 @@ Base: http://127.0.0.1:5274 (built bundle served with `vite preview`; `vite dev`
 | playground-before-playback-1440x900 | playground | Pipeline playground | playground#normal step 0#1440x900 | 90865e315d9f38d8… |
 | playground-mid-normal-1440x900 | playground | Pipeline playground | playground#normal step 2#1440x900 | 35e7520e381a29b8… |
 | playground-mid-failure-1440x900 | playground | Pipeline playground | playground#source-failure step 3#1440x900 | d79b156e0efe5786… |
-| checker-findings-1440x900 | playground/architecture | Architecture checker | playground/architecture#high-rate stream, errors expanded#1440x900 | 60039da51978847d… |
+| checker-findings-1440x900 | playground/architecture | Architecture checker | playground/architecture#high-rate stream, errors expanded#1440x900 | f090a5bf08f47c4b… |
 | playground-before-playback-390x844 | playground | Pipeline playground | playground#normal step 0#390x844 | 387c454124cedb91… |
 | playground-mid-normal-390x844 | playground | Pipeline playground | playground#normal step 2#390x844 | ff0faa1dcd3c9e15… |
 | playground-mid-failure-390x844 | playground | Pipeline playground | playground#source-failure step 3#390x844 | 7a7d694f6060aae2… |
-| checker-findings-390x844 | playground/architecture | Architecture checker | playground/architecture#high-rate stream, errors expanded#390x844 | 6f691b0b55e9fb99… |
+| checker-findings-390x844 | playground/architecture | Architecture checker | playground/architecture#high-rate stream, errors expanded#390x844 | 37cff7ba62defe77… |
 | landing-playing-1440-light | landing | See the whole journey of live data. | landing#playing-light#1440 | f1933e00bf75a129… |
 | landing-paused-1440-light | landing | See the whole journey of live data. | landing#paused-light#1440 | 91298b1bcd37f9c9… |
 | landing-stepped-1440-light | landing | See the whole journey of live data. | landing#stepped-light#1440 | 9a69f6246f4f6642… |
 | landing-degraded-1440-light | landing | See the whole journey of live data. | landing#degraded-light#1440 | 9529355591bb4a33… |
-| playground-playing-1440-light | playground | Pipeline playground | playground#playing-light#1440 | 54fed17f51fa4152… |
-| playground-paused-1440-light | playground | Pipeline playground | playground#paused-light#1440 | 13ccbf58bb8973d0… |
-| playground-resumed-1440-light | playground | Pipeline playground | playground#resumed-light#1440 | cc5405e2ee644f78… |
-| playground-stepped-1440-light | playground | Pipeline playground | playground#stepped-speed2-light#1440 | d1a6f46e12dbe810… |
-| playground-scrubbed-1440-light | playground | Pipeline playground | playground#scrubbed-light#1440 | 4efe1bab77966023… |
+| playground-playing-1440-light | playground | Pipeline playground | playground#playing-light#1440 | 2f618d0d4393772f… |
+| playground-paused-1440-light | playground | Pipeline playground | playground#paused-light#1440 | f0b30222a30cd9d7… |
+| playground-resumed-1440-light | playground | Pipeline playground | playground#resumed-light#1440 | 3feac53a88ac4000… |
+| playground-stepped-1440-light | playground | Pipeline playground | playground#stepped-speed2-light#1440 | c10da2c3c15350d4… |
+| playground-scrubbed-1440-light | playground | Pipeline playground | playground#scrubbed-light#1440 | 7d8f4b29714c9cde… |
 | landing-playing-1440-dark | landing | See the whole journey of live data. | landing#playing-dark#1440 | b92820538ef2e99b… |
 | landing-paused-1440-dark | landing | See the whole journey of live data. | landing#paused-dark#1440 | d5347a31ca3c0246… |
 | landing-stepped-1440-dark | landing | See the whole journey of live data. | landing#stepped-dark#1440 | 98901796e44c4e2b… |
 | landing-degraded-1440-dark | landing | See the whole journey of live data. | landing#degraded-dark#1440 | a37cbc766406872a… |
-| playground-playing-1440-dark | playground | Pipeline playground | playground#playing-dark#1440 | 3126e13d26f06006… |
-| playground-paused-1440-dark | playground | Pipeline playground | playground#paused-dark#1440 | ed08be9074b61717… |
-| playground-resumed-1440-dark | playground | Pipeline playground | playground#resumed-dark#1440 | 394cc08739c95bbb… |
-| playground-stepped-1440-dark | playground | Pipeline playground | playground#stepped-speed2-dark#1440 | f4383d382f51d053… |
-| playground-scrubbed-1440-dark | playground | Pipeline playground | playground#scrubbed-dark#1440 | 4bf41982dea79bbc… |
-| landing-playing-390-light | landing | See the whole journey of live data. | landing#playing-light#390 | 690caf176274785f… |
-| landing-paused-390-light | landing | See the whole journey of live data. | landing#paused-light#390 | 81b97196955e845a… |
+| playground-playing-1440-dark | playground | Pipeline playground | playground#playing-dark#1440 | 8174b2b1c0b9755e… |
+| playground-paused-1440-dark | playground | Pipeline playground | playground#paused-dark#1440 | e250eb0e5596805e… |
+| playground-resumed-1440-dark | playground | Pipeline playground | playground#resumed-dark#1440 | c6ce1573ae43fac7… |
+| playground-stepped-1440-dark | playground | Pipeline playground | playground#stepped-speed2-dark#1440 | d6a93020ffbb563d… |
+| playground-scrubbed-1440-dark | playground | Pipeline playground | playground#scrubbed-dark#1440 | ad19b7dcf18704e0… |
+| landing-playing-390-light | landing | See the whole journey of live data. | landing#playing-light#390 | 9db0f992a1aacfa9… |
+| landing-paused-390-light | landing | See the whole journey of live data. | landing#paused-light#390 | c944b68c9de4749e… |
 | landing-stepped-390-light | landing | See the whole journey of live data. | landing#stepped-light#390 | fc936eebebdf67cc… |
 | landing-degraded-390-light | landing | See the whole journey of live data. | landing#degraded-light#390 | c4df4a5ea8258a21… |
-| playground-playing-390-light | playground | Pipeline playground | playground#playing-light#390 | 65f9bc625fd15fb3… |
-| playground-paused-390-light | playground | Pipeline playground | playground#paused-light#390 | 422a7489091103f9… |
-| playground-resumed-390-light | playground | Pipeline playground | playground#resumed-light#390 | 4f2e68f25c46a005… |
-| playground-stepped-390-light | playground | Pipeline playground | playground#stepped-speed2-light#390 | ae2299b56ab6dad5… |
-| playground-scrubbed-390-light | playground | Pipeline playground | playground#scrubbed-light#390 | d852a6d0e71f6dd5… |
+| playground-playing-390-light | playground | Pipeline playground | playground#playing-light#390 | 840ee5bf6bdc68c9… |
+| playground-paused-390-light | playground | Pipeline playground | playground#paused-light#390 | 8f7a3315e359cca5… |
+| playground-resumed-390-light | playground | Pipeline playground | playground#resumed-light#390 | 153563b17f100c31… |
+| playground-stepped-390-light | playground | Pipeline playground | playground#stepped-speed2-light#390 | 4a07df59fbc933e9… |
+| playground-scrubbed-390-light | playground | Pipeline playground | playground#scrubbed-light#390 | 7ebd004a9af0a969… |
 | landing-playing-390-dark | landing | See the whole journey of live data. | landing#playing-dark#390 | 20cc4f99fed0b81d… |
-| landing-paused-390-dark | landing | See the whole journey of live data. | landing#paused-dark#390 | c66fbaba3e5ea577… |
+| landing-paused-390-dark | landing | See the whole journey of live data. | landing#paused-dark#390 | c364f6ded047005b… |
 | landing-stepped-390-dark | landing | See the whole journey of live data. | landing#stepped-dark#390 | 03fd0d40d50f8e98… |
 | landing-degraded-390-dark | landing | See the whole journey of live data. | landing#degraded-dark#390 | 205dfc351ecb4871… |
-| playground-playing-390-dark | playground | Pipeline playground | playground#playing-dark#390 | b007d06d87c7cdc5… |
-| playground-paused-390-dark | playground | Pipeline playground | playground#paused-dark#390 | 273b40d6ac90844d… |
-| playground-resumed-390-dark | playground | Pipeline playground | playground#resumed-dark#390 | 94ca81b1dc426d6f… |
-| playground-stepped-390-dark | playground | Pipeline playground | playground#stepped-speed2-dark#390 | 93eb77e1ef630d39… |
-| playground-scrubbed-390-dark | playground | Pipeline playground | playground#scrubbed-dark#390 | dc9bc9a50aaec503… |
+| playground-playing-390-dark | playground | Pipeline playground | playground#playing-dark#390 | 75af0625f892d26f… |
+| playground-paused-390-dark | playground | Pipeline playground | playground#paused-dark#390 | 0c2825aaf99bc61f… |
+| playground-resumed-390-dark | playground | Pipeline playground | playground#resumed-dark#390 | f062a469e2f813bb… |
+| playground-stepped-390-dark | playground | Pipeline playground | playground#stepped-speed2-dark#390 | d1435c0742819e81… |
+| playground-scrubbed-390-dark | playground | Pipeline playground | playground#scrubbed-dark#390 | b48f346b2d2a9319… |
 
 Distinct app routes: playground, playground/architecture, landing
 Distinct h1: “Pipeline playground”, “Architecture checker”, “See the whole journey of live data.”
@@ -114,7 +114,7 @@ collect: failed · store: degraded · clean: degraded · analyse: degraded · de
 | playground | 1440 | dark | 0 | 0 (122 measured) |
 | playground | 390 | light | 0 | 0 (122 measured) |
 | playground | 390 | dark | 0 | 0 (122 measured) |
-| checker | 1440 | light | 0 | 0 (377 measured) |
-| checker | 1440 | dark | 0 | 0 (377 measured) |
-| checker | 390 | light | 0 | 0 (377 measured) |
-| checker | 390 | dark | 0 | 0 (377 measured) |
+| checker | 1440 | light | 0 | 0 (382 measured) |
+| checker | 1440 | dark | 0 | 0 (382 measured) |
+| checker | 390 | light | 0 | 0 (382 measured) |
+| checker | 390 | dark | 0 | 0 (382 measured) |

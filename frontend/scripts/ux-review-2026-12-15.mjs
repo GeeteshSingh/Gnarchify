@@ -305,20 +305,21 @@ for (const width of [1440, 390]) {
     const degraded = await ev(`document.querySelector('[data-stage="clean"]').dataset.stageState`);
     assert.equal(degraded, 'degraded', 'the landing degrade control still degrades Clean');
     await record(`landing-degraded-${width}-${theme}`, `${width}`, `degraded-${theme}`);
-    // Playground: playing, paused, resumed, stepped, speed, scrubbed
+    // Playground: playing, paused, resumed, stepped, scrubbed — each on a distinct real step so
+    // the captures differ for a real reason (not just animation timing).
     await navigate('#playground', theme);
     await click('[data-control="reset"]'); await wait(60);
-    await click('[data-control="toggle"]'); await wait(120);
+    await setRange(1); await click('[data-control="toggle"]'); await wait(120);
     await record(`playground-playing-${width}-${theme}`, `${width}`, `playing-${theme}`);
-    await click('[data-control="toggle"]'); await wait(80);
+    await setRange(3); await click('[data-control="toggle"]'); await wait(80);
     await record(`playground-paused-${width}-${theme}`, `${width}`, `paused-${theme}`);
-    await click('[data-control="toggle"]'); await wait(80);
+    await setRange(4); await click('[data-control="toggle"]'); await wait(80);
     await record(`playground-resumed-${width}-${theme}`, `${width}`, `resumed-${theme}`);
     await click('[data-control="toggle"]'); await wait(60);
-    await click('[data-speed="2"]'); await click('[data-control="step"]'); await wait(80);
+    await setRange(5); await click('[data-speed="2"]'); await click('[data-control="step"]'); await wait(80);
     await record(`playground-stepped-${width}-${theme}`, `${width}`, `stepped-speed2-${theme}`);
     await click('[data-control="reset"]'); await wait(60);
-    await setRange(2); await wait(80);
+    await setRange(5); await wait(80);
     await record(`playground-scrubbed-${width}-${theme}`, `${width}`, `scrubbed-${theme}`);
   }
 }
