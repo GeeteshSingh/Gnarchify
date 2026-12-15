@@ -241,6 +241,11 @@ export function Pipeline({ onOpenSource }: { onOpenSource: (kind: string) => voi
 
   return (
     <div className="stack">
+      <div className="related-links small">
+        <span className="muted">Related evidence:</span>
+        <a className="link" href="#consumers">Consumer &amp; recovery</a>
+        <a className="link" href="#quality">Data quality</a>
+      </div>
       <OperationsWorkspace onOpenSource={onOpenSource} />
 
       <h2 className="section-heading">Architecture and typed health</h2>

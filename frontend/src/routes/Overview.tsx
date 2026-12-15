@@ -93,6 +93,12 @@ export function Overview({ data, onOpenPipeline }: { data: Projection; onOpenPip
 
   return (
     <div className="stack">
+      <div className="related-links small">
+        <span className="muted">Related evidence:</span>
+        <a className="link" href="#quarantine">Quarantine</a>
+        <a className="link" href="#quality">Data quality</a>
+        <a className="link" href="#consumers">Consumer &amp; recovery</a>
+      </div>
       <div className="metrics">
         <div className="metric">
           <div className="muted small">Silver records retained</div>

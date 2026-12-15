@@ -97,7 +97,11 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
             {t.label} <span className="small muted num">{t.rowCount.toLocaleString()}</span>
           </button>)}
         </div>
-        {current && <p className="small muted tier-semantics">{current.semantics}</p>}
+        {current && <p className="small muted tier-semantics" data-testid="tier-summary">{current.semantics.split('. ')[0]}.</p>}
+        {current && current.semantics.split('. ').length > 1 && <details className="secondary tier-detail">
+          <summary>What this tier means</summary>
+          <p className="small muted">{current.semantics}</p>
+        </details>}
       </>}
     </Panel>
 
@@ -126,17 +130,6 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
         <button className="action" type="button" onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); setCursorStack([null]); }}>Reset</button>
       </form>
       <p className="small muted">Time range filters on event time. Empty dates use a bounded 30-day window. Limits are server-enforced; the client cannot request more than 100 rows per page.</p>
-    </Panel>
-
-    <Panel title="Schema" aside={<span className="small muted">{columns.length} columns</span>}>
-      {columns.length === 0 ? <State kind="empty">No schema recorded for this tier.</State> :
-        <table className="data-table schema-table">
-          <caption className="visually-hidden">Columns in the {tier} tier</caption>
-          <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
-          <tbody>{columns.map(column => <tr key={column.name}>
-            <th scope="row">{column.name}</th><td className="small">{column.type}</td><td className="small muted">{column.description}</td>
-          </tr>)}</tbody>
-        </table>}
     </Panel>
 
     {(detail || detailError) && <Panel title="Record detail" aside={detail ? <span className="small muted">{detail.source}</span> : null}>
@@ -189,5 +182,19 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
         </div>
       </>}
     </Panel>
+
+    <details className="secondary schema-detail">
+      <summary>Schema · {columns.length} column{columns.length === 1 ? '' : 's'}</summary>
+      <div className="secondary-body">
+        {columns.length === 0 ? <State kind="empty">No schema recorded for this tier.</State> :
+          <table className="data-table schema-table">
+            <caption className="visually-hidden">Columns in the {tier} tier</caption>
+            <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+            <tbody>{columns.map(column => <tr key={column.name}>
+              <th scope="row">{column.name}</th><td className="small">{column.type}</td><td className="small muted">{column.description}</td>
+            </tr>)}</tbody>
+          </table>}
+      </div>
+    </details>
   </div>;
 }

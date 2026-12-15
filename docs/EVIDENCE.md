@@ -866,3 +866,15 @@ Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9515), Vite 7.3.8 on
 | `evidence/landing_p1_build_2026-12-15.log` | `npm run build` exit 0. | met |
 | `evidence/landing_p1_2026-12-15/{landing,playground}-{light,dark}-{1440,390}.png` + `landing-degraded-{light,dark}-1440.png` | Captures at 1440 and 390, light and dark, including the triggered degraded state. | met |
 | `evidence/impeccable_critique_landing_2026-12-15.md` | One rubric critique of the real captures, with the single applied fix. | met |
+
+## Workspace hierarchy and route-identity captures (GNAR-43, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1:5257`, FastAPI `127.0.0.1:8157`
+with a seeded projection, headless Chrome. No broker, no paid service.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/workspace_hierarchy_2026-12-15.md` | New rail hierarchy, Advanced grouping with persisted state, first-viewport measurements, Explore reordering, and the route-identity rules. | met |
+| `evidence/workspace_hierarchy_2026-12-15/harness.log` + `hierarchy-transcript.json` | 13 routes × light/dark × 1440/390: route identity asserted (unique `data-route` + one `<h1>`, no byte-identical captures), first-viewport rectangles at 1440×900, empty-state honesty, rail keyboard order with Advanced collapsed, 0 axe, 0 painted contrast, 0 overflow at 390. | met |
+| `evidence/workspace_hierarchy_2026-12-15/pack/` | 56 captures: 52 populated route captures plus 4 empty-Overview captures. | met |
+| `frontend/scripts/workspace-hierarchy-harness.mjs` + `run-hierarchy-harness.sh` | The harness that fails on shared route ids or identical captures. | met |

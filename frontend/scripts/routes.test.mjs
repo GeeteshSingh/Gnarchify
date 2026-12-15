@@ -65,3 +65,33 @@ test('hash queries resolve for source detail and filtered explorer', () => {
   assert.equal(hashQuery('#explore?source=usgs.earthquake.summary', 'source'), 'usgs.earthquake.summary');
   assert.equal(hashQuery('#explore', 'source'), null);
 });
+
+import { PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from '../src/routes.ts';
+
+test('primary rail is in the required order and names', () => {
+  assert.deepEqual(PRIMARY_NAV.map(i => i.label), ['Overview', 'Sources', 'Data Journey', 'Explore Data', 'Alerts', 'Recorded Runs']);
+  assert.deepEqual(PRIMARY_NAV.map(i => i.id), ['home', 'sources', 'pipeline', 'explore', 'alerts', 'replay']);
+});
+
+test('advanced group holds the three evidence screens and nothing primary', () => {
+  assert.deepEqual(ADVANCED_NAV.map(i => i.id), ['quarantine', 'quality', 'consumers']);
+  for (const item of ADVANCED_NAV) assert.ok(!PRIMARY_NAV.some(p => p.id === item.id), item.id);
+});
+
+test('every workspace screen except source detail is reachable from the rail model', () => {
+  const reachable = new Set([...PRIMARY_NAV, ...ADVANCED_NAV].map(i => i.id));
+  for (const route of WORKSPACE_ROUTES) {
+    if (route === 'source' || route === 'overview') continue;
+    assert.ok(reachable.has(route), `unreachable: ${route}`);
+  }
+});
+
+test('secondary screens keep their parent lit and advanced routes are detected', () => {
+  assert.equal(activeNavId('source'), 'sources');
+  assert.equal(activeNavId('overview'), 'home');
+  assert.equal(isAdvancedRoute('quarantine'), true);
+  assert.equal(isAdvancedRoute('quality'), true);
+  assert.equal(isAdvancedRoute('consumers'), true);
+  assert.equal(isAdvancedRoute('home'), false);
+  assert.equal(isAdvancedRoute('pipeline'), false);
+});

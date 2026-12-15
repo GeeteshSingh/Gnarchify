@@ -13,6 +13,9 @@ this file is the short resume point.
   deterministic playground `#playground` (GNAR-35), architecture checker `#playground/architecture`
   (GNAR-36), Workspace home and read-only evidence screens (GNAR-37), and a full polish + subpath
   static-build pass (GNAR-38).
+- **Workspace hierarchy.** Rail is Overview, Sources, Data Journey, Explore Data, Alerts, Recorded
+  Runs with a collapsed, stateful Advanced group (Quarantine, Data quality, Consumer & recovery);
+  the Overview answers now / needs attention / next action in the first 1440×900 viewport.
 - **Two experiences, two runtime needs.** Landing + playground + checker are a static, backend-free
   bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; without it the screens say
   "the API did not answer" rather than invent numbers.
@@ -22,7 +25,7 @@ this file is the short resume point.
 | Check | Result |
 |---|---|
 | Backend | `PYTHONPATH=src python3 -m unittest discover -s tests` → **312 tests, OK (skipped=5)** |
-| Frontend | `cd frontend && npm test` → **136 passed**; `npm run build` (`tsc` + `vite build`) clean |
+| Frontend | `cd frontend && npm test` → **140 passed**; `npm run build` (`tsc` + `vite build`) clean |
 | Design/a11y | `python3 scripts/design_check.py` → token parity + WCAG AA contrast PASS; axe 0 / painted contrast 0 across the 15 surfaces × light/dark × 1440/390 |
 | Replay | `--runs 3` → one digest `d10db6c6…` from three independent projections |
 
