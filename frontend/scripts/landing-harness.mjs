@@ -159,11 +159,11 @@ assert.match(playback.status, /Step 1 of/);
 await ev(`document.querySelector('[data-control="step"]').click()`); await wait(200);
 assert.match(await ev(`document.querySelector('[data-playback-status]').textContent`), /Step 2 of/);
 
-// 5. Secondary CTA -> workspace overview.
+// 5. Secondary CTA -> workspace Overview (GNAR-51: the entry opens the Overview view, not Activity).
 await c('Page.navigate', { url: `${base}/` }); await wait(900);
 await ev(`Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /workspace/i.test(a.textContent)).click()`); await wait(900);
-assert.equal(await ev('location.hash'), '#overview');
-assert.equal(await ev('document.querySelector("main h1")?.textContent'), 'Activity and analytics');
+assert.equal(await ev('location.hash'), '#home');
+assert.equal(await ev('document.querySelector("main h1")?.textContent'), 'Overview');
 assert.equal(await ev('document.querySelectorAll(".rail .nav").length >= 6'), true, 'six workspace nav entries present');
 
 // 6. All six workspace deep links still resolve.
