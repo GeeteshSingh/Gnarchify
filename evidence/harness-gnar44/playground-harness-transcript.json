@@ -1,0 +1,346 @@
+{
+ "base": "http://127.0.0.1:5273",
+ "scenarios": {
+  "normal": {
+   "steps": 7,
+   "sawFailed": false,
+   "sawDegraded": false,
+   "sawBacklog": false,
+   "first": {
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": 12,
+     "store": 0,
+     "clean": 0,
+     "analyse": 0,
+     "deliver": 0
+    },
+    "index": 0,
+    "title": "First frames arrive",
+    "scenario": "normal"
+   },
+   "last": {
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": 115,
+     "store": 101,
+     "clean": 82,
+     "analyse": 66,
+     "deliver": 45
+    },
+    "index": 6,
+    "title": "Steady state continues",
+    "scenario": "normal"
+   }
+  },
+  "source-failure": {
+   "steps": 8,
+   "sawFailed": true,
+   "sawDegraded": true,
+   "sawBacklog": false,
+   "first": {
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": 8,
+     "store": 0,
+     "clean": 0,
+     "analyse": 0,
+     "deliver": 0
+    },
+    "index": 0,
+    "title": "First poll returns",
+    "scenario": "source-failure"
+   },
+   "last": {
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": 57,
+     "store": 57,
+     "clean": 52,
+     "analyse": 43,
+     "deliver": 35
+    },
+    "index": 7,
+    "title": "Fully recovered",
+    "scenario": "source-failure"
+   }
+  },
+  "quarantine": {
+   "records": {
+    "sawSynthetic": true,
+    "sawRecorded": true,
+    "sawReasonCode": true,
+    "sawProvenance": true
+   },
+   "steps": 6,
+   "sawFailed": false,
+   "sawDegraded": true,
+   "sawBacklog": false,
+   "first": {
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": 20,
+     "store": 0,
+     "clean": 0,
+     "analyse": 0,
+     "deliver": 0
+    },
+    "index": 0,
+    "title": "A batch of 20 rows lands",
+    "scenario": "quarantine"
+   },
+   "last": {
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": 54,
+     "store": 54,
+     "clean": 54,
+     "analyse": 48,
+     "deliver": 45
+    },
+    "index": 5,
+    "title": "Steady state",
+    "scenario": "quarantine"
+   }
+  },
+  "backlog": {
+   "steps": 8,
+   "sawFailed": false,
+   "sawDegraded": true,
+   "sawBacklog": true,
+   "first": {
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": 6,
+     "store": 0,
+     "clean": 0,
+     "analyse": 0,
+     "deliver": 0
+    },
+    "index": 0,
+    "title": "A quiet start",
+    "scenario": "backlog"
+   },
+   "last": {
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": 149,
+     "store": 149,
+     "clean": 149,
+     "analyse": 149,
+     "deliver": 149
+    },
+    "index": 7,
+    "title": "Deliver is current again",
+    "scenario": "backlog"
+   }
+  }
+ },
+ "a11y": [
+  {
+   "theme": "light",
+   "viewport": "1440",
+   "contrastFailures": 0,
+   "measured": 97,
+   "axeViolations": 0,
+   "overflow": false
+  },
+  {
+   "theme": "dark",
+   "viewport": "1440",
+   "contrastFailures": 0,
+   "measured": 97,
+   "axeViolations": 0,
+   "overflow": false
+  },
+  {
+   "theme": "light",
+   "viewport": "390",
+   "contrastFailures": 0,
+   "measured": 97,
+   "axeViolations": 0,
+   "overflow": false
+  },
+  {
+   "theme": "dark",
+   "viewport": "390",
+   "contrastFailures": 0,
+   "measured": 97,
+   "axeViolations": 0,
+   "overflow": false
+  }
+ ],
+ "keyboard": {
+  "stageAfterStep": 2,
+  "speed": "2x",
+  "scenarioFrom": "normal",
+  "scenarioTo": "source-failure",
+  "controls": [
+   {
+    "label": "scenario",
+    "tag": "SELECT",
+    "tabIndex": 0,
+    "width": 220,
+    "disabled": false
+   },
+   {
+    "label": "toggle",
+    "tag": "BUTTON",
+    "tabIndex": 0,
+    "width": 80.75,
+    "disabled": false
+   },
+   {
+    "label": "scrub",
+    "tag": "INPUT",
+    "tabIndex": 0,
+    "width": 380.828125,
+    "disabled": false
+   },
+   {
+    "label": "reset",
+    "tag": "BUTTON",
+    "tabIndex": 0,
+    "width": 69.421875,
+    "disabled": false
+   },
+   {
+    "label": "step",
+    "tag": "BUTTON",
+    "tabIndex": 0,
+    "width": 62.171875,
+    "disabled": false
+   },
+   {
+    "label": "0.5",
+    "tag": "BUTTON",
+    "tabIndex": 0,
+    "width": 47.703125,
+    "disabled": false
+   },
+   {
+    "label": "1",
+    "tag": "BUTTON",
+    "tabIndex": 0,
+    "width": 37.703125,
+    "disabled": false
+   },
+   {
+    "label": "2",
+    "tag": "BUTTON",
+    "tabIndex": 0,
+    "width": 37.703125,
+    "disabled": false
+   }
+  ]
+ },
+ "reducedMotion": {
+  "before": 0,
+  "tallyAnimation": "none",
+  "connectorAnimation": "none",
+  "index": 1
+ },
+ "requests": [
+  "http://127.0.0.1:5273/?h=1",
+  "http://127.0.0.1:5273/assets/index-EGZEFdGs.js",
+  "http://127.0.0.1:5273/assets/index-hBA8Dn9S.css"
+ ],
+ "screenshots": [
+  "playground-normal-step-1-light-1440.png",
+  "playground-normal-step-2-light-1440.png",
+  "playground-normal-step-3-light-1440.png",
+  "playground-normal-step-4-light-1440.png",
+  "playground-normal-step-5-light-1440.png",
+  "playground-normal-step-6-light-1440.png",
+  "playground-normal-step-7-light-1440.png",
+  "playground-source-failure-step-1-light-1440.png",
+  "playground-source-failure-step-2-light-1440.png",
+  "playground-source-failure-step-3-light-1440.png",
+  "playground-source-failure-step-4-light-1440.png",
+  "playground-source-failure-step-5-light-1440.png",
+  "playground-source-failure-step-6-light-1440.png",
+  "playground-source-failure-step-7-light-1440.png",
+  "playground-source-failure-step-8-light-1440.png",
+  "playground-quarantine-step-1-light-1440.png",
+  "playground-quarantine-step-2-light-1440.png",
+  "playground-quarantine-step-3-light-1440.png",
+  "playground-quarantine-step-4-light-1440.png",
+  "playground-quarantine-step-5-light-1440.png",
+  "playground-quarantine-step-6-light-1440.png",
+  "playground-backlog-step-1-light-1440.png",
+  "playground-backlog-step-2-light-1440.png",
+  "playground-backlog-step-3-light-1440.png",
+  "playground-backlog-step-4-light-1440.png",
+  "playground-backlog-step-5-light-1440.png",
+  "playground-backlog-step-6-light-1440.png",
+  "playground-backlog-step-7-light-1440.png",
+  "playground-backlog-step-8-light-1440.png",
+  "playground-normal-light-1440.png",
+  "playground-source-failure-light-1440.png",
+  "playground-quarantine-light-1440.png",
+  "playground-backlog-light-1440.png",
+  "playground-normal-dark-1440.png",
+  "playground-source-failure-dark-1440.png",
+  "playground-quarantine-dark-1440.png",
+  "playground-backlog-dark-1440.png",
+  "playground-normal-light-390.png",
+  "playground-source-failure-light-390.png",
+  "playground-quarantine-light-390.png",
+  "playground-backlog-light-390.png",
+  "playground-normal-dark-390.png",
+  "playground-source-failure-dark-390.png",
+  "playground-quarantine-dark-390.png",
+  "playground-backlog-dark-390.png"
+ ],
+ "uniqueRequestHosts": [
+  "127.0.0.1:5273"
+ ]
+}

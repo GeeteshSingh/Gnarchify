@@ -175,6 +175,23 @@ test('playback controls advance, pause, resume, reset and stop at the end', () =
   assert.ok(tickInterval(2) < tickInterval(1) && tickInterval(1) < tickInterval(0.5));
 });
 
+test('the scrubber seeks to a real step index and clamps inside the scenario', () => {
+  let state = createPlayback('normal');
+  state = playbackReducer(state, { type: 'SEEK', index: 3 });
+  assert.equal(state.index, 3);
+  assert.equal(state.completed, false);
+  assert.equal(state.playing, false);
+  state = playbackReducer(state, { type: 'SEEK', index: -5 });
+  assert.equal(state.index, 0, 'negative seeks clamp to the first step');
+  state = playbackReducer(state, { type: 'SEEK', index: 999 });
+  assert.equal(state.index, state.total - 1, 'over-range seeks clamp to the last step');
+  assert.equal(state.completed, true);
+  assert.equal(state.playing, false);
+  const resumed = playbackReducer({ ...state, index: 2 }, { type: 'PLAY' });
+  assert.equal(resumed.playing, true);
+  assert.equal(playbackReducer(resumed, { type: 'SEEK', index: 4 }).index, 4, 'seeking while playing lands on the requested step');
+});
+
 test('the same action sequence from the same seed yields identical playback state', () => {
   const run = () => {
     let state = createPlayback('quarantine');

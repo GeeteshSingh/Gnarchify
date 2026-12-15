@@ -878,3 +878,15 @@ with a seeded projection, headless Chrome. No broker, no paid service.
 | `evidence/workspace_hierarchy_2026-12-15/harness.log` + `hierarchy-transcript.json` | 13 routes × light/dark × 1440/390: route identity asserted (unique `data-route` + one `<h1>`, no byte-identical captures), first-viewport rectangles at 1440×900, empty-state honesty, rail keyboard order with Advanced collapsed, 0 axe, 0 painted contrast, 0 overflow at 390. | met |
 | `evidence/workspace_hierarchy_2026-12-15/pack/` | 56 captures: 52 populated route captures plus 4 empty-Overview captures. | met |
 | `frontend/scripts/workspace-hierarchy-harness.mjs` + `run-hierarchy-harness.sh` | The harness that fails on shared route ids or identical captures. | met |
+
+## Landing hero, playground dominance and stage movement (GNAR-44, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1`, headless Chrome 154 over CDP.
+No backend, no paid service, no external request.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ux_review_2026-12-15-gnar44.md` | The commands run, the extended assertions and the measured composition changes. | met |
+| `evidence/ux_review_2026-12-15-gnar44/assertions.md` + `assertions.json` | Route identity (44/44 unique ids and bytes), first-viewport fit at 1440×900, single-toggle playback transitions, scrubber index, mobile first-control offsets (224px / 253px), 0 overflow, 0 axe, 0 painted contrast in both themes at 1440 and 390. | met |
+| `evidence/ux_review_2026-12-15-gnar44/landing-*.png`, `playground-*.png`, `a11y-*.png` | Landing and playground in every playback state, light and dark, at 1440 and 390. | met |
+| `evidence/harness-gnar44/playground-harness-transcript.json` | Four scenarios walked end to end; keyboard operation of toggle, scrubber and secondary toolbar; reduced motion disables the record tick; 0 backend requests. | met |

@@ -1,0 +1,863 @@
+{
+  "harness": "frontend/scripts/ux-review-2026-12-15.mjs",
+  "servedBy": "vite preview over the production build (vite dev is unusable on this host: inotify EMFILE)",
+  "date": "2026-12-15",
+  "base": "http://127.0.0.1:5274",
+  "routeIdentity": {
+    "captures": [
+      {
+        "name": "playground-before-playback-1440x900",
+        "sha": "90865e315d9f38d8c0812ddaa5c947694a1be808ff35e1b0e7b20025f1a05224",
+        "viewport": "1440x900",
+        "state": "normal step 0",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#normal step 0#1440x900"
+      },
+      {
+        "name": "playground-mid-normal-1440x900",
+        "sha": "35e7520e381a29b8683ef415fe0cfb8ae3a46d9fc20acd55be2fae705515ca70",
+        "viewport": "1440x900",
+        "state": "normal step 2",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "captureId": "playground#normal step 2#1440x900"
+      },
+      {
+        "name": "playground-mid-failure-1440x900",
+        "sha": "d79b156e0efe57868cb2db4327eb0bc7c588cb163624e821f31e0160e736e988",
+        "viewport": "1440x900",
+        "state": "source-failure step 3",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "source-failure",
+        "step": "3",
+        "captureId": "playground#source-failure step 3#1440x900"
+      },
+      {
+        "name": "checker-findings-1440x900",
+        "sha": "60039da51978847d1c815661e3f73428b7691044ac0182bfe9f4fb6b0e47f410",
+        "viewport": "1440x900",
+        "state": "high-rate stream, errors expanded",
+        "route": "playground/architecture",
+        "h1": "Architecture checker",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "playground/architecture#high-rate stream, errors expanded#1440x900"
+      },
+      {
+        "name": "playground-before-playback-390x844",
+        "sha": "387c454124cedb91cfc14014a22dd62d797efb6d6503db61e4921f459e5ed32a",
+        "viewport": "390x844",
+        "state": "normal step 0",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#normal step 0#390x844"
+      },
+      {
+        "name": "playground-mid-normal-390x844",
+        "sha": "ff0faa1dcd3c9e15ea741e6dcb00a737fd09e18b9a9b2d336e3e5da233410352",
+        "viewport": "390x844",
+        "state": "normal step 2",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "captureId": "playground#normal step 2#390x844"
+      },
+      {
+        "name": "playground-mid-failure-390x844",
+        "sha": "7a7d694f6060aae203861b2b40bf8bda11d6f1d21ac18683dd15024671515f88",
+        "viewport": "390x844",
+        "state": "source-failure step 3",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "source-failure",
+        "step": "3",
+        "captureId": "playground#source-failure step 3#390x844"
+      },
+      {
+        "name": "checker-findings-390x844",
+        "sha": "6f691b0b55e9fb99563ea3bb67aff5859f9c1904ec2f114aaac9fd7da09252e4",
+        "viewport": "390x844",
+        "state": "high-rate stream, errors expanded",
+        "route": "playground/architecture",
+        "h1": "Architecture checker",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "playground/architecture#high-rate stream, errors expanded#390x844"
+      },
+      {
+        "name": "landing-playing-1440-light",
+        "sha": "f1933e00bf75a12913cdd599b4f93a263eaf822edb8194661208387c6482d8ee",
+        "viewport": "1440",
+        "state": "playing-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#playing-light#1440"
+      },
+      {
+        "name": "landing-paused-1440-light",
+        "sha": "91298b1bcd37f9c9f09d5a45e3599ce2667852c66b277e669c31e89a36518427",
+        "viewport": "1440",
+        "state": "paused-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#paused-light#1440"
+      },
+      {
+        "name": "landing-stepped-1440-light",
+        "sha": "9a69f6246f4f664282c2f6f6c1a98cc6972e22cac525a5c57218be66085705e4",
+        "viewport": "1440",
+        "state": "stepped-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#stepped-light#1440"
+      },
+      {
+        "name": "landing-degraded-1440-light",
+        "sha": "9529355591bb4a337e3b9ae158b8095b7c55cc81d605b6382150024e53db76b3",
+        "viewport": "1440",
+        "state": "degraded-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#degraded-light#1440"
+      },
+      {
+        "name": "playground-playing-1440-light",
+        "sha": "54fed17f51fa415223c0709f1081c8e597aa3791c869663b7653bc97913f5d98",
+        "viewport": "1440",
+        "state": "playing-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#playing-light#1440"
+      },
+      {
+        "name": "playground-paused-1440-light",
+        "sha": "13ccbf58bb8973d02fda90b0453c3cb0edc8a7082521a35859e528595cc27c08",
+        "viewport": "1440",
+        "state": "paused-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#paused-light#1440"
+      },
+      {
+        "name": "playground-resumed-1440-light",
+        "sha": "cc5405e2ee644f784932029447fd05d60202788cea677588edc720ff21bf2dcd",
+        "viewport": "1440",
+        "state": "resumed-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#resumed-light#1440"
+      },
+      {
+        "name": "playground-stepped-1440-light",
+        "sha": "d1a6f46e12dbe81005bc947aa515faf4973b220f626443390e66ded4e1857b26",
+        "viewport": "1440",
+        "state": "stepped-speed2-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "1",
+        "captureId": "playground#stepped-speed2-light#1440"
+      },
+      {
+        "name": "playground-scrubbed-1440-light",
+        "sha": "4efe1bab7796602341c5278c51f54d6b8e9a86e1d55ea5805363e12406a5fe30",
+        "viewport": "1440",
+        "state": "scrubbed-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "captureId": "playground#scrubbed-light#1440"
+      },
+      {
+        "name": "landing-playing-1440-dark",
+        "sha": "b92820538ef2e99b63445aec4fe15dcb041f3787f6c1d458ddc357b2c952cc2d",
+        "viewport": "1440",
+        "state": "playing-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#playing-dark#1440"
+      },
+      {
+        "name": "landing-paused-1440-dark",
+        "sha": "d5347a31ca3c0246f2efd5064600b25e7faeb032b81281268827d2015ea63e2e",
+        "viewport": "1440",
+        "state": "paused-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#paused-dark#1440"
+      },
+      {
+        "name": "landing-stepped-1440-dark",
+        "sha": "98901796e44c4e2b7c38a5b0efc48cfef907acfe209913c40c5b1885878b3a61",
+        "viewport": "1440",
+        "state": "stepped-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#stepped-dark#1440"
+      },
+      {
+        "name": "landing-degraded-1440-dark",
+        "sha": "a37cbc766406872a4a76f6b9d4a2b262bdc2837ca3bc3f449d30510bf2c86b2c",
+        "viewport": "1440",
+        "state": "degraded-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#degraded-dark#1440"
+      },
+      {
+        "name": "playground-playing-1440-dark",
+        "sha": "3126e13d26f06006194f7448832021adc901fd3079145eded8ca7da12fd11134",
+        "viewport": "1440",
+        "state": "playing-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#playing-dark#1440"
+      },
+      {
+        "name": "playground-paused-1440-dark",
+        "sha": "ed08be9074b617179334ff9d0d679a77dc5e71fc94d977f5324aefac1d905953",
+        "viewport": "1440",
+        "state": "paused-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#paused-dark#1440"
+      },
+      {
+        "name": "playground-resumed-1440-dark",
+        "sha": "394cc08739c95bbb960d2d2d4fa9ff8a511614cc901cdbd8ef0fe64a4039da24",
+        "viewport": "1440",
+        "state": "resumed-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#resumed-dark#1440"
+      },
+      {
+        "name": "playground-stepped-1440-dark",
+        "sha": "f4383d382f51d0536850eb38c65c6449659d2201c2f3436b04eed5651436ab84",
+        "viewport": "1440",
+        "state": "stepped-speed2-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "1",
+        "captureId": "playground#stepped-speed2-dark#1440"
+      },
+      {
+        "name": "playground-scrubbed-1440-dark",
+        "sha": "4bf41982dea79bbcceaf6e34c09acef9626b5f2e39244b4b598ed08fd3eb89be",
+        "viewport": "1440",
+        "state": "scrubbed-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "captureId": "playground#scrubbed-dark#1440"
+      },
+      {
+        "name": "landing-playing-390-light",
+        "sha": "690caf176274785fb39f556f633abd5f78a2dfe4659eb8cebe662f0028da2cf3",
+        "viewport": "390",
+        "state": "playing-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#playing-light#390"
+      },
+      {
+        "name": "landing-paused-390-light",
+        "sha": "81b97196955e845ad220f6bb54f6f2a409d4ba229b46eded7c7890a950212a95",
+        "viewport": "390",
+        "state": "paused-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#paused-light#390"
+      },
+      {
+        "name": "landing-stepped-390-light",
+        "sha": "fc936eebebdf67cc7ef2c4b42ab34357109a70d029fdebf2246b17ed00455211",
+        "viewport": "390",
+        "state": "stepped-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#stepped-light#390"
+      },
+      {
+        "name": "landing-degraded-390-light",
+        "sha": "c4df4a5ea8258a21d453ddb526a3420c188aeb4e89fa4913a6defafec50d19cd",
+        "viewport": "390",
+        "state": "degraded-light",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#degraded-light#390"
+      },
+      {
+        "name": "playground-playing-390-light",
+        "sha": "65f9bc625fd15fb30c8613b6f839d248fd46bf1dff19dbf9125ffb42c95df216",
+        "viewport": "390",
+        "state": "playing-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#playing-light#390"
+      },
+      {
+        "name": "playground-paused-390-light",
+        "sha": "422a7489091103f949bebe4a703f038be578749bf69f7a975dec7a5a144babdd",
+        "viewport": "390",
+        "state": "paused-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#paused-light#390"
+      },
+      {
+        "name": "playground-resumed-390-light",
+        "sha": "4f2e68f25c46a0052ed8a46df89060875997c16f901c83d57592f181159b519e",
+        "viewport": "390",
+        "state": "resumed-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#resumed-light#390"
+      },
+      {
+        "name": "playground-stepped-390-light",
+        "sha": "ae2299b56ab6dad5474b382645ac845aa51d58cf011f8649bee2ecace6a8d19d",
+        "viewport": "390",
+        "state": "stepped-speed2-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "1",
+        "captureId": "playground#stepped-speed2-light#390"
+      },
+      {
+        "name": "playground-scrubbed-390-light",
+        "sha": "d852a6d0e71f6dd582539e02aee0d57a7dc6792d01799b4e89699195f72fea1d",
+        "viewport": "390",
+        "state": "scrubbed-light",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "captureId": "playground#scrubbed-light#390"
+      },
+      {
+        "name": "landing-playing-390-dark",
+        "sha": "20cc4f99fed0b81da243f714437fe2a8ec67edcc9bccadb766fc591bbf8f28d7",
+        "viewport": "390",
+        "state": "playing-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#playing-dark#390"
+      },
+      {
+        "name": "landing-paused-390-dark",
+        "sha": "c66fbaba3e5ea577cd205902a81e35e4dbabe21ce2661f19a10abe6ded7a8a9a",
+        "viewport": "390",
+        "state": "paused-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#paused-dark#390"
+      },
+      {
+        "name": "landing-stepped-390-dark",
+        "sha": "03fd0d40d50f8e98e8c56f6d8a0123375c649bf361144a2017414081b5a843cd",
+        "viewport": "390",
+        "state": "stepped-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#stepped-dark#390"
+      },
+      {
+        "name": "landing-degraded-390-dark",
+        "sha": "205dfc351ecb4871b99de69d91676ffc29b873bc919f1a3f638a8ad02b849c13",
+        "viewport": "390",
+        "state": "degraded-dark",
+        "route": "landing",
+        "h1": "See the whole journey of live data.",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "captureId": "landing#degraded-dark#390"
+      },
+      {
+        "name": "playground-playing-390-dark",
+        "sha": "b007d06d87c7cdc54a375885ceef44d70a7735b274c12e386d92c694382346d9",
+        "viewport": "390",
+        "state": "playing-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#playing-dark#390"
+      },
+      {
+        "name": "playground-paused-390-dark",
+        "sha": "273b40d6ac90844deeb4af21d711897b9e6ee3ad97f62cf7da337bab2a1e3e34",
+        "viewport": "390",
+        "state": "paused-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#paused-dark#390"
+      },
+      {
+        "name": "playground-resumed-390-dark",
+        "sha": "94ca81b1dc426d6f7140335d2217e1845418386bcd2ee74b1a57c141f476b1d2",
+        "viewport": "390",
+        "state": "resumed-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "captureId": "playground#resumed-dark#390"
+      },
+      {
+        "name": "playground-stepped-390-dark",
+        "sha": "93eb77e1ef630d39277f033e8e10b2a7e7b361092b0002d51ea397319388fd4d",
+        "viewport": "390",
+        "state": "stepped-speed2-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "1",
+        "captureId": "playground#stepped-speed2-dark#390"
+      },
+      {
+        "name": "playground-scrubbed-390-dark",
+        "sha": "dc9bc9a50aaec50378dbfa6461a54bb1eb37d0ddca4f66b0689619f509d99e6b",
+        "viewport": "390",
+        "state": "scrubbed-dark",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "captureId": "playground#scrubbed-dark#390"
+      }
+    ],
+    "distinctRoutes": [
+      "playground",
+      "playground/architecture",
+      "landing"
+    ],
+    "distinctH1": [
+      "Pipeline playground",
+      "Architecture checker",
+      "See the whole journey of live data."
+    ],
+    "uniqueBytes": true,
+    "uniqueCaptureIds": true,
+    "result": "PASS — every capture has an h1 and a data-route; capture ids unique; distinct app routes have distinct ids and h1 text; no two captures share bytes"
+  },
+  "firstViewport": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollY": 0,
+    "documentHeight": 900,
+    "elements": {
+      "title": {
+        "selector": "main.pg h1",
+        "top": 113,
+        "left": 164,
+        "bottom": 140,
+        "right": 384,
+        "width": 220,
+        "height": 27,
+        "inside": true
+      },
+      "one-line explanation": {
+        "selector": ".pg-lead",
+        "top": 119,
+        "left": 396,
+        "bottom": 159,
+        "right": 863,
+        "width": 467,
+        "height": 40,
+        "inside": true
+      },
+      "scenario selector": {
+        "selector": "#scenario-select",
+        "top": 198,
+        "left": 89,
+        "bottom": 234,
+        "right": 309,
+        "width": 220,
+        "height": 36,
+        "inside": true
+      },
+      "source selector": {
+        "selector": "#source-select",
+        "top": 198,
+        "left": 325,
+        "bottom": 234,
+        "right": 536,
+        "width": 211,
+        "height": 36,
+        "inside": true
+      },
+      "primary playback control": {
+        "selector": ".pg-transport [data-control=\"toggle\"]",
+        "top": 200,
+        "left": 552,
+        "bottom": 232,
+        "right": 633,
+        "width": 81,
+        "height": 32,
+        "inside": true
+      },
+      "step scrubber": {
+        "selector": ".pg-scrub-range",
+        "top": 200,
+        "left": 647,
+        "bottom": 232,
+        "right": 1028,
+        "width": 381,
+        "height": 32,
+        "inside": true
+      },
+      "speed control": {
+        "selector": ".pg-secondary .seg",
+        "top": 200,
+        "left": 1218,
+        "bottom": 234,
+        "right": 1351,
+        "width": 133,
+        "height": 34,
+        "inside": true
+      },
+      "five-stage visualisation": {
+        "selector": ".pg-flow",
+        "top": 344,
+        "left": 93,
+        "bottom": 476,
+        "right": 1347,
+        "width": 1254,
+        "height": 132,
+        "inside": true
+      },
+      "selected stage explanation": {
+        "selector": "#pg-stage-detail",
+        "top": 505,
+        "left": 72,
+        "bottom": 664,
+        "right": 788,
+        "width": 716,
+        "height": 159,
+        "inside": true
+      },
+      "current scenario status": {
+        "selector": ".pg-status",
+        "top": 249,
+        "left": 89,
+        "bottom": 267,
+        "right": 337,
+        "width": 248,
+        "height": 19,
+        "inside": true
+      }
+    },
+    "result": "PASS"
+  },
+  "playback": {
+    "reset": {
+      "index": 0,
+      "toggle": {
+        "label": "Play",
+        "state": "play"
+      }
+    },
+    "stepped": {
+      "index": 1,
+      "toggle": {
+        "label": "Resume",
+        "state": "resume"
+      }
+    },
+    "playing": {
+      "toggle": {
+        "label": "Pause",
+        "state": "pause"
+      },
+      "status": "Step 2 of 7 · Broker accepts the first records · playing at 1×"
+    },
+    "paused": {
+      "toggle": {
+        "label": "Resume",
+        "state": "resume"
+      },
+      "status": "Step 2 of 7 · Broker accepts the first records · paused"
+    },
+    "resumed": {
+      "toggle": {
+        "label": "Pause",
+        "state": "pause"
+      },
+      "status": "Step 2 of 7 · Broker accepts the first records · playing at 1×"
+    },
+    "speed": {
+      "pressed": "true",
+      "speed": false
+    },
+    "scrubbed": {
+      "index": 3,
+      "valueText": "Step 4 of 7: Gold windows close",
+      "toggle": {
+        "label": "Resume",
+        "state": "resume"
+      }
+    },
+    "scrubbedToEnd": {
+      "index": 6,
+      "toggle": {
+        "label": "Restart",
+        "state": "restart"
+      }
+    }
+  },
+  "mobileOffsets": {
+    "playgroundToggleTopPx": 224,
+    "landingPrimaryCtaTopPx": 253,
+    "viewportHeight": 844
+  },
+  "horizontalOverflow": {
+    "landing-1440": false,
+    "landing-390": false,
+    "playground-1440": false,
+    "playground-390": false
+  },
+  "failurePropagation": {
+    "collect": "failed",
+    "store": "degraded",
+    "clean": "degraded",
+    "analyse": "degraded",
+    "deliver": "degraded"
+  },
+  "checkerFindings": {
+    "groups": [
+      {
+        "severity": "error",
+        "count": 2
+      },
+      {
+        "severity": "warning",
+        "count": 3
+      },
+      {
+        "severity": "not_applicable",
+        "count": 5
+      }
+    ],
+    "nodes": [
+      "source",
+      "buffer",
+      "process",
+      "store",
+      "serve"
+    ],
+    "edges": [
+      "source>buffer",
+      "buffer>process",
+      "process>store",
+      "store>serve"
+    ]
+  },
+  "accessibility": [
+    {
+      "route": "landing",
+      "width": 1440,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 51
+    },
+    {
+      "route": "landing",
+      "width": 1440,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 51
+    },
+    {
+      "route": "landing",
+      "width": 390,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 51
+    },
+    {
+      "route": "landing",
+      "width": 390,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 51
+    },
+    {
+      "route": "playground",
+      "width": 1440,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "playground",
+      "width": 1440,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "playground",
+      "width": 390,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "playground",
+      "width": 390,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "checker",
+      "width": 1440,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    },
+    {
+      "route": "checker",
+      "width": 1440,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    },
+    {
+      "route": "checker",
+      "width": 390,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    },
+    {
+      "route": "checker",
+      "width": 390,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    }
+  ]
+}

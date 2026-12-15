@@ -8,6 +8,7 @@ import { buildScenario, SCENARIOS, SCENARIO_IDS } from '../playground/scenarios'
 import type { PlaygroundRecord, ScenarioId, StageId, StageView } from '../playground/scenarios';
 import { SOURCES, SOURCE_IDS } from '../playground/fixtures';
 import { createPlayback, playbackReducer, SPEEDS, tickInterval } from '../playground/playback';
+import { STAGE_ICONS } from '../stageIcons';
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -77,17 +78,18 @@ function CopyPath({ path }: { path: string }) {
   </div>;
 }
 
-function StageNode({ stage, index, count, selected, onSelect }: { stage: StageView; index: number; count: number; selected: boolean; onSelect: () => void }) {
+function StageNode({ stage, index, count, selected, onSelect, tick }: { stage: StageView; index: number; count: number; selected: boolean; onSelect: () => void; tick: boolean }) {
   return (
-    <li className={`pg-stage pg-stage--${stage.tone}${selected ? ' is-selected' : ''}`} data-stage={stage.id} data-stage-state={stage.state} data-count={count} data-selected={selected}>
+    <li className={`pg-stage pg-stage--${stage.tone}${selected ? ' is-selected' : ''}${tick ? ' is-tick' : ''}`} data-stage={stage.id} data-stage-state={stage.state} data-count={count} data-selected={selected} data-tick={tick}>
       <button type="button" className="pg-stage-btn" aria-pressed={selected} aria-controls="pg-stage-detail" onClick={onSelect}>
         <span className="pg-stage-top">
           <span className="pg-stage-index" aria-hidden="true">{index + 1}</span>
+          <span className="pg-stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{STAGE_ICONS[stage.id]}</svg></span>
           <span className={`tag ${stage.tone}`} data-state-word={stage.stateWord}>{stage.stateWord}</span>
         </span>
         <span className="pg-stage-name">{stage.name}</span>
         <span className="pg-stage-tech">{stage.tech}</span>
-        <span className="pg-stage-count"><strong className="num">{count.toLocaleString('en-US')}</strong> {stage.metricLabel.toLowerCase()}</span>
+        <span className="pg-stage-count"><strong className={`num${tick ? ' tally' : ''}`} key={tick ? `tick-${index}-${count}` : 'steady'}>{count.toLocaleString('en-US')}</strong> {stage.metricLabel.toLowerCase()}</span>
       </button>
     </li>
   );
@@ -104,6 +106,8 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   const selected = step.stages.find(stage => stage.id === selectedStage) ?? step.stages[0];
   const selectedRecording = step.records.length;
   const sourceScenarios = SCENARIO_IDS.filter(id => SCENARIOS[id].source === scenario.source);
+  const prevStep = state.index > 0 ? steps[state.index - 1] : null;
+  const tickedStageIds = new Set(prevStep ? step.stages.filter(s => step.counts[s.id] !== prevStep.counts[s.id]).map(s => s.id) : []);
 
   useEffect(() => {
     if (!state.playing) return;
@@ -121,6 +125,8 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   };
 
   const statusWord = state.playing ? `playing at ${state.speed}×` : state.completed ? 'scenario complete' : 'paused';
+  const toggleLabel = state.playing ? 'Pause' : state.completed ? 'Restart' : state.index > 0 ? 'Resume' : 'Play';
+  const toggleState = state.playing ? 'pause' : state.completed ? 'restart' : state.index > 0 ? 'resume' : 'play';
 
   return (
     <PublicShell screen="playground" go={go}>
@@ -153,17 +159,39 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
                   {SOURCE_IDS.map(id => <option key={id} value={id}>{SOURCES[id].name}</option>)}
                 </select>
               </label>
-              <div className="playback-buttons" role="group" aria-label="Playback controls">
-                <button className="button small-button" data-control="play" onClick={() => dispatch({ type: 'PLAY' })}>Play</button>
-                <button className="button small-button" data-control="pause" onClick={() => dispatch({ type: 'PAUSE' })} disabled={!state.playing} title={state.playing ? undefined : 'Playback is not running, so there is nothing to pause'} aria-label={state.playing ? undefined : 'Pause (playback is not running)'}>Pause</button>
-                <button className="button small-button" data-control="resume" onClick={() => dispatch({ type: 'RESUME' })} disabled={state.playing || state.completed} title={state.playing ? 'Playback is already running' : state.completed ? 'The scenario has finished; use Reset to play it again' : undefined} aria-label={state.playing ? 'Resume (playback is already running)' : state.completed ? 'Resume (scenario complete, use Reset)' : undefined}>Resume</button>
-                <button className="button small-button" data-control="reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
-                <button className="button small-button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step forward</button>
+              <div className="pg-transport">
+                <button className="button small-button primary-pill" data-control="toggle" data-toggle-state={toggleState} onClick={() => dispatch({ type: state.playing ? 'PAUSE' : 'PLAY' })}>
+                  <span className="transport-icon" aria-hidden="true">
+                    {state.playing ? <svg viewBox="0 0 16 16" width="14" height="14"><rect x="3" y="2.5" width="3.4" height="11" rx="1" /><rect x="9.6" y="2.5" width="3.4" height="11" rx="1" /></svg>
+                      : state.completed ? <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 4.2c0-.6.66-.97 1.18-.65l4.2 2.8a.78.78 0 0 1 0 1.3l-4.2 2.8A.78.78 0 0 1 3 9.8V4.2Z" /><path d="M9.4 4.2c0-.6.66-.97 1.18-.65l2.8 2.1a.78.78 0 0 1 0 1.3l-2.8 2.1a.78.78 0 0 1-1.18-.65V4.2Z" /></svg>
+                      : <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 3.3c0-.66.72-1.06 1.28-.72l6.3 3.9a.85.85 0 0 1 0 1.44l-6.3 3.9A.85.85 0 0 1 4 11.1V3.3Z" /></svg>}
+                  </span>
+                  {toggleLabel}
+                </button>
+                <div className="pg-scrub">
+                  <input
+                    type="range"
+                    className="pg-scrub-range"
+                    data-control="scrub"
+                    aria-label="Step timeline"
+                    aria-valuetext={`Step ${state.index + 1} of ${state.total}: ${step.title}`}
+                    min={0}
+                    max={state.total - 1}
+                    step={1}
+                    value={state.index}
+                    onChange={event => dispatch({ type: 'SEEK', index: Number(event.target.value) })}
+                  />
+                  <span className="pg-scrub-label num" aria-hidden="true">{state.index + 1}/{state.total}</span>
+                </div>
               </div>
-              <div className="seg" role="group" aria-label="Playback speed">
-                {SPEEDS.map(speed => (
-                  <button key={speed} data-speed={speed} aria-pressed={state.speed === speed} className={state.speed === speed ? 'active' : ''} onClick={() => dispatch({ type: 'SET_SPEED', speed })}>{speed}×</button>
-                ))}
+              <div className="pg-secondary" role="group" aria-label="Secondary playback controls">
+                <button className="button small-button" data-control="reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
+                <button className="button small-button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step</button>
+                <div className="seg" role="group" aria-label="Playback speed">
+                  {SPEEDS.map(speed => (
+                    <button key={speed} data-speed={speed} aria-pressed={state.speed === speed} className={state.speed === speed ? 'active' : ''} onClick={() => dispatch({ type: 'SET_SPEED', speed })}>{speed}×</button>
+                  ))}
+                </div>
               </div>
             </div>
             <div className="pg-status-row">
@@ -180,9 +208,9 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
               <span className="small muted">Click a stage to inspect it. Step {step.index + 1}: {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving.</span>
               <span className="tag example" data-mode="simulation">SIMULATION</span>
             </div>
-            <ol className={`pg-flow${state.playing && !reduced ? ' advancing' : ''}`} aria-label="Five processing stages with current simulated state">
+            <ol className="pg-flow" aria-label="Five processing stages with current simulated state">
               {step.stages.map((stage, index) => (
-                <StageNode key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} selected={stage.id === selectedStage} onSelect={() => setSelectedStage(stage.id)} />
+                <StageNode key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} selected={stage.id === selectedStage} onSelect={() => setSelectedStage(stage.id)} tick={tickedStageIds.has(stage.id)} />
               ))}
             </ol>
           </section>
@@ -227,7 +255,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
               <p className="small muted">Scenario source: {scenario.sourceName} · {scenario.transport}. {scenario.evidence}</p>
               <h3 className="records-heading">Records arriving in this step</h3>
               <RecordTable records={step.records} />
-              <p className="small muted">Every control is a native button or select: Tab to it and press Enter or Space. {reduced ? 'Reduced motion is on, so the flow does not animate; counts still update.' : 'The flow animates only while playback is advancing.'} The five stage tiles are buttons, so the stage detail is keyboard operable.</p>
+              <p className="small muted">Every control is a native button, select or range: Tab to it and press Enter, Space or the arrow keys. {reduced ? 'Reduced motion is on, so a step never pulses; counts still update.' : 'A record tick pulses on the stage that changed only when a step transition happens, never while paused.'} The five stage tiles are buttons, so the stage detail is keyboard operable.</p>
             </div>
           </details>
         </main>

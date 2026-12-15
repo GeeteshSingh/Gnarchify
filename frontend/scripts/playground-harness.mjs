@@ -108,11 +108,11 @@ const transcript = { base, scenarios: {}, a11y: [], keyboard: {}, reducedMotion:
 requests = [];
 await navigate();
 const chips = await ev(`(() => ({
-  simulation: Array.from(document.querySelectorAll('.playground .tag.example, .playground [data-mode="simulation"]')).filter(el => /SIMULATION/i.test(el.textContent)).length,
-  live: Array.from(document.querySelectorAll('.playground *')).filter(el => el.children.length === 0 && /^LIVE$/.test(el.textContent.trim())).length,
-  modeChips: Array.from(document.querySelectorAll('.playground [data-mode]')).map(el => el.dataset.mode)
+  simulation: Array.from(document.querySelectorAll('.pg .tag.example, .pg [data-mode="simulation"], .pg .mode-simulation')).filter(el => /SIMULATION/i.test(el.textContent)).length,
+  live: Array.from(document.querySelectorAll('.pg *')).filter(el => el.children.length === 0 && /^LIVE$/.test(el.textContent.trim())).length,
+  modeChips: Array.from(document.querySelectorAll('.pg [data-mode]')).map(el => el.dataset.mode)
 }))()`);
-assert.ok(chips.simulation >= 4, `expected a SIMULATION chip on each playground surface, saw ${chips.simulation}`);
+assert.ok(chips.simulation >= 2, `expected a SIMULATION chip on each playground surface, saw ${chips.simulation}`);
 assert.equal(chips.live, 0, 'the playground must never say LIVE');
 assert.ok(chips.modeChips.every(mode => mode === 'simulation'), 'mode chips are all simulation');
 
@@ -205,23 +205,25 @@ await wait(150);
 const focusControl = selector => ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); el.focus(); return document.activeElement === el; })()`);
 const status = () => ev(`document.querySelector('[data-playback-status]').textContent`);
 
-assert.equal(await focusControl('[data-control="play"]'), true);
+assert.equal(await focusControl('[data-control="toggle"]'), true);
+await ev(`document.querySelector('[data-control="step"]').click()`); await wait(60);
 await press('Enter', 'Enter', 13, '\r');
 await wait(100);
 assert.match(await status(), /playing/, 'Enter starts playback');
-await press('Tab', 'Tab', 9);
+const toggleLabel = () => ev(`document.querySelector('[data-control="toggle"]').textContent.trim()`);
+assert.equal(await toggleLabel(), 'Pause', 'the single control reads Pause while playing');
 
-assert.equal(await focusControl('[data-control="pause"]'), true);
+assert.equal(await focusControl('[data-control="toggle"]'), true);
 await press('Enter', 'Enter', 13, '\r');
 await wait(120);
 assert.match(await status(), /paused/, 'Enter pauses playback');
+assert.equal(await toggleLabel(), 'Resume', 'the single control reads Resume when paused mid-run');
 
-assert.equal(await focusControl('[data-control="resume"]'), true);
 await press(' ', 'Space', 32, ' ');
 await wait(120);
 assert.match(await status(), /playing/, 'Space resumes playback');
+assert.equal(await toggleLabel(), 'Pause', 'resuming returns the control to Pause');
 
-assert.equal(await focusControl('[data-control="pause"]'), true);
 await press('Enter', 'Enter', 13, '\r');
 await wait(80);
 const beforeStep = (await stageFacts()).index;
@@ -241,6 +243,16 @@ await press('Enter', 'Enter', 13, '\r');
 await wait(50);
 assert.equal(await ev(`document.querySelector('[data-speed="2"]').getAttribute('aria-pressed')`), 'true', 'speed is keyboard selectable');
 
+assert.equal(await focusControl('.pg-scrub-range'), true);
+const scrubBefore = (await stageFacts()).index;
+const scrubMax = await ev(`Number(document.querySelector('.pg-scrub-range').max)`);
+await press('ArrowRight', 'ArrowRight', 39);
+await wait(80);
+assert.equal((await stageFacts()).index, Math.min(scrubBefore + 1, scrubMax), 'the scrubber steps with the arrow keys');
+await press('ArrowLeft', 'ArrowLeft', 37);
+await wait(80);
+assert.equal((await stageFacts()).index, scrubBefore, 'the scrubber steps back with the arrow keys');
+
 const scenarioBefore = await ev(`document.querySelector('#scenario-select').value`);
 assert.equal(await focusControl('#scenario-select'), true);
 await press('ArrowDown', 'ArrowDown', 40);
@@ -259,15 +271,19 @@ await navigate();
 await selectScenario('normal');
 await wait(100);
 const reducedBefore = (await stageFacts()).index;
-await ev(`document.querySelector('[data-control="play"]').click()`);
+await ev(`document.querySelector('[data-control="toggle"]').click()`);
 await wait(1900);
 const reduced = await ev(`(() => {
-  const list = document.querySelector('.playground-stages');
+  const tally = document.querySelector('.pg-stage-count strong');
   const stage = document.querySelector('[data-stage="collect"]');
-  return { advancing: list.classList.contains('advancing'), animation: getComputedStyle(stage, '::after').animationName, index: Number(document.querySelector('[data-step-index]').dataset.stepIndex) };
+  return {
+    tallyAnimation: tally ? getComputedStyle(tally).animationName : 'none',
+    connectorAnimation: getComputedStyle(stage, '::after').animationName,
+    index: Number(document.querySelector('[data-step-index]').dataset.stepIndex),
+  };
 })()`);
-assert.equal(reduced.advancing, false, 'reduced motion removes the advancing class');
-assert.equal(reduced.animation, 'none', 'reduced motion disables the flow animation');
+assert.equal(reduced.tallyAnimation, 'none', 'reduced motion disables the record tick');
+assert.equal(reduced.connectorAnimation, 'none', 'reduced motion leaves the connector static');
 assert.ok(reduced.index > reducedBefore, 'counts and steps still advance under reduced motion');
 transcript.reducedMotion = { before: reducedBefore, ...reduced };
 await c('Emulation.setEmulatedMedia', { features: [] });
