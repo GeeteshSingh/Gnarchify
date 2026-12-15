@@ -422,8 +422,6 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .playback-status { font-size: var(--font-size-ui); font-weight: 600; margin: 0 0 var(--space-md); }
 .playground-stages { margin-top: var(--space-lg); align-items: stretch; }
 .playground-stages .stage { gap: var(--space-sm); }
-.playground-stages.advancing .stage:not(:last-child)::after { animation: stage-flow 1.2s ease-in-out infinite; }
-@keyframes stage-flow { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; color: var(--color-focus-ring); } }
 .stage-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .stage-purpose { font-size: var(--font-size-caption); color: var(--color-ink-secondary); margin: 0; line-height: var(--font-line-height-caption); }
 .stage-facts { margin: var(--space-sm) 0 0; display: grid; gap: var(--space-sm); }
@@ -608,11 +606,11 @@ select.field { min-height: 36px; }
 .pg-stage-tech { font-size: var(--font-size-caption); color: var(--color-ink-tertiary); }
 .pg-stage-count { font-size: var(--font-size-caption); color: var(--color-ink-secondary); }
 .pg-stage-count strong { font-size: var(--font-size-ui); color: var(--color-ink-primary); }
-.pg-stage-count strong.tally { animation: tally-tick var(--duration-emphasis) var(--easing-standard); }
+.pg-stage-count strong.tally { animation: tally-highlight var(--duration-emphasis) var(--easing-standard); }
 .pg-stage-scope { display: block; margin-top: 1px; font-size: var(--font-size-micro); color: var(--color-ink-tertiary); }
 .pg-counter-scope { margin: 0 0 var(--space-lg); max-width: 70ch; }
 .pg-failure-cta { margin: var(--space-sm) 0 0; }
-@keyframes tally-tick { 0% { color: var(--color-focus-ring); transform: translateY(-1px); } 100% { color: var(--color-ink-primary); transform: translateY(0); } }
+@keyframes tally-highlight { 0% { color: var(--color-focus-ring); background-color: var(--color-selection-bg); box-shadow: 0 0 0 2px var(--color-selection-bg); border-radius: var(--radius-chip); } 100% { color: var(--color-ink-primary); background-color: transparent; box-shadow: 0 0 0 2px transparent; border-radius: var(--radius-chip); } }
 .pg-detail { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-md); }
 .pg-stage-detail, .pg-step { background: var(--color-surface-panel); border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-panel); padding: var(--space-lg) var(--space-xl); }
 .pg-detail-head { display: flex; align-items: center; gap: var(--space-lg); flex-wrap: wrap; margin-bottom: var(--space-xs); }
@@ -750,11 +748,10 @@ select.field { min-height: 36px; }
 .stage-badge-slot .stage-event[aria-hidden="true"] { visibility: hidden; }
 .stage-badge-slot .stage-flag { position: absolute; left: 0; top: 50%; transform: translateY(-50%); margin: 0; }
 .stage-event { align-self: start; justify-self: start; margin-top: 0; display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) var(--space-md); font-size: var(--font-size-micro); font-weight: 650; letter-spacing: var(--font-letter-spacing-chip); text-transform: uppercase; color: var(--color-focus-ring); background: var(--color-selection-bg); border: 1px solid var(--color-focus-ring); border-radius: var(--radius-pill); }
-.stage-event::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: event-pulse var(--duration-pulse) var(--easing-standard) infinite; }
+.stage-event::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .stage-flag { align-self: start; justify-self: start; margin-top: var(--space-xs); font-size: var(--font-size-micro); font-weight: 650; letter-spacing: var(--font-letter-spacing-chip); text-transform: uppercase; color: var(--color-state-degraded-fg); }
 .stage-flow-degraded { border-color: var(--color-state-degraded-border); box-shadow: inset 0 0 0 1px var(--color-state-degraded-border); background: var(--color-state-degraded-bg); }
 .stage-flow-degraded .stage-name, .stage-flow-degraded .stage-tech { color: var(--color-state-degraded-fg); }
-@keyframes event-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 
 .hero-demo-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .hero-demo-controls .button.small-button { cursor: pointer; }
@@ -790,3 +787,73 @@ select.field { min-height: 36px; }
 /* ---- runtime explanation (public static site, no API) ---- */
 .runtime-cmd { margin: var(--space-md) 0 var(--space-lg); padding: var(--space-lg); background: var(--color-surface-raised); border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-control); font-size: var(--font-size-caption); line-height: var(--font-line-height-caption, 1.55); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .runtime-alternatives { margin: var(--space-md) 0 0; padding-left: var(--space-xl); display: grid; gap: var(--space-sm); color: var(--color-ink-secondary); }
+
+/* ---- motion system (GNAR-57): restrained, shared, state-change only ----
+ * Perceived responsiveness first: input answers immediately, scrubbing and route
+ * changes are instant, and every transition below marks a real state change. Durations
+ * come from the generated duration tokens — press ~micro (120 ms), selection ~standard
+ * (180 ms), movement/highlight ~emphasis (240 ms). prefers-reduced-motion collapses all
+ * of it to instant (see the global reduced-motion rule above). */
+:root {
+  --motion-press: var(--duration-micro);
+  --motion-select: var(--duration-standard);
+  --motion-move: var(--duration-emphasis);
+}
+
+/* 1. Pressed feedback on every interactive control: a colour/shadow shift plus a <=1px
+ * transform, so nothing reflows and no layout geometry changes. */
+.button, .action, .small-action, .seg button, .starter, .primary-pill, .nav,
+.icon-button, .playground-tabs a, .pg-stage-btn, .cw-tab, .cw-advanced-toggle, select {
+  transition:
+    background-color var(--motion-press) var(--easing-standard),
+    border-color var(--motion-press) var(--easing-standard),
+    color var(--motion-press) var(--easing-standard),
+    box-shadow var(--motion-press) var(--easing-standard),
+    transform var(--motion-press) var(--easing-standard);
+}
+.button:active:not(:disabled), .action:active:not(:disabled), .small-action:active:not(:disabled),
+.seg button:active:not(:disabled), .starter:active, .primary-pill:active, .nav:active,
+.playground-tabs a:active, .pg-stage-btn:active, .cw-tab:active, .cw-advanced-toggle:active,
+.icon-button:active {
+  transform: translateY(0.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* 2. In-place selection transitions (stage card, mode chip, scenario preset, tab). The
+ * selected styling eases in at ~standard; the press transform keeps its faster timing. */
+.pg-stage-btn, .seg button, .starter, .cw-tab, .playground-tabs a, .public-nav a {
+  transition:
+    background-color var(--motion-select) var(--easing-standard),
+    border-color var(--motion-select) var(--easing-standard),
+    box-shadow var(--motion-select) var(--easing-standard),
+    color var(--motion-press) var(--easing-standard),
+    transform var(--motion-press) var(--easing-standard);
+}
+
+/* 3. Event movement: the hero event marker glides/fades in when the event lands on a new
+ * stage during real playback. Paint only, inside the reserved slot, so the card box is fixed. */
+.stage-event[data-event-marker="active"] { animation: stage-event-in var(--motion-move) var(--easing-enter); }
+@keyframes stage-event-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* 4. Validation results flash a colour-only highlight when a new report is evaluated; the
+ * playground counter flash is the tally-highlight keyframe above. The number never moves. */
+.result-counts { animation: flash-highlight var(--motion-move) var(--easing-standard); border-radius: var(--radius-control); }
+@keyframes flash-highlight {
+  0% { background-color: var(--color-selection-bg); box-shadow: 0 0 0 3px var(--color-selection-bg); }
+  100% { background-color: transparent; box-shadow: 0 0 0 3px transparent; }
+}
+
+/* 5. Expandable details: content fades in on open. The native height change stays instant so
+ * row geometry is untouched and the scroll position does not jump. */
+details[open] > :not(summary) { animation: details-in var(--motion-select) var(--easing-enter); }
+@keyframes details-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 7. Keyboard focus: one consistent ring on every interactive element, both themes. */
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }

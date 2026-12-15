@@ -55,6 +55,16 @@ Evidence index: [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Notable files: `evidence
 `evidence/architecture_checker_2026-12-14.md`, `evidence/landing_ia_2026-12-14.md`,
 `evidence/ux_review_2026-12-15.md`.
 
+## Motion (GNAR-57)
+
+A restrained shared motion layer (`frontend/src/style.css`) maps three roles to the generated
+duration tokens — press 120 ms, in-place selection 180 ms, event movement / highlight 240 ms —
+and animates only transform, opacity, colour and box-shadow, never layout. Scrubbing and route
+changes stay instant; `prefers-reduced-motion` collapses every animation to instant. The extended
+`playground-harness.mjs` samples stage-card geometry during and after every transition and asserts
+the animation states; the full release gate passes. One continuous 35.8 s interaction recording and
+its capture script live under `evidence/gnar57-motion/`.
+
 ## Frozen configuration
 
 - Detector config hash **`b8fb072880a5cc1c`**. Anomaly estimator **v2**, hash **`1c6a8834334bf7e0`**.

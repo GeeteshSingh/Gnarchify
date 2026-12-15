@@ -1010,3 +1010,17 @@ fixed at the root and re-verified on a `vite preview` of the built branch.
 | `evidence/gnar54_2026-12-15/geometry.json` | Header, h1 and both CTAs delta **0.00 px** at 1440×900 and 390×844 against a baseline build of `8a902ee`; footer children 0.00 px at 1440; no horizontal overflow | met |
 | `evidence/gnar54_2026-12-15/landing-*.png` | Landing with the build-id footer line, header `· local runtime` qualifier, and the three-mode copy, light/dark at 1440/390 | met |
 | `frontend/scripts/landing-harness.mjs` (extended) | Asserts served `meta[name=livelens-build]` matches the built revision, footer build line names it, landing copy names simulated walkthrough / recorded run (dated, not live) / connected ingestion local-only, and both workspace entry points carry the local-runtime requirement; axe 0 and overflow 0 both themes/viewports | met |
+
+## Motion refinement and interaction recording (GNAR-57, 2026-12-15)
+
+Restrained, shared motion layer on the integrated build (`main` 5baf06e), no animation library
+or new dependency. Verified on the built bundle via `vite preview` and the full release gate.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar57-motion/README.md` | One-page summary of the motion tokens/durations used, where each applies, what was deliberately not animated, and the fixed easing-token bug | met |
+| `evidence/gnar57-motion/gate-release.log` | Full `gate-release.sh` run (build + seed + control plane + preview + Chrome): landing, playground, checker, responsive (0 overflow), workspace hierarchy, a11y all PASS | met |
+| `evidence/gnar57-motion/playground-harness-transcript.json` | Extended geometry + motion assertions: boxes sampled **during and after** every step transition and the Degrade toggle; pressed transform 0.5px, selection 180ms, scrub 18.6ms with `0s` transition, event `stage-event-in`, validation `flash-highlight`, reduced-motion all `none`/`0s` | met |
+| `evidence/gnar57-motion/session-1440-light.webm`, `session-390-light.webm` | One continuous 35.8 s real-time interaction recording at 1440×900 and 390×844, light: landing hero playback → playground play/pause/resume/restart/step/scrub → stage selection → source-failure propagation (red root, amber dependants) → architecture preset + Validate + passed rule → back to landing | met |
+| `evidence/gnar57-motion/capture-motion-recording.mjs` | Committed capture+encode script (CDP `Page.startScreencast` + Playwright's bundled ffmpeg VP9/webm) so the recording is reproducible | met |
+| `evidence/gnar57-motion/feedback-rest.png`, `feedback-pressed.png`, `feedback-selected.png` | Before/after feedback states: at-rest, pressed (0.5px nudge + inset shadow), selected stage | met |
