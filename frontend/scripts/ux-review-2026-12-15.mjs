@@ -1,16 +1,17 @@
 /**
  * GNAR-41 UX review harness (2026-12-15) — CDP, no new dependency.
  *
- * (a) Route identity: every capture records the page h1 and the root element's `data-route`.
- *     Fails if two captures produce identical PNG bytes, or if two captures of distinct
- *     routes share a route id or h1, or if two captures of the same route share a state
- *     signature. Writes the assertion log it used.
+ * Serves the built bundle with `vite preview` (see run-ux-review-2026-12-15.sh) because `vite dev`
+ * is unusable on this host (inotify EMFILE).
+ *
+ * (a) Route identity: every capture records the page h1 and the app root's `data-route` plus a
+ *     capture id (route + scenario + step + viewport). Fails if two captures share a capture id,
+ *     if two captures are byte-identical, or if two distinct app routes share an id or h1.
  * (b) First-viewport fit: measured element rectangles at 1440x900 prove every P0 element is
  *     fully inside the viewport without scrolling (all four edges, scrollY === 0).
- * (c) Captures: playground before playback, mid normal, mid failure; checker with findings.
+ * (c) Captures: playground before playback, mid normal, mid failure; checker with findings; each
+ *     at 1440x900 and 390x844.
  * Then axe + painted-surface contrast in both themes at 1440 and 390.
- *
- * Requires Vite on LIVELENS_FRONTEND_PORT (default 5199) and Chrome CDP (default 9512).
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -93,19 +94,16 @@ const selectValue = (selector, value) => ev(`(() => {
 const click = selector => ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return false; el.click(); return true; })()`);
 
 const captures = [];
-const record = async (name, extra = {}) => {
+const record = async (name, viewport, state) => {
   const ident = await identity();
   assert.ok(ident.route, `${name}: app root has a data-route attribute`);
   assert.ok(ident.h1, `${name}: the route renders an h1`);
   assert.equal(ident.h1Count, 1, `${name}: exactly one h1 on the route`);
   const sha = await shot(name);
-  captures.push({ name, sha, ...ident, ...extra });
+  captures.push({ name, sha, viewport, state, ...ident, captureId: `${ident.route}#${state}#${viewport}` });
 };
 
-/* ---------- 1. Playground, before playback ---------- */
-await setViewport(1440, 900);
-await navigate('#playground');
-const fitSelectors = {
+const FIT_SELECTORS = {
   'title': 'main.pg h1',
   'one-line explanation': '.pg-lead',
   'scenario selector': '#scenario-select',
@@ -116,9 +114,9 @@ const fitSelectors = {
   'selected stage explanation': '#pg-stage-detail',
   'current scenario status': '.pg-status',
 };
-const fit = await ev(`(() => {
+const measureFit = () => ev(`(() => {
   const out = {};
-  for (const [key, selector] of Object.entries(${JSON.stringify(fitSelectors)})) {
+  for (const [key, selector] of Object.entries(${JSON.stringify(FIT_SELECTORS)})) {
     const el = document.querySelector(selector);
     if (!el) { out[key] = { missing: true, selector }; continue; }
     const r = el.getBoundingClientRect();
@@ -131,71 +129,89 @@ const fit = await ev(`(() => {
   }
   return { viewport: { width: innerWidth, height: innerHeight }, scrollY, scrollHeight: document.documentElement.scrollHeight, elements: out };
 })()`);
-assert.equal(await ev('window.scrollY'), 0, 'the first-viewport check runs without scrolling');
-for (const [key, value] of Object.entries(fit.elements)) {
-  assert.ok(!value.missing, `P0 element present: ${key} (${value.selector})`);
-  assert.ok(value.inside, `P0 element fully inside the 1440x900 viewport without scroll: ${key} — top ${value.top}, bottom ${value.bottom}, right ${value.right}`);
-}
-await record('playground-before-playback', { state: 'normal step 0' });
 
-/* ---------- 2. Playground, mid normal processing ---------- */
-await selectValue('#scenario-select', 'normal');
-await wait(100);
-for (let i = 0; i < 2; i += 1) { await click('[data-control="step"]'); await wait(80); }
-const normalState = await identity();
-assert.equal(normalState.step, '2', 'normal scenario advanced to step index 2');
-await record('playground-mid-normal', { state: 'normal step 2' });
+let fit = null;
+let failureStates = null;
+let checkerFindings = null;
 
-/* ---------- 3. Playground, mid failure ---------- */
-await selectValue('#source-select', 'usgs.earthquakes');
-await wait(150);
-assert.equal((await identity()).scenario, 'source-failure', 'the source selector switches to the USGS scenario');
-for (let i = 0; i < 3; i += 1) { await click('[data-control="step"]'); await wait(80); }
-const failure = await ev(`(() => ({
-  step: document.querySelector('main.pg').dataset.stepIndex,
-  states: Object.fromEntries(Array.from(document.querySelectorAll('[data-stage]')).map(el => [el.dataset.stage, el.dataset.stageState])),
-}))()`);
-assert.equal(failure.step, '3', 'failure capture lands on the outage step');
-const bad = Object.values(failure.states);
-assert.equal(bad.filter(s => s === 'failed').length, 1, 'exactly one stage fails directly (red)');
-assert.equal(bad.filter(s => s === 'degraded').length, 4, 'all four dependants are amber');
-assert.ok(!bad.every(s => s === 'failed'), 'the failure never turns the whole pipeline red');
-await record('playground-mid-failure', { state: 'source-failure step 3' });
+const captureWidth = async (width, height) => {
+  const size = `${width}x${height}`;
+  await setViewport(width, height, width < 500);
 
-/* ---------- 4. Checker with meaningful findings ---------- */
-await navigate('#playground/architecture');
-assert.equal((await identity()).route, 'playground/architecture', 'architecture route id');
-await ev(`(() => { const buttons = Array.from(document.querySelectorAll('.cw-starters .starter')); buttons[3]?.click(); return buttons.length; })()`);
-await wait(100);
-await ev(`(() => { const b = document.querySelector('.cw-actions button[type="submit"]'); b?.click(); return Boolean(b); })()`);
-await wait(150);
-const findings = await ev(`(() => ({
-  groups: Array.from(document.querySelectorAll('.finding-group')).map(g => ({ severity: g.dataset.severity, count: g.querySelectorAll('.finding').length })),
-  nodes: Array.from(document.querySelectorAll('[data-component]')).map(n => n.dataset.component),
-  edges: Array.from(document.querySelectorAll('[data-edge]')).map(n => n.dataset.edge),
-}))()`);
-assert.ok(findings.groups.length >= 3, `checker shows findings grouped by severity (${findings.groups.length} groups)`);
-assert.ok(findings.groups.some(g => g.severity === 'error' && g.count > 0), 'a failing starter raises at least one error finding');
-await ev(`(() => { const d = document.querySelector('.finding-group .finding'); if (d) d.open = true; return true; })()`);
-await wait(80);
-await record('checker-findings', { state: 'high-rate stream, errors expanded', findings });
+  /* Playground, before playback */
+  await navigate('#playground');
+  if (width === 1440) {
+    fit = await measureFit();
+    assert.equal(await ev('window.scrollY'), 0, 'the first-viewport check runs without scrolling');
+    for (const [key, value] of Object.entries(fit.elements)) {
+      assert.ok(!value.missing, `P0 element present: ${key} (${value.selector})`);
+      assert.ok(value.inside, `P0 element fully inside the 1440x900 viewport without scroll: ${key} — top ${value.top}, bottom ${value.bottom}, right ${value.right}`);
+    }
+  }
+  await record(`playground-before-playback-${size}`, size, 'normal step 0');
+
+  /* Playground, mid normal processing */
+  await selectValue('#scenario-select', 'normal');
+  await wait(100);
+  for (let i = 0; i < 2; i += 1) { await click('[data-control="step"]'); await wait(80); }
+  assert.equal((await identity()).step, '2', `${size}: normal scenario advanced to step index 2`);
+  await record(`playground-mid-normal-${size}`, size, 'normal step 2');
+
+  /* Playground, mid failure */
+  await selectValue('#source-select', 'usgs.earthquakes');
+  await wait(150);
+  assert.equal((await identity()).scenario, 'source-failure', `${size}: the source selector switches to the USGS scenario`);
+  for (let i = 0; i < 3; i += 1) { await click('[data-control="step"]'); await wait(80); }
+  const failure = await ev(`(() => ({
+    step: document.querySelector('main.pg').dataset.stepIndex,
+    states: Object.fromEntries(Array.from(document.querySelectorAll('[data-stage]')).map(el => [el.dataset.stage, el.dataset.stageState])),
+  }))()`);
+  assert.equal(failure.step, '3', `${size}: failure capture lands on the outage step`);
+  const values = Object.values(failure.states);
+  assert.equal(values.filter(s => s === 'failed').length, 1, `${size}: exactly one stage fails directly (red)`);
+  assert.equal(values.filter(s => s === 'degraded').length, 4, `${size}: all four dependants are amber`);
+  assert.ok(!values.every(s => s === 'failed'), `${size}: the failure never turns the whole pipeline red`);
+  failureStates = failureStates ?? failure.states;
+  await record(`playground-mid-failure-${size}`, size, 'source-failure step 3');
+
+  /* Checker with meaningful findings */
+  await navigate('#playground/architecture');
+  assert.equal((await identity()).route, 'playground/architecture', `${size}: architecture route id`);
+  await ev(`(() => { const buttons = Array.from(document.querySelectorAll('.cw-starters .starter')); buttons[3]?.click(); return buttons.length; })()`);
+  await wait(100);
+  await ev(`(() => { const b = document.querySelector('.cw-actions button[type="submit"]'); b?.click(); return Boolean(b); })()`);
+  await wait(150);
+  const findings = await ev(`(() => ({
+    groups: Array.from(document.querySelectorAll('.finding-group')).map(g => ({ severity: g.dataset.severity, count: g.querySelectorAll('.finding').length })),
+    nodes: Array.from(document.querySelectorAll('[data-component]')).map(n => n.dataset.component),
+    edges: Array.from(document.querySelectorAll('[data-edge]')).map(n => n.dataset.edge),
+  }))()`);
+  assert.ok(findings.groups.length >= 3, `${size}: checker shows findings grouped by severity (${findings.groups.length} groups)`);
+  assert.ok(findings.groups.some(g => g.severity === 'error' && g.count > 0), `${size}: a failing starter raises at least one error finding`);
+  checkerFindings = checkerFindings ?? findings;
+  await ev(`(() => { const d = document.querySelector('.finding-group .finding'); if (d) d.open = true; return true; })()`);
+  await wait(80);
+  await record(`checker-findings-${size}`, size, 'high-rate stream, errors expanded');
+};
+
+await captureWidth(1440, 900);
+await captureWidth(390, 844);
 
 /* ---------- route identity assertions ---------- */
 const distinctRoutes = [...new Set(captures.map(cap => cap.route))];
 const distinctH1 = [...new Set(captures.map(cap => cap.h1))];
-assert.equal(distinctH1.length, distinctRoutes.length, 'each distinct route id maps to a distinct h1');
+assert.equal(distinctH1.length, distinctRoutes.length, 'each distinct app route maps to a distinct h1');
 for (const route of distinctRoutes) {
   const h1s = new Set(captures.filter(cap => cap.route === route).map(cap => cap.h1));
   assert.equal(h1s.size, 1, `route ${route} always renders the same h1`);
 }
+assert.equal(new Set(captures.map(cap => cap.captureId)).size, captures.length, 'no two captures share a capture id (route + state + viewport)');
 for (let i = 0; i < captures.length; i += 1) for (let j = i + 1; j < captures.length; j += 1) {
   const a = captures[i], b = captures[j];
   assert.notEqual(a.sha, b.sha, `captures ${a.name} and ${b.name} must not produce identical bytes`);
-  if (a.route === b.route) {
-    assert.notEqual(a.state, b.state, `same-route captures ${a.name} and ${b.name} must show different state`);
-  } else {
-    assert.notEqual(a.route, b.route, 'distinct routes must have distinct route ids');
-    assert.notEqual(a.h1, b.h1, 'distinct routes must have distinct h1 text');
+  if (a.route !== b.route) {
+    assert.notEqual(a.route, b.route, 'distinct app routes must have distinct route ids');
+    assert.notEqual(a.h1, b.h1, 'distinct app routes must have distinct h1 text');
   }
 }
 
@@ -250,6 +266,7 @@ for (const [route, label] of [['#playground', 'playground'], ['#playground/archi
 
 const report = {
   harness: 'frontend/scripts/ux-review-2026-12-15.mjs',
+  servedBy: 'vite preview over the production build (vite dev is unusable on this host: inotify EMFILE)',
   date: '2026-12-15',
   base,
   routeIdentity: {
@@ -257,30 +274,32 @@ const report = {
     distinctRoutes,
     distinctH1,
     uniqueBytes: new Set(captures.map(cap => cap.sha)).size === captures.length,
-    result: 'PASS — every capture has an h1 and a data-route; distinct routes have distinct ids and h1 text; no two captures share bytes; same-route captures differ by state',
+    uniqueCaptureIds: new Set(captures.map(cap => cap.captureId)).size === captures.length,
+    result: 'PASS — every capture has an h1 and a data-route; capture ids unique; distinct app routes have distinct ids and h1 text; no two captures share bytes',
   },
   firstViewport: { viewport: fit.viewport, scrollY: 0, documentHeight: fit.scrollHeight, elements: fit.elements, result: 'PASS' },
-  failurePropagation: failure.states,
-  checkerFindings: findings,
+  failurePropagation: failureStates,
+  checkerFindings,
   accessibility,
 };
 await writeFile(`${out}/assertions.json`, JSON.stringify(report, null, 2));
 const lines = [
   '# GNAR-41 UX review — capture assertions (2026-12-15)',
   '',
-  `Base: ${base}`,
+  `Base: ${base} (built bundle served with \`vite preview\`; \`vite dev\` is unusable on this host)`,
   '',
   '## Route identity',
   '',
-  '| capture | data-route | h1 | screenshot sha256 |',
-  '| --- | --- | --- | --- |',
-  ...captures.map(cap => `| ${cap.name} | ${cap.route} | ${cap.h1} | ${cap.sha.slice(0, 16)}… |`),
+  '| capture | data-route | h1 | capture id | screenshot sha256 |',
+  '| --- | --- | --- | --- | --- |',
+  ...captures.map(cap => `| ${cap.name} | ${cap.route} | ${cap.h1} | ${cap.captureId} | ${cap.sha.slice(0, 16)}… |`),
   '',
-  `Distinct routes: ${distinctRoutes.join(', ')}`,
+  `Distinct app routes: ${distinctRoutes.join(', ')}`,
   `Distinct h1: ${distinctH1.map(h => `“${h}”`).join(', ')}`,
+  `Unique capture ids: ${new Set(captures.map(cap => cap.captureId)).size}/${captures.length}`,
   `Unique screenshot bytes: ${new Set(captures.map(cap => cap.sha)).size}/${captures.length}`,
   '',
-  'PASS — no two captures are byte-identical; distinct routes have distinct ids and h1 text; same-route captures differ by state signature.',
+  'PASS — no two captures share a capture id (route + state + viewport) or bytes; distinct app routes have distinct ids and h1 text.',
   '',
   '## First-viewport fit at 1440x900 (scrollY 0)',
   '',
@@ -292,7 +311,7 @@ const lines = [
   '',
   '## Failure propagation',
   '',
-  Object.entries(failure.states).map(([stage, state]) => `${stage}: ${state}`).join(' · '),
+  Object.entries(failureStates).map(([stage, state]) => `${stage}: ${state}`).join(' · '),
   '',
   '## Accessibility',
   '',
