@@ -38,8 +38,9 @@ only for genuine state changes; input response, scrubbing and route changes stay
 ## PR
 
 - Pull request: GeeteshSingh/Gnarchify#53 — `GNAR-57-motion` → `main`.
-- Code head SHA: `d68929d6cb01e60d2b0652816b4f92ae6b7abb57`.
-- CI run id: `49533821063` (all checks pass).
+- Branch head SHA: `92057b1f860052fc1b54e8f30e15065226885aa1` (code `d68929d`, plus the docs report and a
+  harness hardening that bounds CDP calls so a wedged renderer fails loudly instead of hanging).
+- CI run id: `49536995842` (all checks pass on the branch head).
 
 ## Gate and verification results
 
@@ -55,8 +56,9 @@ Full release gate on the built bundle (`vite preview`):
 | accessibility and contrast (`a11y-check.mjs`) | PASS (73s) |
 | **gate** | **PASSED** |
 
-CI (`49533821063`, head `d68929d`): Tests, build and audits PASS; RELEASE_GATE PASS (5m48s);
-SPARK_PROFILE PASS; PIPELINE_REPLAY PASS; GitGuardian PASS.
+CI (`49536995842`, head `92057b1`): Tests, build and audits PASS; RELEASE_GATE PASS; SPARK_PROFILE
+PASS; PIPELINE_REPLAY PASS; GitGuardian PASS. (The first code-only head `d68929d`, run
+`49533821063`, was also fully green with RELEASE_GATE 5m48s.)
 
 - `npm test` → 160 passed, 0 failed.
 - `tsc --noEmit` clean (part of `npm run build`).
