@@ -1,0 +1,49 @@
+{
+  "before": {
+    "summary": {
+      "Error": 0,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 1,
+      "Not applicable": 9
+    },
+    "arch001": "not_applicable"
+  },
+  "sets": {
+    "engine": "python_consumer",
+    "workload": "streaming"
+  },
+  "pendingSummary": {
+    "Error": 0,
+    "Warning": 0,
+    "Recommendation": 0,
+    "Info": 0,
+    "Insufficient information": 0,
+    "Passed": 1,
+    "Not applicable": 9
+  },
+  "after": {
+    "summary": {
+      "Error": 1,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 0,
+      "Not applicable": 9
+    },
+    "arch001": "error"
+  },
+  "arch001Detail": {
+    "finding": "A continuously running stateful job has checkpointing switched off.",
+    "explanation": "Streaming or micro-batch processing that keeps state or tracks progress needs a durable position (offsets, checkpoint or watermark) so a restart resumes instead of replaying from the start or losing events. Without one, a crash silently drops or double-counts data.",
+    "correction": "Recommended correction:"
+  },
+  "limitations": [
+    "Rules read the relationships among the inputs you supply; they cannot see code, configuration, or the actual source contract.",
+    "A passing design has no rule violation but is not verified for correctness, capacity in production, or fitness for your data.",
+    "Not covered: security, cost, multi-region failover, backpressure tuning, and sink write-amplification."
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "contrastLanding": [
+    {
+      "selector": ".hero h1",
+      "color": "rgb(29, 29, 31)",
+      "background": "rgb(245,245,247)",
+      "ratio": 15.46,
+      "w": 483,
+      "h": 118
+    },
+    {
+      "selector": ".hero-lead",
+      "color": "rgb(95, 95, 102)",
+      "background": "rgb(245,245,247)",
+      "ratio": 5.82,
+      "w": 450,
+      "h": 44
+    },
+    {
+      "selector": ".button.primary",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(29,29,31)",
+      "ratio": 16.83,
+      "w": 191,
+      "h": 44
+    }
+  ],
+  "geometryDesktop": {
+    "h1": {
+      "x": 212,
+      "y": 145,
+      "w": 483
+    },
+    "scrollW": 1440,
+    "clientW": 1440
+  },
+  "geometryMobile": {
+    "scrollW": 390,
+    "clientW": 390,
+    "overflowX": false
+  },
+  "reducedMotionNote": "Reduced motion is on, so the flow does not animate; counts still update",
+  "reducedMotion": {
+    "advancing": false,
+    "status": "Step 1 of 7 · playing at 1×"
+  },
+  "focusables": [
+    {
+      "tag": "A",
+      "name": "LiveLens",
+      "tabIndex": 0
+    },
+    {
+      "tag": "A",
+      "name": "Playground",
+      "tabIndex": 0
+    },
+    {
+      "tag": "A",
+      "name": "Workspace",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Theme: system. Switch to light.",
+      "tabIndex": 0
+    },
+    {
+      "tag": "A",
+      "name": "Scenario playback",
+      "tabIndex": 0
+    },
+    {
+      "tag": "A",
+      "name": "Architecture checker",
+      "tabIndex": 0
+    },
+    {
+      "tag": "SPAN",
+      "name": "SIMULATION· deterministic scenarioSIMULA",
+      "tabIndex": 0
+    },
+    {
+      "tag": "SELECT",
+      "name": "Normal processingSource connection failu",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Play",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Resume",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Reset",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Step forward",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "0.5×",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "1×",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "2×",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Copy evidence path evidence/captures/wik",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Copy evidence path evidence/admission_ro",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Copy evidence path docs/contracts",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Copy evidence path docs/anomaly_evaluati",
+      "tabIndex": 0
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Copy evidence path docs/DATA_EXPLORER_CO",
+      "tabIndex": 0
+    },
+    {
+      "tag": "DIV",
+      "name": "Records arriving in this step",
+      "tabIndex": 0
+    }
+  ],
+  "keyboardTabOrder": [
+    {
+      "tag": "A",
+      "name": "LiveLens"
+    },
+    {
+      "tag": "A",
+      "name": "Playground"
+    },
+    {
+      "tag": "A",
+      "name": "Workspace"
+    },
+    {
+      "tag": "BUTTON",
+      "name": "Theme: system. Switch to light"
+    },
+    {
+      "tag": "A",
+      "name": "Scenario playback"
+    },
+    {
+      "tag": "A",
+      "name": "Architecture checker"
+    }
+  ],
+  "pipelineControls": {
+    "groups": [
+      {
+        "role": "status",
+        "label": ""
+      }
+    ],
+    "buttons": [
+      {
+        "name": "Theme: system. Switch to light."
+      },
+      {
+        "name": "Workspace"
+      },
+      {
+        "name": "Overview"
+      },
+      {
+        "name": "Pipeline Health"
+      },
+      {
+        "name": "Data Explorer"
+      },
+      {
+        "name": "Sources"
+      },
+      {
+        "name": "Quarantine"
+      },
+      {
+        "name": "Data quality"
+      },
+      {
+        "name": "Consumer & recovery"
+      },
+      {
+        "name": "Alerts"
+      },
+      {
+        "name": "Recorded runs"
+      },
+      {
+        "name": "Retry now"
+      }
+    ]
+  },
+  "chart": {
+    "found": true,
+    "viewBox": {
+      "w": 820,
+      "h": 160
+    },
+    "rectCount": 5,
+    "withinBounds": true,
+    "minX": 56,
+    "maxX": 804,
+    "minY": 12,
+    "maxY": 116
+  },
+  "sourcesState": {
+    "empty": false,
+    "rows": 1,
+    "text": null
+  }
+}

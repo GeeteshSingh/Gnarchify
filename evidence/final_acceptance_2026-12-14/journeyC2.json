@@ -1,0 +1,23 @@
+{
+  "id": "a112e1b3c4434dcd84e34e9cc7d259d5",
+  "recordsSeries": [
+    4032,
+    4032
+  ],
+  "increasing": false,
+  "pauseState": "paused",
+  "resumeState": "running",
+  "failureState": "failed",
+  "failureError": "adapter process exited with status -9",
+  "recoverAction": null,
+  "recoveredState": "failed",
+  "replay": {
+    "notLive": true,
+    "integrity": true,
+    "snippet": "Skip to content LiveLens Pipeline intelligence LIVE · derived from sources ◐ Playground WORKSPACE Workspace Overview Pipeline Health Data Explorer Sources Quarantine Data quality Consumer & recovery Alerts Recorded runs HISTORICAL REPLAY · NOT LIVE · recorded 2026-12-06T01:59:53.065Z DEMO REPLAY Rec"
+  },
+  "disconnectState": "failed",
+  "configStillPresent": [
+    "a112e1b3c4434dcd84e34e9cc7d259d5"
+  ]
+}
