@@ -1,7 +1,7 @@
 # Release gate — first recorded run on current main
 
 Command, host, versions and raw output of the first full `npm run gate:release` run against
-`main` at `6df427a` (branch `GNAR-47-gate`).
+`origin/main` `b233d6f` merged into branch `GNAR-47-gate` (this PR's head).
 
 ## Command
 
@@ -29,29 +29,29 @@ WORK=$HOME/.capy/work/gnar47-gate bash scripts/gate-release.sh   # npm run gate:
 == serve built bundle (vite preview) ==
 == headless chrome ==
 == capture identity: landing-harness.mjs ==
-   PASS (26s)
+   PASS (27s)
 == playground scenarios and playback: playground-harness.mjs ==
-   PASS (40s)
+   PASS (39s)
 == checker rules: architecture-harness.mjs ==
-   PASS (9s)
+   PASS (7s)
 == workspace hierarchy: workspace-hierarchy-harness.mjs ==
-   PASS (129s)
+   PASS (128s)
 == accessibility and contrast: a11y-check.mjs ==
-   PASS (73s)
+   PASS (74s)
 
 ================ release gate summary ================
-  PASS  capture identity  (landing-harness.mjs, 26s)
-  PASS  playground scenarios and playback  (playground-harness.mjs, 40s)
-  PASS  checker rules  (architecture-harness.mjs, 9s)
-  PASS  workspace hierarchy  (workspace-hierarchy-harness.mjs, 129s)
-  PASS  accessibility and contrast  (a11y-check.mjs, 73s)
+  PASS  capture identity  (landing-harness.mjs, 27s)
+  PASS  playground scenarios and playback  (playground-harness.mjs, 39s)
+  PASS  checker rules  (architecture-harness.mjs, 7s)
+  PASS  workspace hierarchy  (workspace-hierarchy-harness.mjs, 128s)
+  PASS  accessibility and contrast  (a11y-check.mjs, 74s)
   logs: /home/geeteshsingh/.capy/work/gnar47-gate/logs/   screenshots: /home/geeteshsingh/.capy/work/gnar47-gate/shots
 =====================================================
 gate: PASSED
 ```
 
-Measured end-to-end wall-clock: **291 s** (~4m51s), build included, on this host. The
-`workspace-hierarchy-harness.mjs` step dominates at 129 s (13 routes × 2 themes × 2 viewports with
+Measured end-to-end wall-clock: **296 s** (~4m56s), build included, on this host. The
+`workspace-hierarchy-harness.mjs` step dominates at 128 s (13 routes × 2 themes × 2 viewports with
 axe + contrast per capture).
 
 ## Per-harness logs
@@ -67,11 +67,11 @@ Raw stdout of each step is stored beside this file:
 
 | Harness | Status on this run | Invoked by |
 | --- | --- | --- |
-| `landing-harness.mjs` | PASS (26 s) | gate, `run-landing-harness.sh` |
-| `playground-harness.mjs` | PASS (40 s) | gate |
-| `architecture-harness.mjs` | PASS (9 s) | gate |
-| `workspace-hierarchy-harness.mjs` | PASS (129 s) | gate, `run-hierarchy-harness.sh` |
-| `a11y-check.mjs` | PASS (73 s) | gate |
+| `landing-harness.mjs` | PASS (27 s) | gate, `run-landing-harness.sh` |
+| `playground-harness.mjs` | PASS (39 s) | gate |
+| `architecture-harness.mjs` | PASS (7 s) | gate |
+| `workspace-hierarchy-harness.mjs` | PASS (128 s) | gate, `run-hierarchy-harness.sh` |
+| `a11y-check.mjs` | PASS (74 s) | gate |
 
 Measured on a developer host, not CI. The `release-gate` CI job runs the same script; CI timing
 is not claimed here.

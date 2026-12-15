@@ -130,8 +130,8 @@
     "counts": {
      "collect": 54,
      "store": 54,
-     "clean": 54,
-     "analyse": 48,
+     "clean": 45,
+     "analyse": 45,
      "deliver": 45
     },
     "index": 5,
@@ -189,7 +189,7 @@
    "theme": "light",
    "viewport": "1440",
    "contrastFailures": 0,
-   "measured": 97,
+   "measured": 98,
    "axeViolations": 0,
    "overflow": false
   },
@@ -197,7 +197,7 @@
    "theme": "dark",
    "viewport": "1440",
    "contrastFailures": 0,
-   "measured": 97,
+   "measured": 98,
    "axeViolations": 0,
    "overflow": false
   },
@@ -205,7 +205,7 @@
    "theme": "light",
    "viewport": "390",
    "contrastFailures": 0,
-   "measured": 97,
+   "measured": 98,
    "axeViolations": 0,
    "overflow": false
   },
@@ -213,7 +213,7 @@
    "theme": "dark",
    "viewport": "390",
    "contrastFailures": 0,
-   "measured": 97,
+   "measured": 98,
    "axeViolations": 0,
    "overflow": false
   }
@@ -290,7 +290,7 @@
  },
  "requests": [
   "http://127.0.0.1:5277/?h=1",
-  "http://127.0.0.1:5277/assets/index-CmIKSdlS.js",
+  "http://127.0.0.1:5277/assets/index-CYuucMnl.js",
   "http://127.0.0.1:5277/assets/index-DTzSODIU.css"
  ],
  "screenshots": [

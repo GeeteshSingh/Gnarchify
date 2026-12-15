@@ -3,23 +3,23 @@
 == serve built bundle (vite preview) ==
 == headless chrome ==
 == capture identity: landing-harness.mjs ==
-   PASS (26s)
+   PASS (27s)
 == playground scenarios and playback: playground-harness.mjs ==
-   PASS (40s)
+   PASS (39s)
 == checker rules: architecture-harness.mjs ==
-   PASS (9s)
+   PASS (7s)
 == workspace hierarchy: workspace-hierarchy-harness.mjs ==
-   PASS (129s)
+   PASS (128s)
 == accessibility and contrast: a11y-check.mjs ==
-   PASS (73s)
+   PASS (74s)
 
 ================ release gate summary ================
-  PASS  capture identity  (landing-harness.mjs, 26s)
-  PASS  playground scenarios and playback  (playground-harness.mjs, 40s)
-  PASS  checker rules  (architecture-harness.mjs, 9s)
-  PASS  workspace hierarchy  (workspace-hierarchy-harness.mjs, 129s)
-  PASS  accessibility and contrast  (a11y-check.mjs, 73s)
+  PASS  capture identity  (landing-harness.mjs, 27s)
+  PASS  playground scenarios and playback  (playground-harness.mjs, 39s)
+  PASS  checker rules  (architecture-harness.mjs, 7s)
+  PASS  workspace hierarchy  (workspace-hierarchy-harness.mjs, 128s)
+  PASS  accessibility and contrast  (a11y-check.mjs, 74s)
   logs: /home/geeteshsingh/.capy/work/gnar47-gate/logs/   screenshots: /home/geeteshsingh/.capy/work/gnar47-gate/shots
 =====================================================
 gate: PASSED
-exit=0 duration=291s
+exit=0 duration=296s
