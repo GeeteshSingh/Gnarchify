@@ -932,3 +932,16 @@ Public routes only; no backend, no paid service, no external request.
 | `evidence/playground_counters_2026-12-15/unit.log` + `npm_test_all.log` | `playground.test.mjs` 13/13 (identity, monotonic counters, quarantine only after validation, the Founder step); full suite 149/149. | met |
 | `evidence/playground_counters_2026-12-15/harness.log` + `playground-harness-transcript.json` | Four scenarios walked end to end; route identity kept; axe 0 / painted contrast 0 in both themes at 1440 and 390; 0 overflow; unique request host `127.0.0.1:5271`. | met |
 | `evidence/playground_counters_2026-12-15/*.png` | 32 per-step captures and 16 scenario/theme/viewport full-page captures refreshed from the corrected build. | met |
+
+## Deployed public demo verification (GNAR-9-deploy, 2026-12-15)
+
+Black-box verification of https://livelens.pages.dev (Cloudflare Pages deployment
+`23de6862-abd5-4d38-ac98-7fd15fef6f79`, release `b233d6f`) from headless Chrome 154 over CDP
+directly against the public URL. No local server, no product code changed, no external request.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/deployed_demo_2026-12-15.md` | Per-item pass/fail for the eight checks, request-log summary, the one `/api/ingest/state` defect with `file:line`, and the ux-review 390 result (harness assumption, not a page defect). | met / one item failed |
+| `evidence/deployed_demo_2026-12-15/assertions.json` | Machine assertions: landing, cold deep links, playback counters and `received = accepted + quarantined + pending`, one-red failure, checker findings with reasoning, artifact hashes, NOT LIVE, 390 overflow, keyboard tabs, request audit. | met |
+| `evidence/deployed_demo_2026-12-15/requests.json` | Every request observed: one host `livelens.pages.dev`; replay is the only route that fetched `/api/ingest/state`. | met |
+| `evidence/deployed_demo_2026-12-15/01..10-*.png` | Landing, both deep links, playback states, failure, checker, replay, mobile tabs. | met |
