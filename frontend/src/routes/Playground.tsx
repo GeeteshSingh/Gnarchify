@@ -223,6 +223,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
             <summary><span className="tag example">SIMULATION</span> What is simulated here, and where the records come from</summary>
             <div className="pg-about-body">
               <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
+              <p>Classification detail, moved here from the landing page: LiveLens tells a stream from micro-batches and plain batches using arrival timing alone. That decision only changes downstream policy such as window sizing and freshness wording; it never opens, closes or reconfigures a source connection, so a classification change cannot cause data loss, reconnects or duplicates.</p>
               <p className="small muted">Scenario source: {scenario.sourceName} · {scenario.transport}. {scenario.evidence}</p>
               <h3 className="records-heading">Records arriving in this step</h3>
               <RecordTable records={step.records} />

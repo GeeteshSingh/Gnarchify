@@ -1,69 +1,121 @@
+import { useEffect, useReducer, useState } from 'react';
 import { PipelineStages } from '../PipelineStages';
 import { ModeIndicator } from '../ModeIndicator';
 import { PublicShell } from '../PublicShell';
 import type { Screen } from '../routes';
+import { activeStageId, createHeroDemo, DEGRADABLE_STAGE, HERO_TICK_MS, heroDemoReducer } from '../heroDemo';
+import { PIPELINE_STAGES } from '../stages';
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(query.matches);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  return reduced;
+}
 
 /**
- * Public landing page at route `/`. Static and backend-free: it reads no API and shows
- * only the architecture and honest explanation of what LiveLens does. Every number here
- * would be labelled example/recorded/live; this page states none.
+ * Public landing page at route `/`. Static and backend-free: it reads no API. The hero is a
+ * real interactive demonstration of the five-stage pipeline — real DOM, real state, one
+ * control that degrades a stage and shows the failure propagating. Every value is labelled
+ * example; nothing here is a live measurement.
  */
 export function Landing({ go }: { go: (screen: Screen) => void }) {
   const link = (target: Screen) => (event: React.MouseEvent) => { event.preventDefault(); go(target); };
+  const [state, dispatch] = useReducer(heroDemoReducer, undefined, createHeroDemo);
+  const reduced = useReducedMotion();
+  const activeId = activeStageId(state);
+  const active = PIPELINE_STAGES[state.index];
+
+  useEffect(() => {
+    if (reduced) dispatch({ type: 'PAUSE' });
+    else dispatch({ type: 'PLAY' });
+  }, [reduced]);
+
+  useEffect(() => {
+    if (!state.playing || reduced) return;
+    const timer = setTimeout(() => dispatch({ type: 'TICK' }), HERO_TICK_MS);
+    return () => clearTimeout(timer);
+  }, [state.playing, state.index, reduced]);
+
   return (
     <PublicShell screen="landing" go={go}>
-      <main className="landing" id="main" tabIndex={-1}>
-        <section className="hero">
-          <p className="eyebrow">LIVE DATA OBSERVABILITY</p>
-          <h1>See the whole journey of live data.</h1>
-          <p className="hero-lead muted">Connect a source, follow your data through every processing stage, and understand what happens when something goes wrong.</p>
-          <div className="hero-actions">
-            <a className="button primary" href="#playground" onClick={link('playground')}>Open the playground</a>
-            <a className="button" href="#overview" onClick={link('overview')}>Open the workspace</a>
-          </div>
-          <p className="hero-mode muted">
-            <ModeIndicator mode="simulation" basis="illustrative" /> The stages below are an illustration of the architecture, not a live measurement.
-          </p>
-        </section>
+      <main className="landing landing-hero" id="main" tabIndex={-1} data-route="landing">
+        <div className="hero-grid">
+          <section className="hero-copy">
+            <p className="eyebrow">LIVE DATA OBSERVABILITY</p>
+            <h1>See the whole journey of live data.</h1>
+            <p className="hero-lead muted">Connect a source, follow your data through every processing stage, and understand what happens when something goes wrong.</p>
+            <div className="hero-actions">
+              <a className="button primary" href="#playground" onClick={link('playground')}>Open Live Playground</a>
+              <a className="button" href="#overview" onClick={link('overview')}>Open Engineering Workspace</a>
+            </div>
+            <p className="hero-mode muted">
+              <ModeIndicator mode="simulation" basis="illustrative" /> Example values only; nothing here is a live measurement.
+            </p>
+          </section>
 
-        <section className="hero-stages" aria-labelledby="stages-heading">
-          <h2 id="stages-heading" className="visually-hidden">The five processing stages</h2>
-          <PipelineStages />
-        </section>
+          <section className="hero-demo" aria-labelledby="hero-demo-heading" data-demo-root>
+            <div className="hero-demo-head">
+              <h2 id="hero-demo-heading" className="eyebrow">Pipeline demonstration</h2>
+              <span className="tag example">SIMULATION</span>
+            </div>
+            <PipelineStages
+              active={activeId}
+              degradedStage={state.degraded ? DEGRADABLE_STAGE : null}
+              showEvent
+            />
+            <div className="hero-demo-controls" role="group" aria-label="Pipeline demonstration controls">
+              <button className="button small-button" type="button" data-control="toggle" onClick={() => dispatch({ type: state.playing ? 'PAUSE' : 'PLAY' })}>
+                {state.playing ? 'Pause' : 'Play'}
+              </button>
+              <button className="button small-button" type="button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step</button>
+              <button
+                className="button small-button"
+                type="button"
+                data-control="degrade"
+                aria-pressed={state.degraded}
+                onClick={() => dispatch({ type: 'TOGGLE_DEGRADE' })}
+              >
+                {state.degraded ? 'Restore Clean' : 'Degrade Clean'}
+              </button>
+            </div>
+            <p className="hero-demo-status" data-demo-status data-stage={activeId}>
+              Event at <strong>{active.name}</strong> · step <span className="num">{state.index + 1}</span> of <span className="num">{PIPELINE_STAGES.length}</span> · example
+            </p>
+            <p className="hero-demo-note" data-demo-note={state.degraded ? 'degraded' : 'healthy'}>
+              {state.degraded
+                ? <><span className="tag amber">Clean degraded</span> Bad rows are quarantined, not dropped, and Gold is only as fresh as its input. Restore Clean to see it recover.</>
+                : <>One control knocks over the Clean stage so you can watch a single failure move downstream instead of inventing a red light.</>}
+            </p>
+          </section>
+        </div>
 
-        <section className="landing-section" aria-labelledby="what-heading">
-          <h2 id="what-heading">What LiveLens is</h2>
-          <p>A small, local-first pipeline that takes events from a real source, moves them through a broker into Bronze, cleans them into Silver, aggregates them into Gold, and serves the result through a read-only API and dashboard. It reports its own delivery semantics and limits instead of hiding them.</p>
-          <p className="muted">It is a demonstration of data-engineering judgement, not a hosted product, and it needs no credentials or paid services to run.</p>
-        </section>
-
-        <section className="landing-section" aria-labelledby="who-heading">
-          <h2 id="who-heading">Who it helps</h2>
-          <ul className="bullets">
-            <li>Data engineers who want to see a pipeline end to end and understand why a stage failed.</li>
-            <li>Reviewers who need the delivery guarantees, not just a green dashboard.</li>
-            <li>Anyone learning how streaming, batching and backpressure behave in practice.</li>
-          </ul>
-        </section>
-
-        <section className="landing-section" aria-labelledby="classify-heading">
-          <h2 id="classify-heading">Why workload classification matters</h2>
-          <p>LiveLens distinguishes a stream from micro-batches and plain batches using arrival timing alone. That decision only changes downstream policy such as window sizing and freshness wording. It never opens, closes or reconfigures a source connection, so a classification change cannot cause data loss, reconnects or duplicates.</p>
-        </section>
-
-        <section className="landing-section" aria-labelledby="failures-heading">
-          <h2 id="failures-heading">How failures propagate</h2>
-          <p>When a stage stops keeping up, the effect moves downstream in a predictable way. A stalled source leaves Bronze behind; dirty records are quarantined in Silver instead of dropped; a Gold aggregate can only be as fresh as the data it consumed. The workspace shows the dependency path behind each state rather than inventing a single red light.</p>
-        </section>
-
-        <section className="landing-section" aria-labelledby="experiment-heading">
-          <h2 id="experiment-heading">How to experiment</h2>
-          <p>Open the playground for a static walk-through of the stages with example values that are always labelled example. When you have the stack running, the workspace connects to your own read-only API and shows live or recorded data, each tagged with the mode it is in.</p>
-          <div className="hero-actions">
-            <a className="button primary" href="#playground" onClick={link('playground')}>Open the playground</a>
-            <a className="button" href="#overview" onClick={link('overview')}>Open the workspace</a>
-          </div>
-        </section>
+        <div className="landing-blocks">
+          <section className="landing-block" aria-labelledby="what-heading">
+            <h2 id="what-heading">What it is</h2>
+            <p>A local-first pipeline: source → broker → Bronze → Silver → Gold → read-only API. No credentials, cloud or paid services.</p>
+            <a className="link" href="#playground" onClick={link('playground')}>Walk the stages in the playground</a>
+          </section>
+          <section className="landing-block" aria-labelledby="who-heading">
+            <h2 id="who-heading">Who it helps</h2>
+            <p>Data engineers debugging a stage, reviewers checking delivery guarantees, and anyone learning how streaming really behaves.</p>
+            <a className="link" href="#playground" onClick={link('playground')}>Replay a failure and its recovery</a>
+          </section>
+          <section className="landing-block" aria-labelledby="failures-heading">
+            <h2 id="failures-heading">How failures propagate</h2>
+            <p>A stalled source leaves Bronze stale; bad rows are quarantined, not dropped; Gold is only as fresh as what it consumed.</p>
+            <a className="link" href="#playground" onClick={link('playground')}>Trace a dependency path</a>
+          </section>
+          <section className="landing-block" aria-labelledby="experiment-heading">
+            <h2 id="experiment-heading">How to experiment</h2>
+            <p>Step the demonstration above, or open the playground to walk each scenario with example values always labelled example.</p>
+            <a className="link" href="#playground" onClick={link('playground')}>Open Live Playground</a>
+          </section>
+        </div>
       </main>
     </PublicShell>
   );
