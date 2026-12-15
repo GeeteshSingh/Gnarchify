@@ -1,0 +1,259 @@
+[
+ {
+  "item": 1,
+  "name": "initial control",
+  "status": "pass",
+  "detail": {
+   "index": 0,
+   "total": 7,
+   "title": "First frames arrive",
+   "toggleLabel": "Play",
+   "toggleState": "play",
+   "scrubValue": 0,
+   "scrubValueText": "Step 1 of 7: First frames arrive",
+   "scrubLabel": "1/7",
+   "status": "Step 1 of 7 · First frames arrive · paused",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "Play -> Pause control",
+  "status": "pass",
+  "detail": {
+   "index": 0,
+   "total": 7,
+   "title": "First frames arrive",
+   "toggleLabel": "Pause",
+   "toggleState": "pause",
+   "scrubValue": 0,
+   "scrubValueText": "Step 1 of 7: First frames arrive",
+   "scrubLabel": "1/7",
+   "status": "Step 1 of 7 · First frames arrive · playing at 1×",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "tick advances step while playing",
+  "status": "pass",
+  "detail": {
+   "index": 1,
+   "total": 7,
+   "title": "Broker accepts the first records",
+   "toggleLabel": "Pause",
+   "toggleState": "pause",
+   "scrubValue": 1,
+   "scrubValueText": "Step 2 of 7: Broker accepts the first records",
+   "scrubLabel": "2/7",
+   "status": "Step 2 of 7 · Broker accepts the first records · playing at 1×",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "Pause yields Resume control",
+  "status": "pass",
+  "detail": {
+   "index": 1,
+   "total": 7,
+   "title": "Broker accepts the first records",
+   "toggleLabel": "Resume",
+   "toggleState": "resume",
+   "scrubValue": 1,
+   "scrubValueText": "Step 2 of 7: Broker accepts the first records",
+   "scrubLabel": "2/7",
+   "status": "Step 2 of 7 · Broker accepts the first records · paused",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "no step advances while paused",
+  "status": "pass",
+  "detail": {
+   "before": 1,
+   "after": 1
+  }
+ },
+ {
+  "item": 1,
+  "name": "no running animation while paused",
+  "status": "pass",
+  "detail": {
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "Resume plays again",
+  "status": "pass",
+  "detail": {
+   "index": 1,
+   "total": 7,
+   "title": "Broker accepts the first records",
+   "toggleLabel": "Pause",
+   "toggleState": "pause",
+   "scrubValue": 1,
+   "scrubValueText": "Step 2 of 7: Broker accepts the first records",
+   "scrubLabel": "2/7",
+   "status": "Step 2 of 7 · Broker accepts the first records · playing at 2×",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "completion yields Restart control",
+  "status": "pass",
+  "detail": {
+   "index": 6,
+   "total": 7,
+   "title": "Steady state continues",
+   "toggleLabel": "Restart",
+   "toggleState": "restart",
+   "scrubValue": 6,
+   "scrubValueText": "Step 7 of 7: Steady state continues",
+   "scrubLabel": "7/7",
+   "status": "Step 7 of 7 · Steady state continues · scenario complete",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "Restart restarts from first step",
+  "status": "pass",
+  "detail": {
+   "index": 0,
+   "total": 7,
+   "title": "First frames arrive",
+   "toggleLabel": "Pause",
+   "toggleState": "pause",
+   "scrubValue": 0,
+   "scrubValueText": "Step 1 of 7: First frames arrive",
+   "scrubLabel": "1/7",
+   "status": "Step 1 of 7 · First frames arrive · playing at 2×",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "Step advances one step and pauses",
+  "status": "pass",
+  "detail": {
+   "index": 1,
+   "total": 7,
+   "title": "Broker accepts the first records",
+   "toggleLabel": "Resume",
+   "toggleState": "resume",
+   "scrubValue": 1,
+   "scrubValueText": "Step 2 of 7: Broker accepts the first records",
+   "scrubLabel": "2/7",
+   "status": "Step 2 of 7 · Broker accepts the first records · paused",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "Reset returns to first step",
+  "status": "pass",
+  "detail": {
+   "index": 0,
+   "total": 7,
+   "title": "First frames arrive",
+   "toggleLabel": "Play",
+   "toggleState": "play",
+   "scrubValue": 0,
+   "scrubValueText": "Step 1 of 7: First frames arrive",
+   "scrubLabel": "1/7",
+   "status": "Step 1 of 7 · First frames arrive · paused",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "speed selector toggles",
+  "status": "pass",
+  "detail": {
+   "1": "true",
+   "2": "true",
+   "0.5": "true"
+  }
+ },
+ {
+  "item": 1,
+  "name": "scrub to last step sits exactly on last",
+  "status": "pass",
+  "detail": {
+   "index": 6,
+   "total": 7,
+   "title": "Steady state continues",
+   "toggleLabel": "Restart",
+   "toggleState": "restart",
+   "scrubValue": 6,
+   "scrubValueText": "Step 7 of 7: Steady state continues",
+   "scrubLabel": "7/7",
+   "status": "Step 7 of 7 · Steady state continues · scenario complete",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "scrub back to first step",
+  "status": "pass",
+  "detail": {
+   "index": 0,
+   "total": 7,
+   "title": "First frames arrive",
+   "toggleLabel": "Play",
+   "toggleState": "play",
+   "scrubValue": 0,
+   "scrubValueText": "Step 1 of 7: First frames arrive",
+   "scrubLabel": "1/7",
+   "status": "Step 1 of 7 · First frames arrive · paused",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "scrub to step 4 reports step 4",
+  "status": "pass",
+  "detail": {
+   "index": 3,
+   "total": 7,
+   "title": "Gold windows close",
+   "toggleLabel": "Resume",
+   "toggleState": "resume",
+   "scrubValue": 3,
+   "scrubValueText": "Step 4 of 7: Gold windows close",
+   "scrubLabel": "4/7",
+   "status": "Step 4 of 7 · Gold windows close · paused",
+   "runningAnimations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "reduced motion: playback advances",
+  "status": "pass",
+  "detail": {
+   "index": 1,
+   "status": "Step 2 of 7 · Broker accepts the first records · playing at 2×"
+  }
+ },
+ {
+  "item": 1,
+  "name": "reduced motion: zero CSS animations",
+  "status": "pass",
+  "detail": {
+   "animations": 0
+  }
+ },
+ {
+  "item": 1,
+  "name": "no network requests from playback interaction",
+  "status": "pass",
+  "detail": {
+   "count": 0,
+   "urls": []
+  }
+ }
+]
