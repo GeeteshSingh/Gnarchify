@@ -1,0 +1,131 @@
+{
+ "base": "http://127.0.0.1:5277",
+ "identity": {
+  "route": "landing",
+  "h1Count": 1,
+  "h1": "See the whole journey of live data.",
+  "demo": true,
+  "degradedFlag": false
+ },
+ "composition": {
+  "h1": {
+   "top": 116.71875,
+   "left": 132,
+   "right": 459.015625,
+   "bottom": 269.625,
+   "width": 327.015625,
+   "height": 152.90625
+  },
+  "primaryCta": {
+   "top": 371.765625,
+   "left": 132,
+   "right": 330.59375,
+   "bottom": 415.765625,
+   "width": 198.59375,
+   "height": 44
+  },
+  "secondaryCta": {
+   "top": 423.765625,
+   "left": 132,
+   "right": 380.90625,
+   "bottom": 467.765625,
+   "width": 248.90625,
+   "height": 44
+  },
+  "pipeline": {
+   "top": 136.609375,
+   "left": 606.484375,
+   "right": 1308,
+   "bottom": 503.015625,
+   "width": 701.515625,
+   "height": 366.40625
+  },
+  "stages": {
+   "top": 196.765625,
+   "left": 627.484375,
+   "right": 1287,
+   "bottom": 363.53125,
+   "width": 659.515625,
+   "height": 166.765625
+  }
+ },
+ "landing": {
+  "h1": "See the whole journey of live data.",
+  "stages": [
+   "Collect",
+   "Store",
+   "Clean",
+   "Analyse",
+   "Deliver"
+  ],
+  "techs": [
+   "Source adapters",
+   "Kafka and Bronze",
+   "Silver",
+   "Gold",
+   "API and dashboard"
+  ],
+  "ctas": [
+   "Open Live Playground",
+   "Open Engineering Workspace"
+  ],
+  "mode": "simulation",
+  "simulationAdjacent": true,
+  "overflow": false
+ },
+ "playground": {
+  "hash": "#playground",
+  "h1": "Pipeline playground",
+  "stages": 5,
+  "mode": "simulation",
+  "route": "playground"
+ },
+ "deepLinks": [
+  "overview",
+  "pipeline",
+  "explore",
+  "sources",
+  "alerts",
+  "replay"
+ ],
+ "a11y": [
+  {
+   "theme": "light",
+   "route": "landing",
+   "contrastFailures": [],
+   "measured": 57,
+   "axeViolations": []
+  },
+  {
+   "theme": "light",
+   "route": "workspace",
+   "contrastFailures": [],
+   "measured": 149,
+   "axeViolations": []
+  },
+  {
+   "theme": "dark",
+   "route": "landing",
+   "contrastFailures": [],
+   "measured": 57,
+   "axeViolations": []
+  },
+  {
+   "theme": "dark",
+   "route": "workspace",
+   "contrastFailures": [],
+   "measured": 149,
+   "axeViolations": []
+  }
+ ],
+ "hashes": {
+  "landing-light-1440": "e23ea903fd6c31184cdb424e5215136e63a51d6c332a24d296fe74b21ba32853",
+  "playground-light-1440": "0012d35e7210aec967e9f671bf4157edb2ef1bbde273c6e0b00f2a674eaef92c",
+  "landing-dark-1440": "b92820538ef2e99b63445aec4fe15dcb041f3787f6c1d458ddc357b2c952cc2d",
+  "playground-dark-1440": "f8304c729269b2532047139cb77e0c389bf5030f63ca234a0108b6117f399f2c",
+  "landing-light-390": "f8e009ae741010e639dcb20d138c74bb3ac6f22bc24e95ce08751165a2d08513",
+  "playground-light-390": "422a7489091103f949bebe4a703f038be578749bf69f7a975dec7a5a144babdd",
+  "landing-dark-390": "0dc37c035002c1f79e5b9255ac4667737ca2fd4529136bcf952ffbcd8e44369e",
+  "playground-dark-390": "273b40d6ac90844deeb4af21d711897b9e6ee3ad97f62cf7da337bab2a1e3e34"
+ }
+}

@@ -12,8 +12,8 @@ export SCREENSHOT_DIR="$WORK/shots"
 cleanup() { kill $(jobs -p) 2>/dev/null || true; wait 2>/dev/null || true; }
 trap cleanup EXIT
 
-( cd "$ROOT/frontend" && npm run dev >"$WORK/vite.log" 2>&1 ) &
-for i in $(seq 1 80); do curl -sf "http://127.0.0.1:$UI_PORT/" >/dev/null && break; sleep 0.5; done
+( cd "$ROOT/frontend" && npm run build >"$WORK/build.log" 2>&1 && npx vite preview --host 127.0.0.1 --port "$UI_PORT" --strictPort >"$WORK/vite.log" 2>&1 ) &
+for i in $(seq 1 120); do curl -sf "http://127.0.0.1:$UI_PORT/" >/dev/null && break; sleep 0.5; done
 
 google-chrome --headless=new --disable-gpu --no-sandbox --remote-debugging-port="$CDP_PORT" \
   --user-data-dir="$WORK/chrome" about:blank >"$WORK/chrome.log" 2>&1 &

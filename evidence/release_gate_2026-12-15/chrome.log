@@ -1,0 +1,14 @@
+
+DevTools listening on ws://127.0.0.1:9447/devtools/browser/16b5bb90-8b1d-407a-b1cd-43d83b911e6c
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[674345:674375:1215/142154.793552:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+[674345:674375:1215/142220.814235:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+[674345:674375:1215/142304.053670:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+[674345:674375:1215/142442.946908:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+Warning: maxDynamicUniformBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+Warning: maxDynamicStorageBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797324890.708396  691033 environment.cc:526] Selected adapter: Intel(R) UHD Graphics (CML GT2), arch=gen-9, vendor=intel, backend=Vulkan, adapterType=Integrated GPU
+Warning: maxDynamicUniformBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+Warning: maxDynamicStorageBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+I0000 00:00:1797324890.731369  691041 environment.cc:526] Selected adapter: Intel(R) UHD Graphics (CML GT2), arch=gen-9, vendor=intel, backend=Vulkan, adapterType=Integrated GPU

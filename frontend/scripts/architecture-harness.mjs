@@ -108,7 +108,7 @@ await wait(200);
 
 // 1. The checker is reachable from the playground navigation.
 const heading = await ev(`document.querySelector('h1')?.textContent?.trim()`);
-assert.match(heading, /Check a design against published engineering guidance/i);
+assert.match(heading, /Architecture checker/i);
 transcript.push({ step: 'load', heading, url: '#playground/architecture' });
 
 // 2. Load the passing starter.
@@ -121,7 +121,7 @@ assert.equal(passCounts['Warning'], 0, 'passing starter has no warnings');
 assert.equal(await statusOf('ARCH-001'), 'passed', 'ARCH-001 passes when checkpointed');
 await ev(`window.scrollTo(0, 0)`); await wait(120);
 await shot('arch-passing-light-1440');
-await ev(`document.querySelector('.checker-result').scrollIntoView()`); await wait(120);
+await ev(`document.querySelector('#cw-panel-findings').scrollIntoView()`); await wait(120);
 await shot('arch-passing-findings-light-1440');
 await ev(`window.scrollTo(0, 0)`); await wait(80);
 
@@ -184,12 +184,12 @@ assert.ok((failCounts['Error'] ?? 0) >= 2, 'failing starter raises at least two 
 assert.ok((failCounts['Warning'] ?? 0) >= 1, 'failing starter raises warnings');
 await ev(`window.scrollTo(0, 0)`); await wait(120);
 await shot('arch-failing-light-1440');
-await ev(`document.querySelector('.checker-result').scrollIntoView()`); await wait(120);
+await ev(`document.querySelector('#cw-panel-findings').scrollIntoView()`); await wait(120);
 await shot('arch-failing-findings-light-1440');
 await setTheme('dark');
 await ev(`window.scrollTo(0, 0)`); await wait(150);
 await shot('arch-failing-dark-1440');
-await ev(`document.querySelector('.checker-result').scrollIntoView()`); await wait(120);
+await ev(`document.querySelector('#cw-panel-findings').scrollIntoView()`); await wait(120);
 await shot('arch-failing-findings-dark-1440');
 
 // 8. Failing starter at 390 (light and dark), no horizontal overflow.
