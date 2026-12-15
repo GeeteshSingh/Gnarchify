@@ -11,7 +11,7 @@ export const MODE_LABEL: Record<DataMode, string> = {
 /** Plain-language explanation shown on hover/focus, so the label is never a bare word. */
 export const MODE_EXPLANATION: Record<DataMode, string> = {
   live: 'comes from a running pipeline right now.',
-  recorded: 'is a recorded run replayed from verified stored artifacts. Freshness is measured against the recording, not your clock.',
+  recorded: 'is a recorded run rendered from verified stored artifacts. Freshness is measured against the recording, not your clock.',
   simulation: 'is a static, illustrative example. Nothing here is a live measurement or a production claim.',
 };
 

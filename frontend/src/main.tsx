@@ -56,7 +56,7 @@ const TITLES: Record<WorkspaceRoute, { eyebrow: string; title: string; lead: str
   quality: { eyebrow: 'EVIDENCE', title: 'Data quality', lead: 'Named expectations decided by the counters the API returns. Read-only.' },
   consumers: { eyebrow: 'EVIDENCE', title: 'Consumer and recovery', lead: 'Consumer-group lag and recovery evidence where the API has it; “not measured” where it does not.' },
   alerts: { eyebrow: 'MONITORING', title: 'Alerts', lead: 'Anomaly evidence from recorded windows.' },
-  replay: { eyebrow: 'RECORDED RUNS', title: 'Recorded runs', lead: 'Verified artifacts from one recorded run, replayed without a live connection.' },
+  replay: { eyebrow: 'RECORDED RUN', title: 'Recorded Run', lead: 'Verified artifacts from one recorded run, rendered without a live connection or scrubbable playback.' },
   source: { eyebrow: 'SOURCE INSPECTOR', title: 'Source detail', lead: 'Everything the API knows about one source, and where to go next.' },
 };
 
@@ -201,33 +201,39 @@ function ReplayScreens() {
   const replay = result.status === 'ready' ? result.data : null;
   const failure = result.status === 'error' ? REPLAY_FAILURES[replayFailure(result.error)] : null;
   const state = result.status === 'ready' ? 'ready' : result.status === 'error' ? replayFailure(result.error) : 'loading';
+  const scored = replay ? replay.anomalies.windows.filter(row => row.status === 'scored').length : 0;
+  const unscored = replay ? replay.windows.length - scored : 0;
   return <div data-replay-state={state}>
-    <div className="replaybar">HISTORICAL REPLAY · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>}</div>
-    <p className="eyebrow">DEMO REPLAY</p><h1>Recorded pipeline run</h1>
-    <p className="lead muted">Verified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock.</p>
+    <div className="replaybar">RECORDED RUN · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>}</div>
+    <p className="eyebrow">RECORDED RUN</p><h1>Recorded Run</h1>
+    <p className="lead muted">Verified artifacts from one recorded USGS run. It is a static recording: there is no live connection and no playback to scrub. Freshness is anchored to the recording, never to your clock.</p>
     {result.status === 'loading' && <Panel title="Checking artifacts"><State kind="loading">Loading and verifying replay artifacts…</State></Panel>}
     {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry}>Retry</button></Panel>}
     {replay && <div className="stack">
       <div className="metrics">
         <div className="metric"><div className="muted small">Recorded at</div><div className="num small-num">{replay.recordedAt}</div><div className="muted small">Artifact timestamp</div></div>
-        <div className="metric"><div className="muted small">Recorded windows</div><div className="num">{replay.windows.length}</div><div className="muted small">Event-time minutes</div></div>
+        <div className="metric"><div className="muted small">Recorded windows</div><div className="num">{replay.windows.length}</div><div className="muted small">Event-time windows in this recorded run</div></div>
         <div className="metric"><div className="muted small">Integrity</div><div className="num healthy"><StatusTag status="healthy" word="Hash links match" /></div><div className="muted small">Integrity only, not authenticity</div></div>
       </div>
+      <p className="reconciliation small" data-testid="replay-equation" data-windows={replay.windows.length} data-scored={scored} data-unscored={unscored}>
+        Window counts reconcile: <strong><span className="num">{replay.windows.length}</span> recorded windows = <span className="num">{scored}</span> scored + <span className="num">{unscored}</span> unscored</strong>.
+      </p>
       <Panel title="Recorded windows">
         <div className="table-scroll" role="region" aria-label="Recorded anomaly windows" tabIndex={0}>
         <table className="data-table">
           <caption className="visually-hidden">Recorded anomaly scores</caption>
-          <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Count</th><th scope="col">State</th></tr></thead>
+          <thead><tr><th scope="col">Window (UTC)</th><th scope="col">Events in window</th><th scope="col">State</th></tr></thead>
           <tbody>{[...replay.anomalies.windows].reverse().map(row => <tr key={row.minute}>
             <th scope="row">{row.minute}</th><td className="num">{row.count}</td>
             <td>{row.status === 'scored' ? (row.isAnomaly ? <StatusTag status="degraded" word={`Flagged · ${row.score!.toFixed(2)}`} /> : <StatusTag status="healthy" word={`Not flagged · ${row.score!.toFixed(2)}`} />) : <StatusTag status="unknown" word={`Unscored · ${row.status.replaceAll('_', ' ')}`} />}</td>
           </tr>)}</tbody>
         </table>
         </div>
+        <p className="small muted">An <strong>unscored window</strong> is an event-time minute the detector leaves without a score because there are too few earlier windows to form a baseline or the baseline spread is zero. <strong>MAD</strong> (median absolute deviation) is the robust spread of the baseline window counts; when it is zero, no score can be computed, so the window stays unscored rather than being called healthy.</p>
       </Panel>
       <Panel title="Provenance"><p className="small">{replay.attribution}</p><p className="small muted num hash">Pipeline run {replay.runHash}</p><p className="small muted">Hashes establish file integrity. They do not authenticate the source.</p></Panel>
     </div>}
-    <footer className="foot">LiveLens · DEMO_REPLAY · Historical recording, not a live connection</footer>
+    <footer className="foot">LiveLens · DEMO_REPLAY · Recorded run, not a live connection</footer>
   </div>;
 }
 

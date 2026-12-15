@@ -11,6 +11,8 @@ test('route `/` (no fragment) is the landing page', () => {
 test('playground resolves with and without a leading slash', () => {
   assert.equal(screenFromHash('#playground'), 'playground');
   assert.equal(screenFromHash('#/playground'), 'playground');
+  assert.equal(screenFromHash('#playground?scenario=source-failure'), 'playground');
+  assert.equal(playgroundViewFromHash('#playground?scenario=source-failure'), 'walkthrough');
 });
 
 test('every workspace deep link keeps resolving', () => {

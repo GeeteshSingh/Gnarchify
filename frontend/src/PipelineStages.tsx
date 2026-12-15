@@ -40,8 +40,10 @@ export function PipelineStages({
             <span className="stage-name">{stage.name}</span>
             <span className="stage-tech">{stage.tech}</span>
             <span className="stage-detail">{stage.detail}</span>
-            {showEvent && isActive && <span className="stage-event" data-event-marker>event</span>}
-            {isDegraded && <span className="stage-flag" data-degraded-flag>Degraded</span>}
+            <span className="stage-badge-slot" data-event-slot>
+              <span className="stage-event" data-event-marker={showEvent && isActive ? 'active' : undefined} aria-hidden={!(showEvent && isActive)}>event</span>
+              {isDegraded && <span className="stage-flag" data-degraded-flag>Degraded</span>}
+            </span>
           </li>
         );
       })}

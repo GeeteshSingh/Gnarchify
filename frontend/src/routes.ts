@@ -49,7 +49,7 @@ export function readHash(hash: string): string {
 export function screenFromHash(hash: string): Screen {
   const h = readHash(hash);
   if (h === '' || h === 'landing' || h === 'top') return 'landing';
-  if (h === 'playground' || h.startsWith('playground/')) return 'playground';
+  if (h === 'playground' || h.startsWith('playground/') || h.startsWith('playground?')) return 'playground';
   const screen = h.split('?')[0];
   if ((WORKSPACE_ROUTES as string[]).includes(screen)) return screen as WorkspaceRoute;
   return 'landing';

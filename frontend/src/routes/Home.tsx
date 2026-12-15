@@ -185,7 +185,7 @@ export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay
         <p className="small muted">Want to understand the pipeline before you operate it? Both of these work with no source configured.</p>
         <div className="row">
           <button className="button" onClick={onOpenPlayground}>Open the playground</button>
-          <button className="button" onClick={onOpenReplay}>Open the recorded replay</button>
+          <button className="button" onClick={onOpenReplay}>Open the recorded run</button>
         </div>
         {processed && <p className="small muted">Some records from an earlier run are already stored ({number(data.eventCount)} retained). That is stored data, not current collection.</p>}
       </Panel>
