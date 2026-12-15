@@ -1,0 +1,143 @@
+{
+ "pack": [
+  {
+   "name": "landing",
+   "route": "landing",
+   "heading": "See the whole journey of live data.",
+   "digest": "4cba21a1b8a38cf0960ca22250ef16e95e4c28cb73dea3d6e3fde44103b4d44a"
+  },
+  {
+   "name": "playground",
+   "route": "playground",
+   "heading": "Pipeline playground",
+   "digest": "2588935fca8a2e4aeda0c134456eee33ddce05aefc5dcbc15ac7105f2c65efcb"
+  },
+  {
+   "name": "overview",
+   "route": "home",
+   "heading": "Overview",
+   "digest": "f4d31596de68e2587d2908052ca8025eaa53c8b74443629d82986cae5c9f940c"
+  },
+  {
+   "name": "activity",
+   "route": "overview",
+   "heading": "Activity and analytics",
+   "digest": "d8a0c5b1146eeb700f1b99603c4e4420d670a148ce5092aef0800206856a3ec6"
+  },
+  {
+   "name": "data-journey",
+   "route": "pipeline",
+   "heading": "Data journey",
+   "digest": "6b9ec4ef37b22e4b90b9d7d35ce380b56e1226971540912b87c6600735f11ee9"
+  },
+  {
+   "name": "explore-data",
+   "route": "explore",
+   "heading": "Explore data",
+   "digest": "c83877298cc4cba1db8d4c2e102d20008052945af31df40acdfb8af89edeee4d"
+  },
+  {
+   "name": "sources",
+   "route": "sources",
+   "heading": "Sources",
+   "digest": "cd0d4152e86eaab0c16b8b722fb93eceee306b52c021c597dceedcad886c4946"
+  },
+  {
+   "name": "alerts",
+   "route": "alerts",
+   "heading": "Alerts",
+   "digest": "e4cb68a97fcadc21484daf99c4e8d2ca5ad8698139d85ffe2c5e5b86251729bb"
+  },
+  {
+   "name": "recorded-runs",
+   "route": "replay",
+   "heading": "Recorded pipeline run",
+   "digest": "2f7f7112a03964b2f01c84dd88148635c46219b651f5e56c30a032a49abd50e7"
+  },
+  {
+   "name": "quarantine",
+   "route": "quarantine",
+   "heading": "Quarantine and dead letters",
+   "digest": "08a1de2c847d8352c6a3c289bcf7049f3d5ab8c4c9a657a098bde48a0a28d388"
+  },
+  {
+   "name": "data-quality",
+   "route": "quality",
+   "heading": "Data quality",
+   "digest": "75086278c6c01e7c289c1a2f9d0ba1f9add66fb91e63fc8e669c0270a1cf5f43"
+  },
+  {
+   "name": "consumer-recovery",
+   "route": "consumers",
+   "heading": "Consumer and recovery",
+   "digest": "8276f562b7b8fcc80f5dd9151390c2c321dd85faa36c82c8f9de44f128bdb1f1"
+  },
+  {
+   "name": "source-detail",
+   "route": "source",
+   "heading": "Source detail",
+   "digest": "c25644e257f8974b39460d9cc7ed5d3b88d40db17f866348b925f82d37646bfd"
+  }
+ ],
+ "viewport": {
+  "height": 900,
+  "seen": [
+   {
+    "key": "now",
+    "top": 218,
+    "bottom": 387,
+    "height": 170
+   },
+   {
+    "key": "attention",
+    "top": 218,
+    "bottom": 387,
+    "height": 170
+   },
+   {
+    "key": "action",
+    "top": 218,
+    "bottom": 387,
+    "height": 170
+   }
+  ]
+ },
+ "empty": {
+  "now": "Not measured",
+  "attention": "No source is configured, so there is nothing to watch yet.",
+  "action": "Add a source",
+  "variant": "idle"
+ },
+ "railOrder": [
+  "Playground",
+  "Overview",
+  "Sources",
+  "Data Journey",
+  "Explore Data",
+  "Alerts",
+  "Recorded Runs"
+ ],
+ "keyboard": {
+  "sawAdvanced": true,
+  "filtered": [
+   "Overview",
+   "Sources",
+   "Data Journey",
+   "Explore Data",
+   "Alerts",
+   "Recorded Runs"
+  ]
+ },
+ "advanced": {
+  "collapsed": {
+   "expanded": "false",
+   "hidden": true,
+   "items": 3
+  },
+  "expanded": {
+   "hidden": false,
+   "stored": "open"
+  },
+  "remembered": "true"
+ }
+}

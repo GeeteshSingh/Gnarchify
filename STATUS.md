@@ -26,15 +26,17 @@ this file is the short resume point.
   every estimate carries its assumption labels; invalid numeric input is rejected inline and never
   clamped (GNAR-51, `evidence/gnar51_reproduction_2026-12-15.md`).
 - **Two experiences, two runtime needs.** Landing + playground + checker + `#replay` are a static,
-  backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; without it the
-  screens say "the API did not answer" rather than invent numbers.
+  backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; on the public
+  site it now opens a local-setup screen (GNAR-51) that names the real start commands, offers the
+  recorded run, and keeps the probe's own error in diagnostics — never a failing dashboard and never
+  invented numbers.
 
 ## Verification (measured in this repository)
 
 | Check | Result |
 |---|---|
 | Backend | `PYTHONPATH=src python3 -m unittest discover -s tests` → **312 tests, OK (skipped=5)** |
-| Frontend | `cd frontend && npm test` → **140 passed**; `npm run build` (`tsc` + `vite build`) clean |
+| Frontend | `cd frontend && npm test` → **153 passed**; `npm run build` (`tsc` + `vite build`) clean |
 | Design/a11y | `python3 scripts/design_check.py` → token parity + WCAG AA contrast PASS; axe 0 / painted contrast 0 across the 15 surfaces × light/dark × 1440/390 |
 | Replay | `--runs 3` → one digest `d10db6c6…` from three independent projections |
 

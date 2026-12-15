@@ -1,0 +1,134 @@
+{
+ "site": "http://127.0.0.1:5271",
+ "api": "http://127.0.0.1:8010",
+ "checkedAt": "2026-12-15T09:44:19.422Z",
+ "apiTruth": {
+  "eventCount": 25228,
+  "quarantineCount": 0,
+  "dataMode": "idle",
+  "quality": {
+   "source": "wikimedia.recentchange",
+   "total_events": 25228,
+   "quarantined_total": 0,
+   "quarantine_reasons": {},
+   "consumer_consecutive_retriable": 0,
+   "consumer_total_retriable": 4,
+   "series": [],
+   "content_trust": "counts only; no raw payloads",
+   "limitations": [
+    "counts are local to this projection",
+    "quarantine reasons are reason codes, not content"
+   ]
+  }
+ },
+ "home": {
+  "route": "home",
+  "explanation": false,
+  "apiDidNotAnswer": false,
+  "modeChip": "live",
+  "variant": "active",
+  "lastInterval": "1",
+  "condition": "●Healthy0 of 1 sources running; no failure or degraded component is reported rig",
+  "primary": "Explore Data",
+  "staleBar": false
+ },
+ "activity": {
+  "route": "overview",
+  "explanation": false,
+  "nums": [
+   {
+    "label": "Silver records retained",
+    "value": "25,228"
+   },
+   {
+    "label": "Recorded minute windows",
+    "value": "24"
+   },
+   {
+    "label": "Quarantined",
+    "value": "0"
+   },
+   {
+    "label": "Measured event rate",
+    "value": "—"
+   },
+   {
+    "label": "Recorded events",
+    "value": "0"
+   },
+   {
+    "label": "Observed windows",
+    "value": "0"
+   },
+   {
+    "label": "Latest score",
+    "value": "—"
+   },
+   {
+    "label": "Flagged windows",
+    "value": "0"
+   },
+   {
+    "label": "Warm-up",
+    "value": "0"
+   }
+  ]
+ },
+ "quality": {
+  "route": "quality",
+  "explanation": false,
+  "events": "25,228",
+  "quarantined": "0",
+  "retriable": "4"
+ },
+ "requests": [
+  {
+   "url": "/api/provenance",
+   "status": 200
+  },
+  {
+   "url": "/api/metrics/windows",
+   "status": 200
+  },
+  {
+   "url": "/api/health",
+   "status": 200
+  },
+  {
+   "url": "/api/sources",
+   "status": 200
+  },
+  {
+   "url": "/api/ingest/state",
+   "status": 200
+  },
+  {
+   "url": "/api/health/snapshot",
+   "status": 200
+  },
+  {
+   "url": "/api/ingest/state",
+   "status": 200
+  },
+  {
+   "url": "/api/sources",
+   "status": 200
+  },
+  {
+   "url": "/api/metrics/anomalies?source=upload.csv",
+   "status": 200
+  },
+  {
+   "url": "/api/metrics/analytics?source=upload.csv&window_minutes=1",
+   "status": 200
+  },
+  {
+   "url": "/api/health/snapshot",
+   "status": 200
+  },
+  {
+   "url": "/api/v3/data-quality",
+   "status": 200
+  }
+ ]
+}

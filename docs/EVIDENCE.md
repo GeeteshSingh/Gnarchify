@@ -976,3 +976,14 @@ numeric input is validated with inline feedback instead of clamping.
 | `evidence/before-gnar51-*.png` | Public build at 1440×900 (and 390×844): bare passing verdict, bounded-batch projections, clamped invalid rate. | before |
 | `evidence/after-gnar51-*.png` | Built branch at the same viewports: passing outcome line, blocked projection with the inline ask, inline rate error and "Not evaluated" rules, assumption labels. | met |
 | `evidence/gnar51-architecture-harness_2026-12-15.log` + `.json` | `frontend/scripts/architecture-harness.mjs` against `vite preview`: passing outcome contains id/version/fact, bounded batch blocks then unblocks with total events, invalid rate shows inline feedback and no clamped value, ruleset version from data, axe 0 and painted contrast 0 at 1440/390 both themes, keyboard tabs and inputs at 390. | met |
+
+
+## GNAR-51 (static workspace) — public workspace explains the local runtime (2026-12-15)
+
+| File | What it proves | Status |
+|---|---|---|
+| `evidence/gnar51-static_2026-12-15.md` | Reproduction on the public site (before), the delivered built bundle (after), local runtime parity, and the harness run, with the exact commands | met |
+| `evidence/gnar51-static_2026-12-15/static-workspace-before.json`, `before-*.png` | On https://livelens.pages.dev (`#home` at 1440×900 and 390×844, and the landing entry): `The API did not answer` + dead Retry, no local-setup screen, entry link `#overview` landing on Activity; `/api/ingest/state` answers `200 text/html`, the parse failure the UI collapsed into a generic wall | met |
+| `evidence/gnar51-static_2026-12-15/static-workspace-check.json`, `workspace-runtime-required-*.png`, `workspace-entry-overview-*.png`, `replay-unaffected-1440x900.png` | Built bundle with no API: one `<h1>`, explanation with the real start commands, `Open recorded run` → `#replay`, Recheck present / Retry gone, probe error in diagnostics, repo docs named, three public alternatives, no measurement values, no overflow, keyboard reachable, axe 0 at both viewports; entry link lands on Overview; `#replay` unaffected | met |
+| `evidence/gnar51-static_2026-12-15/live-parity.json`, `live-*.png` | Built bundle proxying the live `preview` stack (API 8010): ingest probe 200, no explanation, Activity retained = API `event_count` (25,228), Data quality = `/v3/data-quality` (25,228 / 0 / 4) | met |
+| `evidence/gnar51-static_2026-12-15/hierarchy-harness.log`, `hierarchy-transcript.json` | `workspace-hierarchy-harness.mjs` against the built bundle and a seeded API: 13 captures, route identity, one `<h1>`, axe 0, painted contrast 0, no 390 overflow, first-viewport priority and rail order intact | met |

@@ -52,7 +52,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
             <p className="hero-lead muted">Connect a source, follow your data through every processing stage, and understand what happens when something goes wrong.</p>
             <div className="hero-actions">
               <a className="button primary" href="#playground" onClick={link('playground')}>Open Live Playground</a>
-              <a className="button" href="#overview" onClick={link('overview')}>Open Engineering Workspace</a>
+              <a className="button" href="#home" onClick={link('home')}>Open Engineering Workspace</a>
             </div>
             <p className="hero-mode muted">
               <ModeIndicator mode="simulation" basis="illustrative" /> Example values only; nothing here is a live measurement.
