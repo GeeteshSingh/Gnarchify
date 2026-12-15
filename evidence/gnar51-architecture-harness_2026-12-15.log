@@ -1,0 +1,51 @@
+OK — Journey B, keyboard, overflow, axe 0, painted contrast 0 at 1440 and 390, both themes
+{
+  "passCounts": {
+    "Error": 0,
+    "Warning": 0,
+    "Recommendation": 0,
+    "Info": 0,
+    "Not evaluated": 0,
+    "Passed": 8,
+    "Not applicable": 2
+  },
+  "failCounts": {
+    "Error": 2,
+    "Warning": 3,
+    "Recommendation": 0,
+    "Info": 0,
+    "Not evaluated": 0,
+    "Passed": 0,
+    "Not applicable": 5
+  },
+  "a11y": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "axe": [],
+      "contrastFailures": 0,
+      "measured": 415
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "axe": [],
+      "contrastFailures": 0,
+      "measured": 415
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "axe": [],
+      "contrastFailures": 0,
+      "measured": 415
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "axe": [],
+      "contrastFailures": 0,
+      "measured": 415
+    }
+  ]
+}

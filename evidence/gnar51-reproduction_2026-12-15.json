@@ -1,0 +1,96 @@
+{
+  "passing": {
+    "rule": "ARCH-001",
+    "summary": "A continuously running stateful job has checkpointing switched off.",
+    "statusTag": "●Passed",
+    "body": "Continuous processing without a progress or recovery strategy\n\nStreaming or micro-batch processing that keeps state or tracks progress needs a durable position (offsets, checkpoint or watermark) so a restart resumes instead of replaying from the start or losing events. Without one, a crash silently drops or double-counts data.\n\nVALUES THE RULE USED\nINPUT\tVALUE\nWorkload\tstreaming\nProcessing engine\tspark\nCheckpointing\tyes\n\nAssumptions: The processing engine is treated as stateful because it aggregates or deduplicates across events. Checkpointing here means any durable progress marker (Kafka offsets committed with the job, Spark checkpoint directory, or a written cursor).\n\nReference: Kafka cons",
+    "suitable": [
+      "Continuous processing without a progress or recovery strategy",
+      "Event-time analytics without a late-event policy",
+      "Broker retention capacity smaller than the required retention",
+      "Near broker capacity leaves little headroom",
+      "Deduplication enabled without an identity strategy",
+      "Exactly-once claimed without evidence across processing and sink"
+    ],
+    "versionText": "Rules v1 · 10 checks · evaluated locally",
+    "findingsIntro": "0 of 10 checks raised something at version v1. A clean result is not production readiness."
+  },
+  "bounded": {
+    "workload": "bounded_batch",
+    "estimates": [
+      "Throughput | 2.56 MB/s |  | 5000 events/s × 512 bytes = 2.56 MB/s",
+      "Daily volume | 221 GB/day |  | 2.56 MB/s × 86,400 s/day = 221 GB/day",
+      "Retained volume | 6.64 TB |  | 221 GB/day × 30 days = 6.64 TB"
+    ],
+    "hasDurationField": true,
+    "inputs": [
+      {
+        "label": "Estimated event rate (events/s)",
+        "value": "5000"
+      },
+      {
+        "label": "Average event size (bytes)",
+        "value": "512"
+      },
+      {
+        "label": "Retention requirement (days)",
+        "value": "30"
+      },
+      {
+        "label": "Broker retention capacity (GB)Only when buffering ",
+        "value": ""
+      }
+    ]
+  },
+  "clamp": {
+    "inputValue": "0",
+    "ariaInvalid": null,
+    "ariaDescribedby": null,
+    "inlineError": null,
+    "labelText": "Estimated event rate (events/s)",
+    "estimates": [
+      "Throughput | 0.00 B/s |  | 0 events/s × 2048 bytes = 0.00 B/s",
+      "Daily volume | 0.00 B/day |  | 0.00 B/s × 86,400 s/day = 0.00 B/day",
+      "Retained volume | 0.00 B |  | 0.00 B/day × 2 days = 0.00 B",
+      "Retained vs broker capacity | 0% |  | 0.00 B ÷ 1.20 TB = 0.0%"
+    ]
+  },
+  "copy": {
+    "productionMentions": [
+      "Passed",
+      "1 of 10 checks raised something at version v1. A clean result is not production readiness.",
+      "PASSED (7)",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Conceptual check, not a guarantee. This compares your inputs against published engineering guidance. It is not a deployment plan, not production readiness, and not a guarantee that an architecture will meet its goals. No score is shown because none would be meaningful.",
+      "What is suitable",
+      "Drop to a Python consumer or batch script, or record why an existing Spark cluster already makes Spark free to adopt.",
+      "A passing design has no rule violation but is not verified for correctness, capacity in production, or fitness for your data."
+    ]
+  },
+  "mobile": {
+    "overflow": 0,
+    "tabs": [
+      {
+        "label": "Configure",
+        "role": "tab",
+        "tabindex": "0"
+      },
+      {
+        "label": "Architecture",
+        "role": "tab",
+        "tabindex": "-1"
+      },
+      {
+        "label": "Findings",
+        "role": "tab",
+        "tabindex": "-1"
+      }
+    ]
+  }
+}

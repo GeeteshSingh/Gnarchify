@@ -29,6 +29,11 @@ ws.addEventListener('message', e => {
 const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
 const ev = async (expression, awaitPromise = false) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? 'eval failed'); return r.result.value; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const keyTab = async (shift = false) => {
+  const mod = shift ? 8 : 0;
+  await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: mod });
+  await c('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: mod });
+};
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const shot = async name => { const { data } = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${out}/${name}.png`, Buffer.from(data, 'base64')); transcript.push({ step: 'screenshot', name }); };
 
@@ -97,11 +102,22 @@ const setSelect = (labelText, value) => ev(`(() => {
   return sel.value;
 })()`);
 
+const setNum = (labelText, value) => ev(`(() => {
+  const lab = [...document.querySelectorAll('label.field-label')].find(l => l.textContent.trim().startsWith(${JSON.stringify(labelText)}));
+  if (!lab) throw new Error('field not found: ${labelText}');
+  const input = lab.querySelector('input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, ${JSON.stringify(value)});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  return input.value;
+})()`);
+
 const validate = async () => { await ev(`(() => { const b = document.querySelector('form.checker-form button[type=submit]'); b.click(); return true; })()`); await wait(120); };
 
 await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
 await setViewport(1440, 1000);
-await c('Page.navigate', { url: `${base}/#playground/architecture` });
+await c('Page.navigate', { url: `${base}/?run=${Date.now()}#playground/architecture` });
 await wait(1200);
 await setTheme('light');
 await wait(200);
@@ -175,6 +191,69 @@ if (!toggled) {
 }
 assert.equal(toggled, true, 'keyboard expands the focused finding');
 
+// 6b. A passing rule states what passed: rule id, ruleset version and measured facts.
+await clickStarter('Kafka and Spark');
+await wait(150);
+const outcome = await ev(`(() => {
+  const d = [...document.querySelectorAll('details.finding')].find(x => x.dataset.rule === 'ARCH-001');
+  d.open = true;
+  return { status: d.dataset.status, outcome: d.querySelector('.finding-outcome')?.textContent.trim() ?? null };
+})()`);
+assert.equal(outcome.status, 'passed');
+assert.match(outcome.outcome, /^Outcome: ARCH-001 satisfied on ruleset v1:/);
+assert.match(outcome.outcome, /Checkpointing yes/);
+transcript.push({ step: 'passing-outcome', ...outcome });
+
+// 6c. The ruleset version shown comes from the rules JSON, not a hardcoded string.
+const rulesDoc = JSON.parse(await readFile(new URL('../src/playground/architecture-rules.v1.json', import.meta.url), 'utf8'));
+const versionText = await ev(`document.querySelector('.cw-actions [role=status]')?.textContent.trim()`);
+assert.ok(versionText.startsWith(`Rules ${rulesDoc.version}`), `version from data: ${versionText}`);
+transcript.push({ step: 'ruleset-version', versionText, dataVersion: rulesDoc.version });
+
+// 6d. An invalid rate gets inline feedback and never yields a clamped result.
+await setNum('Estimated event rate', '-5');
+await validate();
+const invalid = await ev(`(() => {
+  const lab = [...document.querySelectorAll('label.field-label')].find(l => l.textContent.trim().startsWith('Estimated event rate'));
+  const input = lab.querySelector('input');
+  return {
+    value: input.value,
+    ariaInvalid: input.getAttribute('aria-invalid'),
+    error: lab.querySelector('.field-error')?.textContent.trim() ?? null,
+    estimates: [...document.querySelectorAll('.estimates .estimate')].map(e => e.innerText.replace(/\\n/g, ' | ')),
+  };
+})()`);
+assert.equal(invalid.error !== null, true, 'inline error is shown for an invalid rate');
+assert.equal(invalid.ariaInvalid, 'true', 'the field is marked invalid');
+assert.equal(invalid.value, '-5', 'the invalid text is not rewritten to a clamped value');
+assert.ok(!invalid.estimates.some(e => /0\.00 B\/s/.test(e)), 'no clamped throughput is shown');
+assert.equal(await statusOf('ARCH-008'), 'insufficient_information', 'rules needing the rate are not evaluated');
+transcript.push({ step: 'invalid-rate', ...invalid });
+
+// 6e. A bounded batch without a time basis blocks volume projection and asks for one.
+await clickStarter('Bounded CSV batch');
+await wait(150);
+await validate();
+const blocked = await ev(`(() => ({
+  estimates: [...document.querySelectorAll('.estimates .estimate')].map(e => e.innerText.replace(/\\n/g, ' | ')),
+  ask: [...document.querySelectorAll('.estimate-assumption')].map(e => e.textContent.trim()).join(' '),
+}))()`);
+assert.ok(blocked.estimates.some(e => /Volume projection blocked/.test(e)), 'volume projection is blocked');
+assert.ok(blocked.estimates.every(e => !/\/day|\/s\b/.test(e)), 'no rate or daily volume figure is shown');
+assert.match(blocked.ask, /Advanced → Volume and retention/, 'inline explanation asks for a time basis');
+transcript.push({ step: 'bounded-blocked', ...blocked });
+
+// 6f. Supplying a total event count unblocks a measured batch volume.
+await ev(`(() => { const t = document.querySelector('.cw-advanced-toggle'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); return true; })()`);
+await wait(80);
+await setNum('Total events in the batch', '10000000');
+await validate();
+const unblocked = await ev(`(() => [...document.querySelectorAll('.estimates .estimate')].map(e => e.innerText.replace(/\\n/g, ' | ')))()`);
+assert.ok(unblocked.some(e => /Batch volume/.test(e)), 'batch volume is shown once a time basis exists');
+assert.ok(unblocked.some(e => /5\.12 GB/.test(e)), 'batch volume uses the supplied total events');
+assert.ok(unblocked.every(e => !/\/day/.test(e)), 'no daily projection from a single batch');
+transcript.push({ step: 'bounded-unblocked', estimates: unblocked });
+
 // 7. Load the failing starter and capture it in both themes.
 await clickStarter('in-memory buffering');
 await wait(150);
@@ -201,6 +280,34 @@ assert.equal(overflow390, true, 'no horizontal overflow at 390');
 await ev(`window.scrollTo(0, 0)`); await wait(100);
 await shot('arch-failing-light-390');
 await setTheme('dark'); await ev(`window.scrollTo(0, 0)`); await wait(150); await shot('arch-failing-dark-390');
+
+// 8b. Tabs and every input are keyboard operable with visible focus at 390.
+await setTheme('light');
+await ev(`(() => { document.querySelector('#cw-tab-config').click(); document.querySelector('#cw-tab-config').focus(); return true; })()`);
+await wait(60);
+await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39 });
+await c('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39 });
+await wait(80);
+const arrowTab = await ev(`({ id: document.activeElement?.id, selected: document.querySelector('.cw-tab[aria-selected="true"]')?.id })`);
+assert.equal(arrowTab.id, 'cw-tab-diagram', 'ArrowRight moves focus to the next tab');
+assert.equal(arrowTab.selected, 'cw-tab-diagram', 'ArrowRight activates the next tab');
+await ev(`(() => { document.querySelector('#cw-tab-config').click(); document.querySelector('#cw-tab-config').focus(); return true; })()`);
+await wait(60);
+const focusSeen = [];
+for (let i = 0; i < 90; i++) {
+  await keyTab();
+  const info = await ev(`(() => { const el = document.activeElement; if (!el) return null; const s = getComputedStyle(el); return { tag: el.tagName, id: el.id, type: el.getAttribute('type'), outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, label: (el.closest('label')?.textContent || '').trim().slice(0, 28) }; })()`);
+  if (!info) break;
+  focusSeen.push(info);
+  if (i > 0 && info.id === 'cw-tab-config') break;
+}
+const seenInputs = focusSeen.filter(f => f.tag === 'INPUT');
+const seenTabs = focusSeen.filter(f => f.id.startsWith('cw-tab'));
+assert.ok(seenTabs.length >= 1, 'tabs are reachable by keyboard');
+assert.ok(seenInputs.length >= 3, `inputs are reachable by keyboard: ${seenInputs.length}`);
+const unfocused = seenInputs.filter(f => f.outlineStyle === 'none' || f.outlineWidth === '0px');
+assert.equal(unfocused.length, 0, `every input shows a visible focus ring: ${JSON.stringify(unfocused)}`);
+transcript.push({ step: 'keyboard-390', arrowTab, inputs: seenInputs.length, focusSeen: focusSeen.map(f => ({ tag: f.tag, id: f.id, label: f.label })) });
 
 // 9. Accessibility matrix: axe 0 and painted contrast 0 at 1440 and 390 in both themes.
 const a11y = [];

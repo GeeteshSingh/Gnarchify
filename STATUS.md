@@ -21,6 +21,10 @@ this file is the short resume point.
   unvalidated records are shown as pending (GNAR-46). Every counter now states its run scope and a
   second per-step `records = recorded + synthetic` identity is asserted (GNAR-52,
   `evidence/playground_scopes_gnar52_2026-12-15.md`).
+- **Architecture checker honesty.** Passing rules state the rule id, ruleset version and measured
+  facts; a bounded batch blocks volume/retention until a duration or total event count is supplied;
+  every estimate carries its assumption labels; invalid numeric input is rejected inline and never
+  clamped (GNAR-51, `evidence/gnar51_reproduction_2026-12-15.md`).
 - **Two experiences, two runtime needs.** Landing + playground + checker + `#replay` are a static,
   backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; without it the
   screens say "the API did not answer" rather than invent numbers.

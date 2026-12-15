@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { evaluate, derive, formatBytes } from '../src/playground/checker.ts';
+import { evaluate, derive, formatBytes, parseNumberInput } from '../src/playground/checker.ts';
 import { STARTERS } from '../src/playground/starters.ts';
 
 const doc = JSON.parse(await readFile(new URL('../src/playground/architecture-rules.v1.json', import.meta.url), 'utf8'));
@@ -14,6 +14,7 @@ const base = {
   timeSemantics: 'processing_time', lateEventPolicy: 'none', identityStrategy: 'deterministic_key',
   deliveryGuarantee: 'at_least_once', processingIdempotent: null, sinkTransactional: null,
   brokerRetentionGb: 1000,
+  batchDurationSeconds: null, batchTotalEvents: null,
 };
 
 const design = (over = {}) => ({ ...base, ...over });
@@ -155,4 +156,43 @@ test('every finding records the values it used, including derived arithmetic', (
   assert.ok(keys.includes('derived.retainedOverCapacityRatio'));
   assert.ok(hit.used.find(u => u.key === 'derived.retainedOverCapacityRatio').display !== 'not provided');
   assert.ok(report.estimates.some(e => e.arithmetic.includes('÷')));
+});
+
+test('a passing rule states its id, ruleset version and the measured facts that satisfied it', () => {
+  const report = evaluate(design({ workload: 'streaming', engine: 'python_consumer', checkpointing: true }), doc);
+  const hit = report.findings.find(f => f.id === 'ARCH-001');
+  assert.equal(hit.status, 'passed');
+  assert.match(hit.outcome, /^ARCH-001 satisfied on ruleset v1:/);
+  assert.match(hit.outcome, /Checkpointing yes/);
+});
+
+test('a bounded batch without a time basis blocks volume projection instead of inventing one', () => {
+  const report = evaluate(design({ workload: 'bounded_batch', eventRate: 5000, eventBytes: 512, retentionDays: 30 }), doc);
+  assert.equal(report.estimates.length, 1);
+  assert.equal(report.estimates[0].label, 'Volume projection blocked');
+  assert.ok(report.estimates.every(e => !/\/day|\/s/.test(e.value)), 'no rate or volume value is shown');
+});
+
+test('a bounded batch with total events shows a measured batch volume, not a projected rate', () => {
+  const report = evaluate(design({ workload: 'bounded_batch', eventRate: 5000, eventBytes: 512, retentionDays: 30, batchTotalEvents: 10_000_000 }), doc);
+  const labels = report.estimates.map(e => e.label);
+  assert.ok(labels.includes('Batch volume'));
+  assert.ok(!labels.includes('Daily volume'));
+  assert.equal(report.estimates.find(e => e.label === 'Batch volume').value, '5.12 GB');
+});
+
+test('every estimate carries its assumption labels', () => {
+  const report = evaluate(design({ buffering: 'kafka', eventRate: 1000, eventBytes: 1000, retentionDays: 100, brokerRetentionGb: 100 }), doc);
+  assert.ok(report.estimates.length > 0);
+  for (const estimate of report.estimates) {
+    assert.ok(Array.isArray(estimate.assumptions) && estimate.assumptions.length > 0, `${estimate.label} has an assumption`);
+  }
+});
+
+test('numeric input is validated and never clamped', () => {
+  assert.deepEqual(parseNumberInput('-5', 'eventRate'), { value: null, error: 'Enter a value of at least 1, or leave this field blank.' });
+  assert.deepEqual(parseNumberInput('abc', 'eventRate'), { value: null, error: 'Enter a number, or leave this field blank.' });
+  assert.deepEqual(parseNumberInput('', 'eventRate'), { value: null, error: null });
+  assert.deepEqual(parseNumberInput('2500', 'eventRate'), { value: 2500, error: null });
+  assert.equal(parseNumberInput('0', 'retentionDays').value, 0, 'zero retention is meaningful');
 });

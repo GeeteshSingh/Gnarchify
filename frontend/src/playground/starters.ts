@@ -17,7 +17,7 @@ export const STARTERS: Starter[] = [
       deduplication: false, checkpointing: false, errorHandling: 'quarantine', storage: 'parquet',
       timeSemantics: 'processing_time', lateEventPolicy: 'none', identityStrategy: 'unspecified',
       deliveryGuarantee: 'at_least_once', processingIdempotent: null, sinkTransactional: null,
-      brokerRetentionGb: null,
+      brokerRetentionGb: null, batchDurationSeconds: null, batchTotalEvents: null,
     },
   },
   {
@@ -32,7 +32,7 @@ export const STARTERS: Starter[] = [
       deduplication: true, checkpointing: true, errorHandling: 'quarantine', storage: 'parquet',
       timeSemantics: 'event_time', lateEventPolicy: 'side_output', identityStrategy: 'deterministic_key',
       deliveryGuarantee: 'exactly_once', processingIdempotent: true, sinkTransactional: true,
-      brokerRetentionGb: 1200,
+      brokerRetentionGb: 1200, batchDurationSeconds: null, batchTotalEvents: null,
     },
   },
   {
@@ -47,7 +47,7 @@ export const STARTERS: Starter[] = [
       deduplication: true, checkpointing: false, errorHandling: 'drop', storage: 'sqlite',
       timeSemantics: 'event_time', lateEventPolicy: 'none', identityStrategy: 'none',
       deliveryGuarantee: 'at_least_once', processingIdempotent: null, sinkTransactional: null,
-      brokerRetentionGb: null,
+      brokerRetentionGb: null, batchDurationSeconds: null, batchTotalEvents: null,
     },
   },
   {
@@ -62,7 +62,7 @@ export const STARTERS: Starter[] = [
       deduplication: true, checkpointing: false, errorHandling: 'drop', storage: 'none',
       timeSemantics: 'event_time', lateEventPolicy: 'none', identityStrategy: 'none',
       deliveryGuarantee: 'at_least_once', processingIdempotent: null, sinkTransactional: null,
-      brokerRetentionGb: null,
+      brokerRetentionGb: null, batchDurationSeconds: null, batchTotalEvents: null,
     },
   },
 ];

@@ -962,3 +962,17 @@ renders through its own branch: rail and topbar only, `RECORDED` mode chip, zero
 | `evidence/gnar49_replay_zero_api_2026-12-15/hierarchy_harness.log` + `hierarchy-transcript.json` | `workspace-hierarchy-harness.mjs` against the built bundle and the seeded API: 13 captures, route identity (`#replay` → `replay`, one `<h1>`), no byte-identical captures, axe 0, painted contrast 0, no 390 overflow, Overview first-viewport items intact. | met |
 | `evidence/gnar49_replay_zero_api_2026-12-15/gnar24-replay-*.png` | Ready replay in light and dark at 1440 and at 390, plus the integrity-failure state; NOT LIVE banner, run hash and hash-tag unchanged. | met |
 | `evidence/playground_scopes_gnar52_2026-12-15.md` + `evidence/playground_gnar52_2026-12-15/` | GNAR-52: deployed reproduction, per-counter run scope, per-step origin identity, failure deep link, Recorded Run label + window equation + unscored/MAD definitions, and layout stability (0.00 px delta across all steps, themes, viewports and the Degrade Clean toggle; EVENT slot in all five cards). 149/149 unit tests, tsc clean, axe 0, no 390 overflow. | met |
+
+## Architecture Checker outcome copy and input honesty (GNAR-51, 2026-12-15)
+
+The public build (deployment `eded81a0`, source `007338d`) was reproduced first and then the checker was
+tightened: passing outcomes state the rule id, ruleset version and measured facts; bounded batches block
+volume/retention until a duration or total event count exists; every estimate carries assumption labels;
+numeric input is validated with inline feedback instead of clamping.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar51_reproduction_2026-12-15.md` + `.json` | Per-complaint yes/no against the public build with exact DOM/computed-style facts and the one non-reproduced item. | met |
+| `evidence/before-gnar51-*.png` | Public build at 1440×900 (and 390×844): bare passing verdict, bounded-batch projections, clamped invalid rate. | before |
+| `evidence/after-gnar51-*.png` | Built branch at the same viewports: passing outcome line, blocked projection with the inline ask, inline rate error and "Not evaluated" rules, assumption labels. | met |
+| `evidence/gnar51-architecture-harness_2026-12-15.log` + `.json` | `frontend/scripts/architecture-harness.mjs` against `vite preview`: passing outcome contains id/version/fact, bounded batch blocks then unblocks with total events, invalid rate shows inline feedback and no clamped value, ruleset version from data, axe 0 and painted contrast 0 at 1440/390 both themes, keyboard tabs and inputs at 390. | met |
