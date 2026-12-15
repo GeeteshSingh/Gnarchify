@@ -47,6 +47,9 @@ screen; after, the only `/api` requests in that phase are the three projection c
 ingest probe made while `#overview` was still mounted (3 s), and nothing once replay mounts.
 
 Raw logs: `requests_before_20s.json`, `requests_after_20s.json`, `requests_before_7s.json`.
+Re-run on the merged head `00d1b3b` (after merging `origin/main`): same result — `/`, js, css, the three
+artifacts, `/favicon.ico`, zero `/api`, `data-replay-state="ready"`, 10 rows, `Hash links match`,
+chip `recorded` (`requests_after_merge_head_00d1b3b.json`).
 Replay still rendered verified data in every run: `data-replay-state="ready"`, 10 windows, the
 `HISTORICAL REPLAY · NOT LIVE` banner, `Hash links match`, and run hash
 `efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6`.
