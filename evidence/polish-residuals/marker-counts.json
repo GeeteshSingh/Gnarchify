@@ -1,0 +1,18 @@
+{
+  "base": {
+    "landing-1440": 2,
+    "landing-390": 2,
+    "playground-1440": 3,
+    "playground-390": 3,
+    "checker-1440": 1,
+    "checker-390": 0
+  },
+  "branch": {
+    "landing-1440": 1,
+    "landing-390": 1,
+    "playground-1440": 1,
+    "playground-390": 1,
+    "checker-1440": 1,
+    "checker-390": 0
+  }
+}

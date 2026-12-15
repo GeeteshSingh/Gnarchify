@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useState } from 'react';
 import { PipelineStages } from '../PipelineStages';
 import { ModeIndicator } from '../ModeIndicator';
-import { PublicShell } from '../PublicShell';
 import type { Screen } from '../routes';
 import { activeStageId, createHeroDemo, DEGRADABLE_STAGE, HERO_TICK_MS, heroDemoReducer } from '../heroDemo';
 import { PIPELINE_STAGES } from '../stages';
@@ -43,7 +42,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
   }, [state.playing, state.index, reduced]);
 
   return (
-    <PublicShell screen="landing" go={go}>
+    <>
       <main className="landing landing-hero" id="main" tabIndex={-1} data-route="landing">
         <div className="hero-grid">
           <section className="hero-copy">
@@ -62,7 +61,6 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           <section className="hero-demo" aria-labelledby="hero-demo-heading" data-demo-root>
             <div className="hero-demo-head">
               <h2 id="hero-demo-heading" className="eyebrow">Pipeline demonstration</h2>
-              <span className="tag example">SIMULATION</span>
             </div>
             <PipelineStages
               active={activeId}
@@ -118,6 +116,6 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           </section>
         </div>
       </main>
-    </PublicShell>
+    </>
   );
 }

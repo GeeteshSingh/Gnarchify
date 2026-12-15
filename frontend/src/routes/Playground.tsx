@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ModeIndicator } from '../ModeIndicator';
-import { PublicShell } from '../PublicShell';
 import { ArchitectureChecker } from './ArchitectureChecker';
 import { playgroundViewFromHash, playgroundHash } from '../routes';
 import type { PlaygroundView, Screen } from '../routes';
@@ -165,7 +164,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   const toggleState = state.playing ? 'pause' : state.completed ? 'restart' : state.index > 0 ? 'resume' : 'play';
 
   return (
-    <PublicShell screen="playground" go={go}>
+    <>
       <nav className="playground-tabs" aria-label="Playground sections">
         <a href={`#${playgroundHash('walkthrough')}`} aria-current={view === 'walkthrough' ? 'page' : undefined}>Scenario playback</a>
         <a href={`#${playgroundHash('architecture')}`} aria-current={view === 'architecture' ? 'page' : undefined}>Architecture checker</a>
@@ -238,7 +237,6 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
             <div className="pg-visual-head">
               <h2 id="pg-flow-heading">The five stages</h2>
               <span className="small muted">Click a stage to inspect it. Step {step.index + 1}: {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving.</span>
-              <span className="tag example" data-mode="simulation">SIMULATION</span>
             </div>
             <p className="pg-counter-scope muted small" data-testid="counter-scope-note">
               Every counter below is a cumulative total for the <strong>{scenario.name}</strong> run, counting every record from step 1 through step {step.index + 1}; none is per-step or per-window.
@@ -291,7 +289,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
           </div>
 
           <details className="pg-about">
-            <summary><span className="tag example">SIMULATION</span> What is simulated here, and where the records come from</summary>
+            <summary>What is simulated here, and where the records come from</summary>
             <div className="pg-about-body">
               <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
               <p>Classification detail, moved here from the landing page: LiveLens tells a stream from micro-batches and plain batches using arrival timing alone. That decision only changes downstream policy such as window sizing and freshness wording; it never opens, closes or reconfigures a source connection, so a classification change cannot cause data loss, reconnects or duplicates.</p>
@@ -303,6 +301,6 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
           </details>
         </main>
       )}
-    </PublicShell>
+    </>
   );
 }
