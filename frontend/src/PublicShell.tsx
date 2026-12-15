@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Brand, ThemeToggle } from './ThemeToggle';
+import { BUILD_ID } from './buildId';
 import type { Screen } from './routes';
 
 /** Shared header/footer for the two backend-free public surfaces: `/` and playground. */
@@ -12,7 +13,7 @@ export function PublicShell({ screen, go, children }: { screen: Screen; go: (scr
         <span className="spacer" />
         <nav className="public-nav" aria-label="Sections">
           <a href="#playground" aria-current={screen === 'playground' ? 'page' : undefined} onClick={link('playground')}>Playground</a>
-          <a href="#home" onClick={link('home')}>Workspace</a>
+          <a href="#home" onClick={link('home')}>Workspace <span className="entry-req muted entry-req-full">· needs a local runtime</span><span className="entry-req muted entry-req-short">· local</span></a>
         </nav>
         <ThemeToggle />
       </header>
@@ -20,6 +21,7 @@ export function PublicShell({ screen, go, children }: { screen: Screen; go: (scr
       <footer className="public-foot">
         <span>LiveLens · local-first pipeline observability</span>
         <span className="muted">Runs with no backend on this page; the workspace connects to your own read-only API.</span>
+        <span className="public-build mono muted" data-testid="build-id">build {BUILD_ID}</span>
       </footer>
     </div>
   );

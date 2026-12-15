@@ -1001,3 +1001,12 @@ fixed at the root and re-verified on a `vite preview` of the built branch.
 | `evidence/GNAR-55/repro_live.mjs`, `before-shots/`, `after-shots/` | The driving script and the before (public build) / after (built branch) captures at 1440×900 light. | met |
 | `evidence/GNAR-55/harness/architecture-harness.log`, `architecture-harness.json` | Preset isolation for all four presets, ARCH-007 text identical in findings list / expanded detail / passed verdict, bounded-batch projection still correct, axe 0 and painted contrast 0 at 1440/390 both themes. | met |
 | `evidence/GNAR-55/harness/playground-harness.log`, `playground-harness-transcript.json` | Every step of all four scenarios: identity balances, stage-named identity, no pending explanation at a zero-pending step, one red root cause with amber dependants, no NaN/undefined, axe 0, no 390 overflow. | met |
+
+## GNAR-54 (deployment truth, build id, honest landing copy) — 2026-12-15
+
+| File | What it proves | Status |
+|---|---|---|
+| `evidence/dot_retest_deployment_truth_2026-12-15.md` | Live bundle sha256 (`cbc3c592…` js, `dfa6c0f5…` css, `96f954e1…` html) byte-identical to a fresh `vite build` of `8a902ee` (`cmp` + `sha256sum`); cache-control/ETag behaviour; one React root (`createRoot` once, `hydrateRoot` only in library); served-JS grep hits for `runtime was never reached` / `Open recorded run` / `Recorded Run`. Rules out stale deploy, cached bundle, duplicate path, incomplete correction | met |
+| `evidence/gnar54_2026-12-15/geometry.json` | Header, h1 and both CTAs delta **0.00 px** at 1440×900 and 390×844 against a baseline build of `8a902ee`; footer children 0.00 px at 1440; no horizontal overflow | met |
+| `evidence/gnar54_2026-12-15/landing-*.png` | Landing with the build-id footer line, header `· local runtime` qualifier, and the three-mode copy, light/dark at 1440/390 | met |
+| `frontend/scripts/landing-harness.mjs` (extended) | Asserts served `meta[name=livelens-build]` matches the built revision, footer build line names it, landing copy names simulated walkthrough / recorded run (dated, not live) / connected ingestion local-only, and both workspace entry points carry the local-runtime requirement; axe 0 and overflow 0 both themes/viewports | met |

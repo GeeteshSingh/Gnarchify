@@ -29,6 +29,8 @@ npm ci
 npm run build            # tsc --noEmit && vite build, output in frontend/dist/
 ```
 
+Build revision: `vite.config.ts` runs `git rev-parse --short HEAD` (falling back to `dev`) and injects it as `__BUILD_ID__`, written into `<meta name="livelens-build">` and the footer `build` line so any retest can confirm which revision it is looking at.
+
 The bundle is hostable at a subpath. Set the base before building:
 
 ```sh
