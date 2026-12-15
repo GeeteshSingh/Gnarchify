@@ -25,6 +25,7 @@ function useReducedMotion(): boolean {
  */
 export function Landing({ go }: { go: (screen: Screen) => void }) {
   const link = (target: Screen) => (event: React.MouseEvent) => { event.preventDefault(); go(target); };
+  const failureLink = (event: React.MouseEvent) => { event.preventDefault(); location.hash = 'playground?scenario=source-failure'; };
   const [state, dispatch] = useReducer(heroDemoReducer, undefined, createHeroDemo);
   const reduced = useReducedMotion();
   const activeId = activeStageId(state);
@@ -103,12 +104,12 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           <section className="landing-block" aria-labelledby="who-heading">
             <h2 id="who-heading">Who it helps</h2>
             <p>Data engineers debugging a stage, reviewers checking delivery guarantees, and anyone learning how streaming really behaves.</p>
-            <a className="link" href="#playground" onClick={link('playground')}>Replay a failure and its recovery</a>
+            <a className="link" href="#playground?scenario=source-failure" onClick={failureLink}>See a source failure and its recovery</a>
           </section>
           <section className="landing-block" aria-labelledby="failures-heading">
             <h2 id="failures-heading">How failures propagate</h2>
             <p>A stalled source leaves Bronze stale; bad rows are quarantined, not dropped; Gold is only as fresh as what it consumed.</p>
-            <a className="link" href="#playground" onClick={link('playground')}>Trace a dependency path</a>
+            <a className="link" href="#playground?scenario=source-failure" onClick={failureLink}>Trace a dependency path</a>
           </section>
           <section className="landing-block" aria-labelledby="experiment-heading">
             <h2 id="experiment-heading">How to experiment</h2>

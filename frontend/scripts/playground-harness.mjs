@@ -57,6 +57,24 @@ const stageFacts = () => ev(`(() => {
   const section = document.querySelector('[data-step-index]');
   return { states, counts, index: Number(section.dataset.stepIndex), title: section.dataset.stepTitle, scenario: section.dataset.scenario };
 })()`);
+const geometry = () => ev(`(() => {
+  const box = el => { const r = el.getBoundingClientRect(); return [Number((r.left + scrollX).toFixed(2)), Number((r.top + scrollY).toFixed(2)), Number(r.width.toFixed(2)), Number(r.height.toFixed(2))]; };
+  const cards = Array.from(document.querySelectorAll('.pg-stage')).map(box);
+  const connectors = Array.from(document.querySelectorAll('.pg-stage:not(:last-child)')).map(el => { const s = getComputedStyle(el, '::after'); return [s.content, s.top, s.right, s.fontSize]; });
+  const at = selector => { const el = document.querySelector(selector); return el ? box(el) : null; };
+  const atPosition = selector => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return [Number((r.left + scrollX).toFixed(2)), Number((r.top + scrollY).toFixed(2))]; };
+  return { cards, flow: at('.pg-flow'), controls: at('.pg-controls'), status: atPosition('[data-playback-status]'), statusRow: at('.pg-status-row'), connectors };
+})()`);
+const MAX_DELTA = 0.5;
+const assertStable = (label, baseline, actual) => {
+  const walk = (a, b, path) => {
+    if (Array.isArray(a)) { assert.equal(a.length, b.length, `${label}: ${path} count changed`); a.forEach((value, i) => walk(value, b[i], `${path}[${i}]`)); return; }
+    if (a && typeof a === 'object') { assert.deepEqual(Object.keys(a), Object.keys(b), `${label}: ${path} keys changed`); for (const key of Object.keys(a)) walk(a[key], b[key], `${path}.${key}`); return; }
+    if (typeof a === 'number' && typeof b === 'number') { assert.ok(Math.abs(a - b) <= MAX_DELTA, `${label}: ${path} moved from ${a} to ${b} (delta ${(b - a).toFixed(2)}px)`); return; }
+    assert.equal(a, b, `${label}: ${path} changed from ${JSON.stringify(a)} to ${JSON.stringify(b)}`);
+  };
+  walk(baseline, actual, 'root');
+};
 const press = async (key, code, windowsVirtualKeyCode, text) => {
   const printable = text === undefined ? {} : { text, unmodifiedText: text };
   await c('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, ...printable });
@@ -116,6 +134,13 @@ assert.ok(chips.simulation >= 2, `expected a SIMULATION chip on each playground 
 assert.equal(chips.live, 0, 'the playground must never say LIVE');
 assert.ok(chips.modeChips.every(mode => mode === 'simulation'), 'mode chips are all simulation');
 
+const SCENARIO_NAMES = {
+  normal: 'Normal processing',
+  'source-failure': 'Source connection failure',
+  quarantine: 'Invalid and duplicate records',
+  backlog: 'Processing backlog',
+};
+
 const scenarioMeta = {
   normal: { final: 'working', expectInactive: true },
   'source-failure': { failedStage: 'collect', final: 'working' },
@@ -140,10 +165,14 @@ for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
   let sawRecorded = false;
   let sawReasonCode = false;
   let sawProvenance = false;
+  let geometryBaseline = null;
   const total = Number((await ev(`document.querySelector('[data-playback-status]').textContent`)).match(/of (\d+)/)[1]);
   for (let step = 0; step < total; step += 1) {
     const facts = await stageFacts();
     assert.equal(facts.index, step, `${scenario}: expected step ${step}, saw ${facts.index}`);
+    const geom = await geometry();
+    if (geometryBaseline === null) geometryBaseline = geom;
+    else assertStable(`${scenario} step ${step + 1} vs step 1`, geometryBaseline, geom);
     assert.equal(Object.keys(facts.states).length, 5, 'all five stages render');
     if (Object.values(facts.states).includes('failed')) sawFailed = true;
     if (Object.values(facts.states).includes('degraded')) sawDegraded = true;
@@ -158,6 +187,33 @@ for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
         provenance: cells.some(text => text.includes('evidence/captures/'))
       };
     })()`);
+    const equations = await ev(`(() => {
+      const recon = document.querySelector('[data-testid="reconciliation"]');
+      const origin = document.querySelector('[data-testid="step-origin"]');
+      const scopes = Array.from(document.querySelectorAll('[data-counter-scope]')).map(el => el.textContent.trim());
+      const scopeNote = document.querySelector('[data-testid="counter-scope-note"]')?.textContent.replace(/\\s+/g, ' ').trim() ?? '';
+      return {
+        recon: recon ? { received: Number(recon.dataset.received), accepted: Number(recon.dataset.accepted), quarantined: Number(recon.dataset.quarantined), pending: Number(recon.dataset.pending) } : null,
+        reconText: recon?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
+        origin: origin ? { arriving: Number(origin.dataset.arriving), recorded: Number(origin.dataset.recorded), synthetic: Number(origin.dataset.synthetic), text: origin.textContent.replace(/\\s+/g, ' ').trim() } : null,
+        scopes,
+        scopeNote,
+      };
+    })()`);
+    assert.ok(equations.recon, `${scenario}/${step}: reconciliation identity is shown`);
+    assert.equal(equations.recon.received, equations.recon.accepted + equations.recon.quarantined + equations.recon.pending, `${scenario}/${step}: received = accepted + quarantined + pending`);
+    assert.ok(equations.recon.accepted >= 0 && equations.recon.quarantined >= 0 && equations.recon.pending >= 0, `${scenario}/${step}: no negative reconciliation term`);
+    for (const term of ['received', 'accepted', 'quarantined', 'pending']) {
+      assert.ok(equations.reconText.includes(String(equations.recon[term])), `${scenario}/${step}: the rendered identity shows the ${term} number`);
+    }
+    assert.ok(equations.origin, `${scenario}/${step}: the per-step origin identity is shown`);
+    assert.equal(equations.origin.arriving, equations.origin.recorded + equations.origin.synthetic, `${scenario}/${step}: arriving = recorded + synthetic`);
+    const previousCollect = step === 0 ? 0 : walked.at(-1).counts.collect;
+    assert.equal(equations.origin.arriving, facts.counts.collect - previousCollect, `${scenario}/${step}: arriving is this step's growth in the collect total`);
+    assert.equal(equations.scopes.length, 5, `${scenario}/${step}: each of the five counters has a scope label`);
+    assert.ok(equations.scopes.every(scope => scope.length > 0), `${scenario}/${step}: no counter scope is empty`);
+    assert.match(equations.scopeNote, /cumulative total/i, `${scenario}/${step}: the counter scope is stated as cumulative`);
+    assert.ok(equations.scopeNote.includes(SCENARIO_NAMES[scenario]), `${scenario}/${step}: the scope note names the scenario`);
     if (recordFacts.synthetic > 0) sawSynthetic = true;
     if (recordFacts.recorded > 0) sawRecorded = true;
     if (recordFacts.reasonCode) sawReasonCode = true;
@@ -182,6 +238,18 @@ for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
     assert.deepEqual(Object.entries(outage.states).filter(([stage]) => stage !== 'collect').map(([, state]) => state).filter(state => state === 'failed'), [], 'no dependant fails directly');
     assert.ok(Object.values(outage.states).some(state => state === 'degraded'), 'dependants turn amber');
     assert.equal(walked.some(step => Object.values(step.states).every(state => state === 'failed')), false, 'never all-red');
+    const midIndex = Math.floor((walked.length - 1) / 2);
+    for (const index of [0, midIndex, walked.length - 1]) {
+      const stepFacts = walked[index];
+      const failed = Object.entries(stepFacts.states).filter(([, state]) => state === 'failed').map(([id]) => id);
+      assert.deepEqual(failed.filter(id => id !== 'collect'), [], `source-failure step ${index + 1}: only the root cause may be red`);
+      assert.equal(Object.values(stepFacts.states).every(state => state === 'failed'), false, `source-failure step ${index + 1}: never all-red`);
+      if (index === midIndex) {
+        assert.ok(failed.includes('collect'), `source-failure step ${index + 1}: the root cause is red`);
+        const dependants = Object.entries(stepFacts.states).filter(([id]) => id !== 'collect').map(([, state]) => state);
+        assert.equal(dependants.every(state => state === 'degraded'), true, `source-failure step ${index + 1}: every dependant is amber, not red`);
+      }
+    }
   }
   if (scenarioMeta[scenario].degradedStage) assert.ok(sawDegraded, 'quarantine turns clean amber');
   if (scenario === 'backlog') assert.ok(sawBacklog, 'a real backlog forms before draining');
@@ -316,7 +384,13 @@ for (const [viewport, width, height, mobile] of [['1440', 1440, 900, false], ['3
       await setTheme(theme);
       await selectScenario(scenario);
       const total = Number((await ev(`document.querySelector('[data-playback-status]').textContent`)).match(/of (\d+)/)[1]);
-      for (let i = 0; i < total - 1; i += 1) { await ev(`document.querySelector('[data-control="step"]').click()`); await wait(15); }
+      let layoutBaseline = await geometry();
+      transcript.geometry = transcript.geometry ?? [];
+      transcript.geometry.push({ viewport, theme, scenario, steps: total });
+      for (let i = 0; i < total; i += 1) {
+        assertStable(`${theme}/${viewport}/${scenario} step ${i + 1}`, layoutBaseline, await geometry());
+        if (i < total - 1) { await ev(`document.querySelector('[data-control="step"]').click()`); await wait(15); }
+      }
       await wait(120);
       const name = `playground-${scenario}-${theme}-${viewport}`;
       await fullShot(name);
@@ -324,6 +398,53 @@ for (const [viewport, width, height, mobile] of [['1440', 1440, 900, false], ['3
     }
   }
 }
+
+// 6. Landing stage: a reserved EVENT badge slot in all five cards, and the same geometry
+// through every hero step and through the Degrade Clean toggle in both directions.
+const landingGeometry = () => ev(`(() => {
+  const box = el => { const r = el.getBoundingClientRect(); return [Number((r.left + scrollX).toFixed(2)), Number((r.top + scrollY).toFixed(2)), Number(r.width.toFixed(2)), Number(r.height.toFixed(2))]; };
+  const cards = Array.from(document.querySelectorAll('.hero-demo .stage')).map(box);
+  const connectors = Array.from(document.querySelectorAll('.hero-demo .stage:not(:last-child)')).map(el => { const s = getComputedStyle(el, '::after'); return [s.content, s.top, s.right, s.fontSize]; });
+  const at = selector => { const el = document.querySelector(selector); return el ? box(el) : null; };
+  const atPosition = selector => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return [Number((r.left + scrollX).toFixed(2)), Number((r.top + scrollY).toFixed(2))]; };
+  return { cards, connectors, controls: at('.hero-demo-controls'), status: atPosition('[data-demo-status]'), flow: at('.hero-demo .pipeline-flow') };
+})()`);
+const badgeSlots = () => ev(`(() => {
+  const slots = Array.from(document.querySelectorAll('.hero-demo [data-event-slot]'));
+  return {
+    count: slots.length,
+    overflow: slots.map(slot => {
+      const badge = slot.querySelector('.stage-event');
+      if (!badge) return 999;
+      const s = slot.getBoundingClientRect(), b = badge.getBoundingClientRect();
+      return Number(Math.max(s.left - b.left, b.right - s.right, s.top - b.top, b.bottom - s.bottom).toFixed(2));
+    }),
+  };
+})()`);
+await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+for (const [viewport, width, height, mobile] of [['1440', 1440, 900, false], ['390', 390, 844, true]]) {
+  await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  for (const theme of ['light', 'dark']) {
+    await navigate('#landing');
+    await setTheme(theme);
+    await wait(150);
+    const slots = await badgeSlots();
+    assert.equal(slots.count, 5, `${theme}/${viewport}: every pipeline card reserves an EVENT badge slot`);
+    assert.ok(slots.overflow.every(value => value <= 0.5), `${theme}/${viewport}: an EVENT badge overflows its slot by ${JSON.stringify(slots.overflow)}`);
+    const baseline = await landingGeometry();
+    for (let step = 0; step < 5; step += 1) {
+      assertStable(`${theme}/${viewport} landing step ${step + 1}`, baseline, await landingGeometry());
+      if (step < 4) { await ev(`document.querySelector('.hero-demo [data-control="step"]').click()`); await wait(40); }
+    }
+    await ev(`document.querySelector('.hero-demo [data-control="degrade"]').click()`); await wait(60);
+    assertStable(`${theme}/${viewport} landing degraded`, baseline, await landingGeometry());
+    assert.equal((await badgeSlots()).count, 5, `${theme}/${viewport}: slots survive the degraded state`);
+    await ev(`document.querySelector('.hero-demo [data-control="degrade"]').click()`); await wait(60);
+    assertStable(`${theme}/${viewport} landing restored`, baseline, await landingGeometry());
+    transcript.a11y.push({ theme, viewport, landingLayout: 'stable', eventSlots: 5 });
+  }
+}
+await c('Emulation.setEmulatedMedia', { features: [] });
 
 await writeFile(`${out}/playground-harness-transcript.json`, JSON.stringify(transcript, null, 1));
 console.log(JSON.stringify(transcript, null, 1));

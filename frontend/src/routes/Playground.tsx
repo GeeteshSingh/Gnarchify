@@ -78,7 +78,7 @@ function CopyPath({ path }: { path: string }) {
   </div>;
 }
 
-function StageNode({ stage, index, count, selected, onSelect, tick }: { stage: StageView; index: number; count: number; selected: boolean; onSelect: () => void; tick: boolean }) {
+function StageNode({ stage, index, count, selected, onSelect, tick, runScope }: { stage: StageView; index: number; count: number; selected: boolean; onSelect: () => void; tick: boolean; runScope: string }) {
   return (
     <li className={`pg-stage pg-stage--${stage.tone}${selected ? ' is-selected' : ''}${tick ? ' is-tick' : ''}`} data-stage={stage.id} data-stage-state={stage.state} data-count={count} data-selected={selected} data-tick={tick}>
       <button type="button" className="pg-stage-btn" aria-pressed={selected} aria-controls="pg-stage-detail" onClick={onSelect}>
@@ -89,15 +89,35 @@ function StageNode({ stage, index, count, selected, onSelect, tick }: { stage: S
         </span>
         <span className="pg-stage-name">{stage.name}</span>
         <span className="pg-stage-tech">{stage.tech}</span>
-        <span className="pg-stage-count"><strong className={`num${tick ? ' tally' : ''}`} key={tick ? `tick-${index}-${count}` : 'steady'}>{count.toLocaleString('en-US')}</strong> {stage.metricLabel.toLowerCase()}</span>
+        <span className="pg-stage-count"><strong className={`num${tick ? ' tally' : ''}`} key={tick ? `tick-${index}-${count}` : 'steady'}>{count.toLocaleString('en-US')}</strong> {stage.metricLabel.toLowerCase()} <span className="pg-stage-scope" data-counter-scope>{runScope}</span></span>
       </button>
     </li>
   );
 }
 
+/** A scenario named in the hash (`#playground?scenario=source-failure`) is the deep link
+ * a failure call to action uses, so a reader lands on the scenario that demonstrates it. */
+function scenarioFromHash(hash: string): ScenarioId | null {
+  const query = hash.replace(/^#/, '').split('?')[1];
+  const value = query ? new URLSearchParams(query).get('scenario') : null;
+  return value && (SCENARIO_IDS as string[]).includes(value) ? value as ScenarioId : null;
+}
+
+function hashForScenario(scenario: ScenarioId): string {
+  return `playground?scenario=${scenario}`;
+}
+
 export function Playground({ go }: { go: (screen: Screen) => void }) {
   const view = usePlaygroundView();
-  const [state, dispatch] = useReducer(playbackReducer, undefined, () => createPlayback('normal'));
+  const [state, dispatch] = useReducer(playbackReducer, undefined, () => createPlayback(scenarioFromHash(location.hash) ?? 'normal'));
+  useEffect(() => {
+    const sync = () => {
+      const scenario = scenarioFromHash(location.hash);
+      if (scenario) dispatch({ type: 'SELECT_SCENARIO', scenario });
+    };
+    addEventListener('hashchange', sync);
+    return () => removeEventListener('hashchange', sync);
+  }, []);
   const steps = useMemo(() => buildScenario(state.scenario), [state.scenario]);
   const step = steps[Math.min(state.index, steps.length - 1)];
   const scenario = SCENARIOS[state.scenario];
@@ -108,6 +128,10 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   const sourceScenarios = SCENARIO_IDS.filter(id => SCENARIOS[id].source === scenario.source);
   const prevStep = state.index > 0 ? steps[state.index - 1] : null;
   const tickedStageIds = new Set(prevStep ? step.stages.filter(s => step.counts[s.id] !== prevStep.counts[s.id]).map(s => s.id) : []);
+  const recordedInStep = step.records.filter(record => record.label === 'RECORDED').length;
+  const syntheticInStep = step.records.length - recordedInStep;
+  const runScope = `run total, steps 1–${step.index + 1}`;
+  const failedStage = step.stages.find(stage => stage.state === 'failed') ?? null;
 
   useEffect(() => {
     if (!state.playing) return;
@@ -116,12 +140,16 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   }, [state.playing, state.index, state.speed]);
 
   const selectScenario = (value: string) => {
-    if ((SCENARIO_IDS as string[]).includes(value)) dispatch({ type: 'SELECT_SCENARIO', scenario: value as ScenarioId });
+    if (!(SCENARIO_IDS as string[]).includes(value)) return;
+    dispatch({ type: 'SELECT_SCENARIO', scenario: value as ScenarioId });
+    if (scenarioFromHash(location.hash) !== value) location.hash = hashForScenario(value as ScenarioId);
   };
 
   const selectSource = (value: string) => {
     const match = SCENARIO_IDS.find(id => SCENARIOS[id].source === value);
-    if (match) dispatch({ type: 'SELECT_SCENARIO', scenario: match });
+    if (!match) return;
+    dispatch({ type: 'SELECT_SCENARIO', scenario: match });
+    if (scenarioFromHash(location.hash) !== match) location.hash = hashForScenario(match);
   };
 
   const statusWord = state.playing ? `playing at ${state.speed}×` : state.completed ? 'scenario complete' : 'paused';
@@ -208,9 +236,12 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
               <span className="small muted">Click a stage to inspect it. Step {step.index + 1}: {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving.</span>
               <span className="tag example" data-mode="simulation">SIMULATION</span>
             </div>
+            <p className="pg-counter-scope muted small" data-testid="counter-scope-note">
+              Every counter below is a cumulative total for the <strong>{scenario.name}</strong> run, counting every record from step 1 through step {step.index + 1}; none is per-step or per-window.
+            </p>
             <ol className="pg-flow" aria-label="Five processing stages with current simulated state">
               {step.stages.map((stage, index) => (
-                <StageNode key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} selected={stage.id === selectedStage} onSelect={() => setSelectedStage(stage.id)} tick={tickedStageIds.has(stage.id)} />
+                <StageNode key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} selected={stage.id === selectedStage} onSelect={() => setSelectedStage(stage.id)} tick={tickedStageIds.has(stage.id)} runScope={runScope} />
               ))}
             </ol>
           </section>
@@ -223,7 +254,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
               </div>
               <p className="pg-purpose">{selected.purpose}</p>
               <dl className="pg-facts">
-                <div><dt>{selected.metricLabel}</dt><dd className="num">{step.counts[selected.id].toLocaleString('en-US')} · simulated</dd></div>
+                <div><dt>{selected.metricLabel}</dt><dd><span className="num">{step.counts[selected.id].toLocaleString('en-US')}</span> · run total through step {step.index + 1} · simulated</dd></div>
                 <div><dt>Dependency impact</dt><dd>{selected.dependency}</dd></div>
                 <div><dt>This step</dt><dd>{step.notes.why}</dd></div>
               </dl>
@@ -243,7 +274,15 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
                   ? <>Validation has not run at Clean yet, so nothing is accepted or quarantined. <strong><span className="num">{step.reconciliation.received.toLocaleString('en-US')}</span> received = <span className="num">0</span> accepted + <span className="num">0</span> quarantined + <span className="num">{step.reconciliation.pending.toLocaleString('en-US')}</span> pending</strong> — the pending records are stored and waiting at Clean.</>
                   : <>Counters reconcile: <strong><span className="num">{step.reconciliation.received.toLocaleString('en-US')}</span> received = <span className="num">{step.reconciliation.accepted.toLocaleString('en-US')}</span> accepted + <span className="num">{step.reconciliation.quarantined.toLocaleString('en-US')}</span> quarantined + <span className="num">{step.reconciliation.pending.toLocaleString('en-US')}</span> pending</strong>. {step.reconciliation.pending > 0 ? `The ${step.reconciliation.pending.toLocaleString('en-US')} pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.` : 'Nothing is left pending at Clean.'}</>}
               </p>
+              <p className="reconciliation small" data-testid="step-origin" data-arriving={step.arriving} data-recorded={recordedInStep} data-synthetic={syntheticInStep}>
+                This step&rsquo;s {step.arriving} record{step.arriving === 1 ? '' : 's'} = <span className="num">{recordedInStep}</span> recorded + <span className="num">{syntheticInStep}</span> synthetic.
+              </p>
               <p className="small muted">{selectedRecording} record{selectedRecording === 1 ? '' : 's'} in this step. {step.notes.recovery}</p>
+              {failedStage && <p className="pg-failure-cta">
+                {state.scenario === 'source-failure'
+                  ? <button type="button" className="button small-button" data-control="failure-cta" onClick={() => dispatch({ type: 'RESET' })}>Restart the source-failure scenario from step 1</button>
+                  : <a className="button small-button" data-control="failure-cta" href={`#${hashForScenario('source-failure')}`} onClick={event => { event.preventDefault(); location.hash = hashForScenario('source-failure'); }}>Open the source-failure scenario</a>}
+              </p>}
             </aside>
           </div>
 

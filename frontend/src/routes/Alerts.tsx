@@ -30,7 +30,7 @@ export function Alerts({ source, setSource }: { source: SourceId; setSource: (s:
           <div className="metric"><div className="muted small">Scored windows</div><div className="num">{scored.length}</div><div className="muted small">Of {rows.length} observed</div></div>
           <div className="metric"><div className="muted small">Unscored</div><div className="num">{rows.length - scored.length}</div><div className="muted small">Insufficient baseline or zero MAD</div></div>
         </div>
-
+        <p className="small muted">An <strong>unscored window</strong> is an event-time minute the detector leaves without a score because there are too few earlier windows to form a baseline or the baseline spread is zero. <strong>MAD</strong> (median absolute deviation) is the robust spread of the baseline window counts; when it is zero, no score can be computed, so the window stays unscored.</p>
         <Panel title="Anomaly score against the threshold" aside={<span className="small muted">Flagged windows marked in the failure colour</span>}>
           {points.length === 0
             ? <State kind="empty">{rows.length === 0 ? 'No observed windows for this source, so nothing could be scored. This is not an all-clear.' : 'No window has a usable baseline yet, so no score is plotted. This is not an all-clear.'}</State>

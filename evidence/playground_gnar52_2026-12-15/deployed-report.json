@@ -1,0 +1,853 @@
+{
+ "playgroundInitial": {
+  "route": "playground",
+  "scenario": null,
+  "step": "0",
+  "stages": [
+   {
+    "id": "collect",
+    "state": "working",
+    "count": "12",
+    "text": "1 Working Collect Source adapters 12 records received"
+   },
+   {
+    "id": "store",
+    "state": "inactive",
+    "count": "0",
+    "text": "2 Inactive Store Kafka and Bronze 0 records stored"
+   },
+   {
+    "id": "clean",
+    "state": "inactive",
+    "count": "0",
+    "text": "3 Inactive Clean Silver 0 records accepted"
+   },
+   {
+    "id": "analyse",
+    "state": "inactive",
+    "count": "0",
+    "text": "4 Inactive Analyse Gold 0 records aggregated"
+   },
+   {
+    "id": "deliver",
+    "state": "inactive",
+    "count": "0",
+    "text": "5 Inactive Deliver API and dashboard 0 records served"
+   }
+  ],
+  "labels": [
+   "Scenario",
+   "Source"
+  ],
+  "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 0 received = 0 accepted + 0 quarantined + 0 pending — the pending records are stored and waiting at Clean.",
+  "reconData": {
+   "received": "0",
+   "accepted": "0",
+   "quarantined": "0",
+   "pending": "0"
+  },
+  "ctas": [
+   {
+    "tag": "A",
+    "text": "Playground",
+    "href": "#playground",
+    "onclick": true
+   }
+  ],
+  "unscored": [],
+  "headings": [
+   "Pipeline playground",
+   "The five stages",
+   "Collect Source adapters",
+   "What is happening"
+  ],
+  "bodyText": "LiveLens Playground Workspace ☾ Scenario playback Architecture checker PLAYGROUND Pipeline playground Step a recorded event through five stages and watch how one failure propagates. SIMULATION · deterministic scenario SCENARIO Normal processing Source connection failure Invalid and duplicate records Processing backlog SOURCE Wikimedia RecentChanges USGS earthquakes CSV batch Play 1/7 Reset Step 0.5× 1× 2× Step 1 of 7 · First frames arrive · paused Wikimedia RecentChanges · SSE push · 2 scenarios on this source The five stages Click a stage to inspect it. Step 1: 12 records arriving. SIMULATION"
+ },
+ "normal": {
+  "total": 7,
+  "steps": [
+   {
+    "index": 0,
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "12",
+     "store": "0",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 0 received = 0 accepted + 0 quarantined + 0 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "0",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 1,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "30",
+     "store": "12",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 12 received = 0 accepted + 0 quarantined + 12 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "12",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "12"
+    }
+   },
+   {
+    "index": 2,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "45",
+     "store": "30",
+     "clean": "12",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 30 received = 12 accepted + 0 quarantined + 18 pending. The 18 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "30",
+     "accepted": "12",
+     "quarantined": "0",
+     "pending": "18"
+    }
+   },
+   {
+    "index": 3,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "66",
+     "store": "45",
+     "clean": "30",
+     "analyse": "12",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 45 received = 30 accepted + 0 quarantined + 15 pending. The 15 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "45",
+     "accepted": "30",
+     "quarantined": "0",
+     "pending": "15"
+    }
+   },
+   {
+    "index": 4,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "82",
+     "store": "66",
+     "clean": "45",
+     "analyse": "30",
+     "deliver": "12"
+    },
+    "recon": "Counters reconcile: 66 received = 45 accepted + 0 quarantined + 21 pending. The 21 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "66",
+     "accepted": "45",
+     "quarantined": "0",
+     "pending": "21"
+    }
+   },
+   {
+    "index": 5,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "101",
+     "store": "82",
+     "clean": "66",
+     "analyse": "45",
+     "deliver": "30"
+    },
+    "recon": "Counters reconcile: 82 received = 66 accepted + 0 quarantined + 16 pending. The 16 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "82",
+     "accepted": "66",
+     "quarantined": "0",
+     "pending": "16"
+    }
+   },
+   {
+    "index": 6,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "115",
+     "store": "101",
+     "clean": "82",
+     "analyse": "66",
+     "deliver": "45"
+    },
+    "recon": "Counters reconcile: 101 received = 82 accepted + 0 quarantined + 19 pending. The 19 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "101",
+     "accepted": "82",
+     "quarantined": "0",
+     "pending": "19"
+    }
+   }
+  ]
+ },
+ "source-failure": {
+  "total": 8,
+  "steps": [
+   {
+    "index": 0,
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "8",
+     "store": "0",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 0 received = 0 accepted + 0 quarantined + 0 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "0",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 1,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "17",
+     "store": "8",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 8 received = 0 accepted + 0 quarantined + 8 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "8",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "8"
+    }
+   },
+   {
+    "index": 2,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "24",
+     "store": "17",
+     "clean": "8",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 17 received = 8 accepted + 0 quarantined + 9 pending. The 9 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "17",
+     "accepted": "8",
+     "quarantined": "0",
+     "pending": "9"
+    }
+   },
+   {
+    "index": 3,
+    "states": {
+     "collect": "failed",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "24",
+     "store": "24",
+     "clean": "17",
+     "analyse": "8",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 24 received = 17 accepted + 0 quarantined + 7 pending. The 7 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "24",
+     "accepted": "17",
+     "quarantined": "0",
+     "pending": "7"
+    }
+   },
+   {
+    "index": 4,
+    "states": {
+     "collect": "failed",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "24",
+     "store": "24",
+     "clean": "17",
+     "analyse": "8",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 24 received = 17 accepted + 0 quarantined + 7 pending. The 7 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "24",
+     "accepted": "17",
+     "quarantined": "0",
+     "pending": "7"
+    }
+   },
+   {
+    "index": 5,
+    "states": {
+     "collect": "working",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "35",
+     "store": "35",
+     "clean": "28",
+     "analyse": "19",
+     "deliver": "11"
+    },
+    "recon": "Counters reconcile: 35 received = 28 accepted + 0 quarantined + 7 pending. The 7 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "35",
+     "accepted": "28",
+     "quarantined": "0",
+     "pending": "7"
+    }
+   },
+   {
+    "index": 6,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "47",
+     "store": "47",
+     "clean": "40",
+     "analyse": "31",
+     "deliver": "23"
+    },
+    "recon": "Counters reconcile: 47 received = 40 accepted + 0 quarantined + 7 pending. The 7 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "47",
+     "accepted": "40",
+     "quarantined": "0",
+     "pending": "7"
+    }
+   },
+   {
+    "index": 7,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "57",
+     "store": "57",
+     "clean": "52",
+     "analyse": "43",
+     "deliver": "35"
+    },
+    "recon": "Counters reconcile: 57 received = 52 accepted + 0 quarantined + 5 pending. The 5 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "57",
+     "accepted": "52",
+     "quarantined": "0",
+     "pending": "5"
+    }
+   }
+  ]
+ },
+ "quarantine": {
+  "total": 6,
+  "steps": [
+   {
+    "index": 0,
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "20",
+     "store": "0",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 0 received = 0 accepted + 0 quarantined + 0 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "0",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 1,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "degraded",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "20",
+     "store": "20",
+     "clean": "14",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 20 received = 14 accepted + 6 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "20",
+     "accepted": "14",
+     "quarantined": "6",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 2,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "degraded",
+     "analyse": "working",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "38",
+     "store": "38",
+     "clean": "14",
+     "analyse": "14",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 38 received = 14 accepted + 6 quarantined + 18 pending. The 18 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "38",
+     "accepted": "14",
+     "quarantined": "6",
+     "pending": "18"
+    }
+   },
+   {
+    "index": 3,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "38",
+     "store": "38",
+     "clean": "29",
+     "analyse": "29",
+     "deliver": "14"
+    },
+    "recon": "Counters reconcile: 38 received = 29 accepted + 9 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "38",
+     "accepted": "29",
+     "quarantined": "9",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 4,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "54",
+     "store": "54",
+     "clean": "45",
+     "analyse": "45",
+     "deliver": "41"
+    },
+    "recon": "Counters reconcile: 54 received = 45 accepted + 9 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "54",
+     "accepted": "45",
+     "quarantined": "9",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 5,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "54",
+     "store": "54",
+     "clean": "45",
+     "analyse": "45",
+     "deliver": "45"
+    },
+    "recon": "Counters reconcile: 54 received = 45 accepted + 9 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "54",
+     "accepted": "45",
+     "quarantined": "9",
+     "pending": "0"
+    }
+   }
+  ]
+ },
+ "backlog": {
+  "total": 8,
+  "steps": [
+   {
+    "index": 0,
+    "states": {
+     "collect": "working",
+     "store": "inactive",
+     "clean": "inactive",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "6",
+     "store": "0",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 0 received = 0 accepted + 0 quarantined + 0 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "0",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 1,
+    "states": {
+     "collect": "working",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "inactive",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "46",
+     "store": "6",
+     "clean": "0",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Validation has not run at Clean yet, so nothing is accepted or quarantined. 6 received = 0 accepted + 0 quarantined + 6 pending — the pending records are stored and waiting at Clean.",
+    "reconData": {
+     "received": "6",
+     "accepted": "0",
+     "quarantined": "0",
+     "pending": "6"
+    }
+   },
+   {
+    "index": 2,
+    "states": {
+     "collect": "working",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "inactive"
+    },
+    "counts": {
+     "collect": "101",
+     "store": "46",
+     "clean": "6",
+     "analyse": "0",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 46 received = 6 accepted + 0 quarantined + 40 pending. The 40 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "46",
+     "accepted": "6",
+     "quarantined": "0",
+     "pending": "40"
+    }
+   },
+   {
+    "index": 3,
+    "states": {
+     "collect": "working",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "149",
+     "store": "101",
+     "clean": "46",
+     "analyse": "6",
+     "deliver": "0"
+    },
+    "recon": "Counters reconcile: 101 received = 46 accepted + 0 quarantined + 55 pending. The 55 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "101",
+     "accepted": "46",
+     "quarantined": "0",
+     "pending": "55"
+    }
+   },
+   {
+    "index": 4,
+    "states": {
+     "collect": "working",
+     "store": "degraded",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "149",
+     "store": "149",
+     "clean": "101",
+     "analyse": "46",
+     "deliver": "6"
+    },
+    "recon": "Counters reconcile: 149 received = 101 accepted + 0 quarantined + 48 pending. The 48 pending records are stored but not yet validated, waiting at Clean; they are not quarantined until validation rejects them.",
+    "reconData": {
+     "received": "149",
+     "accepted": "101",
+     "quarantined": "0",
+     "pending": "48"
+    }
+   },
+   {
+    "index": 5,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "degraded",
+     "analyse": "degraded",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "149",
+     "store": "149",
+     "clean": "149",
+     "analyse": "101",
+     "deliver": "46"
+    },
+    "recon": "Counters reconcile: 149 received = 149 accepted + 0 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "149",
+     "accepted": "149",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 6,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "degraded"
+    },
+    "counts": {
+     "collect": "149",
+     "store": "149",
+     "clean": "149",
+     "analyse": "149",
+     "deliver": "101"
+    },
+    "recon": "Counters reconcile: 149 received = 149 accepted + 0 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "149",
+     "accepted": "149",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   },
+   {
+    "index": 7,
+    "states": {
+     "collect": "working",
+     "store": "working",
+     "clean": "working",
+     "analyse": "working",
+     "deliver": "working"
+    },
+    "counts": {
+     "collect": "149",
+     "store": "149",
+     "clean": "149",
+     "analyse": "149",
+     "deliver": "149"
+    },
+    "recon": "Counters reconcile: 149 received = 149 accepted + 0 quarantined + 0 pending. Nothing is left pending at Clean.",
+    "reconData": {
+     "received": "149",
+     "accepted": "149",
+     "quarantined": "0",
+     "pending": "0"
+    }
+   }
+  ]
+ },
+ "replay": {
+  "bodyText": "Skip to content LiveLens Pipeline intelligence RECORDED ☾ Playground WORKSPACE Overview Sources Data Journey Explore Data Alerts Recorded Runs Advanced ▸ HISTORICAL REPLAY · NOT LIVE · recorded 2026-12-06T01:59:53.065Z DEMO REPLAY Recorded pipeline run Verified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock. Recorded at 2026-12-06T01:59:53.065Z Artifact timestamp Recorded windows 10 Event-time minutes Integrity ● Hash links match Integrity only, not authenticity Recorded windows Recorded anomaly scores WINDOW (UTC) COUNT STATE 2026-12-06T01:57:00Z 1 ? Unscored · zero mad 2026-12-06T01:56:00Z 1 ? Unscored · zero mad 2026-12-06T01:48:00Z 1 ? Unscored · zero mad 2026-12-06T01:47:00Z 1 ? Unscored · zero mad 2026-12-06T01:42:00Z 1 ? Unscored · zero mad 2026-12-06T01:41:00Z 1 ? Unscored · insufficient baseline 2026-12-06T01:40:00Z 1 ? Unscored · insufficient baseline 2026-12-06T01:37:00Z 1 ? Unscored · insufficient baseline 2026-12-06T01:29:00Z 1 ? Unscored · insufficient baseline 2026-12-06T01:22:00Z 1 ? Unscored · insufficient baseline Provenance Credit: U.S. Geological Survey, Department of the Interior/USGS Pipeline run efb1faf33ebbb",
+  "headings": [
+   "Recorded pipeline run",
+   "Recorded windows",
+   "Provenance"
+  ],
+  "replaybar": "HISTORICAL REPLAY · NOT LIVE · recorded 2026-12-06T01:59:53.065Z",
+  "controls": [
+   {
+    "tag": "BUTTON",
+    "text": "☾",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Overview",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Sources",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Data Journey",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Explore Data",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Alerts",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Recorded Runs",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Advanced ▸",
+    "type": "button"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Quarantine",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Data quality",
+    "type": "submit"
+   },
+   {
+    "tag": "BUTTON",
+    "text": "Consumer & recovery",
+    "type": "submit"
+   }
+  ],
+  "unscored": []
+ },
+ "mobile": {
+  "overflow": false,
+  "scrollWidth": 390
+ }
+}
