@@ -17,14 +17,6 @@ ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && 
 const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
 const ev = async (expression, awaitPromise = false) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? 'eval failed'); return r.result.value; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const waitForSelector = async (sel, ms = 8000) => {
-  const t0 = Date.now();
-  while (Date.now() - t0 < ms) {
-    if (await ev(`Boolean(document.querySelector(${JSON.stringify(sel)}))`)) return true;
-    await wait(100);
-  }
-  return false;
-};
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 
 await c('Page.enable'); await c('Runtime.enable');
@@ -115,27 +107,7 @@ for (const theme of ['light', 'dark']) {
     await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
     for (const route of ROUTES) {
       await ev(`(location.hash = ${JSON.stringify(route)}, true)`);
-      // The projection is fetched asynchronously; on a loaded runner a fixed wait can
-      // expire before the data routes paint. Poll (bounded) for the route's data or an
-      // error/empty state instead of asserting against a blank tree.
-      const readySel = { overview: '.metric', pipeline: 'g.node', sources: '.source-row, table.data-table tbody tr', alerts: 'table.data-table tbody tr' }[route];
-      // The projection is fetched asynchronously. Poll for this route's data; if the page
-      // lands in a transient API-error state (possible right after the control plane
-      // starts), reload once and poll again rather than asserting against the error.
-      let ready = false;
-      for (let attempt = 0; attempt < 8 && !ready; attempt += 1) {
-        const t0 = Date.now();
-        let errored = false;
-        while (Date.now() - t0 < 5000) {
-          const st = await ev(`(()=>{const t=document.body.innerText;return { err: /did not answer|could not be read/.test(t), ok: Boolean(document.querySelector(${JSON.stringify(readySel)})) || /No window is flagged/.test(t) };})()`);
-          if (st.ok) { ready = true; break; }
-          if (st.err) { errored = true; break; }
-          await wait(100);
-        }
-        if (!ready && errored) { await c('Page.navigate', { url: `${base}/#${route}` }); await wait(700); }
-        else if (!ready) { await wait(300); }
-      }
-      await wait(200);
+      await wait(1200);
       const facts = await ev(`(()=>{const t=document.body.innerText;return {
         errorState: t.includes('did not answer') || t.includes('could not be read'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -178,8 +150,7 @@ for (const theme of ['light', 'dark']) {
   await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(1800);
   await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
-  await waitForSelector('g.node > rect.node-box');
-  await wait(300);
+  await wait(600);
   const clean = await ev(CONTRAST_PROBE);
   assert.equal(clean.measured > 0, true, `${theme}: contrast probe measured no text at all`);
   assert.equal(clean.failures.length, 0, `${theme}: unmodified page already fails contrast: ${JSON.stringify(clean.failures)}`);
@@ -201,7 +172,6 @@ for (const theme of ['light', 'dark']) {
 // Focus visibility: every focusable control must paint a ring.
 await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(2000);
-await waitForSelector('g.node > rect.node-box');
 const focus = [];
 for (let i = 0; i < 8; i++) {
   await c('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
