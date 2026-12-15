@@ -102,7 +102,7 @@ export type RuleHit = {
   title: string;
   severity: Severity;
   status: Status;
-  outcome: string | null;
+  outcome: string;
   finding: string;
   explanation: string;
   assumptions: string[];
@@ -315,28 +315,42 @@ function usedValues(rule: Rule, context: Context): UsedValue[] {
   return rule.uses.map(key => ({ key, label: humanize(key), display: displayValue(readField(context, key)) }));
 }
 
-/** A passing rule states the concrete inputs and measured facts that satisfied it. */
-function passedOutcome(rule: Rule, context: Context, version: string): string {
-  const facts = rule.uses.map(key => `${humanize(key)} ${displayValue(readField(context, key))}`);
-  return `${rule.id} satisfied on ruleset ${version}: ${facts.join(', ')}.`;
+const OUTCOME_VERB: Record<Status, string> = {
+  error: 'raised an error',
+  warning: 'raised a warning',
+  recommendation: 'raised a recommendation',
+  info: 'raised an info',
+  passed: 'satisfied',
+  insufficient_information: 'was not evaluated (needs more input)',
+  not_applicable: 'did not apply',
+};
+
+/** The one formatter for a rule outcome. Every rendering path (findings list, per-rule detail,
+ * passed/needs-attention verdict blocks, and any export) consumes this string so a rule's
+ * outcome reads identically wherever it appears. Driven by the rule id, the ruleset version
+ * and the measured facts the engine returned. */
+export function formatRuleOutcome(hit: Pick<RuleHit, 'id' | 'status' | 'used'>, version: string): string {
+  const facts = hit.used.map(value => `${value.label} ${value.display}`).join(', ');
+  return `${hit.id} ${OUTCOME_VERB[hit.status]} on ruleset ${version}: ${facts}.`;
 }
 
 export function evaluate(design: Design, doc: RuleDoc): Report {
   const context = derive(design, doc.thresholds ?? {});
   const findings = doc.rules.map(rule => {
     const status = statusFor(rule, context);
+    const used = usedValues(rule, context);
     return {
       id: rule.id,
       title: rule.title,
       severity: rule.severity,
       status,
-      outcome: status === 'passed' ? passedOutcome(rule, context, doc.version) : null,
+      outcome: formatRuleOutcome({ id: rule.id, status, used }, doc.version),
       finding: rule.finding,
       explanation: rule.explanation,
       assumptions: rule.assumptions,
       correction: rule.correction,
       reference: rule.reference,
-      used: usedValues(rule, context),
+      used,
     };
   });
 
@@ -347,7 +361,7 @@ export function evaluate(design: Design, doc: RuleDoc): Report {
   for (const f of findings) counts[f.status]++;
 
   const triggered = findings.filter(f => ['error', 'warning', 'recommendation', 'info'].includes(f.status));
-  const suitable = findings.filter(f => f.status === 'passed').map(f => f.title);
+  const suitable = findings.filter(f => f.status === 'passed').map(f => f.outcome);
   const needsAttention = triggered.filter(f => f.status === 'error' || f.status === 'warning').map(f => f.finding);
   const couldFail = triggered.filter(f => f.status === 'error').map(f => f.explanation);
   const improvements = triggered.map(f => f.correction);

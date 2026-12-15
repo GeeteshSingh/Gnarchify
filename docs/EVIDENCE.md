@@ -987,3 +987,15 @@ numeric input is validated with inline feedback instead of clamping.
 | `evidence/gnar51-static_2026-12-15/static-workspace-check.json`, `workspace-runtime-required-*.png`, `workspace-entry-overview-*.png`, `replay-unaffected-1440x900.png` | Built bundle with no API: one `<h1>`, explanation with the real start commands, `Open recorded run` → `#replay`, Recheck present / Retry gone, probe error in diagnostics, repo docs named, three public alternatives, no measurement values, no overflow, keyboard reachable, axe 0 at both viewports; entry link lands on Overview; `#replay` unaffected | met |
 | `evidence/gnar51-static_2026-12-15/live-parity.json`, `live-*.png` | Built bundle proxying the live `preview` stack (API 8010): ingest probe 200, no explanation, Activity retained = API `event_count` (25,228), Data quality = `/v3/data-quality` (25,228 / 0 / 4) | met |
 | `evidence/gnar51-static_2026-12-15/hierarchy-harness.log`, `hierarchy-transcript.json` | `workspace-hierarchy-harness.mjs` against the built bundle and a seeded API: 13 captures, route identity, one `<h1>`, axe 0, painted contrast 0, no 390 overflow, first-viewport priority and rail order intact | met |
+
+## P1 correctness: ARCH-007 wording, reconciliation scope, zero-pending, full sweep (GNAR-55, 2026-12-15)
+
+Reproduced on the public build (`91b4ff79`, source `8a902ee`) with a fresh browser context, then
+fixed at the root and re-verified on a `vite preview` of the built branch.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/GNAR-55/reproduction_2026-12-15.md` | Per-item reproduced yes/no with the exact old and new copy for all four items. | met |
+| `evidence/GNAR-55/repro_live.mjs`, `before-shots/`, `after-shots/` | The driving script and the before (public build) / after (built branch) captures at 1440×900 light. | met |
+| `evidence/GNAR-55/harness/architecture-harness.log`, `architecture-harness.json` | Preset isolation for all four presets, ARCH-007 text identical in findings list / expanded detail / passed verdict, bounded-batch projection still correct, axe 0 and painted contrast 0 at 1440/390 both themes. | met |
+| `evidence/GNAR-55/harness/playground-harness.log`, `playground-harness-transcript.json` | Every step of all four scenarios: identity balances, stage-named identity, no pending explanation at a zero-pending step, one red root cause with amber dependants, no NaN/undefined, axe 0, no 390 overflow. | met |

@@ -25,6 +25,12 @@ this file is the short resume point.
   facts; a bounded batch blocks volume/retention until a duration or total event count is supplied;
   every estimate carries its assumption labels; invalid numeric input is rejected inline and never
   clamped (GNAR-51, `evidence/gnar51_reproduction_2026-12-15.md`).
+- **Outcome wording and counter scope.** One shared `formatRuleOutcome` renders every rule outcome
+  (id + ruleset version + measured facts) the same way in the findings list, the per-rule detail
+  and the verdict block; a passing rule no longer reads as its failure title. The playground
+  identity names the Clean stage (`records reached Clean = accepted + quarantined + pending`) and
+  drops the pending explanation when pending is zero (GNAR-55,
+  `evidence/GNAR-55/reproduction_2026-12-15.md`).
 - **Two experiences, two runtime needs.** Landing + playground + checker + `#replay` are a static,
   backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; on the public
   site it now opens a local-setup screen (GNAR-51) that names the real start commands, offers the
@@ -36,7 +42,7 @@ this file is the short resume point.
 | Check | Result |
 |---|---|
 | Backend | `PYTHONPATH=src python3 -m unittest discover -s tests` → **312 tests, OK (skipped=5)** |
-| Frontend | `cd frontend && npm test` → **153 passed**; `npm run build` (`tsc` + `vite build`) clean |
+| Frontend | `cd frontend && npm test` → **160 passed**; `npm run build` (`tsc` + `vite build`) clean |
 | Design/a11y | `python3 scripts/design_check.py` → token parity + WCAG AA contrast PASS; axe 0 / painted contrast 0 across the 15 surfaces × light/dark × 1440/390 |
 | Replay | `--runs 3` → one digest `d10db6c6…` from three independent projections |
 

@@ -534,7 +534,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
         states: steps({}),
         notes: notes(
           'Clean validates the queued second batch: fifteen accepted and three quarantined, and the queue drains.',
-          'No new invalid rows are pending, so Clean returns to green.',
+          'No new invalid rows arrive, so Clean returns to green.',
           'None',
           'All five stages are functioning again.',
           'The three bad rows from the second batch are now quarantined with reason codes; nothing is left pending.',
