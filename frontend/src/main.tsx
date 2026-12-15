@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadProjection } from './projection';
 import type { Projection } from './projection';
@@ -85,8 +85,43 @@ function readAdvancedOpen(): boolean {
 function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
   const active = activeNavId(route);
   const advancedRoute = isAdvancedRoute(route);
+  const railRef = useRef<HTMLElement | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState<boolean>(() => advancedRoute || readAdvancedOpen());
   useEffect(() => { if (advancedRoute) setAdvancedOpen(true); }, [advancedRoute]);
+  // Below 1024px the rail is a horizontal scroller; bring the active tab fully into
+  // view once per route change so a direct deep-link never hides the current screen.
+  // Set scrollLeft directly (not scrollIntoView, whose nearest/center modes can leave the
+  // last tab clipped by a few pixels) and clamp to the rail's real scroll range.
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const scrollActive = () => {
+      if (rail.scrollWidth <= rail.clientWidth) return;
+      const item = rail.querySelector<HTMLElement>('.nav[aria-current="page"]');
+      if (!item) return;
+      const railRect = rail.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(rail).paddingRight) || 0;
+      let target = rail.scrollLeft;
+      if (itemRect.left < railRect.left) target -= railRect.left - itemRect.left + pad;
+      else if (itemRect.right > railRect.right) target += itemRect.right - railRect.right + pad;
+      rail.scrollLeft = Math.max(0, Math.min(target, rail.scrollWidth - rail.clientWidth));
+    };
+    // The rail's max scroll and the item's box settle after fonts and the advanced group
+    // lay out; re-align a few times so a cold deep-link always ends fully visible.
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let tries = 0;
+    const settle = () => { scrollActive(); if (tries++ < 8) timers.push(setTimeout(settle, 50)); };
+    settle();
+    const frame = requestAnimationFrame(scrollActive);
+    document.fonts?.ready.then(scrollActive).catch(() => {});
+    window.addEventListener('load', scrollActive, { once: true });
+    // A scrollbar appearing shrinks the rail's client width after first paint; re-align
+    // whenever the rail's box actually changes so the tab cannot land under that edge.
+    const observer = new ResizeObserver(scrollActive);
+    observer.observe(rail);
+    return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); observer.disconnect(); window.removeEventListener('load', scrollActive); };
+  }, [route, advancedOpen]);
   const toggleAdvanced = () => setAdvancedOpen(current => {
     const next = !current;
     try { localStorage.setItem(ADVANCED_KEY, next ? 'open' : 'closed'); } catch { /* storage unavailable */ }
@@ -98,7 +133,7 @@ function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Scree
     </button>
   );
   return (
-    <nav className="rail" aria-label="Workspace">
+    <nav className="rail" aria-label="Workspace" ref={railRef}>
       <a className="nav nav-top" href="#playground" onClick={event => { event.preventDefault(); go('playground'); }}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" /></svg>Playground
       </a>

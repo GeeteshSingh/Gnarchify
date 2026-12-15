@@ -1024,3 +1024,12 @@ or new dependency. Verified on the built bundle via `vite preview` and the full 
 | `evidence/gnar57-motion/session-1440-light.webm`, `session-390-light.webm` | One continuous 35.8 s real-time interaction recording at 1440×900 and 390×844, light: landing hero playback → playground play/pause/resume/restart/step/scrub → stage selection → source-failure propagation (red root, amber dependants) → architecture preset + Validate + passed rule → back to landing | met |
 | `evidence/gnar57-motion/capture-motion-recording.mjs` | Committed capture+encode script (CDP `Page.startScreencast` + Playwright's bundled ffmpeg VP9/webm) so the recording is reproducible | met |
 | `evidence/gnar57-motion/feedback-rest.png`, `feedback-pressed.png`, `feedback-selected.png` | Before/after feedback states: at-rest, pressed (0.5px nudge + inset shadow), selected stage | met |
+
+## Residual polish: one simulation disclosure per screen + deep-link rail (GNAR-61, 2026-12-15)
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/polish-residuals/README.md` | Kept/removed SIMULATION marker table per route and why the kept one is the right place; rail deep-link behaviour; geometry parity | met |
+| `evidence/polish-residuals/marker-counts.json` | Visible SIMULATION markers: landing 2→1, playground 3→1, checker 1→1 (1440 and 390 light) | met |
+| `evidence/polish-residuals/base-*.png`, `branch-*.png` | Landing / playground / checker at 1440 and 390 light, main `196d699` vs this branch | met |
+| `evidence/polish-residuals/gate-release.log` | Full `gate-release.sh` PASSED (7 harnesses), including the new 11-route × 390/768 "active tab fully inside the rail" assertion in `responsive-harness.mjs` | met |

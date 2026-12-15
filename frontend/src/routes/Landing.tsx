@@ -62,7 +62,6 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           <section className="hero-demo" aria-labelledby="hero-demo-heading" data-demo-root>
             <div className="hero-demo-head">
               <h2 id="hero-demo-heading" className="eyebrow">Pipeline demonstration</h2>
-              <span className="tag example">SIMULATION</span>
             </div>
             <PipelineStages
               active={activeId}

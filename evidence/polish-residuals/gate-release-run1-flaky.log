@@ -1,0 +1,51 @@
+== build ==
+== seed + control plane ==
+== serve built bundle (vite preview) ==
+== headless chrome ==
+== capture identity: landing-harness.mjs ==
+   PASS (34s)
+== playground scenarios and playback: playground-harness.mjs ==
+   PASS (64s)
+== checker rules: architecture-harness.mjs ==
+   FAIL (7s) — tail of /home/geeteshsingh/.capy/work/gnar61-gate/logs/architecture-harness.mjs.log:
+     Warning: Detected unsettled top-level await at file:///home/geeteshsingh/.capy/work/wt-GNAR-61/frontend/scripts/architecture-harness.mjs:131
+     await clickStarter('Kafka and Spark');
+     ^
+     
+     
+     
+== responsive overflow and desktop panes: responsive-harness.mjs ==
+   PASS (115s)
+== workspace hierarchy: workspace-hierarchy-harness.mjs ==
+   FAIL (121s) — tail of /home/geeteshsingh/.capy/work/gnar61-gate/logs/workspace-hierarchy-harness.mjs.log:
+     node:internal/modules/run_main:123
+         triggerUncaughtException(
+         ^
+     
+     AssertionError [ERR_ASSERTION]: missing priority item now
+         at file:///home/geeteshsingh/.capy/work/wt-GNAR-61/frontend/scripts/workspace-hierarchy-harness.mjs:186:10 {
+       generatedMessage: false,
+       code: 'ERR_ASSERTION',
+       actual: undefined,
+       expected: true,
+       operator: '==',
+       diff: 'simple'
+     }
+     
+     Node.js v22.23.1
+== accessibility and contrast: a11y-check.mjs ==
+   PASS (76s)
+== design-system parity, collision and coverage: design-consistency-harness.mjs ==
+   PASS (51s)
+
+================ release gate summary ================
+  PASS  capture identity  (landing-harness.mjs, 34s)
+  PASS  playground scenarios and playback  (playground-harness.mjs, 64s)
+  FAIL  checker rules  (architecture-harness.mjs, 7s)
+  PASS  responsive overflow and desktop panes  (responsive-harness.mjs, 115s)
+  FAIL  workspace hierarchy  (workspace-hierarchy-harness.mjs, 121s)
+  PASS  accessibility and contrast  (a11y-check.mjs, 76s)
+  PASS  design-system parity, collision and coverage  (design-consistency-harness.mjs, 51s)
+  logs: /home/geeteshsingh/.capy/work/gnar61-gate/logs/   screenshots: /home/geeteshsingh/.capy/work/gnar61-gate/shots
+=====================================================
+gate: FAILED — see the summary above

@@ -211,6 +211,36 @@ for (const [w, h] of [[1363, 900], [1440, 900]]) {
   paneResults.push({ width: w, start, scrolled, afterValidate, keyboard: { ...keyboard, scrolledByKey }, tabStops: seen.length, reachedForm, reachedValidate, reachedFindings });
 }
 
-await writeFile(`${out}/responsive-harness.json`, JSON.stringify({ matrix, paneResults }, null, 2));
-console.log(`OK — overflow matrix ${matrix.length} cases, desktop panes at ${paneResults.map(p => p.width).join(' and ')}`);
+// Deep-link: arriving directly at a workspace route at <=1023px must leave the active
+// rail tab fully inside the rail's visible box, without the visitor scrolling first.
+const WORKSPACE_ROUTES = ['#home', '#overview', '#pipeline', '#explore', '#sources', '#quarantine', '#quality', '#consumers', '#alerts', '#replay', '#source'];
+const RAIL_PROBE = `(() => {
+  const rail = document.querySelector('.rail');
+  if (!rail) return { found: false };
+  const r = rail.getBoundingClientRect();
+  const items = [...rail.querySelectorAll('.nav[aria-current="page"]')].map(el => {
+    const i = el.getBoundingClientRect();
+    return { label: (el.textContent || '').trim(), left: +i.left.toFixed(1), right: +i.right.toFixed(1), inside: i.left >= r.left - 0.5 && i.right <= r.right + 0.5 };
+  });
+  return { found: true, scrollLeft: +rail.scrollLeft.toFixed(1), rail: { left: +r.left.toFixed(1), right: +r.right.toFixed(1) }, items };
+})()`;
+const railChecks = [];
+for (const hash of WORKSPACE_ROUTES) {
+  for (const [w, h] of [[390, 844], [768, 1024]]) {
+    await setViewport(w, h);
+    await c('Page.navigate', { url: `${base}/?run=${Date.now()}${hash}` });
+    await wait(900);
+    const probe = await ev(RAIL_PROBE);
+    assert.ok(probe.found, `rail present on direct link ${hash}`);
+    assert.ok(probe.items.length > 0, `active rail tab present on direct link ${hash} ${w}`);
+    for (const item of probe.items) {
+      assert.ok(item.inside, `active rail tab out of view on direct link ${hash} ${w}: ${JSON.stringify({ item, rail: probe.rail, scrollLeft: probe.scrollLeft })}`);
+    }
+    railChecks.push({ hash, width: w, ...probe });
+    console.log(`ok rail-active-in-view ${hash} ${w} scrollLeft=${probe.scrollLeft}`);
+  }
+}
+
+await writeFile(`${out}/responsive-harness.json`, JSON.stringify({ matrix, paneResults, railChecks }, null, 2));
+console.log(`OK — overflow matrix ${matrix.length} cases, rail deep-links ${railChecks.length}, desktop panes at ${paneResults.map(p => p.width).join(' and ')}`);
 ws.close();

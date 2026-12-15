@@ -106,14 +106,16 @@ const landing = await ev(`(() => {
   const ctas = Array.from(document.querySelectorAll('.hero-actions .button')).map(a => a.textContent.trim());
   return { h1: document.querySelector('h1')?.textContent, stages, techs, ctas,
     mode: document.querySelector('.mode')?.getAttribute('data-mode'),
-    simulationAdjacent: !!document.querySelector('[data-demo-root] .tag.example') && /SIMULATION/i.test(document.querySelector('[data-demo-root]')?.textContent || ''),
+    modeDisclosure: !!document.querySelector('.hero-mode .mode[data-mode="simulation"]'),
+    cornerBadges: Array.from(document.querySelectorAll('[data-demo-root] .tag.example')).filter(el => /SIMULATION/i.test(el.textContent)).length,
     overflow: document.documentElement.scrollWidth > innerWidth + 1 };
 })()`);
 assert.deepEqual(landing.stages, ['Collect', 'Store', 'Clean', 'Analyse', 'Deliver']);
 assert.deepEqual(landing.techs, ['Source adapters', 'Kafka and Bronze', 'Silver', 'Gold', 'API and dashboard']);
 assert.ok(landing.ctas.some(t => /playground/i.test(t)) && landing.ctas.some(t => /workspace/i.test(t)), 'both CTAs present');
 assert.equal(landing.mode, 'simulation');
-assert.equal(landing.simulationAdjacent, true, 'the SIMULATION label sits next to the visual');
+assert.equal(landing.modeDisclosure, true, 'one SIMULATION disclosure sits in the hero, before interaction');
+assert.equal(landing.cornerBadges, 0, 'no duplicate SIMULATION corner badge on the demonstration panel');
 assert.equal(landing.overflow, false);
 const apiOnLanding = requests.filter(u => u.includes('/api/'));
 assert.deepEqual(apiOnLanding, [], `landing must make no API calls, saw ${apiOnLanding}`);

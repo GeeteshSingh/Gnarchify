@@ -140,7 +140,7 @@ const chips = await ev(`(() => ({
   live: Array.from(document.querySelectorAll('.pg *')).filter(el => el.children.length === 0 && /^LIVE$/.test(el.textContent.trim())).length,
   modeChips: Array.from(document.querySelectorAll('.pg [data-mode]')).map(el => el.dataset.mode)
 }))()`);
-assert.ok(chips.simulation >= 2, `expected a SIMULATION chip on each playground surface, saw ${chips.simulation}`);
+assert.equal(chips.simulation, 1, `expected exactly one SIMULATION disclosure on the playground, saw ${chips.simulation}`);
 assert.equal(chips.live, 0, 'the playground must never say LIVE');
 assert.ok(chips.modeChips.every(mode => mode === 'simulation'), 'mode chips are all simulation');
 
