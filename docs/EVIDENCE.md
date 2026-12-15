@@ -852,3 +852,17 @@ Chromium driven directly over CDP; **Playwright not installed and not added**.
 | `evidence/final_acceptance_2026-12-14/jD.json`, `jD_replay2.json` | Playground makes no runtime mutation (7821==7821); tampered replay renders no verified data; unknown health not green; SSRF/loopback/metadata rejected; stale data marked NOT LIVE. | met |
 | `evidence/final_acceptance_2026-12-14/jE.json` and `*.png` | Desktop 1440 / mobile 390 (no overflow), light+dark, keyboard tab order, reduced motion, chart bars within viewBox, computed contrast (h1 15.46:1). Visual aesthetics: human review pending. | partial (DOM facts only) |
 | `docs/CONTRADICTIONS.md` | Not touched; no contradiction found between this pass and the spec. | n/a |
+
+## P1 landing recomposed around the pipeline (GNAR-42, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9515), Vite 7.3.8 on
+`127.0.0.1:5205`, Node v22.23.1. Landing and playground are backend-free; no API reachable.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/landing_p1_2026-12-15.md` | What changed, measured composition rects at 1440x900, commands, and not-verified list. | met |
+| `evidence/landing_p1_harness_2026-12-15.log` | Full harness transcript: route identity, in-viewport rects, degrade control, both CTAs, six deep links, 0 overflow at 390, axe 0 and painted contrast 0 (light+dark), and byte-distinct capture hashes. | met |
+| `evidence/landing_p1_unit_tests_2026-12-15.log` | `npm test` 141/141 (includes the new `hero-demo.test.mjs`). | met |
+| `evidence/landing_p1_build_2026-12-15.log` | `npm run build` exit 0. | met |
+| `evidence/landing_p1_2026-12-15/{landing,playground}-{light,dark}-{1440,390}.png` + `landing-degraded-{light,dark}-1440.png` | Captures at 1440 and 390, light and dark, including the triggered degraded state. | met |
+| `evidence/impeccable_critique_landing_2026-12-15.md` | One rubric critique of the real captures, with the single applied fix. | met |
