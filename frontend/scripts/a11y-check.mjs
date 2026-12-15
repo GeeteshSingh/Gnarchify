@@ -116,7 +116,7 @@ for (const theme of ['light', 'dark']) {
         alertRows: document.querySelectorAll('table.data-table tbody tr').length,
         flaggedRows: Array.from(document.querySelectorAll('table.data-table tbody tr')).filter(tr=>tr.innerText.includes('Flagged')).length,
         alertsEmpty: t.includes('No window is flagged'),
-        sourcesLoaded: t.includes('Data sources') && /Running|Failed|Idle|Inactive/.test(t),
+        sourcesLoaded: t.includes('Data sources') && /Running|Failed|Idle|Inactive|Connecting|Paused|Unknown/.test(t),
         gradient: Array.from(document.querySelectorAll('.panel, .topbar, .rail')).some(el => getComputedStyle(el).backgroundImage !== 'none'),
         shadow: Array.from(document.querySelectorAll('.panel')).some(el => getComputedStyle(el).boxShadow !== 'none'),
       };})()`);

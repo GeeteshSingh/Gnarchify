@@ -868,3 +868,83 @@ summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--color
 
 /* ---- shared surface padding (wins over per-route declarations above) ---- */
 .pg-toolbar, .pg-visual, .cw-col, .pg-stage-detail, .pg-step, .cw-notes, .hero-demo { padding: var(--size-panel-pad); }
+
+/* =====================================================================
+ * GNAR-64 — global motion + loading system
+ * One easing family (--easing-standard / --easing-enter), durations from
+ * the generated tokens. Every animation below is pure paint (opacity /
+ * transform) so layout geometry never moves, and every one collapses to
+ * instant under prefers-reduced-motion (the global rule above).
+ * ===================================================================== */
+
+/* Route content entrance: opacity + a 6px rise over 180ms. Applied to the
+ * route's content container only (never the shell, header or page), replayed
+ * on navigation without remounting children, and it never blocks pointer or
+ * focus — the keyframe paints only. */
+.route-content { min-width: 0; }
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.route-enter { animation: route-enter var(--duration-standard) var(--easing-enter) both; }
+
+/* Sliding active indication. The bar/underline is a single element that moves
+ * between items, so the current section reads continuously instead of blinking. */
+.rail { position: sticky; }
+.nav-indicator {
+  position: absolute; left: 4px; top: 0; width: 3px; height: 0;
+  border-radius: var(--radius-pill); background: var(--color-selection-rule);
+  opacity: 0; pointer-events: none;
+  transition: transform var(--duration-standard) var(--easing-standard),
+              height var(--duration-standard) var(--easing-standard),
+              opacity var(--duration-micro) var(--easing-standard);
+}
+.public-nav { position: relative; }
+.nav-underline {
+  position: absolute; left: 0; bottom: 0; height: 2px; width: 0;
+  border-radius: var(--radius-pill); background: var(--color-focus-ring);
+  opacity: 0; pointer-events: none;
+  transition: transform var(--duration-standard) var(--easing-standard),
+              width var(--duration-standard) var(--easing-standard),
+              opacity var(--duration-micro) var(--easing-standard);
+}
+/* The static border on the current public link would double the sliding underline. */
+.public-nav a[aria-current="page"] { border-bottom-color: transparent; }
+
+/* Inline spinner for genuinely pending operations only, sized to its control. */
+.inline-spinner { display: inline-flex; width: 1em; height: 1em; flex: none; vertical-align: -0.15em; }
+.inline-spinner svg { width: 100%; height: 100%; animation: spinner-rotate 720ms linear infinite; }
+.inline-spinner-track { fill: none; stroke: currentColor; stroke-width: 2.5; opacity: 0.22; }
+.inline-spinner-head { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 14 40; }
+@keyframes spinner-rotate { to { transform: rotate(360deg); } }
+/* A button that is busy keeps its size and shows the spinner without shifting its label. */
+.button[aria-busy="true"], .action[aria-busy="true"] { cursor: progress; }
+
+/* Skeleton placeholders: shaped like the rows they replace so content arrival at
+ * first load does not shift the layout. Only for asynchronous panels. */
+.skeleton-rows { display: grid; gap: var(--space-md); padding: var(--space-xs) 0; }
+.skeleton-row { display: grid; grid-template-columns: 1.6fr 1fr 0.6fr; gap: var(--space-lg); align-items: center; min-height: var(--size-row-md); }
+.skeleton {
+  display: block; height: 0.85em; border-radius: var(--radius-chip);
+  background: linear-gradient(90deg, var(--color-surface-raised) 25%, var(--color-rule-subtle) 37%, var(--color-surface-raised) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1200ms var(--easing-standard) infinite;
+}
+.skeleton-cell { height: 0.8em; }
+.skeleton-cell-wide { width: 88%; }
+.skeleton-cell-narrow { width: 60%; }
+@keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Under reduced motion the shimmer and rotation stop; the shapes stay as static
+ * placeholders (height is reserved, so nothing jumps) and no motion plays. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background: var(--color-surface-raised); }
+  .inline-spinner svg { animation: none; }
+}
+
+/* Dialog open motion: the scrim fades and the panel settles in (emphasis, once), on the same
+ * entrance easing as route content. Close is instant (the node unmounts), so nothing lingers. */
+@keyframes dlg-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dlg-panel-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
+.dlg-backdrop { animation: dlg-scrim-in var(--duration-standard) var(--easing-standard) both; }
+.dlg { animation: dlg-panel-in var(--duration-emphasis) var(--easing-enter) both; }

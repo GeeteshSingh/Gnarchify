@@ -26,8 +26,10 @@ import { dataModeLabel, loadIngestState } from './ingestState';
 import type { IngestState } from './ingestState';
 import { modeFromIngest } from './mode';
 import type { DataMode } from './mode';
-import { Panel, State, StatusTag } from './components';
-import { PageHeading } from './ui';
+import { Panel, State, StatusTag, SkeletonRows } from './components';
+import { PageHeading, Spinner } from './ui';
+import { RouteEntrance, SlidingIndicator } from './motion-ui';
+import { useDeferredFlag } from './motion';
 import { RuntimeRequired } from './RuntimeRequired';
 import { needsRuntimeExplanation } from './runtime';
 import { viewFreshness } from './freshness';
@@ -135,6 +137,7 @@ function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Scree
   );
   return (
     <nav className="rail" aria-label="Workspace" ref={railRef}>
+      <SlidingIndicator containerRef={railRef} activeSelector={'.nav[aria-current="page"]'} activeKey={`${active}-${advancedOpen}`} vertical />
       <a className="nav nav-top" href="#playground" onClick={event => { event.preventDefault(); go('playground'); }}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" /></svg>Playground
       </a>
@@ -165,14 +168,14 @@ function WorkspaceShell({ route, go, mode, children }: { route: WorkspaceRoute; 
     </div>
     <div className="layout">
       <WorkspaceNav route={route} go={go} />
-      <main id="main" tabIndex={-1}>{children}</main>
+      <main id="main" tabIndex={-1}><RouteEntrance routeKey={route}>{children}</RouteEntrance></main>
     </div>
   </>;
 }
 
 function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (screen: Screen) => void; ingest: { state: IngestState | null; unavailable: boolean } }) {
   const [source, setSource] = useState<SourceId>('wikimedia.recentchange');
-  const { result, retry } = useObservation('projection', loadProjection);
+  const { result, retry, busy: retrying } = useObservation('projection', loadProjection);
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const [attemptedAt, setAttemptedAt] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -192,14 +195,17 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
   const title = TITLES[route];
   const needsProjection = route === 'home' || route === 'overview' || route === 'explore' || route === 'alerts';
   const detailSourceId = hashQuery(location.hash, 'id');
+  const showLoading = useDeferredFlag(result.status === 'loading' && needsProjection);
 
   return <>
-    {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry}>Retry now</button></div>}
-    {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry}>Refresh now</button></div>}
+    {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying the API request" /> Retrying…</> : 'Retry now'}</button></div>}
+    {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Refreshing" /> Refreshing…</> : 'Refresh now'}</button></div>}
     <PageHeading eyebrow={title.eyebrow} title={title.title} lead={title.lead} />
     <div className="content">
-      {result.status === 'loading' && needsProjection && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
-      {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
+      {result.status === 'loading' && needsProjection && (showLoading
+        ? <Panel title="Connecting"><SkeletonRows rows={5} label="Waiting for the read-only API" /><p className="small muted">Waiting for the read-only API…</p></Panel>
+        : null)}
+      {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry'}</button></Panel>}
       {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} onOpenPlayground={() => go('playground')} onOpenOverview={() => go('overview')} onOpenPipeline={() => go('pipeline')} onOpenExplore={() => go('explore')} onOpenQuality={() => go('quality')} onOpenQuarantine={() => go('quarantine')} />}
       {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
       {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
@@ -234,17 +240,20 @@ const REPLAY_FAILURES: Record<ReplayFailure, { title: string; message: string }>
 const replayFailure = (error: unknown): ReplayFailure => (error instanceof ReplayError ? error.kind : 'integrity');
 
 function ReplayScreens() {
-  const { result, retry } = useObservation('replay', loadReplay);
+  const { result, retry, busy: retrying } = useObservation('replay', loadReplay);
   const replay = result.status === 'ready' ? result.data : null;
   const failure = result.status === 'error' ? REPLAY_FAILURES[replayFailure(result.error)] : null;
   const state = result.status === 'ready' ? 'ready' : result.status === 'error' ? replayFailure(result.error) : 'loading';
   const scored = replay ? replay.anomalies.windows.filter(row => row.status === 'scored').length : 0;
   const unscored = replay ? replay.windows.length - scored : 0;
+  const showLoading = useDeferredFlag(result.status === 'loading');
   return <div data-replay-state={state}>
     <div className="replaybar">RECORDED RUN · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>}</div>
     <PageHeading eyebrow="RECORDED RUN" title="Recorded Run" lead="Verified artifacts from one recorded USGS run. It is a static recording: there is no live connection and no playback to scrub. Freshness is anchored to the recording, never to your clock." />
-    {result.status === 'loading' && <Panel title="Checking artifacts"><State kind="loading">Loading and verifying replay artifacts…</State></Panel>}
-    {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry}>Retry</button></Panel>}
+    {result.status === 'loading' && (showLoading
+      ? <Panel title="Checking artifacts"><SkeletonRows rows={4} label="Loading and verifying replay artifacts" /><p className="small muted">Loading and verifying replay artifacts…</p></Panel>
+      : null)}
+    {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry'}</button></Panel>}
     {replay && <div className="stack">
       <div className="metrics">
         <div className="metric"><div className="muted small">Recorded at</div><div className="num small-num">{replay.recordedAt}</div><div className="muted small">Artifact timestamp</div></div>
@@ -358,7 +367,9 @@ function App() {
     // node survives a landing <-> playground switch instead of being recreated.
     return (
       <PublicShell screen={screen} go={go}>
-        {screen === 'landing' ? <Landing go={go} /> : <Playground go={go} />}
+        <RouteEntrance routeKey={screen}>
+          {screen === 'landing' ? <Landing go={go} /> : <Playground go={go} />}
+        </RouteEntrance>
       </PublicShell>
     );
   }

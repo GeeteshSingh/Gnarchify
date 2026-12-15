@@ -1,0 +1,13 @@
+================ release gate summary ================
+  PASS  capture identity  (landing-harness.mjs, 29s)
+  PASS  playground scenarios and playback  (playground-harness.mjs, 56s)
+  PASS  checker rules  (architecture-harness.mjs, 10s)
+  PASS  responsive overflow and desktop panes  (responsive-harness.mjs, 31s)
+  PASS  workspace hierarchy  (workspace-hierarchy-harness.mjs, 152s)
+  PASS  accessibility and contrast  (a11y-check.mjs, 72s)
+  PASS  design-system parity, collision and coverage  (design-consistency-harness.mjs, 49s)
+  PASS  motion and loading system  (motion-loading-harness.mjs, 13s)
+  logs: /home/geeteshsingh/.capy/work/gnar64-gate/logs/   screenshots: /home/geeteshsingh/.capy/work/gnar64-gate/shots
+=====================================================
+gate: PASSED
+GATE_EXIT=0

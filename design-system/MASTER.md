@@ -548,6 +548,50 @@ Banned: layout-shifting hovers (no `translateY`, no scale on a card or row), ani
 height, staggered entrance of table rows, animated counters, chart line draw-on, marquee,
 parallax, and any transition longer than 240ms.
 
+### 10.1 Interaction classes (GNAR-64)
+
+One easing family, one duration per interaction class. Curves come only from the tokens; no
+component invents its own. Paint-only properties (opacity, transform) so layout geometry never moves.
+
+| Interaction class | Duration | Easing | Where |
+|---|---|---|---|
+| Press / hover / focus feedback | `duration.micro` 120ms | `easing.standard` | Every button, nav item, segmented control, icon button (both themes) |
+| Route content entrance | `duration.standard` 180ms | `easing.enter` | The route content container only: opacity 0→1 plus a 6px rise, replayed per navigation without remounting children |
+| Active-indicator move | `duration.standard` 180ms | `easing.standard` | The rail bar and public-nav underline slide between items (a single element moved, never a blink) |
+| Selection (tab / stage / preset) | `duration.standard` 180ms | `easing.standard` | In-place background/border/colour |
+| Expandable section, tab panel body | `duration.standard` 180ms | `easing.enter` | `<details>` body reveal (height stays native and instant) |
+| Dropdown / select change | `duration.micro` 120ms | `easing.standard` | Native select, no custom animation |
+| Tooltip show/hide | `duration.micro` 120ms | `easing.standard` | The mode-basis explainer and any hover note |
+| Dialog open | `duration.emphasis` 240ms | `easing.enter` | Scrim fade + panel settle; close is instant (the node unmounts) |
+| Event marker / counter flash | `duration.emphasis` 240ms | `easing.enter` | Playground event land and validation result highlight |
+| Scrubber handle | instant (0ms) | none | Stays a single frame under the pointer — unchanged |
+
+The entrance never blocks interaction: the content is focusable and clickable immediately, the
+keyframe only paints, and focus management runs at once.
+
+### 10.2 Loading states (GNAR-64)
+
+Loading chrome is earned, never decorative.
+
+- **Deferral.** A spinner or skeleton appears only after the operation has been pending for
+  150ms (`useDeferredFlag`). A fast operation (resolves under 150ms) shows nothing. No artificial
+  delay is ever added to reveal a spinner.
+- **Spinners** are inline, sized to their control (1em, inherits `currentColor`), and only for a
+  genuinely pending, user-initiated operation. Never a full-page overlay.
+- **Skeletons** are shaped like the rows they replace (same column rhythm) and are used only where
+  data is fetched asynchronously: the workspace routes and the recorded-run load. They are
+  first-load only — a background refresh keeps the existing content on screen and updates in place.
+- **Contextual messages** ("Reading the configured sources…", "Loading and verifying replay
+  artifacts…") describe the real operation and only where the wording matches it.
+- **Not allowed** on the synchronous public surfaces (landing, playground, checker): those render
+  from local state and must never fabricate a loading state.
+- **Duplicate submission.** Any control that triggers an async operation disables/inerts itself with
+  a busy state until it resolves; a single-flight guard (`createSingleFlight`, and the in-flight
+  guard in `useObservation`) makes rapid repeated clicks fire exactly one request.
+- **Reduced motion.** Every animation and transition above collapses to instant under
+  `prefers-reduced-motion: reduce`; spinners stop rotating and skeletons become static reserved
+  shapes. Behaviour is otherwise identical.
+
 `prefers-reduced-motion: reduce` collapses every duration token to 0ms (`tokens.css` does this in
 a media query), removes the pulse, and renders charts in their final state. The replay banner and
 the "streaming paused" affordance remain visible: they are information, not motion. Streaming is
