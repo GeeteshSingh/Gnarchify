@@ -3,8 +3,21 @@
 ## Outcome
 
 **PR:** GeeteshSingh/Gnarchify#47 — branch `GNAR-51-static-workspace`
-**SHA:** `efffa0fef8c395dd7e464b219bee18baf1eaa1d8` (feature commit `c667eb6`)
-**CI run:** [49512638658](https://github.com/GeeteshSingh/Gnarchify/actions/runs/49512638658) — all jobs green, including `RELEASE_GATE (built bundle + browser harnesses)` and `Tests, build and audits` (153/153 frontend tests).
+**Verified code head:** `77fe2fb936ea2ad6d07b9ddafdaf96e777cb3894` (feature commit `d661a24`,
+landing-harness commit `fab6257`) — CI run [49515321337](https://github.com/GeeteshSingh/Gnarchify/actions/runs/49515321337),
+all jobs green including `RELEASE_GATE (built bundle + browser harnesses)` and `Tests, build and audits`
+(153/153 frontend tests).
+**Branch tip:** this report plus the rebase commits only; the code is byte-identical to `77fe2fb`.
+**Rebased onto:** `main` `02b0ced` (GNAR-52 merged as `9250382`, then the checker PR #49). Conflicts were
+docs-only: `docs/BACKLOG.md` and `docs/EVIDENCE.md` keep both the GNAR-52/checker section and this
+one (this branch's row is `UI-51B`); `STATUS.md` keeps both lines; `frontend/src/main.tsx`,
+`routes/Landing.tsx` and `style.css` auto-merged with only the GNAR-51 hunks — no GNAR-52 playground,
+EVENT-badge or scope code was touched. The checker thread's `reports/GNAR-51.md` was left untouched;
+this report lives at `reports/GNAR-51-static-workspace.md`.
+After the rebase: `npm test` 153/153, `tsc --noEmit` clean, `npm run build` clean, and
+`static-workspace-check.mjs`, `workspace-live-parity-check.mjs` (API 8010) and
+`workspace-hierarchy-harness.mjs` (13 captures) all pass
+(`evidence/gnar51-static_2026-12-15/rebase-verification.log`).
 
 ### What a visitor now sees on the public workspace route
 
