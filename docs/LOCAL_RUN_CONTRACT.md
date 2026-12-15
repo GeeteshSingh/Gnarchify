@@ -3,14 +3,14 @@
 One command, isolated by project name:
 
 ```sh
-python3 -m venv ~/.capy/work/venvs/livelens-b
-~/.capy/work/venvs/livelens-b/bin/pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 
 LIVELENS_PROJECT=myrun \
 LIVELENS_API_PORT=8000 \
 LIVELENS_KAFKA_PORT=9192 \
 LIVELENS_SOURCE=none \
-~/.capy/work/venvs/livelens-b/bin/python scripts/local_up.py
+.venv/bin/python scripts/local_up.py
 ```
 
 That single command brings up the broker, the consumer, the read-only API **and the dashboard**: the

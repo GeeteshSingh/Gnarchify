@@ -1,0 +1,19 @@
+
+DevTools listening on ws://127.0.0.1:9481/devtools/browser/536f9328-851e-4a41-bf03-7ac0ad44b2aa
+[2349594:2349622:1215/191556.746096:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+[2349594:2349622:1215/191556.746611:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+[2349594:2349622:1215/191556.762450:ERROR:google_apis/gcm/engine/mcs_client.cc:702]   Error code: 401  Error message: Authentication Failed: wrong_secret
+[2349594:2349622:1215/191556.762464:ERROR:google_apis/gcm/engine/mcs_client.cc:704] Failed to log in to GCM, resetting connection.
+[2349594:2349622:1215/191556.769280:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[2349594:2349622:1215/191623.997931:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+[2349594:2349622:1215/191723.317412:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+[2349594:2349622:1215/191852.109359:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+Warning: maxDynamicUniformBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+Warning: maxDynamicStorageBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797342533.076493 2365980 environment.cc:526] Selected adapter: Intel(R) UHD Graphics (CML GT2), arch=gen-9, vendor=intel, backend=Vulkan, adapterType=Integrated GPU
+Warning: maxDynamicUniformBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+Warning: maxDynamicStorageBuffersPerPipelineLayout artificially reduced from 500000 to 16 to fit dynamic offset allocation limit.
+I0000 00:00:1797342533.120136 2365988 environment.cc:526] Selected adapter: Intel(R) UHD Graphics (CML GT2), arch=gen-9, vendor=intel, backend=Vulkan, adapterType=Integrated GPU
+[2349594:2349622:1215/192204.345635:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT

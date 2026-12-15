@@ -1,0 +1,22 @@
+starting isolated project g59stack (state: /home/geeteshsingh/.capy/work/livelens-local/g59stack)
+{
+  "api_url": "http://127.0.0.1:8541",
+  "dashboard_url": null,
+  "data_mode": "unspecified",
+  "frontend_proxy": {
+    "/api": "http://127.0.0.1:8541",
+    "/demo.json": "http://127.0.0.1:8542"
+  },
+  "kafka_bootstrap": "127.0.0.1:9541",
+  "project": "g59stack",
+  "replay_artifacts": "/tmp/clean-checkout/evidence/demo_replay_usgs_verified_2026-12-06",
+  "replay_artifacts_published": true,
+  "replay_url": "http://127.0.0.1:8542",
+  "secrets_included": false,
+  "source": "none",
+  "state_dir": "/home/geeteshsingh/.capy/work/livelens-local/g59stack",
+  "topic": "livelens.bronze.raw.v1"
+}
+dashboard: disabled by configuration; the API alone is being started
+replay: http://127.0.0.1:8542 (verified artifacts from /tmp/clean-checkout/evidence/demo_replay_usgs_verified_2026-12-06)
+running: api http://127.0.0.1:8541, dashboard disabled

@@ -21,10 +21,11 @@ test('every start command is a copy of the documented local run, not a paraphras
   assert.match(RUNTIME_START_COMMANDS[1], /\/bin\/pip install -r requirements\.txt$/);
   assert.match(RUNTIME_START_COMMANDS[2], /^LIVELENS_PROJECT=\S+ \S+\/python scripts\/local_up\.py$/);
   const readme = read('README.md');
-  for (const part of ['python3 -m venv ~/.capy/work/venvs/livelens', '~/.capy/work/venvs/livelens/bin/pip install -r requirements.txt', '~/.capy/work/venvs/livelens/bin/python scripts/local_up.py', 'LIVELENS_PROJECT=']) {
+  for (const part of ['python3 -m venv .venv', '.venv/bin/pip install -r requirements.txt', '.venv/bin/python scripts/local_up.py', 'LIVELENS_PROJECT=']) {
     assert.ok(readme.includes(part), `README no longer documents: ${part}`);
   }
-  assert.ok(RUNTIME_START_COMMANDS[2].includes('~/.capy/work/venvs/livelens/bin/python scripts/local_up.py'));
+  assert.ok(RUNTIME_START_COMMANDS[2].includes('.venv/bin/python scripts/local_up.py'));
+  for (const command of RUNTIME_START_COMMANDS) assert.ok(!command.includes('~/.capy') && !command.includes('/home/'), 'start commands must not reference a developer-machine path');
   assert.ok(existsSync(`${root}scripts/local_up.py`), 'scripts/local_up.py is missing');
 });
 

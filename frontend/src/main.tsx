@@ -26,6 +26,7 @@ import type { IngestState } from './ingestState';
 import { modeFromIngest } from './mode';
 import type { DataMode } from './mode';
 import { Panel, State, StatusTag } from './components';
+import { PageHeading } from './ui';
 import { RuntimeRequired } from './RuntimeRequired';
 import { needsRuntimeExplanation } from './runtime';
 import { viewFreshness } from './freshness';
@@ -159,9 +160,7 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
   return <>
     {freshness?.kind === 'failed' && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>API REQUEST FAILED</strong> · {freshness.text} <button className="link" onClick={retry}>Retry now</button></div>}
     {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry}>Refresh now</button></div>}
-    <p className="eyebrow">{title.eyebrow}</p>
-    <h1>{title.title}</h1>
-    <p className="lead muted">{title.lead}</p>
+    <PageHeading eyebrow={title.eyebrow} title={title.title} lead={title.lead} />
     <div className="content">
       {result.status === 'loading' && needsProjection && <Panel title="Connecting"><State kind="loading">Waiting for the read-only API…</State></Panel>}
       {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry}>Retry</button></Panel>}
@@ -207,8 +206,7 @@ function ReplayScreens() {
   const unscored = replay ? replay.windows.length - scored : 0;
   return <div data-replay-state={state}>
     <div className="replaybar">RECORDED RUN · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>}</div>
-    <p className="eyebrow">RECORDED RUN</p><h1>Recorded Run</h1>
-    <p className="lead muted">Verified artifacts from one recorded USGS run. It is a static recording: there is no live connection and no playback to scrub. Freshness is anchored to the recording, never to your clock.</p>
+    <PageHeading eyebrow="RECORDED RUN" title="Recorded Run" lead="Verified artifacts from one recorded USGS run. It is a static recording: there is no live connection and no playback to scrub. Freshness is anchored to the recording, never to your clock." />
     {result.status === 'loading' && <Panel title="Checking artifacts"><State kind="loading">Loading and verifying replay artifacts…</State></Panel>}
     {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry}>Retry</button></Panel>}
     {replay && <div className="stack">

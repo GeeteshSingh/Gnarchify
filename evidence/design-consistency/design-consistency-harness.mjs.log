@@ -1,0 +1,44 @@
+PASS  light 1440: header height identical across routes
+PASS  light 1440: logo box identical across routes
+PASS  light 1440: page-title font identical on app routes
+PASS  light 1440: primary/secondary button height identical
+PASS  light 1440: icon button size identical
+PASS  light 1440: content gutter identical
+PASS  light 1440: panel inner padding identical across routes
+PASS  light 390: header height identical across routes
+PASS  light 390: logo box identical across routes
+PASS  light 390: page-title font identical on app routes
+PASS  light 390: primary/secondary button height identical
+PASS  light 390: icon button size identical
+PASS  light 390: content gutter identical
+PASS  light 390: panel inner padding identical across routes
+PASS  dark 1440: header height identical across routes
+PASS  dark 1440: logo box identical across routes
+PASS  dark 1440: page-title font identical on app routes
+PASS  dark 1440: primary/secondary button height identical
+PASS  dark 1440: icon button size identical
+PASS  dark 1440: content gutter identical
+PASS  dark 1440: panel inner padding identical across routes
+PASS  dark 390: header height identical across routes
+PASS  dark 390: logo box identical across routes
+PASS  dark 390: page-title font identical on app routes
+PASS  dark 390: primary/secondary button height identical
+PASS  dark 390: icon button size identical
+PASS  dark 390: content gutter identical
+PASS  dark 390: panel inner padding identical across routes
+PASS  light 390: EVENT and DEGRADED never intersect
+PASS  light 768: EVENT and DEGRADED never intersect
+PASS  light 1363: EVENT and DEGRADED never intersect
+PASS  light 1440: EVENT and DEGRADED never intersect
+PASS  dark 390: EVENT and DEGRADED never intersect
+PASS  dark 768: EVENT and DEGRADED never intersect
+PASS  dark 1363: EVENT and DEGRADED never intersect
+PASS  dark 1440: EVENT and DEGRADED never intersect
+PASS  replay: header chip is not covered by the recording banner
+PASS  replay: banner sits below the sticky header
+PASS  sidebar paints the full column on #home
+PASS  sidebar paints the full column on #sources
+PASS  sidebar paints the full column on #replay
+
+41/41 assertions passed
+design consistency: PASS

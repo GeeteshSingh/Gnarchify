@@ -69,10 +69,10 @@ Requirements: Python 3.12, Docker with Compose, Node 22+ for the dashboard, and 
 package installs and the public feeds.
 
 ```sh
-python3 -m venv ~/.capy/work/venvs/livelens
-~/.capy/work/venvs/livelens/bin/pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 LIVELENS_PROJECT=mylens LIVELENS_API_PORT=8000 LIVELENS_KAFKA_PORT=9192 LIVELENS_SOURCE=none \
-  ~/.capy/work/venvs/livelens/bin/python scripts/local_up.py
+  .venv/bin/python scripts/local_up.py
 ```
 
 One supervisor starts the broker, the consumer, the read-only API **and the dashboard** as an isolated

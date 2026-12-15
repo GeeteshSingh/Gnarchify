@@ -9,12 +9,13 @@ export function needsRuntimeExplanation(probe: Probe): boolean {
   return probe.unavailable && probe.state === null;
 }
 
-/** Copied from the README's "Engineering workspace — the local runtime" block, with the
- * project name the local run contract uses. Every line runs from the repository root. */
+/** Portable, repository-local setup a stranger can run after cloning: a virtualenv inside the
+ * checkout, the pinned requirements, then the one-command local run. Every line runs from the
+ * repository root; `scripts/local_up.py` reads LIVELENS_PROJECT and the port variables. */
 export const RUNTIME_START_COMMANDS: readonly string[] = [
-  'python3 -m venv ~/.capy/work/venvs/livelens',
-  '~/.capy/work/venvs/livelens/bin/pip install -r requirements.txt',
-  'LIVELENS_PROJECT=preview ~/.capy/work/venvs/livelens/bin/python scripts/local_up.py',
+  'python3 -m venv .venv',
+  '.venv/bin/pip install -r requirements.txt',
+  'LIVELENS_PROJECT=preview .venv/bin/python scripts/local_up.py',
 ];
 
 /** Routes that stay fully static, so a visitor without the runtime still has something real. */

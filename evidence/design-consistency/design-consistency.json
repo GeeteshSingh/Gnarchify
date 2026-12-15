@@ -1,0 +1,1010 @@
+{
+  "generatedAt": "2026-12-15T13:52:16.129Z",
+  "base": "http://127.0.0.1:5881",
+  "assertions": [
+    {
+      "label": "light 1440: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "light 1440: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "light 1440: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "light 1440: primary/secondary button height identical",
+      "pass": true,
+      "detail": "36 vs 36"
+    },
+    {
+      "label": "light 1440: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "light 1440: content gutter identical",
+      "pass": true,
+      "detail": "32px vs 32px"
+    },
+    {
+      "label": "light 1440: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "light 390: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "light 390: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "light 390: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "light 390: primary/secondary button height identical",
+      "pass": true,
+      "detail": "44 vs 44"
+    },
+    {
+      "label": "light 390: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "light 390: content gutter identical",
+      "pass": true,
+      "detail": "12px vs 12px"
+    },
+    {
+      "label": "light 390: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "dark 1440: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "dark 1440: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "dark 1440: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "dark 1440: primary/secondary button height identical",
+      "pass": true,
+      "detail": "36 vs 36"
+    },
+    {
+      "label": "dark 1440: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "dark 1440: content gutter identical",
+      "pass": true,
+      "detail": "32px vs 32px"
+    },
+    {
+      "label": "dark 1440: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "dark 390: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "dark 390: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "dark 390: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "dark 390: primary/secondary button height identical",
+      "pass": true,
+      "detail": "44 vs 44"
+    },
+    {
+      "label": "dark 390: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "dark 390: content gutter identical",
+      "pass": true,
+      "detail": "12px vs 12px"
+    },
+    {
+      "label": "dark 390: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "light 390: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 768: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 1363: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 1440: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 390: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 768: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 1363: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 1440: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "replay: header chip is not covered by the recording banner",
+      "pass": true,
+      "detail": "{\"chipCoveredByBanner\":false,\"chipVisible\":true,\"barTop\":64,\"headerBottom\":64}"
+    },
+    {
+      "label": "replay: banner sits below the sticky header",
+      "pass": true,
+      "detail": "{\"chipCoveredByBanner\":false,\"chipVisible\":true,\"barTop\":64,\"headerBottom\":64}"
+    },
+    {
+      "label": "sidebar paints the full column on #home",
+      "pass": true,
+      "detail": "{\"layoutBottom\":1270,\"railBottom\":900,\"painted\":true}"
+    },
+    {
+      "label": "sidebar paints the full column on #sources",
+      "pass": true,
+      "detail": "{\"layoutBottom\":900,\"railBottom\":900,\"painted\":true}"
+    },
+    {
+      "label": "sidebar paints the full column on #replay",
+      "pass": true,
+      "detail": "{\"layoutBottom\":1274,\"railBottom\":900,\"painted\":true}"
+    }
+  ],
+  "failures": [],
+  "parity": {
+    "light-1440": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": null,
+        "titleFont": "47.2px",
+        "titleLine": "50.976px",
+        "gutter": "32px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      }
+    },
+    "light-390": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": null,
+        "titleFont": "29.6px",
+        "titleLine": "31.968px",
+        "gutter": "12px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      }
+    },
+    "dark-1440": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": null,
+        "titleFont": "47.2px",
+        "titleLine": "50.976px",
+        "gutter": "32px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      }
+    },
+    "dark-390": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": null,
+        "titleFont": "29.6px",
+        "titleLine": "31.968px",
+        "gutter": "12px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 342,
+          "y": 10,
+          "w": 36,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      }
+    }
+  },
+  "collision": [
+    {
+      "theme": "light",
+      "width": 390,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "light",
+      "width": 1363,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 1363,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "present": true,
+      "intersects": false
+    }
+  ],
+  "replay": {
+    "chipCoveredByBanner": false,
+    "chipVisible": true,
+    "barTop": 64,
+    "headerBottom": 64
+  },
+  "sidebar": [
+    {
+      "hash": "#home",
+      "layoutBottom": 1270,
+      "railBottom": 900,
+      "painted": true
+    },
+    {
+      "hash": "#sources",
+      "layoutBottom": 900,
+      "railBottom": 900,
+      "painted": true
+    },
+    {
+      "hash": "#replay",
+      "layoutBottom": 1274,
+      "railBottom": 900,
+      "painted": true
+    }
+  ]
+}

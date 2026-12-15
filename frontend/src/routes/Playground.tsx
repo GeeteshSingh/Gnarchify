@@ -9,6 +9,7 @@ import type { PlaygroundRecord, ScenarioId, StageId, StageView } from '../playgr
 import { SOURCES, SOURCE_IDS } from '../playground/fixtures';
 import { createPlayback, playbackReducer, SPEEDS, tickInterval } from '../playground/playback';
 import { STAGE_ICONS } from '../stageIcons';
+import { PageHeading } from '../ui';
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -172,11 +173,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
       {view === 'architecture' ? <ArchitectureChecker /> : (
         <main className="pg" id="main" data-route="playground" data-scenario={state.scenario} data-step-index={state.index} data-step-title={step.title} tabIndex={-1}>
           <header className="pg-head">
-            <div className="pg-title">
-              <p className="eyebrow">PLAYGROUND</p>
-              <h1>Pipeline playground</h1>
-            </div>
-            <p className="pg-lead">Step a recorded event through five stages and watch how one failure propagates.</p>
+            <PageHeading eyebrow="PLAYGROUND" title="Pipeline playground" lead="Step a recorded event through five stages and watch how one failure propagates." />
             <ModeIndicator mode="simulation" basis="deterministic scenario" />
           </header>
 

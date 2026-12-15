@@ -1,5 +1,6 @@
 import React from 'react';
 import { Panel, State } from './components';
+import { PageHeading } from './ui';
 import { PUBLIC_ALTERNATIVES, RUNTIME_DOCS, RUNTIME_START_COMMANDS } from './runtime';
 
 /** Shown instead of the dashboard when no LiveLens runtime answers the workspace probe.
@@ -11,9 +12,7 @@ export function RuntimeRequired({ title, detail, recheck }: {
   recheck: () => void;
 }) {
   return <>
-    <p className="eyebrow">{title.eyebrow}</p>
-    <h1>{title.title}</h1>
-    <p className="lead muted">{title.lead}</p>
+    <PageHeading eyebrow={title.eyebrow} title={title.title} lead={title.lead} />
     <div className="content">
       <Panel title="This workspace runs against a local runtime">
         <State kind="empty">The Engineering Workspace reads a LiveLens runtime running on your own machine. This page is the public static site and has no API behind it, so nothing here is measured. These are not zero readings — the runtime was never reached.</State>
