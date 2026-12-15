@@ -119,7 +119,7 @@ const ready = await ev(`(() => {
   const text = document.body.innerText;
   return { state: document.querySelector('[data-replay-state]').dataset.replayState, rows,
     recorded: text.includes('2026-12-06T01:59:53.065Z'), hash: text.includes('Hash links match'),
-    attribution: text.includes('U.S. Geological Survey'), banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'),
+    attribution: text.includes('U.S. Geological Survey'), banner: text.includes('RECORDED RUN') && text.includes('NOT LIVE'),
     unmatch: !text.includes('Integrity verification failed') };
 })()`);
 check('1a verified replay renders real data', () => {
@@ -186,7 +186,7 @@ await exitReplay();
 mode = 'tamper';
 await openReplay();
 assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'integrity'`), 'integrity state not reached');
-const tampered = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('[data-replay-state]').dataset.replayState, title: text.includes('Integrity verification failed'), hash: text.includes('Hash links match'), rows: document.querySelectorAll('.data-table tbody tr').length, banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), alert: !!document.querySelector('[role="alert"]') }; })()`);
+const tampered = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('[data-replay-state]').dataset.replayState, title: text.includes('Integrity verification failed'), hash: text.includes('Hash links match'), rows: document.querySelectorAll('.data-table tbody tr').length, banner: text.includes('RECORDED RUN') && text.includes('NOT LIVE'), alert: !!document.querySelector('[role="alert"]') }; })()`);
 console.log('tampered rejection', JSON.stringify(tampered));
 check('3 tampered artifacts rejected, never rendered', () => {
   assert.equal(tampered.state, 'integrity');
@@ -217,7 +217,7 @@ check('4 Retry recovers without a page reload', () => {
 
 // 6. Navigation preserves banner state and never leaks replay data into live views.
 await exitReplay();
-const live = await ev(`(() => { const text = document.body.innerText; return { rail: !!document.querySelector('.rail'), replayMain: !!document.querySelector('[data-replay-state]'), banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), recorded: text.includes('2026-12-06T01:59:53.065Z'), recordedWindows: text.includes('Recorded windows') }; })()`);
+const live = await ev(`(() => { const text = document.body.innerText; return { rail: !!document.querySelector('.rail'), replayMain: !!document.querySelector('[data-replay-state]'), banner: text.includes('RECORDED RUN') && text.includes('NOT LIVE'), recorded: text.includes('2026-12-06T01:59:53.065Z'), recordedWindows: text.includes('Recorded windows') }; })()`);
 console.log('live after exit', JSON.stringify(live));
 check('6a live view has no replay banner or data', () => {
   assert(live.rail, JSON.stringify(live));
@@ -226,7 +226,7 @@ check('6a live view has no replay banner or data', () => {
 mode = 'pass';
 await openReplay();
 assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'ready'`), 'replay did not reopen');
-const back = await ev(`(() => { const text = document.body.innerText; return { banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), rows: document.querySelectorAll('.data-table tbody tr').length }; })()`);
+const back = await ev(`(() => { const text = document.body.innerText; return { banner: text.includes('RECORDED RUN') && text.includes('NOT LIVE'), rows: document.querySelectorAll('.data-table tbody tr').length }; })()`);
 check('6b returning to replay restores the NOT LIVE banner', () => {
   assert(back.banner && back.rows === 10, JSON.stringify(back));
 });

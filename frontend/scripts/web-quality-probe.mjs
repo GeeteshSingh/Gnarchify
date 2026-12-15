@@ -81,7 +81,7 @@ for (const [viewport, width, height, mobile] of [['desktop', 1440, 900, false], 
   // Enter the DEMO_REPLAY screen and audit it, light then dark.
   const clicked = await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Historical replay')); if (!b) return false; b.click(); return true; })()`);
   await wait(1200);
-  const replay = await ev(`(() => { const t = document.body.innerText; return { notLive: t.includes('HISTORICAL REPLAY') && t.includes('NOT LIVE'), rows: document.querySelectorAll('tbody tr').length, integrity: t.includes('Hash links match') }; })()`);
+  const replay = await ev(`(() => { const t = document.body.innerText; return { notLive: t.includes('RECORDED RUN') && t.includes('NOT LIVE'), rows: document.querySelectorAll('tbody tr').length, integrity: t.includes('Hash links match') }; })()`);
   await ev(axeSource);
   const axeReplayLight = await axeRun();
   await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find(b => (b.getAttribute('aria-label')||'').startsWith('Theme')); if (b) b.click(); })()`);

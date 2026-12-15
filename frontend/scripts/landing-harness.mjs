@@ -167,7 +167,7 @@ assert.equal(await ev('document.querySelector("main h1")?.textContent'), 'Activi
 assert.equal(await ev('document.querySelectorAll(".rail .nav").length >= 6'), true, 'six workspace nav entries present');
 
 // 6. All six workspace deep links still resolve.
-const expected = { overview: 'Activity and analytics', pipeline: 'Data journey', explore: 'Explore data', sources: 'Sources', alerts: 'Alerts', replay: 'Recorded pipeline run' };
+const expected = { overview: 'Activity and analytics', pipeline: 'Data journey', explore: 'Explore data', sources: 'Sources', alerts: 'Alerts', replay: 'Recorded Run' };
 for (const [hash, title] of Object.entries(expected)) {
   await ev(`(location.hash = ${JSON.stringify(hash)}, true)`); await wait(700);
   assert.equal(await ev('document.querySelector("main h1")?.textContent'), title, `${hash} h1`);
