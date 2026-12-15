@@ -1,9 +1,11 @@
 import { PIPELINE_STAGES } from './stages';
+import { STAGE_ICONS } from './stageIcons';
+
 
 /**
  * The five-stage architecture as a real, reusable component: rendered on the landing page
- * and in the playground from one source of truth. No decorative chart — each stage pairs
- * the plain verb with the technology that actually implements it.
+ * and in the playground from one source of truth. No decorative chart — each stage pairs a
+ * line icon, the plain verb and the technology that actually implements it.
  *
  * `active` marks where a demonstration event currently sits, `degradedStage` marks the one
  * stage a visitor has knocked over, and `showEvent` renders the moving event marker. Any of
@@ -31,7 +33,10 @@ export function PipelineStages({
             data-stage-state={isDegraded ? 'degraded' : isActive ? 'active' : 'idle'}
             aria-current={isActive ? 'step' : undefined}
           >
-            <span className="stage-index" aria-hidden="true">{index + 1}</span>
+            <span className="stage-head">
+              <span className="stage-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{STAGE_ICONS[stage.id]}</svg></span>
+              <span className="stage-index" aria-hidden="true">{index + 1}</span>
+            </span>
             <span className="stage-name">{stage.name}</span>
             <span className="stage-tech">{stage.tech}</span>
             <span className="stage-detail">{stage.detail}</span>

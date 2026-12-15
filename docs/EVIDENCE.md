@@ -890,3 +890,15 @@ from the built bundle; the Overview harness mocks the read-only endpoints. No br
 | `evidence/checker_refinement_2026-12-15/harness.log` | `npm test` 145/145, `npm run build` exit 0, checker + Overview harness transcripts (tabs, keyboard, persistence, ARCH-001 values, axe 0, painted contrast 0, 0 overflow at 390). | met |
 | `evidence/checker_refinement_2026-12-15/checker-verify.mjs`, `overview-verify.mjs` | The CDP harnesses that produced the transcript. | met |
 | `evidence/checker_refinement_2026-12-15/*.png` | Checker in Basic/Advanced/findings-expanded and mobile panes, light and dark; Overview at 1440 and 390. | met |
+
+## Landing hero, playground dominance and stage movement (GNAR-44, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1`, headless Chrome 154 over CDP.
+No backend, no paid service, no external request.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ux_review_2026-12-15-gnar44.md` | The commands run, the extended assertions and the measured composition changes. | met |
+| `evidence/ux_review_2026-12-15-gnar44/assertions.md` + `assertions.json` | Route identity (44/44 unique ids and bytes), first-viewport fit at 1440×900, single-toggle playback transitions, scrubber index, mobile first-control offsets (224px / 253px), 0 overflow, 0 axe, 0 painted contrast in both themes at 1440 and 390. | met |
+| `evidence/ux_review_2026-12-15-gnar44/landing-*.png`, `playground-*.png`, `a11y-*.png` | Landing and playground in every playback state, light and dark, at 1440 and 390. | met |
+| `evidence/harness-gnar44/playground-harness-transcript.json` | Four scenarios walked end to end; keyboard operation of toggle, scrubber and secondary toolbar; reduced motion disables the record tick; 0 backend requests. | met |

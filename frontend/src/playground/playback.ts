@@ -23,6 +23,7 @@ export type PlaybackAction =
   | { type: 'RESET' }
   | { type: 'STEP' }
   | { type: 'TICK' }
+  | { type: 'SEEK'; index: number }
   | { type: 'SET_SPEED'; speed: Speed }
   | { type: 'SELECT_SCENARIO'; scenario: ScenarioId };
 
@@ -57,6 +58,11 @@ export function playbackReducer(state: PlaybackState, action: PlaybackAction): P
       return { ...forward(state), playing: false };
     case 'TICK':
       return state.playing ? forward(state) : state;
+    case 'SEEK': {
+      const index = Math.max(0, Math.min(Math.round(action.index), state.total - 1));
+      const completed = index >= state.total - 1;
+      return { ...state, index, completed, playing: completed ? false : state.playing };
+    }
     case 'SET_SPEED':
       return { ...state, speed: action.speed };
     case 'SELECT_SCENARIO':

@@ -108,8 +108,9 @@ const FIT_SELECTORS = {
   'one-line explanation': '.pg-lead',
   'scenario selector': '#scenario-select',
   'source selector': '#source-select',
-  'playback controls': '.playback-buttons',
-  'speed control': '.pg-toolbar .seg',
+  'primary playback control': '.pg-transport [data-control="toggle"]',
+  'step scrubber': '.pg-scrub-range',
+  'speed control': '.pg-secondary .seg',
   'five-stage visualisation': '.pg-flow',
   'selected stage explanation': '#pg-stage-detail',
   'current scenario status': '.pg-status',
@@ -197,6 +198,132 @@ const captureWidth = async (width, height) => {
 await captureWidth(1440, 900);
 await captureWidth(390, 844);
 
+/* ---------- playback: one context-sensitive toggle, a step scrubber, secondary toolbar ---------- */
+const toggleFacts = () => ev(`(() => { const b = document.querySelector('[data-control="toggle"]'); return b ? { label: b.textContent.trim(), state: b.dataset.toggleState } : null; })()`);
+const playbackStatus = () => ev(`document.querySelector('[data-playback-status]').textContent.trim()`);
+const currentStep = () => ev(`Number(document.querySelector('main.pg').dataset.stepIndex)`);
+const setRange = value => ev(`(() => {
+  const el = document.querySelector('.pg-scrub-range');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(el, ${JSON.stringify(String(value))});
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return el.value;
+})()`);
+
+await setViewport(1440, 900, false);
+await navigate('#playground');
+const playback = {};
+await click('[data-control="reset"]'); await wait(80);
+playback.reset = { index: await currentStep(), toggle: await toggleFacts() };
+assert.equal(playback.reset.index, 0, 'reset returns to step one');
+assert.equal(playback.reset.toggle.label, 'Play', 'at rest the single control reads Play');
+
+await click('[data-control="step"]'); await wait(100);
+playback.stepped = { index: await currentStep(), toggle: await toggleFacts() };
+assert.equal(playback.stepped.index, 1, 'Step advances exactly one step');
+assert.equal(playback.stepped.toggle.label, 'Resume', 'after a manual step the control offers Resume');
+const tickFlags = await ev(`Array.from(document.querySelectorAll('[data-stage]')).map(el => el.dataset.tick)`);
+assert.ok(tickFlags.includes('true'), 'the stage whose count changed is marked for a one-shot record tick, not a continuous animation');
+
+await click('[data-control="toggle"]'); await wait(120);
+playback.playing = { toggle: await toggleFacts(), status: await playbackStatus() };
+assert.equal(playback.playing.toggle.label, 'Pause', 'while playing the single control reads Pause');
+assert.equal(playback.playing.toggle.state, 'pause');
+assert.match(playback.playing.status, /playing/);
+
+await click('[data-control="toggle"]'); await wait(120);
+playback.paused = { toggle: await toggleFacts(), status: await playbackStatus() };
+assert.equal(playback.paused.toggle.label, 'Resume', 'paused mid-run the control reads Resume');
+assert.match(playback.paused.status, /paused/);
+
+await click('[data-control="toggle"]'); await wait(120);
+playback.resumed = { toggle: await toggleFacts(), status: await playbackStatus() };
+assert.equal(playback.resumed.toggle.label, 'Pause', 'resuming brings the control back to Pause');
+assert.match(playback.resumed.status, /playing/);
+await click('[data-control="toggle"]'); await wait(60);
+
+await click('[data-speed="2"]'); await wait(60);
+playback.speed = await ev(`(() => ({ pressed: document.querySelector('[data-speed="2"]').getAttribute('aria-pressed'), speed: document.querySelector('[data-playback-status]').textContent.includes('2×') }))()`);
+assert.equal(playback.speed.pressed, 'true', 'speed 2× is selected through the secondary toolbar');
+
+const scrubTarget = 3;
+assert.equal(await setRange(scrubTarget), String(scrubTarget), 'the scrubber accepts the requested index');
+await wait(120);
+playback.scrubbed = { index: await currentStep(), valueText: await ev(`document.querySelector('.pg-scrub-range').getAttribute('aria-valuetext')`), toggle: await toggleFacts() };
+assert.equal(playback.scrubbed.index, scrubTarget, 'the scrubber sets the step it reports (index 3)');
+assert.match(playback.scrubbed.valueText, /Step 4 of \d+/, 'the scrubber announces the real step number');
+
+const lastIndex = await ev(`Number(document.querySelector('.pg-scrub-range').max)`);
+await setRange(lastIndex); await wait(100);
+playback.scrubbedToEnd = { index: await currentStep(), toggle: await toggleFacts() };
+assert.equal(playback.scrubbedToEnd.index, lastIndex, 'the scrubber reaches the last enumerated step');
+assert.equal(playback.scrubbedToEnd.toggle.label, 'Restart', 'at the final step the control reads Restart');
+
+/* ---------- mobile: first usable control offset on both public surfaces ---------- */
+const firstControlOffset = async (selector) => ev(`(() => {
+  const el = document.querySelector(${JSON.stringify(selector)});
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { top: Math.round(r.top + scrollY), bottom: Math.round(r.bottom + scrollY), viewportHeight: innerHeight, insideFirstView: r.top >= 0 && r.bottom <= innerHeight };
+})()`);
+await setViewport(390, 844, true);
+await navigate('#playground');
+const playgroundFirst = await firstControlOffset('.pg-transport [data-control="toggle"]');
+await navigate('');
+const landingFirst = await firstControlOffset('.hero-actions .button.primary');
+assert.ok(playgroundFirst && playgroundFirst.top <= 560, `playground first control should sit near the top at 390, saw ${playgroundFirst?.top}px`);
+assert.ok(landingFirst && landingFirst.top <= 560, `landing first control should sit near the top at 390, saw ${landingFirst?.top}px`);
+const mobileOffsets = { playgroundToggleTopPx: playgroundFirst.top, landingPrimaryCtaTopPx: landingFirst.top, viewportHeight: 844 };
+
+const overflowAt = async (route, width, height) => {
+  await setViewport(width, height, width < 500);
+  await navigate(route);
+  return ev('document.documentElement.scrollWidth > innerWidth + 1');
+};
+const horizontalOverflow = {
+  'landing-1440': await overflowAt('', 1440, 900),
+  'landing-390': await overflowAt('', 390, 844),
+  'playground-1440': await overflowAt('#playground', 1440, 900),
+  'playground-390': await overflowAt('#playground', 390, 844),
+};
+for (const [key, value] of Object.entries(horizontalOverflow)) assert.equal(value, false, `no horizontal overflow: ${key}`);
+
+/* ---------- captures: landing + playground in every playback state, light and dark ---------- */
+const stateCaptures = [];
+for (const width of [1440, 390]) {
+  await setViewport(width, width < 500 ? 844 : 900, width < 500);
+  for (const theme of ['light', 'dark']) {
+    // Landing: playing, paused, stepped, degraded
+    await navigate('', theme);
+    await record(`landing-playing-${width}-${theme}`, `${width}`, `playing-${theme}`);
+    await click('[data-control="toggle"]'); await wait(80);
+    await record(`landing-paused-${width}-${theme}`, `${width}`, `paused-${theme}`);
+    await click('[data-control="step"]'); await wait(80);
+    await record(`landing-stepped-${width}-${theme}`, `${width}`, `stepped-${theme}`);
+    await click('[data-control="degrade"]'); await wait(80);
+    const degraded = await ev(`document.querySelector('[data-stage="clean"]').dataset.stageState`);
+    assert.equal(degraded, 'degraded', 'the landing degrade control still degrades Clean');
+    await record(`landing-degraded-${width}-${theme}`, `${width}`, `degraded-${theme}`);
+    // Playground: playing, paused, resumed, stepped, scrubbed — each on a distinct real step so
+    // the captures differ for a real reason (not just animation timing).
+    await navigate('#playground', theme);
+    await click('[data-control="reset"]'); await wait(60);
+    await setRange(1); await click('[data-control="toggle"]'); await wait(120);
+    await record(`playground-playing-${width}-${theme}`, `${width}`, `playing-${theme}`);
+    await setRange(3); await click('[data-control="toggle"]'); await wait(80);
+    await record(`playground-paused-${width}-${theme}`, `${width}`, `paused-${theme}`);
+    await setRange(4); await click('[data-control="toggle"]'); await wait(80);
+    await record(`playground-resumed-${width}-${theme}`, `${width}`, `resumed-${theme}`);
+    await click('[data-control="toggle"]'); await wait(60);
+    await setRange(5); await click('[data-speed="2"]'); await click('[data-control="step"]'); await wait(80);
+    await record(`playground-stepped-${width}-${theme}`, `${width}`, `stepped-speed2-${theme}`);
+    await click('[data-control="reset"]'); await wait(60);
+    await setRange(5); await wait(80);
+    await record(`playground-scrubbed-${width}-${theme}`, `${width}`, `scrubbed-${theme}`);
+  }
+}
+
 /* ---------- route identity assertions ---------- */
 const distinctRoutes = [...new Set(captures.map(cap => cap.route))];
 const distinctH1 = [...new Set(captures.map(cap => cap.h1))];
@@ -248,11 +375,12 @@ const CONTRAST = `(() => {
 })()`;
 
 const accessibility = [];
-for (const [route, label] of [['#playground', 'playground'], ['#playground/architecture', 'checker']]) {
+for (const [route, label] of [['', 'landing'], ['#playground', 'playground'], ['#playground/architecture', 'checker']]) {
   for (const size of [[1440, 900], [390, 844]]) {
     await setViewport(size[0], size[1], size[0] < 500);
     for (const theme of ['light', 'dark']) {
       await navigate(route, theme);
+      if (label === 'landing') { await click('[data-control="toggle"]'); await wait(60); }
       await ev(axeSource);
       const axe = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>v.id),incomplete:r.incomplete.map(v=>v.id)}))`, true);
       const contrast = await ev(CONTRAST);
@@ -278,6 +406,9 @@ const report = {
     result: 'PASS — every capture has an h1 and a data-route; capture ids unique; distinct app routes have distinct ids and h1 text; no two captures share bytes',
   },
   firstViewport: { viewport: fit.viewport, scrollY: 0, documentHeight: fit.scrollHeight, elements: fit.elements, result: 'PASS' },
+  playback,
+  mobileOffsets,
+  horizontalOverflow,
   failurePropagation: failureStates,
   checkerFindings,
   accessibility,
@@ -307,7 +438,27 @@ const lines = [
   '| --- | --- | --- | --- | --- | --- |',
   ...Object.entries(fit.elements).map(([key, v]) => `| ${key} | ${v.selector} | ${v.top} | ${v.bottom} | ${v.right} | ${v.inside ? 'yes' : 'NO'} |`),
   '',
-  `Viewport ${fit.viewport.width}x${fit.viewport.height}; document height ${fit.scrollHeight}px; all nine P0 elements fully inside without scrolling. PASS.`,
+  `Viewport ${fit.viewport.width}x${fit.viewport.height}; document height ${fit.scrollHeight}px; all P0 elements fully inside without scrolling. PASS.`,
+  '',
+  '## Playback assertions (single toggle + scrubber)',
+  '',
+  `- reset → ${JSON.stringify(playback.reset)}`,
+  `- step → ${JSON.stringify(playback.stepped)}`,
+  `- play → ${JSON.stringify(playback.playing)}`,
+  `- pause → ${JSON.stringify(playback.paused)}`,
+  `- resume → ${JSON.stringify(playback.resumed)}`,
+  `- speed → ${JSON.stringify(playback.speed)}`,
+  `- scrub to index 3 → ${JSON.stringify(playback.scrubbed)}`,
+  `- scrub to last step → ${JSON.stringify(playback.scrubbedToEnd)}`,
+  '',
+  '## Mobile first-control offset at 390×844',
+  '',
+  `- playground toggle top: ${mobileOffsets.playgroundToggleTopPx}px (viewport ${mobileOffsets.viewportHeight}px)`,
+  `- landing primary CTA top: ${mobileOffsets.landingPrimaryCtaTopPx}px (viewport ${mobileOffsets.viewportHeight}px)`,
+  '',
+  '## Horizontal overflow',
+  '',
+  ...Object.entries(horizontalOverflow).map(([key, value]) => `- ${key}: ${value ? 'OVERFLOW' : 'none'}`),
   '',
   '## Failure propagation',
   '',
