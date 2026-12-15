@@ -1,0 +1,858 @@
+npm notice run livelens-frontend@0.1.0 test
+npm notice run node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs scripts/analytics.test.mjs scripts/explore.test.mjs scripts/operations.test.mjs scripts/sources.test.mjs scripts/ingest-state.test.mjs scripts/freshness.test.mjs scripts/routes.test.mjs scripts/hero-demo.test.mjs scripts/mode.test.mjs scripts/architecture.test.mjs scripts/playground.test.mjs scripts/workspace.test.mjs
+TAP version 13
+# Subtest: parses a valid analytics response
+ok 1 - parses a valid analytics response
+  ---
+  duration_ms: 3.406299
+  type: 'test'
+  ...
+# Subtest: accepts an unknown rate when nothing was observed
+ok 2 - accepts an unknown rate when nothing was observed
+  ---
+  duration_ms: 0.525959
+  type: 'test'
+  ...
+# Subtest: rejects mismatched source, window and corrupt counts
+ok 3 - rejects mismatched source, window and corrupt counts
+  ---
+  duration_ms: 1.809981
+  type: 'test'
+  ...
+# Subtest: lists only configured kinds the projection records, once each
+ok 4 - lists only configured kinds the projection records, once each
+  ---
+  duration_ms: 2.261755
+  type: 'test'
+  ...
+# Subtest: document has 10 versioned rules and every rule carries the required fields
+ok 5 - document has 10 versioned rules and every rule carries the required fields
+  ---
+  duration_ms: 5.106651
+  type: 'test'
+  ...
+# Subtest: ARCH-001 continuous stateful processing without recovery
+ok 6 - ARCH-001 continuous stateful processing without recovery
+  ---
+  duration_ms: 8.779354
+  type: 'test'
+  ...
+# Subtest: ARCH-002 event-time analytics without a late-event policy
+ok 7 - ARCH-002 event-time analytics without a late-event policy
+  ---
+  duration_ms: 1.606125
+  type: 'test'
+  ...
+# Subtest: ARCH-003 broker retention capacity smaller than required
+ok 8 - ARCH-003 broker retention capacity smaller than required
+  ---
+  duration_ms: 5.897261
+  type: 'test'
+  ...
+# Subtest: ARCH-004 near broker capacity headroom
+ok 9 - ARCH-004 near broker capacity headroom
+  ---
+  duration_ms: 1.18518
+  type: 'test'
+  ...
+# Subtest: ARCH-005 deduplication without an identity strategy
+ok 10 - ARCH-005 deduplication without an identity strategy
+  ---
+  duration_ms: 1.168382
+  type: 'test'
+  ...
+# Subtest: ARCH-006 exactly-once without evidence across boundaries
+ok 11 - ARCH-006 exactly-once without evidence across boundaries
+  ---
+  duration_ms: 1.604081
+  type: 'test'
+  ...
+# Subtest: ARCH-007 Kafka for a bounded batch
+ok 12 - ARCH-007 Kafka for a bounded batch
+  ---
+  duration_ms: 1.130197
+  type: 'test'
+  ...
+# Subtest: ARCH-008 Spark where the workload does not justify it
+ok 13 - ARCH-008 Spark where the workload does not justify it
+  ---
+  duration_ms: 3.439187
+  type: 'test'
+  ...
+# Subtest: ARCH-009 unbounded in-memory buffering at high rate
+ok 14 - ARCH-009 unbounded in-memory buffering at high rate
+  ---
+  duration_ms: 1.803723
+  type: 'test'
+  ...
+# Subtest: ARCH-010 schema validation disabled for a volatile source
+ok 15 - ARCH-010 schema validation disabled for a volatile source
+  ---
+  duration_ms: 1.246918
+  type: 'test'
+  ...
+# Subtest: derive computes volume arithmetic and leaves it null when inputs are missing
+ok 16 - derive computes volume arithmetic and leaves it null when inputs are missing
+  ---
+  duration_ms: 0.452407
+  type: 'test'
+  ...
+# Subtest: formatBytes uses decimal units
+ok 17 - formatBytes uses decimal units
+  ---
+  duration_ms: 0.281689
+  type: 'test'
+  ...
+# Subtest: report counts add up to the rule count and statuses are mutually exclusive
+ok 18 - report counts add up to the rule count and statuses are mutually exclusive
+  ---
+  duration_ms: 1.039752
+  type: 'test'
+  ...
+# Subtest: the Kafka+Spark starter is clean (no errors or warnings) and the in-memory starter fails
+ok 19 - the Kafka+Spark starter is clean (no errors or warnings) and the in-memory starter fails
+  ---
+  duration_ms: 0.73272
+  type: 'test'
+  ...
+# Subtest: every finding records the values it used, including derived arithmetic
+ok 20 - every finding records the values it used, including derived arithmetic
+  ---
+  duration_ms: 0.70255
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 0
+ok 21 - column scale keeps every bar inside the plot for max 0
+  ---
+  duration_ms: 5.939706
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1
+ok 22 - column scale keeps every bar inside the plot for max 1
+  ---
+  duration_ms: 0.479145
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 2
+ok 23 - column scale keeps every bar inside the plot for max 2
+  ---
+  duration_ms: 0.565071
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 3
+ok 24 - column scale keeps every bar inside the plot for max 3
+  ---
+  duration_ms: 0.434014
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 5
+ok 25 - column scale keeps every bar inside the plot for max 5
+  ---
+  duration_ms: 0.460912
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 7
+ok 26 - column scale keeps every bar inside the plot for max 7
+  ---
+  duration_ms: 0.432476
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 9
+ok 27 - column scale keeps every bar inside the plot for max 9
+  ---
+  duration_ms: 0.442299
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 17
+ok 28 - column scale keeps every bar inside the plot for max 17
+  ---
+  duration_ms: 0.436548
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 100
+ok 29 - column scale keeps every bar inside the plot for max 100
+  ---
+  duration_ms: 1.182405
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 999
+ok 30 - column scale keeps every bar inside the plot for max 999
+  ---
+  duration_ms: 1.285342
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1000
+ok 31 - column scale keeps every bar inside the plot for max 1000
+  ---
+  duration_ms: 9.154885
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 1234
+ok 32 - column scale keeps every bar inside the plot for max 1234
+  ---
+  duration_ms: 0.4067
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 98765
+ok 33 - column scale keeps every bar inside the plot for max 98765
+  ---
+  duration_ms: 0.361098
+  type: 'test'
+  ...
+# Subtest: column scale keeps every bar inside the plot for max 100000
+ok 34 - column scale keeps every bar inside the plot for max 100000
+  ---
+  duration_ms: 0.35625
+  type: 'test'
+  ...
+# Subtest: a single tiny window still produces a readable axis
+ok 35 - a single tiny window still produces a readable axis
+  ---
+  duration_ms: 2.041559
+  type: 'test'
+  ...
+# Subtest: barHeight clamps non-finite and negative values
+ok 36 - barHeight clamps non-finite and negative values
+  ---
+  duration_ms: 0.294478
+  type: 'test'
+  ...
+# Subtest: source and reason humanisation keeps the raw value available
+ok 37 - source and reason humanisation keeps the raw value available
+  ---
+  duration_ms: 61.922884
+  type: 'test'
+  ...
+# Subtest: edgeEndpoints attach exactly on each node border
+ok 38 - edgeEndpoints attach exactly on each node border
+  ---
+  duration_ms: 5.43554
+  type: 'test'
+  ...
+# Subtest: threshold label never leaves the plot
+ok 39 - threshold label never leaves the plot
+  ---
+  duration_ms: 1.070929
+  type: 'test'
+  ...
+# Subtest: component kind and id labels are humanised but keep a raw fallback
+ok 40 - component kind and id labels are humanised but keep a raw fallback
+  ---
+  duration_ms: 32.349653
+  type: 'test'
+  ...
+# Subtest: tier selector query carries the chosen tier
+ok 41 - tier selector query carries the chosen tier
+  ---
+  duration_ms: 3.372608
+  type: 'test'
+  ...
+# Subtest: source selector is encoded into the query
+ok 42 - source selector is encoded into the query
+  ---
+  duration_ms: 0.682995
+  type: 'test'
+  ...
+# Subtest: time range inputs are encoded as from/to
+ok 43 - time range inputs are encoded as from/to
+  ---
+  duration_ms: 0.761615
+  type: 'test'
+  ...
+# Subtest: free-text search and cursor are encoded
+ok 44 - free-text search and cursor are encoded
+  ---
+  duration_ms: 0.508474
+  type: 'test'
+  ...
+# Subtest: pagination shown range tracks the offset
+ok 45 - pagination shown range tracks the offset
+  ---
+  duration_ms: 2.197293
+  type: 'test'
+  ...
+# Subtest: tiers parsing validates ids and counts
+ok 46 - tiers parsing validates ids and counts
+  ---
+  duration_ms: 1.497438
+  type: 'test'
+  ...
+# Subtest: page parsing accepts a valid page and rejects oversized or malformed rows
+ok 47 - page parsing accepts a valid page and rejects oversized or malformed rows
+  ---
+  duration_ms: 1.148884
+  type: 'test'
+  ...
+# Subtest: schema parsing names types and descriptions
+ok 48 - schema parsing names types and descriptions
+  ---
+  duration_ms: 0.746221
+  type: 'test'
+  ...
+# Subtest: detail parsing accepts bounded sanitised fields and nulls
+ok 49 - detail parsing accepts bounded sanitised fields and nulls
+  ---
+  duration_ms: 1.485955
+  type: 'test'
+  ...
+# Subtest: healthy polls but an old view only claim the view has not refreshed
+ok 50 - healthy polls but an old view only claim the view has not refreshed
+  ---
+  duration_ms: 6.426209
+  type: 'test'
+  ...
+# Subtest: a real request failure says so and attaches the reason
+ok 51 - a real request failure says so and attaches the reason
+  ---
+  duration_ms: 0.674357
+  type: 'test'
+  ...
+# Subtest: a fresh view shows no banner
+ok 52 - a fresh view shows no banner
+  ---
+  duration_ms: 0.408805
+  type: 'test'
+  ...
+# Subtest: automatic retry backs off and is bounded
+ok 53 - automatic retry backs off and is bounded
+  ---
+  duration_ms: 2.468728
+  type: 'test'
+  ...
+# Subtest: the hero demo starts paused at the first stage with nothing degraded
+ok 54 - the hero demo starts paused at the first stage with nothing degraded
+  ---
+  duration_ms: 7.344943
+  type: 'test'
+  ...
+# Subtest: play, tick and step advance through all five stages and wrap
+ok 55 - play, tick and step advance through all five stages and wrap
+  ---
+  duration_ms: 0.706315
+  type: 'test'
+  ...
+# Subtest: tick does nothing while paused
+ok 56 - tick does nothing while paused
+  ---
+  duration_ms: 0.410187
+  type: 'test'
+  ...
+# Subtest: the single degrade control toggles exactly the Clean stage and reset clears it
+ok 57 - the single degrade control toggles exactly the Clean stage and reset clears it
+  ---
+  duration_ms: 0.942822
+  type: 'test'
+  ...
+# Subtest: the same action sequence is deterministic and the tick interval is positive
+ok 58 - the same action sequence is deterministic and the tick interval is positive
+  ---
+  duration_ms: 0.834658
+  type: 'test'
+  ...
+# Subtest: live mode is shown from the server, with its basis
+ok 59 - live mode is shown from the server, with its basis
+  ---
+  duration_ms: 7.393752
+  type: 'test'
+  ...
+# Subtest: idle mode is shown as idle, never as live or unspecified
+ok 60 - idle mode is shown as idle, never as live or unspecified
+  ---
+  duration_ms: 4.404757
+  type: 'test'
+  ...
+# Subtest: replay mode is shown as replay
+ok 61 - replay mode is shown as replay
+  ---
+  duration_ms: 0.539876
+  type: 'test'
+  ...
+# Subtest: an unavailable mode is stated explicitly instead of defaulted
+ok 62 - an unavailable mode is stated explicitly instead of defaulted
+  ---
+  duration_ms: 1.052956
+  type: 'test'
+  ...
+# Subtest: every mode has an uppercase label and a plain-language explanation
+ok 63 - every mode has an uppercase label and a plain-language explanation
+  ---
+  duration_ms: 7.240603
+  type: 'test'
+  ...
+# Subtest: the ingest state maps to a mode without guessing
+ok 64 - the ingest state maps to a mode without guessing
+  ---
+  duration_ms: 0.570526
+  type: 'test'
+  ...
+# Subtest: the indicator description names the mode, its basis and the explanation
+ok 65 - the indicator description names the mode, its basis and the explanation
+  ---
+  duration_ms: 1.074488
+  type: 'test'
+  ...
+# Subtest: simulation is never described as a live or production measurement
+ok 66 - simulation is never described as a live or production measurement
+  ---
+  duration_ms: 0.72269
+  type: 'test'
+  ...
+# Subtest: maps every source lifecycle state to a distinct tone and word
+ok 67 - maps every source lifecycle state to a distinct tone and word
+  ---
+  duration_ms: 10.156464
+  type: 'test'
+  ...
+# Subtest: parses operations, joins lag and surfaces diagnostics
+ok 68 - parses operations, joins lag and surfaces diagnostics
+  ---
+  duration_ms: 4.589064
+  type: 'test'
+  ...
+# Subtest: broker, topic, registry and consumer map readiness honestly
+ok 69 - broker, topic, registry and consumer map readiness honestly
+  ---
+  duration_ms: 1.202347
+  type: 'test'
+  ...
+# Subtest: rejects foreign schemas
+ok 70 - rejects foreign schemas
+  ---
+  duration_ms: 5.956217
+  type: 'test'
+  ...
+# Subtest: reconnect issues disconnect then start and refuses an unsafe id
+ok 71 - reconnect issues disconnect then start and refuses an unsafe id
+  ---
+  duration_ms: 173.102449
+  type: 'test'
+  ...
+# Subtest: a failed control-plane call surfaces, and it never sends a second action
+ok 72 - a failed control-plane call surfaces, and it never sends a second action
+  ---
+  duration_ms: 1.151096
+  type: 'test'
+  ...
+# Subtest: a publish batch from /ingest/state is attached to its source, by id
+ok 73 - a publish batch from /ingest/state is attached to its source, by id
+  ---
+  duration_ms: 2.734363
+  type: 'test'
+  ...
+# Subtest: the same scenario always builds the identical steps, records and states
+ok 74 - the same scenario always builds the identical steps, records and states
+  ---
+  duration_ms: 90.409194
+  type: 'test'
+  ...
+# Subtest: the seeded generator is reproducible and different seeds diverge
+ok 75 - the seeded generator is reproducible and different seeds diverge
+  ---
+  duration_ms: 1.333864
+  type: 'test'
+  ...
+# Subtest: no playground source uses Math.random
+ok 76 - no playground source uses Math.random
+  ---
+  duration_ms: 33.215623
+  type: 'test'
+  ...
+# Subtest: exactly four scenarios, each covering all five stages with every explanation
+ok 77 - exactly four scenarios, each covering all five stages with every explanation
+  ---
+  duration_ms: 19.15857
+  type: 'test'
+  ...
+# Subtest: every record is labelled, and synthetic records carry no provenance
+ok 78 - every record is labelled, and synthetic records carry no provenance
+  ---
+  duration_ms: 3.079453
+  type: 'test'
+  ...
+# Subtest: source failure is one direct failure with amber dependants, never all-red
+ok 79 - source failure is one direct failure with amber dependants, never all-red
+  ---
+  duration_ms: 1.177031
+  type: 'test'
+  ...
+# Subtest: quarantine names reason codes and backlog ends with matching counts
+ok 80 - quarantine names reason codes and backlog ends with matching counts
+  ---
+  duration_ms: 5.115358
+  type: 'test'
+  ...
+# Subtest: playback controls advance, pause, resume, reset and stop at the end
+ok 81 - playback controls advance, pause, resume, reset and stop at the end
+  ---
+  duration_ms: 1.402059
+  type: 'test'
+  ...
+# Subtest: the same action sequence from the same seed yields identical playback state
+ok 82 - the same action sequence from the same seed yields identical playback state
+  ---
+  duration_ms: 2.697738
+  type: 'test'
+  ...
+# Subtest: accepts empty and populated Phase B windows
+ok 83 - accepts empty and populated Phase B windows
+  ---
+  duration_ms: 7.980581
+  type: 'test'
+  ...
+# Subtest: rejects invalid health, shape and counts
+ok 84 - rejects invalid health, shape and counts
+  ---
+  duration_ms: 1.557544
+  type: 'test'
+  ...
+# Subtest: propagates failed requests
+ok 85 - propagates failed requests
+  ---
+  duration_ms: 122.64321
+  type: 'test'
+  ...
+# Subtest: decodes normal split UTF-8 responses
+ok 86 - decodes normal split UTF-8 responses
+  ---
+  duration_ms: 32.68558
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 1 chunk(s)
+ok 87 - cancels oversized response in 1 chunk(s)
+  ---
+  duration_ms: 11.102666
+  type: 'test'
+  ...
+# Subtest: cancels oversized response in 2 chunk(s)
+ok 88 - cancels oversized response in 2 chunk(s)
+  ---
+  duration_ms: 9.435274
+  type: 'test'
+  ...
+# Subtest: maps probe words to tones and keeps unrecognised words unknown
+ok 89 - maps probe words to tones and keeps unrecognised words unknown
+  ---
+  duration_ms: 0.607173
+  type: 'test'
+  ...
+# Subtest: reads consumer counters and keeps missing counters unknown
+ok 90 - reads consumer counters and keeps missing counters unknown
+  ---
+  duration_ms: 0.939279
+  type: 'test'
+  ...
+# Subtest: rejects malformed UTF-8
+ok 91 - rejects malformed UTF-8
+  ---
+  duration_ms: 3.474546
+  type: 'test'
+  ...
+# Subtest: propagates abort without accepting a partial response
+ok 92 - propagates abort without accepting a partial response
+  ---
+  duration_ms: 2.699086
+  type: 'test'
+  ...
+# Subtest: validates instantaneous classification and source identity
+ok 93 - validates instantaneous classification and source identity
+  ---
+  duration_ms: 1.276125
+  type: 'test'
+  ...
+# Subtest: validates scored and unscored anomalies and bounded rows
+ok 94 - validates scored and unscored anomalies and bounded rows
+  ---
+  duration_ms: 1.260918
+  type: 'test'
+  ...
+# Subtest: preserves unknown USGS state and uncertain loss counters
+ok 95 - preserves unknown USGS state and uncertain loss counters
+  ---
+  duration_ms: 2.625221
+  type: 'test'
+  ...
+# Subtest: checks replay byte hashes, metadata and tampering
+ok 96 - checks replay byte hashes, metadata and tampering
+  ---
+  duration_ms: 58.530171
+  type: 'test'
+  ...
+# Subtest: caps replay artifact bytes while streaming
+ok 97 - caps replay artifact bytes while streaming
+  ---
+  duration_ms: 2.532361
+  type: 'test'
+  ...
+# Subtest: reads the override state, its history and its verdicts
+ok 98 - reads the override state, its history and its verdicts
+  ---
+  duration_ms: 1.142622
+  type: 'test'
+  ...
+# Subtest: refuses an override document that cannot be trusted
+ok 99 - refuses an override document that cannot be trusted
+  ---
+  duration_ms: 0.675145
+  type: 'test'
+  ...
+# Subtest: keeps the computed label visible when an override is in force
+ok 100 - keeps the computed label visible when an override is in force
+  ---
+  duration_ms: 0.718006
+  type: 'test'
+  ...
+# Subtest: the panel caption is the API computed label, never the override or a guess
+ok 101 - the panel caption is the API computed label, never the override or a guess
+  ---
+  duration_ms: 0.800852
+  type: 'test'
+  ...
+# Subtest: builds the documented POST body and never sends a timestamp
+ok 102 - builds the documented POST body and never sends a timestamp
+  ---
+  duration_ms: 0.328005
+  type: 'test'
+  ...
+# Subtest: requires an author and a reason before anything is written
+ok 103 - requires an author and a reason before anything is written
+  ---
+  duration_ms: 0.266399
+  type: 'test'
+  ...
+# Subtest: maps each refusal to a message that says nothing was written
+ok 104 - maps each refusal to a message that says nothing was written
+  ---
+  duration_ms: 0.595707
+  type: 'test'
+  ...
+# Subtest: route `/` (no fragment) is the landing page
+ok 105 - route `/` (no fragment) is the landing page
+  ---
+  duration_ms: 4.759489
+  type: 'test'
+  ...
+# Subtest: playground resolves with and without a leading slash
+ok 106 - playground resolves with and without a leading slash
+  ---
+  duration_ms: 0.423286
+  type: 'test'
+  ...
+# Subtest: every workspace deep link keeps resolving
+ok 107 - every workspace deep link keeps resolving
+  ---
+  duration_ms: 0.735493
+  type: 'test'
+  ...
+# Subtest: the historical replay hash still resolves to the recorded-runs screen
+ok 108 - the historical replay hash still resolves to the recorded-runs screen
+  ---
+  duration_ms: 0.438026
+  type: 'test'
+  ...
+# Subtest: an unknown hash falls back to the landing page, never a workspace screen
+ok 109 - an unknown hash falls back to the landing page, never a workspace screen
+  ---
+  duration_ms: 0.660832
+  type: 'test'
+  ...
+# Subtest: hashForScreen round-trips every screen, landing is the empty fragment
+ok 110 - hashForScreen round-trips every screen, landing is the empty fragment
+  ---
+  duration_ms: 0.618853
+  type: 'test'
+  ...
+# Subtest: readHash strips one leading \# and one leading slash only
+ok 111 - readHash strips one leading \# and one leading slash only
+  ---
+  duration_ms: 0.65883
+  type: 'test'
+  ...
+# Subtest: the architecture checker is a playground sub-view at \#playground/architecture
+ok 112 - the architecture checker is a playground sub-view at \#playground/architecture
+  ---
+  duration_ms: 0.511397
+  type: 'test'
+  ...
+# Subtest: playgroundHash round-trips each sub-view
+ok 113 - playgroundHash round-trips each sub-view
+  ---
+  duration_ms: 1.131999
+  type: 'test'
+  ...
+# Subtest: hash queries resolve for source detail and filtered explorer
+ok 114 - hash queries resolve for source detail and filtered explorer
+  ---
+  duration_ms: 5.310456
+  type: 'test'
+  ...
+# Subtest: every control issues exactly the contract request
+ok 115 - every control issues exactly the contract request
+  ---
+  duration_ms: 141.86459
+  type: 'test'
+  ...
+# Subtest: remove keeps data by default and purges only when asked
+ok 116 - remove keeps data by default and purges only when asked
+  ---
+  duration_ms: 6.571898
+  type: 'test'
+  ...
+# Subtest: list accepts a bare array or a wrapper and honours advertised adapters
+ok 117 - list accepts a bare array or a wrapper and honours advertised adapters
+  ---
+  duration_ms: 2.250774
+  type: 'test'
+  ...
+# Subtest: source parsing bounds text and keeps unknown states unknown
+ok 118 - source parsing bounds text and keeps unknown states unknown
+  ---
+  duration_ms: 1.618109
+  type: 'test'
+  ...
+# Subtest: validate and preview parse the server result, including failure detail
+ok 119 - validate and preview parse the server result, including failure detail
+  ---
+  duration_ms: 1.114199
+  type: 'test'
+  ...
+# Subtest: each state renders a distinct word and tone with the server reason
+ok 120 - each state renders a distinct word and tone with the server reason
+  ---
+  duration_ms: 1.564093
+  type: 'test'
+  ...
+# Subtest: only the actions valid for the current state are shown, and Connect never duplicates Start
+ok 121 - only the actions valid for the current state are shown, and Connect never duplicates Start
+  ---
+  duration_ms: 1.504996
+  type: 'test'
+  ...
+# Subtest: ingest state carries measurable lag or an explicit reason, never an invented number
+ok 122 - ingest state carries measurable lag or an explicit reason, never an invented number
+  ---
+  duration_ms: 1.342747
+  type: 'test'
+  ...
+# Subtest: ingest state exposes a stalled publish batch by source
+ok 123 - ingest state exposes a stalled publish batch by source
+  ---
+  duration_ms: 1.459269
+  type: 'test'
+  ...
+# Subtest: removal copy never deletes data by default and reads differently when purging
+ok 124 - removal copy never deletes data by default and reads differently when purging
+  ---
+  duration_ms: 1.72506
+  type: 'test'
+  ...
+# Subtest: row summary names state, reason, records and last event
+ok 125 - row summary names state, reason, records and last event
+  ---
+  duration_ms: 1.007406
+  type: 'test'
+  ...
+# Subtest: errors map to a bounded message with a retry path
+ok 126 - errors map to a bounded message with a retry path
+  ---
+  duration_ms: 0.963012
+  type: 'test'
+  ...
+# Subtest: upload validation rejects type, size and empty files with bounded copy
+ok 127 - upload validation rejects type, size and empty files with bounded copy
+  ---
+  duration_ms: 2.193212
+  type: 'test'
+  ...
+# Subtest: home variant is idle for an empty workspace, never green
+ok 128 - home variant is idle for an empty workspace, never green
+  ---
+  duration_ms: 4.02824
+  type: 'test'
+  ...
+# Subtest: home variant is idle when sources exist but none is collecting
+ok 129 - home variant is idle when sources exist but none is collecting
+  ---
+  duration_ms: 0.660023
+  type: 'test'
+  ...
+# Subtest: home variant is active when a source is running
+ok 130 - home variant is active when a source is running
+  ---
+  duration_ms: 0.514072
+  type: 'test'
+  ...
+# Subtest: home variant is active when only stored records exist
+ok 131 - home variant is active when only stored records exist
+  ---
+  duration_ms: 0.4435
+  type: 'test'
+  ...
+# Subtest: home variant is failure whenever any source failed, and failed sorts first
+ok 132 - home variant is failure whenever any source failed, and failed sorts first
+  ---
+  duration_ms: 2.578908
+  type: 'test'
+  ...
+# Subtest: failure beats active so a failure never reads as healthy
+ok 133 - failure beats active so a failure never reads as healthy
+  ---
+  duration_ms: 2.858301
+  type: 'test'
+  ...
+# Subtest: idle steps change after a source exists
+ok 134 - idle steps change after a source exists
+  ---
+  duration_ms: 0.738327
+  type: 'test'
+  ...
+# Subtest: dead letters keep counts as numbers and null for absent fields
+ok 135 - dead letters keep counts as numbers and null for absent fields
+  ---
+  duration_ms: 1.14366
+  type: 'test'
+  ...
+# Subtest: dead letters total is null when the endpoint omits it
+ok 136 - dead letters total is null when the endpoint omits it
+  ---
+  duration_ms: 1.033866
+  type: 'test'
+  ...
+# Subtest: data quality maps counters and decides expectations only from them
+ok 137 - data quality maps counters and decides expectations only from them
+  ---
+  duration_ms: 1.8784
+  type: 'test'
+  ...
+# Subtest: a missing counter makes an expectation not measured, not passing
+ok 138 - a missing counter makes an expectation not measured, not passing
+  ---
+  duration_ms: 0.680282
+  type: 'test'
+  ...
+# Subtest: consumer lag and recovery report unavailability honestly
+ok 139 - consumer lag and recovery report unavailability honestly
+  ---
+  duration_ms: 0.818301
+  type: 'test'
+  ...
+# Subtest: consumer lag keeps partition fields it receives
+ok 140 - consumer lag keeps partition fields it receives
+  ---
+  duration_ms: 0.671325
+  type: 'test'
+  ...
+# Subtest: source windows parse and reject bad rows
+ok 141 - source windows parse and reject bad rows
+  ---
+  duration_ms: 1.042028
+  type: 'test'
+  ...
+1..141
+# tests 141
+# suites 0
+# pass 141
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1593.239813

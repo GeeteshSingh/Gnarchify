@@ -496,3 +496,51 @@ select.field { min-height: 36px; }
   .playground-tabs { padding: var(--space-lg) var(--space-lg) 0; }
   .checker-form { padding: var(--space-3xl) 0; }
 }
+
+/* ---- landing hero recomposed around the interactive pipeline (P1) ---- */
+.landing.landing-hero { max-width: 1240px; padding-top: var(--space-5xl); padding-bottom: var(--space-6xl); }
+.landing-hero .hero-grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.3fr); gap: var(--space-4xl); align-items: center; }
+.landing-hero .hero-copy { max-width: 42ch; }
+.landing-hero h1 { font-size: clamp(2.1rem, 1.2rem + 2.5vw, 2.95rem); line-height: 1.08; letter-spacing: -0.03em; margin: var(--space-md) 0 var(--space-lg); }
+.landing-hero .hero-lead { margin: 0 0 var(--space-3xl); }
+.landing-hero .hero-mode { margin-top: var(--space-2xl); }
+
+.hero-demo { display: grid; gap: var(--space-lg); padding: var(--space-2xl); background: var(--color-surface-panel); border: 1px solid var(--color-rule-hairline); border-radius: var(--radius-panel); }
+.hero-demo-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.hero-demo .stages { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-md); }
+.hero-demo .stage { min-height: 138px; padding: var(--space-lg); gap: var(--space-2xs); }
+.hero-demo .stage-name { font-size: var(--font-size-ui); }
+.hero-demo .stage-tech { font-size: var(--font-size-caption); }
+.hero-demo .stage-detail { font-size: var(--font-size-micro); }
+
+.stage-event { align-self: start; justify-self: start; margin-top: var(--space-xs); display: inline-flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) var(--space-md); font-size: var(--font-size-micro); font-weight: 650; letter-spacing: var(--font-letter-spacing-chip); text-transform: uppercase; color: var(--color-focus-ring); background: var(--color-selection-bg); border: 1px solid var(--color-focus-ring); border-radius: var(--radius-pill); }
+.stage-event::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: event-pulse var(--duration-pulse) var(--easing-standard) infinite; }
+.stage-flag { align-self: start; justify-self: start; margin-top: var(--space-xs); font-size: var(--font-size-micro); font-weight: 650; letter-spacing: var(--font-letter-spacing-chip); text-transform: uppercase; color: var(--color-state-degraded-fg); }
+.stage-flow-degraded { border-color: var(--color-state-degraded-border); box-shadow: inset 0 0 0 1px var(--color-state-degraded-border); background: var(--color-state-degraded-bg); }
+.stage-flow-degraded .stage-name, .stage-flow-degraded .stage-tech { color: var(--color-state-degraded-fg); }
+@keyframes event-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+.hero-demo-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.hero-demo-controls .button.small-button { cursor: pointer; }
+.hero-demo-status { margin: 0; font-size: var(--font-size-ui); color: var(--color-ink-secondary); }
+.hero-demo-status strong { color: var(--color-ink-primary); }
+.hero-demo-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin: 0; font-size: var(--font-size-caption); line-height: var(--font-line-height-caption); color: var(--color-ink-secondary); }
+
+.landing-blocks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl); margin-top: var(--space-6xl); padding-top: var(--space-4xl); border-top: 1px solid var(--color-rule-hairline); }
+.landing-block { display: grid; gap: var(--space-md); align-content: start; }
+.landing-block h2 { font-size: var(--font-size-title-sm); line-height: var(--font-line-height-title-sm); letter-spacing: -0.01em; margin: 0; }
+.landing-block p { margin: 0; font-size: var(--font-size-ui); line-height: var(--font-line-height-ui); color: var(--color-ink-secondary); }
+.landing-block .link { font-size: var(--font-size-caption); }
+
+@media (max-width: 1023px) {
+  .landing-hero .hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3xl); }
+  .landing-hero .hero-copy { max-width: 60ch; }
+  .hero-demo .stages { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .landing-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .landing.landing-hero { padding-top: var(--space-4xl); }
+  .hero-demo .stages { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .hero-demo .stage { min-height: 0; }
+  .landing-blocks { grid-template-columns: minmax(0, 1fr); }
+}

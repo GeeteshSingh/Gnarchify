@@ -125,7 +125,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
         <a href={`#${playgroundHash('architecture')}`} aria-current={view === 'architecture' ? 'page' : undefined}>Architecture checker</a>
       </nav>
       {view === 'architecture' ? <ArchitectureChecker /> : (
-        <main className="landing playground" id="main" tabIndex={-1}>
+        <main className="landing playground" id="main" tabIndex={-1} data-route="playground">
           <section className="hero">
             <p className="eyebrow">PLAYGROUND · SCENARIO PLAYBACK</p>
             <h1>Follow one event through five stages.</h1>
@@ -138,6 +138,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
           <section className="landing-section" aria-labelledby="simulated-heading">
             <h2 id="simulated-heading">What is simulated here</h2>
             <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
+            <p>Classification detail, moved here from the landing page: LiveLens tells a stream from micro-batches and plain batches using arrival timing alone. That decision only changes downstream policy such as window sizing and freshness wording; it never opens, closes or reconfigures a source connection, so a classification change cannot cause data loss, reconnects or duplicates.</p>
             <p className="example-note"><span className="tag example">SIMULATION</span> Nothing on this page is a live measurement or a production claim.</p>
           </section>
 

@@ -1,13 +1,18 @@
 /**
- * Browser harness for the public landing page, the playground and the workspace IA shell.
- * Runs a real Chrome over CDP against the dev server (no backend required for landing and
- * playground; the workspace shows honest error panels because no API is reachable).
+ * Browser harness for the recomposed public landing page, the playground and the workspace
+ * IA shell. Runs a real Chrome over CDP against the dev server (no backend required for
+ * landing and playground; the workspace shows honest error panels because no API is reachable).
  *
- * Asserts: the landing renders with no API reachable, both CTAs navigate, all six workspace
- * deep links still resolve, zero horizontal overflow at 390, and axe 0 violations plus
- * painted-surface contrast 0 failures in both themes. Writes screenshots to SCREENSHOT_DIR.
+ * Asserts, in order: route identity (exactly one h1 and a data-route attribute); the landing
+ * renders with no API reachable; the hero's headline, both CTAs and the interactive pipeline
+ * are measured inside the first 1440x900 viewport; the single degrade control flips the Clean
+ * stage and propagates it; both CTAs navigate; all six workspace deep links still resolve;
+ * zero horizontal overflow at 390; axe 0 violations plus painted-surface contrast 0 failures in
+ * both themes; and the light/dark, 1440/390, landing/playground captures are never byte-identical.
+ * Writes screenshots to SCREENSHOT_DIR.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const base = `http://127.0.0.1:${process.env.LIVELENS_FRONTEND_PORT || '5199'}`;
@@ -26,7 +31,9 @@ const c = (method, params = {}) => new Promise((resolve, reject) => { const n = 
 const ev = async (expression, awaitPromise = false) => { const r = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? 'eval failed'); return r.result.value; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-const shot = async name => { const { data } = await c('Page.captureScreenshot', { format: 'png' }); await writeFile(`${out}/${name}.png`, Buffer.from(data, 'base64')); };
+const shotBuffer = async () => { const { data } = await c('Page.captureScreenshot', { format: 'png' }); return Buffer.from(data, 'base64'); };
+const shot = async name => { const buf = await shotBuffer(); await writeFile(`${out}/${name}.png`, buf); return createHash('sha256').update(buf).digest('hex'); };
+const rectOf = selector => ev(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, left: r.left, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; })()`);
 
 const CONTRAST_PROBE = `(() => {
   const parse = value => (value.match(/[\\d.]+/g) || []).map(Number);
@@ -64,38 +71,87 @@ const audit = async () => {
   return ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>({violations:r.violations.map(v=>({id:v.id,target:v.nodes[0]?.target})),incomplete:r.incomplete.map(v=>v.id)}))`, true);
 };
 const setTheme = theme => ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
+const setViewport = (width, height) => c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+const insideViewport = (rect, width, height) => rect && rect.top >= -0.5 && rect.left >= -0.5 && rect.bottom <= height + 0.5 && rect.right <= width + 0.5;
 
 await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
-await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
 
-// 1. Landing renders with no API reachable.
+// 0. Route identity at 1440x900: exactly one h1, the landing data-route, and a real visual.
+await setViewport(1440, 900);
+await c('Page.navigate', { url: `${base}/` }); await wait(1200);
+const identity = await ev(`({
+  route: document.querySelector('main[data-route="landing"]')?.getAttribute('data-route') ?? null,
+  h1Count: document.querySelectorAll('h1').length,
+  h1: document.querySelector('h1')?.textContent,
+  demo: !!document.querySelector('[data-demo-root]'),
+  degradedFlag: !!document.querySelector('[data-degraded-flag]')
+})`);
+assert.equal(identity.route, 'landing', 'landing exposes data-route="landing"');
+assert.equal(identity.h1Count, 1, 'the landing has exactly one h1');
+assert.equal(identity.h1, 'See the whole journey of live data.');
+assert.equal(identity.demo, true, 'the pipeline demonstration root is present');
+
+// 1. Landing renders with no API reachable and the expected architecture copy.
 requests = [];
 await c('Page.navigate', { url: `${base}/` }); await wait(1200);
 const landing = await ev(`(() => {
-  const stages = Array.from(document.querySelectorAll('.stage')).map(s => s.querySelector('.stage-name').textContent);
-  const techs = Array.from(document.querySelectorAll('.stage')).map(s => s.querySelector('.stage-tech').textContent);
+  const stages = Array.from(document.querySelectorAll('[data-demo-root] .stage')).map(s => s.querySelector('.stage-name').textContent);
+  const techs = Array.from(document.querySelectorAll('[data-demo-root] .stage')).map(s => s.querySelector('.stage-tech').textContent);
   const ctas = Array.from(document.querySelectorAll('.hero-actions .button')).map(a => a.textContent.trim());
   return { h1: document.querySelector('h1')?.textContent, stages, techs, ctas,
     mode: document.querySelector('.mode')?.getAttribute('data-mode'),
+    simulationAdjacent: !!document.querySelector('[data-demo-root] .tag.example') && /SIMULATION/i.test(document.querySelector('[data-demo-root]')?.textContent || ''),
     overflow: document.documentElement.scrollWidth > innerWidth + 1 };
 })()`);
-assert.equal(landing.h1, 'See the whole journey of live data.');
 assert.deepEqual(landing.stages, ['Collect', 'Store', 'Clean', 'Analyse', 'Deliver']);
 assert.deepEqual(landing.techs, ['Source adapters', 'Kafka and Bronze', 'Silver', 'Gold', 'API and dashboard']);
 assert.ok(landing.ctas.some(t => /playground/i.test(t)) && landing.ctas.some(t => /workspace/i.test(t)), 'both CTAs present');
 assert.equal(landing.mode, 'simulation');
+assert.equal(landing.simulationAdjacent, true, 'the SIMULATION label sits next to the visual');
 assert.equal(landing.overflow, false);
 const apiOnLanding = requests.filter(u => u.includes('/api/'));
 assert.deepEqual(apiOnLanding, [], `landing must make no API calls, saw ${apiOnLanding}`);
 
-// 2. Primary CTA -> playground.
+// 2. Composition: headline, both CTAs and the pipeline are inside the first 1440x900 viewport.
+const composition = {
+  h1: await rectOf('h1'),
+  primaryCta: await rectOf('.hero-actions .button.primary'),
+  secondaryCta: await rectOf('.hero-actions .button:not(.primary)'),
+  pipeline: await rectOf('[data-demo-root]'),
+  stages: await rectOf('[data-demo-root] .stages'),
+};
+for (const [name, rect] of Object.entries(composition)) {
+  assert.ok(rect, `${name} resolves to a box`);
+  assert.ok(insideViewport(rect, 1440, 900), `${name} must be inside the first 1440x900 viewport: ${JSON.stringify(rect)}`);
+}
+
+// 3. The single degrade control visibly degrades one stage and propagates it.
+const cleanBefore = await ev(`document.querySelector('[data-stage="clean"]').getAttribute('data-stage-state')`);
+assert.notEqual(cleanBefore, 'degraded', 'Clean starts healthy');
+await ev(`document.querySelector('[data-control="degrade"]').click()`); await wait(150);
+const degraded = await ev(`({
+  pressed: document.querySelector('[data-control="degrade"]').getAttribute('aria-pressed'),
+  clean: document.querySelector('[data-stage="clean"]').getAttribute('data-stage-state'),
+  flag: !!document.querySelector('[data-degraded-flag]'),
+  note: document.querySelector('[data-demo-note]')?.getAttribute('data-demo-note'),
+  others: Array.from(document.querySelectorAll('[data-demo-root] .stage')).filter(s => s.dataset.stageState === 'degraded').map(s => s.dataset.stage)
+})`);
+assert.equal(degraded.pressed, 'true');
+assert.equal(degraded.clean, 'degraded');
+assert.equal(degraded.flag, true);
+assert.equal(degraded.note, 'degraded');
+assert.deepEqual(degraded.others, ['clean'], 'exactly one stage degrades, never all-red');
+await ev(`document.querySelector('[data-control="degrade"]').click()`); await wait(150);
+assert.notEqual(await ev(`document.querySelector('[data-stage="clean"]').getAttribute('data-stage-state')`), 'degraded', 'Restore Clean recovers it');
+
+// 4. Primary CTA -> playground.
 await ev(`Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /playground/i.test(a.textContent)).click()`); await wait(600);
-const playground = await ev(`({ hash: location.hash, h1: document.querySelector('h1')?.textContent, stages: document.querySelectorAll('.stage').length, mode: document.querySelector('.mode')?.getAttribute('data-mode') })`);
+const playground = await ev(`({ hash: location.hash, h1: document.querySelector('h1')?.textContent, stages: document.querySelectorAll('.stage').length, mode: document.querySelector('.mode')?.getAttribute('data-mode'), route: document.querySelector('main[data-route="playground"]')?.getAttribute('data-route') })`);
 assert.equal(playground.hash, '#playground');
 assert.match(playground.h1, /five stages/i);
 assert.equal(playground.stages, 5);
 assert.equal(playground.mode, 'simulation');
-// playback controls and scenario picker are present and interactive
+assert.equal(playground.route, 'playground');
 const playback = await ev(`({ scenarios: document.querySelectorAll('#scenario-select option').length, step: !!document.querySelector('[data-control="step"]'), reset: !!document.querySelector('[data-control="reset"]'), status: document.querySelector('[data-playback-status]')?.textContent })`);
 assert.equal(playback.scenarios, 4);
 assert.ok(playback.step && playback.reset);
@@ -103,35 +159,31 @@ assert.match(playback.status, /Step 1 of/);
 await ev(`document.querySelector('[data-control="step"]').click()`); await wait(200);
 assert.match(await ev(`document.querySelector('[data-playback-status]').textContent`), /Step 2 of/);
 
-// 3. Secondary CTA -> workspace overview.
+// 5. Secondary CTA -> workspace overview.
 await c('Page.navigate', { url: `${base}/` }); await wait(900);
 await ev(`Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /workspace/i.test(a.textContent)).click()`); await wait(900);
 assert.equal(await ev('location.hash'), '#overview');
 assert.equal(await ev('document.querySelector("main h1")?.textContent'), 'Activity overview');
 assert.equal(await ev('document.querySelectorAll(".rail .nav").length >= 6'), true, 'six workspace nav entries present');
 
-// 4. All six workspace deep links still resolve.
-const expected = { overview: 'Activity overview', pipeline: 'Pipeline health', explore: 'Data explorer', sources: 'Source inspector', alerts: 'Alerts', replay: 'Recorded pipeline run' };
+// 6. All six workspace deep links still resolve.
+const expected = { overview: 'Activity overview', pipeline: 'Pipeline health', explore: 'Data explorer', sources: 'Sources', alerts: 'Alerts', replay: 'Recorded pipeline run' };
 for (const [hash, title] of Object.entries(expected)) {
   await ev(`(location.hash = ${JSON.stringify(hash)}, true)`); await wait(700);
-  if (hash === 'replay') {
-    assert.equal(await ev('document.querySelector("main h1")?.textContent'), title, `${hash} h1`);
-    assert.match(await ev('document.querySelector(".replaybar")?.textContent || ""'), /NOT LIVE/, 'replay keeps its NOT LIVE banner');
-  } else {
-    assert.equal(await ev('document.querySelector("main h1")?.textContent'), title, `${hash} h1`);
-  }
+  assert.equal(await ev('document.querySelector("main h1")?.textContent'), title, `${hash} h1`);
+  if (hash === 'replay') assert.match(await ev('document.querySelector(".replaybar")?.textContent || ""'), /NOT LIVE/, 'replay keeps its NOT LIVE banner');
 }
 
-// 5. Overflow at 390 on landing, playground and workspace.
-await c('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+// 7. Overflow at 390 on landing, playground and workspace.
+await setViewport(390, 844);
 for (const [route, ready] of [['', /journey/i], ['#playground', /five stages/i], ['#overview', /Activity overview/]]) {
   await c('Page.navigate', { url: `${base}/${route}` }); await wait(900);
   assert.match(await ev('document.querySelector("h1")?.textContent || ""'), ready, `390 ${route} h1`);
   assert.equal(await ev('document.documentElement.scrollWidth > innerWidth + 1'), false, `390 ${route} horizontal overflow`);
 }
-assert.equal(await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }).then(() => true), true);
 
-// 6. axe + painted contrast, both themes, landing and workspace.
+// 8. axe + painted contrast, both themes, landing and workspace.
+await setViewport(1440, 900);
 const a11y = [];
 for (const theme of ['light', 'dark']) {
   for (const [route, name] of [['', 'landing'], ['#overview', 'workspace']]) {
@@ -145,15 +197,20 @@ for (const theme of ['light', 'dark']) {
   }
 }
 
-// 7. Evidence screenshots: landing + workspace, light/dark, 1440 and 390.
-for (const [vp, width, height] of [['1440', 1440, 1000], ['390', 390, 844]]) {
-  await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+// 9. Evidence captures: landing + playground, light/dark, 1440 and 390. Every capture must be
+// byte-distinct — a blank or stale render would produce identical bytes and fail here.
+const hashes = {};
+for (const [vp, width, height] of [['1440', 1440, 900], ['390', 390, 844]]) {
+  await setViewport(width, height);
   for (const theme of ['light', 'dark']) {
-    for (const [route, name] of [['', 'landing'], ['#playground', 'playground'], ['#overview', 'workspace']]) {
-      await c('Page.navigate', { url: `${base}/${route}` }); await wait(800); await setTheme(theme); await wait(150); await shot(`${name}-${theme}-${vp}`);
+    for (const [route, name] of [['', 'landing'], ['#playground', 'playground']]) {
+      await c('Page.navigate', { url: `${base}/${route}` }); await wait(900); await setTheme(theme); await wait(150);
+      hashes[`${name}-${theme}-${vp}`] = await shot(`${name}-${theme}-${vp}`);
     }
   }
 }
+const uniqueHashes = new Set(Object.values(hashes));
+assert.equal(uniqueHashes.size, Object.keys(hashes).length, `captures must not be byte-identical: ${JSON.stringify(hashes)}`);
 
-console.log(JSON.stringify({ base, landing, playground, deepLinks: Object.keys(expected), a11y }, null, 1));
+console.log(JSON.stringify({ base, identity, composition, landing, playground, deepLinks: Object.keys(expected), a11y, hashes }, null, 1));
 ws.close();
