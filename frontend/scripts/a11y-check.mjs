@@ -111,13 +111,23 @@ for (const theme of ['light', 'dark']) {
       // expire before the data routes paint. Poll (bounded) for the route's data or an
       // error/empty state instead of asserting against a blank tree.
       const readySel = { overview: '.metric', pipeline: 'g.node', sources: '.source-row, table.data-table tbody tr', alerts: 'table.data-table tbody tr' }[route];
-      const t0 = Date.now();
-      while (Date.now() - t0 < 6000) {
-        const ready = await ev(`Boolean(document.querySelector(${JSON.stringify(readySel)})) || /did not answer|could not be read|No window is flagged/.test(document.body.innerText)`);
-        if (ready) break;
-        await wait(100);
+      // The projection is fetched asynchronously. Poll for this route's data; if the page
+      // lands in a transient API-error state (possible right after the control plane
+      // starts), reload once and poll again rather than asserting against the error.
+      let ready = false;
+      for (let attempt = 0; attempt < 3 && !ready; attempt += 1) {
+        const t0 = Date.now();
+        let errored = false;
+        while (Date.now() - t0 < 5000) {
+          const st = await ev(`(()=>{const t=document.body.innerText;return { err: /did not answer|could not be read/.test(t), ok: Boolean(document.querySelector(${JSON.stringify(readySel)})) || /No window is flagged/.test(t) };})()`);
+          if (st.ok) { ready = true; break; }
+          if (st.err) { errored = true; break; }
+          await wait(100);
+        }
+        if (!ready && errored) { await c('Page.navigate', { url: `${base}/#${route}` }); await wait(700); }
+        else if (!ready) { await wait(300); }
       }
-      await wait(250);
+      await wait(200);
       const facts = await ev(`(()=>{const t=document.body.innerText;return {
         errorState: t.includes('did not answer') || t.includes('could not be read'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
