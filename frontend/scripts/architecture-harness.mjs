@@ -210,6 +210,57 @@ const versionText = await ev(`document.querySelector('.cw-actions [role=status]'
 assert.ok(versionText.startsWith(`Rules ${rulesDoc.version}`), `version from data: ${versionText}`);
 transcript.push({ step: 'ruleset-version', versionText, dataVersion: rulesDoc.version });
 
+// 6c1. ARCH-007 passing text is identical in every rendering path it appears in.
+await clickStarter('Bounded CSV batch');
+await wait(150);
+const arch007Paths = await ev(`(() => {
+  const d = [...document.querySelectorAll('details.finding')].find(x => x.dataset.rule === 'ARCH-007');
+  d.open = true;
+  const detail = (d.querySelector('.finding-outcome')?.textContent ?? '').replace(/^\\s*Outcome:\\s*/, '').trim();
+  const summary = d.querySelector('summary .finding-title').textContent.replace(/\\s+/g, ' ').trim();
+  const passed = [...document.querySelectorAll('.result-col ul.bullets li')].map(li => li.textContent.trim()).find(t => t.includes('ARCH-007'));
+  return { status: d.dataset.status, detail, summary, passed };
+})()`);
+assert.equal(arch007Paths.status, 'passed', 'bounded batch with a file buffer passes ARCH-007');
+for (const key of ['detail', 'summary', 'passed']) {
+  assert.match(arch007Paths[key] ?? '', /ARCH-007 satisfied on ruleset v1:/, `ARCH-007 ${key} names the rule id and ruleset version`);
+  assert.match(arch007Paths[key] ?? '', /Buffering strategy file/, `ARCH-007 ${key} carries the measured fact`);
+}
+assert.equal(arch007Paths.detail, arch007Paths.summary, 'ARCH-007 text is identical in the findings list summary and the expanded detail');
+assert.equal(arch007Paths.detail, arch007Paths.passed, 'ARCH-007 text is identical in the expanded detail and the passed verdict block');
+transcript.push({ step: 'arch007-passing-paths', ...arch007Paths });
+
+// 6c2. Every architecture preset loads, validates and renders its own facts, never a stale result.
+const presets = [
+  ['Bounded CSV batch', 'bounded_batch', 'file', 'passed'],
+  ['Continuous SSE', 'streaming', 'kafka', 'not_applicable'],
+  ['Polling API', 'micro_batch', 'file', 'not_applicable'],
+  ['in-memory', 'streaming', 'in_memory', 'not_applicable'],
+];
+for (const [label, workload, buffering, expected] of presets) {
+  await clickStarter(label);
+  await wait(120);
+  await validate();
+  await wait(120);
+  const preset = await ev(`(() => {
+    const counts = [...document.querySelectorAll('.result-counts .count-chip strong')].map(s => Number(s.textContent));
+    const groups = document.querySelectorAll('.finding-group').length;
+    const d = [...document.querySelectorAll('details.finding')].find(x => x.dataset.rule === 'ARCH-007');
+    const rows = [...d.querySelectorAll('.values-used tbody tr')].map(tr => ({ key: tr.querySelector('th').textContent.trim(), value: tr.querySelector('td').textContent.trim() }));
+    return { total: counts.reduce((a, b) => a + b, 0), groups, status: d.dataset.status, outcome: d.querySelector('.finding-outcome')?.textContent.trim() ?? '', rows };
+  })()`);
+  assert.equal(preset.total, rulesDoc.rules.length, `${label}: every rule renders a count so nothing is empty`);
+  assert.ok(preset.groups > 0, `${label}: findings groups render`);
+  assert.equal(preset.status, expected, `${label}: ARCH-007 status comes from this preset`);
+  assert.equal(preset.rows.find(r => r.key === 'Workload')?.value, workload, `${label}: ARCH-007 workload fact is this preset's, not a stale one`);
+  assert.equal(preset.rows.find(r => r.key === 'Buffering strategy')?.value, buffering, `${label}: ARCH-007 buffering fact is this preset's, not a stale one`);
+  assert.ok(preset.outcome.includes('ARCH-007'), `${label}: ARCH-007 outcome names the rule`);
+  transcript.push({ step: 'preset-isolation', label, ...preset });
+}
+// Restore the spark starter the later checks assume before they change inputs.
+await clickStarter('Continuous SSE');
+await wait(120);
+
 // 6d. An invalid rate gets inline feedback and never yields a clamped result.
 await setNum('Estimated event rate', '-5');
 await validate();

@@ -166,6 +166,26 @@ test('a passing rule states its id, ruleset version and the measured facts that 
   assert.match(hit.outcome, /Checkpointing yes/);
 });
 
+test('a passing ARCH-007 reads correctly and the verdict block carries the same text', () => {
+  const report = evaluate(design({ workload: 'bounded_batch', buffering: 'file' }), doc);
+  const hit = report.findings.find(f => f.id === 'ARCH-007');
+  assert.equal(hit.status, 'passed');
+  assert.match(hit.outcome, /^ARCH-007 satisfied on ruleset v1:/);
+  assert.match(hit.outcome, /Buffering strategy file/);
+  assert.ok(report.suitable.includes(hit.outcome), 'the passed verdict list carries the same outcome text, not the failure-shaped title');
+  assert.ok(!report.suitable.includes(hit.title), 'the failure-shaped rule title is not shown as a pass');
+});
+
+test('every rule outcome is one formatted sentence, whatever the status', () => {
+  for (const starter of STARTERS) {
+    const report = evaluate(starter.design, doc);
+    for (const hit of report.findings) {
+      assert.match(hit.outcome, new RegExp(`^${hit.id} .+ on ruleset v1: .+\\.$`), `${hit.id} outcome is formatted`);
+      assert.ok(!/null|undefined|NaN/.test(hit.outcome), `${hit.id} outcome has no placeholder text`);
+    }
+  }
+});
+
 test('a bounded batch without a time basis blocks volume projection instead of inventing one', () => {
   const report = evaluate(design({ workload: 'bounded_batch', eventRate: 5000, eventBytes: 512, retentionDays: 30 }), doc);
   assert.equal(report.estimates.length, 1);

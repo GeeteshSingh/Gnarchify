@@ -1,0 +1,451 @@
+{
+  "transcript": [
+    {
+      "step": "load",
+      "heading": "Architecture checker",
+      "url": "#playground/architecture"
+    },
+    {
+      "step": "starter",
+      "name": "sse-kafka-spark",
+      "counts": {
+        "Error": 0,
+        "Warning": 0,
+        "Recommendation": 0,
+        "Info": 0,
+        "Not evaluated": 0,
+        "Passed": 8,
+        "Not applicable": 2
+      }
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-passing-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-passing-findings-light-1440"
+    },
+    {
+      "step": "modify+validate",
+      "change": "workload=bounded_batch",
+      "counts": {
+        "Error": 0,
+        "Warning": 1,
+        "Recommendation": 0,
+        "Info": 0,
+        "Not evaluated": 3,
+        "Passed": 4,
+        "Not applicable": 2
+      }
+    },
+    {
+      "step": "inspect-finding",
+      "id": "ARCH-007",
+      "expanded": true
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-modified-warning-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-modified-warning-open-light-1440"
+    },
+    {
+      "step": "modify+rerun",
+      "change": "buffering=file",
+      "counts": {
+        "Error": 0,
+        "Warning": 0,
+        "Recommendation": 0,
+        "Info": 0,
+        "Not evaluated": 1,
+        "Passed": 5,
+        "Not applicable": 4
+      },
+      "arch007": "passed"
+    },
+    {
+      "step": "keyboard",
+      "activatedWith": "Enter"
+    },
+    {
+      "step": "passing-outcome",
+      "status": "passed",
+      "outcome": "Outcome: ARCH-001 satisfied on ruleset v1: Workload streaming, Processing engine spark, Checkpointing yes."
+    },
+    {
+      "step": "ruleset-version",
+      "versionText": "Rules v1 · 10 checks · evaluated locally",
+      "dataVersion": "v1"
+    },
+    {
+      "step": "arch007-passing-paths",
+      "status": "passed",
+      "detail": "ARCH-007 satisfied on ruleset v1: Workload bounded_batch, Buffering strategy file.",
+      "summary": "ARCH-007 satisfied on ruleset v1: Workload bounded_batch, Buffering strategy file.",
+      "passed": "ARCH-007 satisfied on ruleset v1: Workload bounded_batch, Buffering strategy file."
+    },
+    {
+      "step": "preset-isolation",
+      "label": "Bounded CSV batch",
+      "total": 10,
+      "groups": 2,
+      "status": "passed",
+      "outcome": "Outcome: ARCH-007 satisfied on ruleset v1: Workload bounded_batch, Buffering strategy file.",
+      "rows": [
+        {
+          "key": "Workload",
+          "value": "bounded_batch"
+        },
+        {
+          "key": "Buffering strategy",
+          "value": "file"
+        }
+      ]
+    },
+    {
+      "step": "preset-isolation",
+      "label": "Continuous SSE",
+      "total": 10,
+      "groups": 2,
+      "status": "not_applicable",
+      "outcome": "Outcome: ARCH-007 did not apply on ruleset v1: Workload streaming, Buffering strategy kafka.",
+      "rows": [
+        {
+          "key": "Workload",
+          "value": "streaming"
+        },
+        {
+          "key": "Buffering strategy",
+          "value": "kafka"
+        }
+      ]
+    },
+    {
+      "step": "preset-isolation",
+      "label": "Polling API",
+      "total": 10,
+      "groups": 3,
+      "status": "not_applicable",
+      "outcome": "Outcome: ARCH-007 did not apply on ruleset v1: Workload micro_batch, Buffering strategy file.",
+      "rows": [
+        {
+          "key": "Workload",
+          "value": "micro_batch"
+        },
+        {
+          "key": "Buffering strategy",
+          "value": "file"
+        }
+      ]
+    },
+    {
+      "step": "preset-isolation",
+      "label": "in-memory",
+      "total": 10,
+      "groups": 3,
+      "status": "not_applicable",
+      "outcome": "Outcome: ARCH-007 did not apply on ruleset v1: Workload streaming, Buffering strategy in_memory.",
+      "rows": [
+        {
+          "key": "Workload",
+          "value": "streaming"
+        },
+        {
+          "key": "Buffering strategy",
+          "value": "in_memory"
+        }
+      ]
+    },
+    {
+      "step": "invalid-rate",
+      "value": "-5",
+      "ariaInvalid": "true",
+      "error": "Enter a value of at least 1, or leave this field blank.",
+      "estimates": [
+        "Resource estimates | not computable |  | add an event rate and average event size to see volume arithmetic"
+      ]
+    },
+    {
+      "step": "bounded-blocked",
+      "estimates": [
+        "Volume projection blocked | needs a time basis |  | A bounded batch has no throughput or retention figure until you enter its duration or total event count. |  | Add Duration (seconds) or Total events under Advanced → Volume and retention; the projection stays blocked until then."
+      ],
+      "ask": "Add Duration (seconds) or Total events under Advanced → Volume and retention; the projection stays blocked until then."
+    },
+    {
+      "step": "bounded-unblocked",
+      "estimates": [
+        "Batch volume | 5.12 GB |  | 10000000 events × 512 bytes = 5.12 GB for this batch |  | A measured total for this input, not a projected rate."
+      ]
+    },
+    {
+      "step": "starter",
+      "name": "memory-stream",
+      "counts": {
+        "Error": 2,
+        "Warning": 3,
+        "Recommendation": 0,
+        "Info": 0,
+        "Not evaluated": 0,
+        "Passed": 0,
+        "Not applicable": 5
+      }
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-findings-light-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-dark-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-findings-dark-1440"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-light-390"
+    },
+    {
+      "step": "screenshot",
+      "name": "arch-failing-dark-390"
+    },
+    {
+      "step": "keyboard-390",
+      "arrowTab": {
+        "id": "cw-tab-diagram",
+        "selected": "cw-tab-diagram"
+      },
+      "inputs": 4,
+      "focusSeen": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Source typePush stream (SSE "
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "WorkloadStreaming (continuou"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Latency requirementReal time"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "label": "Estimated event rate (events"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Processing enginePython cons"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Buffering strategyKafka (bro"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "label": "Average event size (bytes)"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "label": "Retention requirement (days)"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "label": "Broker retention capacity (G"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Time semanticsEvent time (fr"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Late-event policyNoneDrop af"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Identity strategyDeterminist"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Error handlingQuarantine wit"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Delivery guaranteeAt most on"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Storage and servingParquet f"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "CheckpointingNot specifiedOn"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Schema validationNot specifi"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "DeduplicationNot specifiedOn"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Processing idempotent (evide"
+        },
+        {
+          "tag": "SELECT",
+          "id": "",
+          "label": "Sink transactional / idempot"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "BODY",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "label": ""
+        },
+        {
+          "tag": "BUTTON",
+          "id": "cw-tab-config",
+          "label": ""
+        }
+      ]
+    }
+  ],
+  "failCounts": {
+    "Error": 2,
+    "Warning": 3,
+    "Recommendation": 0,
+    "Info": 0,
+    "Not evaluated": 0,
+    "Passed": 0,
+    "Not applicable": 5
+  },
+  "passCounts": {
+    "Error": 0,
+    "Warning": 0,
+    "Recommendation": 0,
+    "Info": 0,
+    "Not evaluated": 0,
+    "Passed": 8,
+    "Not applicable": 2
+  },
+  "a11y": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 435
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 435
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 435
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "axe": [],
+      "contrastFailures": [],
+      "measured": 435
+    }
+  ],
+  "apiCalls": []
+}

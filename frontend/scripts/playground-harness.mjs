@@ -195,6 +195,7 @@ for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
       return {
         recon: recon ? { received: Number(recon.dataset.received), accepted: Number(recon.dataset.accepted), quarantined: Number(recon.dataset.quarantined), pending: Number(recon.dataset.pending) } : null,
         reconText: recon?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
+        detailText: document.querySelector('.pg-detail')?.textContent.replace(/\\s+/g, ' ').trim() ?? '',
         origin: origin ? { arriving: Number(origin.dataset.arriving), recorded: Number(origin.dataset.recorded), synthetic: Number(origin.dataset.synthetic), text: origin.textContent.replace(/\\s+/g, ' ').trim() } : null,
         scopes,
         scopeNote,
@@ -202,10 +203,19 @@ for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
     })()`);
     assert.ok(equations.recon, `${scenario}/${step}: reconciliation identity is shown`);
     assert.equal(equations.recon.received, equations.recon.accepted + equations.recon.quarantined + equations.recon.pending, `${scenario}/${step}: received = accepted + quarantined + pending`);
-    assert.ok(equations.recon.accepted >= 0 && equations.recon.quarantined >= 0 && equations.recon.pending >= 0, `${scenario}/${step}: no negative reconciliation term`);
+    assert.ok(equations.recon.received >= 0 && equations.recon.accepted >= 0 && equations.recon.quarantined >= 0 && equations.recon.pending >= 0, `${scenario}/${step}: no negative reconciliation term`);
     for (const term of ['received', 'accepted', 'quarantined', 'pending']) {
       assert.ok(equations.reconText.includes(String(equations.recon[term])), `${scenario}/${step}: the rendered identity shows the ${term} number`);
     }
+    assert.match(equations.reconText, /records reached Clean =/, `${scenario}/${step}: the identity names the Clean stage it counts`);
+    assert.doesNotMatch(equations.reconText, /\bNaN\b|\bundefined\b|\bnull\b/, `${scenario}/${step}: no NaN/undefined in the identity`);
+    const PENDING_EXPLANATION = /pending records|waiting at Clean|not yet validated|are pending|left pending|not yet accepted or rejected/i;
+    if (equations.recon.pending > 0) {
+      assert.match(equations.reconText, PENDING_EXPLANATION, `${scenario}/${step}: pending records are explained while they exist`);
+    } else {
+      assert.doesNotMatch(equations.detailText, PENDING_EXPLANATION, `${scenario}/${step}: no pending explanation is shown when pending is zero`);
+    }
+    assert.doesNotMatch(equations.detailText, /\bNaN\b|\bundefined\b/, `${scenario}/${step}: no NaN/undefined in the step detail`);
     assert.ok(equations.origin, `${scenario}/${step}: the per-step origin identity is shown`);
     assert.equal(equations.origin.arriving, equations.origin.recorded + equations.origin.synthetic, `${scenario}/${step}: arriving = recorded + synthetic`);
     const previousCollect = step === 0 ? 0 : walked.at(-1).counts.collect;

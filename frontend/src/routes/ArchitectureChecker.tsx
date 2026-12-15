@@ -346,11 +346,11 @@ export function ArchitectureChecker() {
                         <summary>
                           <StatusTag status={f.status} />
                           <span className="finding-id mono">{f.id}</span>
-                          <span className="finding-title">{f.status === 'passed' ? f.title : f.finding}</span>
+                          <span className="finding-title">{f.status === 'passed' ? f.outcome : f.finding}</span>
                         </summary>
                         <div className="finding-body">
-                          <p className="finding-rule"><strong>{f.title}</strong></p>
-                          {f.outcome && <p className="finding-outcome"><strong>Outcome:</strong> {f.outcome}</p>}
+                          {f.status !== 'passed' && <p className="finding-rule"><strong>{f.title}</strong></p>}
+                          <p className="finding-outcome"><strong>Outcome:</strong> {f.outcome}</p>
                           <p>{f.explanation}</p>
                           <div className="table-scroll" role="region" aria-label="Values the rule used" tabIndex={0}>
                             <table className="data-table values-used">
