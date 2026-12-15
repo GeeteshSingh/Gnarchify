@@ -5,9 +5,11 @@ LiveLens has two halves with different runtime needs:
 - **Public experience** — the landing page (`/`), the playground (`#playground`,
   `#playground/architecture`) and the recorded demo replay. These are a static
   bundle. The landing page and playground make no network request; the replay reads
-  three JSON artifacts from a same-origin server. Nothing in the public bundle needs
-  the Python API.
-- **Workspace** — every `#home`, `#overview`, `#sources`, `#quarantine` … screen.
+  exactly three JSON artifacts from a same-origin server and no `/api/*` path, so
+  nothing in the public bundle needs the Python API (GNAR-49: the replay route renders
+  outside the live workspace poller and shows a `RECORDED` chip).
+- **Workspace** — every `#home`, `#overview`, `#sources`, `#quarantine` … screen
+  (all of them except `#replay`).
   It reads `/api/*` and the replay artifacts, so **the workspace requires the local
   runtime** (`scripts/local_up.py`: FastAPI control plane, SQLite projection and the
   artifact server). A static host cannot serve it; without the runtime those screens

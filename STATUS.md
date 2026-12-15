@@ -19,9 +19,9 @@ this file is the short resume point.
 - **Playground counters.** The step reconciliation shows `received = accepted + quarantined + pending`
   with every term labelled; a record is quarantined only after Clean rejects it, and stored-but-
   unvalidated records are shown as pending (GNAR-46, `evidence/playground_counters_2026-12-15.md`).
-- **Two experiences, two runtime needs.** Landing + playground + checker are a static, backend-free
-  bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; without it the screens say
-  "the API did not answer" rather than invent numbers.
+- **Two experiences, two runtime needs.** Landing + playground + checker + `#replay` are a static,
+  backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; without it the
+  screens say "the API did not answer" rather than invent numbers.
 
 ## Verification (measured in this repository)
 
