@@ -989,3 +989,15 @@ numeric input is validated with inline feedback instead of clamping.
 | `evidence/gnar51-static_2026-12-15/hierarchy-harness.log`, `hierarchy-transcript.json` | `workspace-hierarchy-harness.mjs` against the built bundle and a seeded API: 13 captures, route identity, one `<h1>`, axe 0, painted contrast 0, no 390 overflow, first-viewport priority and rail order intact | met |
 | `evidence/gnar56_responsive_2026-12-15.md`, `evidence/gnar56-responsive/live_overflow_before_2026-12-15.json`, `live-*-*.png` | Live https://livelens.pages.dev (source `8a902ee`) at 390/768/1363/1440, light and dark: horizontal overflow reproduced on `/#playground` at 768 and 1363 in both themes (18 px synthetic, ~33 px with a real scrollbar), traced to the right-aligned `.pg-head` mode tooltip anchored `left: 0`; landing and checker clean | met |
 | `evidence/gnar56-responsive/responsive_harness_2026-12-15.json`, `after-*.png` | Built bundle (`vite preview`): 64-case matrix (4 routes × 390/768/1363/1440 × light/dark × collapsed/all-expanded with a 400-char paragraph and 64-char identifier injected) with `scrollWidth <= clientWidth` and body delta 0; desktop checker at 1363 and 1440: independent pane scroll (scrollHeight 1775 > 702), sticky Validate visible at both scroll extremes, neighbouring pane boxes 0.00 px when the form grows, findings in view after Validate, keyboard pane scroll and tab order with focus rings. Run by `gate-release.sh` as `responsive-harness.mjs` | met |
+
+## P1 correctness: ARCH-007 wording, reconciliation scope, zero-pending, full sweep (GNAR-55, 2026-12-15)
+
+Reproduced on the public build (`91b4ff79`, source `8a902ee`) with a fresh browser context, then
+fixed at the root and re-verified on a `vite preview` of the built branch.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/GNAR-55/reproduction_2026-12-15.md` | Per-item reproduced yes/no with the exact old and new copy for all four items. | met |
+| `evidence/GNAR-55/repro_live.mjs`, `before-shots/`, `after-shots/` | The driving script and the before (public build) / after (built branch) captures at 1440×900 light. | met |
+| `evidence/GNAR-55/harness/architecture-harness.log`, `architecture-harness.json` | Preset isolation for all four presets, ARCH-007 text identical in findings list / expanded detail / passed verdict, bounded-batch projection still correct, axe 0 and painted contrast 0 at 1440/390 both themes. | met |
+| `evidence/GNAR-55/harness/playground-harness.log`, `playground-harness-transcript.json` | Every step of all four scenarios: identity balances, stage-named identity, no pending explanation at a zero-pending step, one red root cause with amber dependants, no NaN/undefined, axe 0, no 390 overflow. | met |
