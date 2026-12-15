@@ -1,0 +1,17 @@
+# Re-verified after rebasing onto main 9250382 (GNAR-52 merged), 2026-12-15
+Merge conflicts resolved by keeping both sides: docs/BACKLOG.md and docs/EVIDENCE.md keep the
+GNAR-52 section and the GNAR-51 section; STATUS.md keeps GNAR-52's playground identity line and
+the GNAR-51 local-setup line; frontend/src/main.tsx, routes/Landing.tsx and style.css auto-merged
+with only the GNAR-51 hunks on top of main (no GNAR-52 playground code touched).
+
+$ cd frontend && npm test
+# tests 153 / pass 153 / fail 0
+$ npx tsc --noEmit        # clean
+$ npm run build           # clean, dist/assets/index-ByOkVSdj.js
+$ SITE=http://127.0.0.1:5271 OUT=... node scripts/static-workspace-check.mjs
+{"result":"pass", ...}    # no-API branch, axe 0, no 390 overflow, entry -> #home/Overview
+$ SITE=http://127.0.0.1:5288 API=http://127.0.0.1:8010 node scripts/workspace-live-parity-check.mjs
+{"result":"pass", ...}    # ingest probe 2x 200, retained = API event_count, no explanation panel
+$ LIVELENS_FRONTEND_PORT=5290 CDP_PORT=9361 LIVELENS_PYTHON=.../Gnarchify/.venv/bin/python \
+  node scripts/workspace-hierarchy-harness.mjs
+{"result":"pass","captures":13, ...}   # 13 captures, one h1 each, axe 0, no 390 overflow

@@ -12,8 +12,11 @@ LiveLens has two halves with different runtime needs:
   (all of them except `#replay`).
   It reads `/api/*` and the replay artifacts, so **the workspace requires the local
   runtime** (`scripts/local_up.py`: FastAPI control plane, SQLite projection and the
-  artifact server). A static host cannot serve it; without the runtime those screens
-  correctly show "the API did not answer" rather than invented numbers.
+  artifact server). A static host cannot serve it; without the runtime every live
+  workspace route renders the local-setup screen (GNAR-51) instead of a dashboard —
+  the real start commands, a link to the recorded run that needs no runtime, and the
+  failed probe's own message under Diagnostics. It never shows invented or zero
+  measurements.
 
 Nothing here publishes anything and no API key or hosted service is involved.
 

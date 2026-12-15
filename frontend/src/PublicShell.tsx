@@ -12,7 +12,7 @@ export function PublicShell({ screen, go, children }: { screen: Screen; go: (scr
         <span className="spacer" />
         <nav className="public-nav" aria-label="Sections">
           <a href="#playground" aria-current={screen === 'playground' ? 'page' : undefined} onClick={link('playground')}>Playground</a>
-          <a href="#overview" onClick={link('overview')}>Workspace</a>
+          <a href="#home" onClick={link('home')}>Workspace</a>
         </nav>
         <ThemeToggle />
       </header>

@@ -26,6 +26,8 @@ import type { IngestState } from './ingestState';
 import { modeFromIngest } from './mode';
 import type { DataMode } from './mode';
 import { Panel, State, StatusTag } from './components';
+import { RuntimeRequired } from './RuntimeRequired';
+import { needsRuntimeExplanation } from './runtime';
 import { viewFreshness } from './freshness';
 import { screenFromHash, hashForScreen, readHash, hashQuery, PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from './routes';
 import type { WorkspaceRoute, Screen } from './routes';
@@ -238,7 +240,8 @@ function ReplayScreens() {
 }
 
 function LiveWorkspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
-  const [ingest, setIngest] = useState<{ state: IngestState | null; unavailable: boolean }>({ state: null, unavailable: false });
+  const [ingest, setIngest] = useState<{ state: IngestState | null; unavailable: boolean; detail: string | null }>({ state: null, unavailable: false, detail: null });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     let timer: ReturnType<typeof setInterval>;
@@ -247,9 +250,9 @@ function LiveWorkspace({ route, go }: { route: WorkspaceRoute; go: (screen: Scre
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
         const state = await loadIngestState(controller.signal);
-        if (live) setIngest({ state, unavailable: false });
-      } catch {
-        if (live) setIngest(current => ({ state: current.state, unavailable: true }));
+        if (live) setIngest({ state, unavailable: false, detail: null });
+      } catch (error) {
+        if (live) setIngest(current => ({ state: current.state, unavailable: true, detail: error instanceof Error && error.message ? error.message : 'the request did not answer' }));
       } finally {
         clearTimeout(timeout);
       }
@@ -257,7 +260,12 @@ function LiveWorkspace({ route, go }: { route: WorkspaceRoute; go: (screen: Scre
     load();
     timer = setInterval(load, 15000);
     return () => { live = false; clearInterval(timer); };
-  }, []);
+  }, [attempt]);
+  if (needsRuntimeExplanation(ingest)) {
+    return <WorkspaceShell route={route} go={go} mode={<WorkspaceMode ingest={ingest} />}>
+      <RuntimeRequired title={TITLES[route]} detail={ingest.detail} recheck={() => setAttempt(n => n + 1)} />
+    </WorkspaceShell>;
+  }
   return <WorkspaceShell route={route} go={go} mode={<WorkspaceMode ingest={ingest} />}>
     <ProjectionScreens route={route} go={go} ingest={ingest} />
   </WorkspaceShell>;

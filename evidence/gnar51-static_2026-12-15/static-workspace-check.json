@@ -1,0 +1,92 @@
+{
+ "site": "http://127.0.0.1:5271",
+ "checkedAt": "2026-12-15T09:43:00.217Z",
+ "captures": {
+  "1440x900": {
+   "title": "LiveLens",
+   "route": "home",
+   "h1": [
+    "Overview"
+   ],
+   "panelHeadings": [
+    "This workspace runs against a local runtime",
+    "Still available on this public site",
+    "Diagnostics"
+   ],
+   "showsExplanation": true,
+   "showsCommands": true,
+   "showsApiDidNotAnswer": false,
+   "openRecordedHref": "#replay",
+   "recheck": "present",
+   "retry": false,
+   "diagnostics": "GET /api/ingest/state — Projection request failed (404)",
+   "docRefs": true,
+   "alternatives": [
+    "#playground",
+    "#playground/architecture",
+    "#replay"
+   ],
+   "measurementZeros": [],
+   "overflow": 0,
+   "focusables": [
+    "#replay",
+    "Recheck",
+    "#playground",
+    "#playground/architecture",
+    "#replay"
+   ]
+  },
+  "390x844": {
+   "title": "LiveLens",
+   "route": "home",
+   "h1": [
+    "Overview"
+   ],
+   "panelHeadings": [
+    "This workspace runs against a local runtime",
+    "Still available on this public site",
+    "Diagnostics"
+   ],
+   "showsExplanation": true,
+   "showsCommands": true,
+   "showsApiDidNotAnswer": false,
+   "openRecordedHref": "#replay",
+   "recheck": "present",
+   "retry": false,
+   "diagnostics": "GET /api/ingest/state — Projection request failed (404)",
+   "docRefs": true,
+   "alternatives": [
+    "#playground",
+    "#playground/architecture",
+    "#replay"
+   ],
+   "measurementZeros": [],
+   "overflow": 0,
+   "focusables": [
+    "#replay",
+    "Recheck",
+    "#playground",
+    "#playground/architecture",
+    "#replay"
+   ]
+  }
+ },
+ "axe": {
+  "1440x900": {
+   "violations": []
+  },
+  "390x844": {
+   "violations": []
+  }
+ },
+ "entry": {
+  "href": "#home",
+  "route": "home",
+  "h1": "Overview"
+ },
+ "replay": {
+  "route": "replay",
+  "state": "ready",
+  "explanation": false
+ }
+}

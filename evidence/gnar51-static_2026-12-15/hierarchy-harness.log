@@ -1,0 +1,17 @@
+$ LIVELENS_FRONTEND_PORT=5288 CDP_PORT=9361 SCREENSHOT_DIR=$WORK/shots \
+  LIVELENS_PYTHON=/home/geeteshsingh/Downloads/Gnarchify/.venv/bin/python \
+  node frontend/scripts/workspace-hierarchy-harness.mjs
+API: uvicorn livelens.api:app 127.0.0.1:8137 (workspace_seed.py idle DB)
+UI: vite preview 127.0.0.1:5288 on frontend/dist of GNAR-51-static-workspace
+
+{
+ "result": "pass",
+ "captures": 13,
+ "viewport": [
+  { "key": "now", "top": 218, "bottom": 387, "height": 170 },
+  { "key": "attention", "top": 218, "bottom": 387, "height": 170 },
+  { "key": "action", "top": 218, "bottom": 387, "height": 170 }
+ ],
+ "railOrder": ["Playground", "Overview", "Sources", "Data Journey", "Explore Data", "Alerts", "Recorded Runs"],
+ "empty": { "now": "Not measured", "attention": "No source is configured, so there is nothing to watch yet.", "action": "Add a source", "variant": "idle" }
+}
