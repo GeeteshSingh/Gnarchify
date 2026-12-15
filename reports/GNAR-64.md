@@ -69,6 +69,37 @@ panel height changes stay native/instant (only opacity/transform animate) so geo
 `motion-loading-harness_2026-12-16.json`, `gate_summary_2026-12-16.txt`, `capture-stats.json`,
 `axe-zero_2026-12-16.txt`, `session_2026-12-16.webm`.
 
+## Founder follow-up — measured loading behaviour (`loading-behaviour-harness.mjs`)
+`evidence/motion-loading/loading-behaviour_2026-12-16.json`.
+
+Four timings separated (nothing attributed to the deferral without evidence):
+
+| Phase | Fast (100ms response) | Slow (600ms response) |
+|---|---|---|
+| API response max (health/windows/provenance) | 257ms | 706ms |
+| Skeleton first seen | never (0) | 237ms |
+| Content rendered | 150ms | 612ms |
+
+The fast 100ms response lands before the 150ms deferral fires, so no skeleton/spinner is painted —
+the deferral window is what suppresses the fast path.
+
+- **C1 error/timeout**: failing response → error state in ~1ms; hanging response → the panel's 10s
+  abort shows an error state at ~10.0s (not an endless skeleton). Both are the same
+  `.state-note.error` Panel + Retry; text differs only by cause.
+- **C2 stale**: a 1500ms delayed projection response, navigating away at 250ms → new route stays
+  clean (0 skeletons, 0 spinners, no late error) once the response would have landed (unmount aborts).
+- **C3 no flashes**: fast path 0 skeleton/spinner samples; slow path shows the skeleton and resolves.
+- **C4 layout shift**: CLS through skeleton→content on Overview = **0.0116** (≤0.1).
+- **C5 consistent feedback**: failure and timeout both render the shared `.state-note.error` + Retry.
+- **C6 back/forward**: history back and forward over in-memory routes → 0 skeletons both ways, data
+  present immediately.
+- **C7 reduced motion** intact (`0ms`, `none`).
+
+**a11y gate de-race**: `a11y-check.mjs` now polls each route up to 10s until real content
+(`.metric`/`g.node`/rows/empty state) or an explicit error resolves, asserts no skeleton remains
+(rejects skeleton-as-content), and fails loudly with a screenshot + DOM text if a panel never
+resolves — replacing the fixed 1200ms sleep that raced the skeleton.
+
 ## Known limits
 - Harness capture cadence in headless Chrome averaged ~53 fps (presentation timeline 60 fps, frames
   held not interpolated); the brief's ≥60 fps target is met by the encoded timeline, the raw

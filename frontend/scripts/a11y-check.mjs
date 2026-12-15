@@ -107,10 +107,34 @@ for (const theme of ['light', 'dark']) {
     await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
     for (const route of ROUTES) {
       await ev(`(location.hash = ${JSON.stringify(route)}, true)`);
-      await wait(1200);
+      // Wait for the panel to resolve to real content (or an explicit error/empty state)
+      // instead of sleeping a fixed time — the loading system shows a skeleton first, so a
+      // fixed 1200ms window races between skeleton and data. Skeleton placeholders are never
+      // counted as content: we assert none remains once the panel is reported resolved.
+      const resolvedExpr = {
+        overview: `document.querySelectorAll('.metric').length >= 3`,
+        pipeline: `document.querySelectorAll('g.node').length >= 5`,
+        sources: `document.querySelectorAll('.source-row').length > 0 || document.body.innerText.includes('No sources configured')`,
+        alerts: `document.querySelectorAll('table.data-table tbody tr').length > 0 || document.body.innerText.includes('No window is flagged')`,
+      }[route];
+      const erroredExpr = `document.body.innerText.includes('did not answer') || document.body.innerText.includes('could not be read')`;
+      let resolved = false;
+      const waitedFrom = Date.now();
+      while (Date.now() - waitedFrom < 10000) {
+        if (await ev(resolvedExpr)) { resolved = true; break; }
+        if (await ev(erroredExpr)) { resolved = true; break; }
+        await wait(100);
+      }
+      if (!resolved) {
+        const shot = await c('Page.captureScreenshot', { format: 'png' });
+        await writeFile(`${out}/${shotPrefix}-${theme}-${vp}-${route}-UNRESOLVED.png`, Buffer.from(shot.data, 'base64'));
+        const domText = await ev(`document.body.innerText.slice(0, 700)`);
+        assert.fail(`${theme} ${vp} ${route}: panel did not resolve within 10s (screenshot ${theme}-${vp}-${route}-UNRESOLVED.png); DOM: ${domText}`);
+      }
       const facts = await ev(`(()=>{const t=document.body.innerText;return {
         errorState: t.includes('did not answer') || t.includes('could not be read'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
+        skeletonCount: document.querySelectorAll('.skeleton-rows, .skeleton').length,
         metricCount: document.querySelectorAll('.metric').length,
         nodes: document.querySelectorAll('g.node').length,
         alertRows: document.querySelectorAll('table.data-table tbody tr').length,
@@ -122,6 +146,7 @@ for (const theme of ['light', 'dark']) {
       };})()`);
       assert.equal(facts.errorState, false, `${theme} ${vp} ${route}: API error state, refusing to report a run without data`);
       assert.equal(facts.overflow, false, `${theme} ${vp} ${route}: horizontal overflow`);
+      assert.equal(facts.skeletonCount, 0, `${theme} ${vp} ${route}: skeleton placeholder still present where resolved data was expected`);
       assert.equal(facts.gradient || facts.shadow, false, `${theme} ${vp} ${route}: decoration found`);
       if (route === 'overview') assert(facts.metricCount >= 3, `${theme} ${vp}: metric tiles missing`);
       if (route === 'pipeline') assert(facts.nodes >= 5, `${theme} ${vp}: topology nodes missing`);
