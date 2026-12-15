@@ -155,6 +155,7 @@ function Diagram({ design }: { design: Design }) {
 export function ArchitectureChecker() {
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [report, setReport] = useState<Report>(() => evaluate(DEFAULT_DESIGN, DOC));
+  const [reportRev, setReportRev] = useState(0);
   const [activeStarter, setActiveStarter] = useState(STARTERS[0].id);
   const [loadCount, setLoadCount] = useState(0);
   const [advancedOpen, setAdvancedOpen] = useState<boolean>(() => readAdvancedOpen());
@@ -188,11 +189,13 @@ export function ArchitectureChecker() {
     setActiveStarter(id);
     setLoadCount(count => count + 1);
     setReport(evaluate(starter.design, DOC));
+    setReportRev(rev => rev + 1);
   };
 
   const run = (event?: React.FormEvent) => {
     event?.preventDefault();
     setReport(evaluate(design, DOC));
+    setReportRev(rev => rev + 1);
   };
 
   const triggered = report.findings.filter(f => ['error', 'warning', 'recommendation', 'info'].includes(f.status));
@@ -327,7 +330,7 @@ export function ArchitectureChecker() {
           <div className="cw-col-head">
             <h2 id="result-heading">Findings for “{design.name}”</h2>
           </div>
-          <div className="result-counts" aria-label="Finding counts">
+          <div className="result-counts" key={reportRev} aria-label="Finding counts">
             {STATUS_ORDER.map(status => (
               <span key={status} className={`count-chip ${STATUS_CLASS[status]}`}>
                 <strong className="num">{report.counts[status]}</strong> {STATUS_LABEL[status]}

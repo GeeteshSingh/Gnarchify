@@ -27,15 +27,17 @@ TILE_BEGIN = "/* tokens:begin */"
 TILE_END = "/* tokens:end */"
 
 
-def leaves(node, path=()):
+def leaves(node, path=(), inherited_type=None):
     if isinstance(node, dict):
         if "$value" in node:
-            yield path, node
+            token = node if node.get("$type") or not inherited_type else {**node, "$type": inherited_type}
+            yield path, token
             return
+        group_type = node.get("$type", inherited_type)
         for key, child in node.items():
             if key.startswith("$"):
                 continue
-            yield from leaves(child, path + (key,))
+            yield from leaves(child, path + (key,), group_type)
 
 
 def css_name(path):

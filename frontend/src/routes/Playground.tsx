@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ModeIndicator } from '../ModeIndicator';
 import { PublicShell } from '../PublicShell';
 import { ArchitectureChecker } from './ArchitectureChecker';
@@ -113,7 +113,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   useEffect(() => {
     const sync = () => {
       const scenario = scenarioFromHash(location.hash);
-      if (scenario) dispatch({ type: 'SELECT_SCENARIO', scenario });
+      if (scenario) { genuineAdvance.current = false; dispatch({ type: 'SELECT_SCENARIO', scenario }); }
     };
     addEventListener('hashchange', sync);
     return () => removeEventListener('hashchange', sync);
@@ -127,7 +127,14 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   const selectedRecording = step.records.length;
   const sourceScenarios = SCENARIO_IDS.filter(id => SCENARIOS[id].source === scenario.source);
   const prevStep = state.index > 0 ? steps[state.index - 1] : null;
-  const tickedStageIds = new Set(prevStep ? step.stages.filter(s => step.counts[s.id] !== prevStep.counts[s.id]).map(s => s.id) : []);
+  // An event only animates when playback genuinely advances it a step. Scrubbing, a reset,
+  // a scenario change or a pause are instant: the state moved, but nothing is in motion.
+  const genuineAdvance = useRef(false);
+  const act = (action: Parameters<typeof playbackReducer>[1]) => {
+    genuineAdvance.current = action.type === 'TICK' || action.type === 'STEP' || action.type === 'PLAY';
+    dispatch(action);
+  };
+  const tickedStageIds = new Set(genuineAdvance.current && prevStep ? step.stages.filter(s => step.counts[s.id] !== prevStep.counts[s.id]).map(s => s.id) : []);
   const recordedInStep = step.records.filter(record => record.label === 'RECORDED').length;
   const syntheticInStep = step.records.length - recordedInStep;
   const runScope = `run total, steps 1–${step.index + 1}`;
@@ -135,20 +142,20 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
 
   useEffect(() => {
     if (!state.playing) return;
-    const timer = setTimeout(() => dispatch({ type: 'TICK' }), tickInterval(state.speed));
+    const timer = setTimeout(() => act({ type: 'TICK' }), tickInterval(state.speed));
     return () => clearTimeout(timer);
   }, [state.playing, state.index, state.speed]);
 
   const selectScenario = (value: string) => {
     if (!(SCENARIO_IDS as string[]).includes(value)) return;
-    dispatch({ type: 'SELECT_SCENARIO', scenario: value as ScenarioId });
+    act({ type: 'SELECT_SCENARIO', scenario: value as ScenarioId });
     if (scenarioFromHash(location.hash) !== value) location.hash = hashForScenario(value as ScenarioId);
   };
 
   const selectSource = (value: string) => {
     const match = SCENARIO_IDS.find(id => SCENARIOS[id].source === value);
     if (!match) return;
-    dispatch({ type: 'SELECT_SCENARIO', scenario: match });
+    act({ type: 'SELECT_SCENARIO', scenario: match });
     if (scenarioFromHash(location.hash) !== match) location.hash = hashForScenario(match);
   };
 
@@ -188,7 +195,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
                 </select>
               </label>
               <div className="pg-transport">
-                <button className="button small-button primary-pill" data-control="toggle" data-toggle-state={toggleState} onClick={() => dispatch({ type: state.playing ? 'PAUSE' : 'PLAY' })}>
+                <button className="button small-button primary-pill" data-control="toggle" data-toggle-state={toggleState} onClick={() => act({ type: state.playing ? 'PAUSE' : 'PLAY' })}>
                   <span className="transport-icon" aria-hidden="true">
                     {state.playing ? <svg viewBox="0 0 16 16" width="14" height="14"><rect x="3" y="2.5" width="3.4" height="11" rx="1" /><rect x="9.6" y="2.5" width="3.4" height="11" rx="1" /></svg>
                       : state.completed ? <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 4.2c0-.6.66-.97 1.18-.65l4.2 2.8a.78.78 0 0 1 0 1.3l-4.2 2.8A.78.78 0 0 1 3 9.8V4.2Z" /><path d="M9.4 4.2c0-.6.66-.97 1.18-.65l2.8 2.1a.78.78 0 0 1 0 1.3l-2.8 2.1a.78.78 0 0 1-1.18-.65V4.2Z" /></svg>
@@ -207,14 +214,14 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
                     max={state.total - 1}
                     step={1}
                     value={state.index}
-                    onChange={event => dispatch({ type: 'SEEK', index: Number(event.target.value) })}
+                    onChange={event => act({ type: 'SEEK', index: Number(event.target.value) })}
                   />
                   <span className="pg-scrub-label num" aria-hidden="true">{state.index + 1}/{state.total}</span>
                 </div>
               </div>
               <div className="pg-secondary" role="group" aria-label="Secondary playback controls">
-                <button className="button small-button" data-control="reset" onClick={() => dispatch({ type: 'RESET' })}>Reset</button>
-                <button className="button small-button" data-control="step" onClick={() => dispatch({ type: 'STEP' })}>Step</button>
+                <button className="button small-button" data-control="reset" onClick={() => act({ type: 'RESET' })}>Reset</button>
+                <button className="button small-button" data-control="step" onClick={() => act({ type: 'STEP' })}>Step</button>
                 <div className="seg" role="group" aria-label="Playback speed">
                   {SPEEDS.map(speed => (
                     <button key={speed} data-speed={speed} aria-pressed={state.speed === speed} className={state.speed === speed ? 'active' : ''} onClick={() => dispatch({ type: 'SET_SPEED', speed })}>{speed}×</button>
@@ -280,7 +287,7 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
               <p className="small muted">{selectedRecording} record{selectedRecording === 1 ? '' : 's'} in this step. {step.notes.recovery}</p>
               {failedStage && <p className="pg-failure-cta">
                 {state.scenario === 'source-failure'
-                  ? <button type="button" className="button small-button" data-control="failure-cta" onClick={() => dispatch({ type: 'RESET' })}>Restart the source-failure scenario from step 1</button>
+                  ? <button type="button" className="button small-button" data-control="failure-cta" onClick={() => act({ type: 'RESET' })}>Restart the source-failure scenario from step 1</button>
                   : <a className="button small-button" data-control="failure-cta" href={`#${hashForScenario('source-failure')}`} onClick={event => { event.preventDefault(); location.hash = hashForScenario('source-failure'); }}>Open the source-failure scenario</a>}
               </p>}
             </aside>

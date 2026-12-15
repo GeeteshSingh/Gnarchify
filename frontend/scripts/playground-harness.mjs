@@ -28,7 +28,17 @@ ws.addEventListener('message', event => {
     message.error ? reject(new Error(message.error.message)) : resolve(message.result);
   }
 });
-const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
+// Every CDP round-trip is bounded so a wedged renderer fails the gate loudly instead of
+// hanging the CI job forever.
+const c = (method, params = {}) => new Promise((resolve, reject) => {
+  const n = ++id;
+  const timer = setTimeout(() => { pending.delete(n); reject(new Error(`CDP ${method} timed out`)); }, 30000);
+  pending.set(n, {
+    resolve: value => { clearTimeout(timer); resolve(value); },
+    reject: error => { clearTimeout(timer); reject(error); },
+  });
+  ws.send(JSON.stringify({ id: n, method, params }));
+});
 const ev = async (expression, awaitPromise = false) => {
   const result = await c('Runtime.evaluate', { expression, returnByValue: true, awaitPromise });
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'eval failed');
@@ -235,7 +245,10 @@ for (const scenario of ['normal', 'source-failure', 'quarantine', 'backlog']) {
     transcript.screenshots.push(`playground-${scenario}-step-${step + 1}-light-1440.png`);
     if (step < total - 1) {
       await ev(`document.querySelector('[data-control="step"]').click()`);
-      await wait(60);
+      await wait(16);
+      assertStable(`${scenario} step ${step + 2} mid-transition`, geometryBaseline, await geometry());
+      await wait(260);
+      assertStable(`${scenario} step ${step + 2} settled`, geometryBaseline, await geometry());
     }
   }
   const last = walked.at(-1);
@@ -455,6 +468,95 @@ for (const [viewport, width, height, mobile] of [['1440', 1440, 900, false], ['3
   }
 }
 await c('Emulation.setEmulatedMedia', { features: [] });
+
+// 7. Motion system (GNAR-57): pressed feedback, in-place selection, event movement, the
+// validation flash, instant scrubbing and the reduced-motion collapse. Every transition is
+// sampled during and after it runs, so a moving layout would be caught mid-flight, not only
+// at rest. Geometry (stage cards, connectors, controls, status line) must stay put throughout.
+await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+const motion = {};
+
+// 7a. Pressed feedback: a real :active state nudges <=1px with no reflow.
+await navigate('#playground');
+await wait(150);
+const pressTarget = await ev(`(() => { const b = document.querySelector('.pg-stage-btn'); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+await c('Input.dispatchMouseEvent', { type: 'mousePressed', x: pressTarget.x, y: pressTarget.y, button: 'left', clickCount: 1 });
+await wait(180);
+motion.pressedTransform = await ev(`getComputedStyle(document.querySelector('.pg-stage-btn')).transform`);
+await c('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pressTarget.x, y: pressTarget.y, button: 'left', clickCount: 1 });
+await wait(180);
+motion.restTransform = await ev(`getComputedStyle(document.querySelector('.pg-stage-btn')).transform`);
+assert.match(motion.pressedTransform, /0\.5\)$/, 'a pressed stage control nudges down 0.5px without reflow');
+assert.equal(motion.restTransform, 'none', 'the pressed transform releases when the pointer lifts');
+
+// 7b. In-place selection: the ring eases at ~standard duration without moving anything.
+await ev(`document.querySelectorAll('.pg-stage-btn')[2].click()`);
+await wait(30);
+motion.selection = await ev(`(() => { const li = document.querySelectorAll('.pg-stage')[2]; const b = li.querySelector('.pg-stage-btn'); const s = getComputedStyle(b); return { selected: li.classList.contains('is-selected'), duration: s.transitionDuration, properties: s.transitionProperty }; })()`);
+assert.equal(motion.selection.selected, true, 'the clicked stage is selected');
+assert.match(motion.selection.duration, /0\.18s/, 'the selection eases at ~standard (180ms) duration');
+assert.match(motion.selection.properties, /box-shadow/, 'the selection transition animates the ring, never layout');
+
+// 7c. Instant scrubbing: input to visual response stays at frame time; the handle has no transition.
+const scrub = await ev(`(async () => {
+  const range = document.querySelector('.pg-scrub-range');
+  const label = document.querySelector('[data-step-index]');
+  const before = Number(label.dataset.stepIndex);
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  const t0 = performance.now();
+  setter.call(range, range.max);
+  range.dispatchEvent(new Event('input', { bubbles: true }));
+  range.dispatchEvent(new Event('change', { bubbles: true }));
+  await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 800))]);
+  const after = Number(label.dataset.stepIndex);
+  return { before, after, ms: Number((performance.now() - t0).toFixed(1)), transition: getComputedStyle(range).transitionDuration };
+})()`, true);
+assert.notEqual(scrub.after, scrub.before, 'the scrub advances the step');
+assert.equal(scrub.transition, '0s', 'the scrub handle carries no transition');
+assert.ok(scrub.ms <= 50, `scrub input -> visual response is frame time, saw ${scrub.ms}ms`);
+motion.scrub = scrub;
+
+// 7d. Event movement on a genuine advance: the marker animates in; card boxes do not move.
+const landingMotionGeometry = () => ev(`(() => {
+  const box = el => { const r = el.getBoundingClientRect(); return [Number((r.left + scrollX).toFixed(2)), Number((r.top + scrollY).toFixed(2)), Number(r.width.toFixed(2)), Number(r.height.toFixed(2))]; };
+  const controls = document.querySelector('.hero-demo-controls');
+  return { cards: Array.from(document.querySelectorAll('.hero-demo .stage')).map(box), controls: controls ? box(controls) : null };
+})()`);
+await navigate('#landing');
+await wait(250);
+const landingBase = await landingMotionGeometry();
+await ev(`document.querySelector('.hero-demo [data-control="step"]').click()`);
+await wait(16);
+motion.eventAnimation = await ev(`getComputedStyle(document.querySelector('.stage-event[data-event-marker="active"]')).animationName`);
+assertStable('landing event movement mid-transition', landingBase, await landingMotionGeometry());
+await wait(300);
+assertStable('landing event movement settled', landingBase, await landingMotionGeometry());
+assert.equal(motion.eventAnimation, 'stage-event-in', 'the event marker animates into its new stage on a genuine advance');
+
+// 7e. Validation results flash a colour-only highlight when a fresh report is evaluated.
+await navigate('#playground/architecture');
+await wait(150);
+await ev(`document.querySelector('.cw-starters .starter').click()`);
+await wait(20);
+motion.validationFlash = await ev(`getComputedStyle(document.querySelector('.result-counts')).animationName`);
+assert.equal(motion.validationFlash, 'flash-highlight', 'a fresh validation flashes its result counters');
+
+// 7f. prefers-reduced-motion: every animation above becomes instant.
+await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await navigate('#playground');
+await wait(150);
+motion.reduced = await ev(`(() => {
+  const b = document.querySelector('.pg-stage-btn');
+  const r = document.querySelector('.pg-scrub-range');
+  return { stageTransition: getComputedStyle(b).transitionDuration, scrubTransition: getComputedStyle(r).transitionDuration };
+})()`);
+assert.equal(motion.reduced.stageTransition, '0s', 'reduced motion removes the selection/press transition');
+await navigate('#landing');
+await wait(200);
+motion.reduced.eventAnimation = await ev(`getComputedStyle(document.querySelector('.stage-event')).animationName`);
+assert.equal(motion.reduced.eventAnimation, 'none', 'reduced motion removes the event movement');
+await c('Emulation.setEmulatedMedia', { features: [] });
+transcript.motion = motion;
 
 await writeFile(`${out}/playground-harness-transcript.json`, JSON.stringify(transcript, null, 1));
 console.log(JSON.stringify(transcript, null, 1));

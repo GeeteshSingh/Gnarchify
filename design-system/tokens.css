@@ -128,10 +128,10 @@
   --duration-pulse: 1600ms;
 
   /* easing */
-  --easing-standard: [0.2, 0, 0, 1];
-  --easing-enter: [0.16, 1, 0.3, 1];
-  --easing-exit: [0.4, 0, 1, 1];
-  --easing-linear: [0, 0, 1, 1];
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --easing-linear: cubic-bezier(0, 0, 1, 1);
 
   /* elevation */
   --elevation-flat: none;
