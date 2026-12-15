@@ -245,10 +245,10 @@ for (let i = 0; i < 5; i++) {
   await ev(`document.querySelector('[data-control="step"]').click()`);
   await wait(250);
 }
-const rec = await ev(`(()=>{const el=document.querySelector('[data-testid="reconciliation"]');return el?{text:el.textContent,received:Number(el.dataset.received),accepted:Number(el.dataset.accepted),quarantined:Number(el.dataset.quarantined),processed:el.dataset.processed==='true'}:null})()`);
+const rec = await ev(`(()=>{const el=document.querySelector('[data-testid="reconciliation"]');return el?{text:el.textContent,received:Number(el.dataset.received),accepted:Number(el.dataset.accepted),quarantined:Number(el.dataset.quarantined),pending:Number(el.dataset.pending),processed:el.dataset.processed==='true'}:null})()`);
 assert.ok(rec && rec.processed, `a validation step was not reached: ${JSON.stringify(rec)}`);
-assert.ok(rec.received === rec.accepted + rec.quarantined, `reconciliation does not reconcile: ${JSON.stringify(rec)}`);
-assert.match(rec.text, /received = \d[\d,]* accepted \+ \d[\d,]* quarantined/, `reconciliation text does not state the identity: ${rec.text}`);
+assert.ok(rec.received === rec.accepted + rec.quarantined + rec.pending, `reconciliation does not reconcile: ${JSON.stringify(rec)}`);
+assert.match(rec.text, /received = \d[\d,]* accepted \+ \d[\d,]* quarantined \+ \d[\d,]* pending/, `reconciliation text does not state the three-term identity: ${rec.text}`);
 const unprocessed = await ev(`(()=>{const el=document.querySelector('[data-testid="reconciliation"]');return el.dataset.processed})()`);
 
 await writeFile(`${out}/polish-transcript.json`, JSON.stringify({ keyboard, results, evidence: { paths: evidence.paths, copyButtons: evidence.copyButtons }, reconciliation: rec, idleLabels: idle.labels }, null, 1));

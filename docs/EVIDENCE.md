@@ -920,3 +920,15 @@ Founder's.
 | `evidence/post_refinement_2026-12-15/item4_journey.json` | Journey C live smoke: add/validate/preview/start, records 0→361 (projection 762→846), pause/resume/disconnect, no hidden screen. | met |
 | `evidence/post_refinement_2026-12-15/item5_safety.json` | Playground/landing make no backend call; advanced screens one click; unknown state uses the grey token (#EEEEEF), not healthy green. | met |
 | `evidence/post_refinement_2026-12-15/*.png` | Playback states, checker desktop/mobile, Overview desktop/mobile, Journey C steps, unknown-state grey. | met |
+
+## Playground counter semantics: pending vs quarantined (GNAR-46, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1:5271`, headless Chrome over CDP.
+Public routes only; no backend, no paid service, no external request.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/playground_counters_2026-12-15.md` | The corrected three-term identity per step, the exact normal-step-3 split (`30 = 12 + 0 + 18`), and the full step table for all four scenarios. | met |
+| `evidence/playground_counters_2026-12-15/unit.log` + `npm_test_all.log` | `playground.test.mjs` 13/13 (identity, monotonic counters, quarantine only after validation, the Founder step); full suite 149/149. | met |
+| `evidence/playground_counters_2026-12-15/harness.log` + `playground-harness-transcript.json` | Four scenarios walked end to end; route identity kept; axe 0 / painted contrast 0 in both themes at 1440 and 390; 0 overflow; unique request host `127.0.0.1:5271`. | met |
+| `evidence/playground_counters_2026-12-15/*.png` | 32 per-step captures and 16 scenario/theme/viewport full-page captures refreshed from the corrected build. | met |

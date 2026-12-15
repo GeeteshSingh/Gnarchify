@@ -79,8 +79,19 @@ export type PlaygroundStep = {
   arriving: number;
   records: PlaygroundRecord[];
   counts: Record<StageId, number>;
-  /** Cumulative validation arithmetic for this step, so a reader can check the counts. */
-  reconciliation: { received: number; accepted: number; quarantined: number; processed: boolean };
+  /** Cumulative validation arithmetic for this step, so a reader can check the counts.
+   * `received` records reached validation; `accepted` were kept, `quarantined` were rejected,
+   * and `pending` are still waiting at Clean. received = accepted + quarantined + pending. */
+  reconciliation: {
+    received: number;
+    accepted: number;
+    quarantined: number;
+    pending: number;
+    /** Records that have passed through validation so far (accepted + quarantined). */
+    validated: number;
+    /** True once validation has actually run at least once; false before then. */
+    processed: boolean;
+  };
   stages: StageView[];
   notes: StepNotes;
 };
@@ -99,6 +110,8 @@ type StepSpec = {
   synthetic?: SyntheticRecord[];
   counts: Record<StageId, number>;
   states: Record<StageId, StageState>;
+  /** Cumulative records Clean has actually rejected by this step. Omitted means zero. */
+  quarantined?: number;
   notes: StepNotes;
 };
 
@@ -478,13 +491,14 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
         title: 'Silver quarantines six rows',
         arriving: 0,
         counts: { collect: 20, store: 20, clean: 14, analyse: 0, deliver: 0 },
+        quarantined: 6,
         states: steps({ clean: 'degraded', analyse: 'inactive', deliver: 'inactive' }),
         notes: notes(
-          'Silver accepts fourteen rows and quarantines six with reason codes.',
+          'Silver validates the twenty rows: it accepts fourteen and quarantines six with reason codes.',
           'Four rows fail schema checks and two duplicate an event id already seen.',
           'Clean is degraded because it rejected records, not because it stopped working.',
           'Collect and Store are green; Analyse has not received accepted rows yet.',
-          'New bad rows are counted and stored in quarantine, never dropped silently.',
+          'The six rejected rows are counted and stored in quarantine, never dropped silently; none are left pending.',
           'Existing accepted rows are deduplicated against the same deterministic id.',
           'Inspect the quarantined rows and fix the producer, then re-ingest only the corrected rows.',
           'Quarantine reason codes are part of the Bronze contract.',
@@ -493,7 +507,8 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       {
         title: 'A second batch arrives',
         arriving: 18,
-        counts: { collect: 38, store: 38, clean: 29, analyse: 14, deliver: 0 },
+        counts: { collect: 38, store: 38, clean: 14, analyse: 14, deliver: 0 },
+        quarantined: 6,
         states: steps({ clean: 'degraded', deliver: 'inactive' }),
         synthetic: [
           { summary: 'Row with a missing magnitude', fields: [{ name: 'id', value: 'csv-row-31' }, { name: 'time', value: '2026-12-06T04:01:12Z' }], outcome: 'quarantined', reason: 'E_SCHEMA_MISSING_MAGNITUDE' },
@@ -501,11 +516,11 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
           { summary: 'Negative magnitude value', fields: [{ name: 'id', value: 'csv-row-36' }, { name: 'magnitude', value: '-1' }], outcome: 'quarantined', reason: 'E_VALUE_OUT_OF_RANGE' },
         ],
         notes: notes(
-          'Eighteen more rows arrive; three are rejected and fifteen accepted.',
-          'The producer is still emitting malformed rows, so the quarantine count rises.',
-          'Clean remains degraded; Analyse successfully aggregates accepted rows.',
+          'Eighteen more rows are stored and join the validation queue behind the batch being reviewed.',
+          'The producer is still emitting malformed rows, so the queue grows before Clean reaches it.',
+          'Clean is still degraded; the new rows are pending, not yet accepted or rejected.',
           'Collect, Store and Analyse are functioning; Deliver is waiting for a closed window.',
-          'New bad rows join the quarantine with their own reason codes.',
+          'The three bad rows are waiting at Clean; they are pending, not yet quarantined.',
           'Existing accepted data continues to be aggregated without duplication.',
           'Fix the producer at the source; do not relax validation to clear the amber state.',
           'Quarantined rows remain inspectable through the read-only explorer.',
@@ -514,14 +529,15 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       {
         title: 'Quarantine reviewed and drained',
         arriving: 0,
-        counts: { collect: 38, store: 38, clean: 32, analyse: 29, deliver: 14 },
+        counts: { collect: 38, store: 38, clean: 29, analyse: 29, deliver: 14 },
+        quarantined: 9,
         states: steps({}),
         notes: notes(
-          'The operator reviews the quarantined rows and corrects the producer.',
-          'No new invalid rows arrive, so Clean processes the backlog and returns to green.',
+          'Clean validates the queued second batch: fifteen accepted and three quarantined, and the queue drains.',
+          'No new invalid rows are pending, so Clean returns to green.',
           'None',
           'All five stages are functioning again.',
-          'No new records in this step; the corrected producer is tested next.',
+          'The three bad rows from the second batch are now quarantined with reason codes; nothing is left pending.',
           'The quarantined rows stay recorded as evidence of what failed and why.',
           'Resume ingestion after the producer fix and watch the quarantine count stop rising.',
           'The rejected count is part of the observable state, not a hidden log line.',
@@ -530,14 +546,15 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       {
         title: 'Third batch is clean',
         arriving: 16,
-        counts: { collect: 54, store: 54, clean: 48, analyse: 45, deliver: 41 },
+        counts: { collect: 54, store: 54, clean: 45, analyse: 45, deliver: 41 },
+        quarantined: 9,
         states: steps({}),
         notes: notes(
-          'A clean sixteen-row batch passes validation.',
+          'A clean sixteen-row batch passes validation; all sixteen are accepted.',
           'The producer fix removed the malformed values and duplicate ids.',
           'None',
           'Every stage is green.',
-          'All new rows are accepted on the first attempt.',
+          'All new rows are accepted on the first attempt; none are pending or quarantined.',
           'The earlier quarantine remains readable but no longer grows.',
           'No recovery needed; keep the quarantine history for the audit trail.',
           'Reason-code coverage is documented in docs/contracts.',
@@ -546,7 +563,8 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       {
         title: 'Steady state',
         arriving: 0,
-        counts: { collect: 54, store: 54, clean: 54, analyse: 48, deliver: 45 },
+        counts: { collect: 54, store: 54, clean: 45, analyse: 45, deliver: 45 },
+        quarantined: 9,
         states: steps({}),
         notes: notes(
           'The pipeline drains and every accepted record is served.',
@@ -555,8 +573,8 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
           'All five stages are functioning.',
           'No new records in the final step.',
           'Every accepted record is accounted for; quarantined rows are still counted separately.',
-          'Reset replays the same six rejects and three quarantine records.',
-          'Sixty records arrived: 54 accepted and 6 quarantined in this scenario.',
+          'Reset replays the same six first-batch and three second-batch rejects.',
+          'Fifty-four records arrived: 45 accepted, 9 quarantined, 0 pending in this scenario.',
         ),
       },
     ],
@@ -733,6 +751,7 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
 
   return scenario.steps.map((spec, index) => {
     const synthetic = spec.synthetic ?? [];
+    const quarantined = spec.quarantined ?? 0;
     const recordedCount = Math.max(0, spec.arriving - synthetic.length);
     const records: PlaygroundRecord[] = [];
     synthetic.forEach((item, i) => {
@@ -789,8 +808,10 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
       reconciliation: {
         received: spec.counts.store,
         accepted: spec.counts.clean,
-        quarantined: Math.max(0, spec.counts.store - spec.counts.clean),
-        processed: spec.states.clean !== 'inactive' && spec.counts.clean > 0,
+        quarantined,
+        pending: Math.max(0, spec.counts.store - spec.counts.clean - quarantined),
+        validated: spec.counts.clean + quarantined,
+        processed: spec.counts.clean + quarantined > 0,
       },
       stages,
       notes: spec.notes,
