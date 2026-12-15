@@ -146,9 +146,9 @@ assert.notEqual(await ev(`document.querySelector('[data-stage="clean"]').getAttr
 
 // 4. Primary CTA -> playground.
 await ev(`Array.from(document.querySelectorAll('.hero-actions .button')).find(a => /playground/i.test(a.textContent)).click()`); await wait(600);
-const playground = await ev(`({ hash: location.hash, h1: document.querySelector('h1')?.textContent, stages: document.querySelectorAll('.stage').length, mode: document.querySelector('.mode')?.getAttribute('data-mode'), route: document.querySelector('main[data-route="playground"]')?.getAttribute('data-route') })`);
+const playground = await ev(`({ hash: location.hash, h1: document.querySelector('h1')?.textContent, stages: document.querySelectorAll('.pg-stage').length, mode: document.querySelector('.mode')?.getAttribute('data-mode'), route: document.querySelector('main[data-route="playground"]')?.getAttribute('data-route') })`);
 assert.equal(playground.hash, '#playground');
-assert.match(playground.h1, /five stages/i);
+assert.match(playground.h1, /playground/i);
 assert.equal(playground.stages, 5);
 assert.equal(playground.mode, 'simulation');
 assert.equal(playground.route, 'playground');
@@ -176,7 +176,7 @@ for (const [hash, title] of Object.entries(expected)) {
 
 // 7. Overflow at 390 on landing, playground and workspace.
 await setViewport(390, 844);
-for (const [route, ready] of [['', /journey/i], ['#playground', /five stages/i], ['#overview', /Activity overview/]]) {
+for (const [route, ready] of [['', /journey/i], ['#playground', /playground/i], ['#overview', /Activity overview/]]) {
   await c('Page.navigate', { url: `${base}/${route}` }); await wait(900);
   assert.match(await ev('document.querySelector("h1")?.textContent || ""'), ready, `390 ${route} h1`);
   assert.equal(await ev('document.documentElement.scrollWidth > innerWidth + 1'), false, `390 ${route} horizontal overflow`);

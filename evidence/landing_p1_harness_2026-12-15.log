@@ -1,5 +1,5 @@
 {
- "base": "http://127.0.0.1:5207",
+ "base": "http://127.0.0.1:5208",
  "identity": {
   "route": "landing",
   "h1Count": 1,
@@ -75,7 +75,7 @@
  },
  "playground": {
   "hash": "#playground",
-  "h1": "Follow one event through five stages.",
+  "h1": "Pipeline playground",
   "stages": 5,
   "mode": "simulation",
   "route": "playground"
@@ -120,12 +120,12 @@
  ],
  "hashes": {
   "landing-light-1440": "7000e417b15e91aedc51dfd8eae151c15b5ca076f31b0d22326cce5776e7650d",
-  "playground-light-1440": "2217d6eb0daa5ea6767129b462ea4d9632ab3b88bcd16945976ca75e43638c6d",
+  "playground-light-1440": "e1a5dedec6922129e336f4c8b4136540298b12b3e6cec1229fb677ec144681b3",
   "landing-dark-1440": "d6aff7a75eb5cfe033ada2b67c98a8768da1066a3b1916fa7cd16d29c54bffcb",
-  "playground-dark-1440": "c735e6ce41000b9fb4ac6851872ed440c4ef7f51abd5c3164c00d3833e243736",
+  "playground-dark-1440": "07d2c1b7f54b27ccdb5a6f1234f8eed7f4e2e9986cbec824e1ceddded5519eeb",
   "landing-light-390": "8f5188404d8e30fcab8f92ad050340ce76fa09e5fdcfd8d7cb4e97ffe5c6d32e",
-  "playground-light-390": "2edbfcecc07d5ceaec82f1770e6dfc84c02e04459da750cea5c98bb963d1144a",
+  "playground-light-390": "a8121fb34cfdf29b0dd7c2af2b3319e4630c31f58ae7af4d688188a23b6e2f2e",
   "landing-dark-390": "dd515d029a3f066fc8f1e4e66c3cf627ef3536c8b932d882236d58b92ae2da35",
-  "playground-dark-390": "6a93990a33716a779efcee82678b5c96b53202ba43aba4c405db17fbfaf7416c"
+  "playground-dark-390": "11cd5bcf25a0f1e958ebb74014a715ca02daa01ef38ce9ea4184c86a1fcb8357"
  }
 }
