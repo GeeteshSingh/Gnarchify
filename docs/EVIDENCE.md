@@ -878,3 +878,15 @@ with a seeded projection, headless Chrome. No broker, no paid service.
 | `evidence/workspace_hierarchy_2026-12-15/harness.log` + `hierarchy-transcript.json` | 13 routes × light/dark × 1440/390: route identity asserted (unique `data-route` + one `<h1>`, no byte-identical captures), first-viewport rectangles at 1440×900, empty-state honesty, rail keyboard order with Advanced collapsed, 0 axe, 0 painted contrast, 0 overflow at 390. | met |
 | `evidence/workspace_hierarchy_2026-12-15/pack/` | 56 captures: 52 populated route captures plus 4 empty-Overview captures. | met |
 | `frontend/scripts/workspace-hierarchy-harness.mjs` + `run-hierarchy-harness.sh` | The harness that fails on shared route ids or identical captures. | met |
+
+## Checker and workspace refinement (GNAR-45, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Vite 7.3.8 preview, headless Chrome 154, Node 22.23.1. Checker runs
+from the built bundle; the Overview harness mocks the read-only endpoints. No broker, $0.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/checker_refinement_2026-12-15.md` | Basic/Advanced split with persisted state, scannable findings with expandable engine values, mobile ARIA tabs, Overview condition line and mobile action order. | met |
+| `evidence/checker_refinement_2026-12-15/harness.log` | `npm test` 145/145, `npm run build` exit 0, checker + Overview harness transcripts (tabs, keyboard, persistence, ARCH-001 values, axe 0, painted contrast 0, 0 overflow at 390). | met |
+| `evidence/checker_refinement_2026-12-15/checker-verify.mjs`, `overview-verify.mjs` | The CDP harnesses that produced the transcript. | met |
+| `evidence/checker_refinement_2026-12-15/*.png` | Checker in Basic/Advanced/findings-expanded and mobile panes, light and dark; Overview at 1440 and 390. | met |
