@@ -115,7 +115,7 @@ for (const theme of ['light', 'dark']) {
       // lands in a transient API-error state (possible right after the control plane
       // starts), reload once and poll again rather than asserting against the error.
       let ready = false;
-      for (let attempt = 0; attempt < 3 && !ready; attempt += 1) {
+      for (let attempt = 0; attempt < 8 && !ready; attempt += 1) {
         const t0 = Date.now();
         let errored = false;
         while (Date.now() - t0 < 5000) {
