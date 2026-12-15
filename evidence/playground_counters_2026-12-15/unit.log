@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: the same scenario always builds the identical steps, records and states
+ok 1 - the same scenario always builds the identical steps, records and states
+  ---
+  duration_ms: 35.769821
+  type: 'test'
+  ...
+# Subtest: the seeded generator is reproducible and different seeds diverge
+ok 2 - the seeded generator is reproducible and different seeds diverge
+  ---
+  duration_ms: 0.629196
+  type: 'test'
+  ...
+# Subtest: no playground source uses Math.random
+ok 3 - no playground source uses Math.random
+  ---
+  duration_ms: 14.617985
+  type: 'test'
+  ...
+# Subtest: exactly four scenarios, each covering all five stages with every explanation
+ok 4 - exactly four scenarios, each covering all five stages with every explanation
+  ---
+  duration_ms: 6.196269
+  type: 'test'
+  ...
+# Subtest: stage counters are monotonic and quarantine only rises after validation ran
+ok 5 - stage counters are monotonic and quarantine only rises after validation ran
+  ---
+  duration_ms: 1.288853
+  type: 'test'
+  ...
+# Subtest: the counter the Founder caught: normal step 3 splits into accepted and pending, not quarantine
+ok 6 - the counter the Founder caught: normal step 3 splits into accepted and pending, not quarantine
+  ---
+  duration_ms: 1.334431
+  type: 'test'
+  ...
+# Subtest: quarantine scenario carries the authored rejects through the identity
+ok 7 - quarantine scenario carries the authored rejects through the identity
+  ---
+  duration_ms: 0.545539
+  type: 'test'
+  ...
+# Subtest: every record is labelled, and synthetic records carry no provenance
+ok 8 - every record is labelled, and synthetic records carry no provenance
+  ---
+  duration_ms: 1.163684
+  type: 'test'
+  ...
+# Subtest: source failure is one direct failure with amber dependants, never all-red
+ok 9 - source failure is one direct failure with amber dependants, never all-red
+  ---
+  duration_ms: 0.932745
+  type: 'test'
+  ...
+# Subtest: quarantine names reason codes and backlog ends with matching counts
+ok 10 - quarantine names reason codes and backlog ends with matching counts
+  ---
+  duration_ms: 1.441452
+  type: 'test'
+  ...
+# Subtest: playback controls advance, pause, resume, reset and stop at the end
+ok 11 - playback controls advance, pause, resume, reset and stop at the end
+  ---
+  duration_ms: 0.911635
+  type: 'test'
+  ...
+# Subtest: the scrubber seeks to a real step index and clamps inside the scenario
+ok 12 - the scrubber seeks to a real step index and clamps inside the scenario
+  ---
+  duration_ms: 0.268331
+  type: 'test'
+  ...
+# Subtest: the same action sequence from the same seed yields identical playback state
+ok 13 - the same action sequence from the same seed yields identical playback state
+  ---
+  duration_ms: 0.759181
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287.146292

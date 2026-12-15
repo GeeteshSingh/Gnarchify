@@ -902,3 +902,15 @@ No backend, no paid service, no external request.
 | `evidence/ux_review_2026-12-15-gnar44/assertions.md` + `assertions.json` | Route identity (44/44 unique ids and bytes), first-viewport fit at 1440×900, single-toggle playback transitions, scrubber index, mobile first-control offsets (224px / 253px), 0 overflow, 0 axe, 0 painted contrast in both themes at 1440 and 390. | met |
 | `evidence/ux_review_2026-12-15-gnar44/landing-*.png`, `playground-*.png`, `a11y-*.png` | Landing and playground in every playback state, light and dark, at 1440 and 390. | met |
 | `evidence/harness-gnar44/playground-harness-transcript.json` | Four scenarios walked end to end; keyboard operation of toggle, scrubber and secondary toolbar; reduced motion disables the record tick; 0 backend requests. | met |
+
+## Playground counter semantics: pending vs quarantined (GNAR-46, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1:5271`, headless Chrome over CDP.
+Public routes only; no backend, no paid service, no external request.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/playground_counters_2026-12-15.md` | The corrected three-term identity per step, the exact normal-step-3 split (`30 = 12 + 0 + 18`), and the full step table for all four scenarios. | met |
+| `evidence/playground_counters_2026-12-15/unit.log` + `npm_test_all.log` | `playground.test.mjs` 13/13 (identity, monotonic counters, quarantine only after validation, the Founder step); full suite 149/149. | met |
+| `evidence/playground_counters_2026-12-15/harness.log` + `playground-harness-transcript.json` | Four scenarios walked end to end; route identity kept; axe 0 / painted contrast 0 in both themes at 1440 and 390; 0 overflow; unique request host `127.0.0.1:5271`. | met |
+| `evidence/playground_counters_2026-12-15/*.png` | 32 per-step captures and 16 scenario/theme/viewport full-page captures refreshed from the corrected build. | met |
