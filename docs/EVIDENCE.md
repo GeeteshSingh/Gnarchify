@@ -945,3 +945,17 @@ directly against the public URL. No local server, no product code changed, no ex
 | `evidence/deployed_demo_2026-12-15/assertions.json` | Machine assertions: landing, cold deep links, playback counters and `received = accepted + quarantined + pending`, one-red failure, checker findings with reasoning, artifact hashes, NOT LIVE, 390 overflow, keyboard tabs, request audit. | met |
 | `evidence/deployed_demo_2026-12-15/requests.json` | Every request observed: one host `livelens.pages.dev`; replay is the only route that fetched `/api/ingest/state`. | met |
 | `evidence/deployed_demo_2026-12-15/01..10-*.png` | Landing, both deep links, playback states, failure, checker, replay, mobile tabs. | met |
+
+## Replay route makes zero backend calls (GNAR-49, 2026-12-15)
+
+`#replay` rendered inside the live workspace poller, so the public site read `/api/ingest/state` on
+load and every 15 s and showed `DATA MODE · unavailable` on a replay that was working. The route now
+renders through its own branch: rail and topbar only, `RECORDED` mode chip, zero `/api` traffic.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar49_replay_zero_api_2026-12-15.md` | Root cause with `file:line`, the change, the before/after request tables, harness and test results, limits. | met |
+| `evidence/gnar49_replay_zero_api_2026-12-15/requests_before_20s.json`, `requests_before_7s.json`, `requests_after_20s.json` | CDP request logs on the built bundle: `#replay` fetched `/api/ingest/state` twice in 20 s before, zero `/api` after; `#overview` polls 11 `/api` requests in the same window in both builds. | met |
+| `evidence/gnar49_replay_zero_api_2026-12-15/replay_regression_before.log`, `replay_regression_after.log` | `frontend/scripts/replay-regression-check.mjs` restored to the current DOM: six groups 1a/1b, 2/2b, 3, 4, 5a/5b, 6a/6b pass in both builds, new 6c (`no /api` for a 16 s cycle) fails on `e2701d8` and passes on the branch — 11/11. | met |
+| `evidence/gnar49_replay_zero_api_2026-12-15/hierarchy_harness.log` + `hierarchy-transcript.json` | `workspace-hierarchy-harness.mjs` against the built bundle and the seeded API: 13 captures, route identity (`#replay` → `replay`, one `<h1>`), no byte-identical captures, axe 0, painted contrast 0, no 390 overflow, Overview first-viewport items intact. | met |
+| `evidence/gnar49_replay_zero_api_2026-12-15/gnar24-replay-*.png` | Ready replay in light and dark at 1440 and at 390, plus the integrity-failure state; NOT LIVE banner, run hash and hash-tag unchanged. | met |

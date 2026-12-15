@@ -1,0 +1,73 @@
+{
+  "label": "after",
+  "replay": {
+    "requests": [
+      "/",
+      "/assets/index-DPkA-TfS.js",
+      "/assets/index-DTzSODIU.css",
+      "/manifest.json",
+      "/demo.json",
+      "/pipeline_run.json",
+      "/favicon.ico"
+    ],
+    "counts": {
+      "index": 1,
+      "assets": 2,
+      "artifact-or-other": 4
+    },
+    "dom": {
+      "state": "ready",
+      "banner": true,
+      "rows": 10,
+      "hash": true,
+      "runHash": "efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6",
+      "recorded": true,
+      "chipMode": "recorded",
+      "chipText": "RECORDED· recorded run artifactsRECORDED · recorded run artifacts is a recorded run replayed from verified stored artifacts. Freshness is measured against the recording, not your clock.",
+      "chipDescribe": "RECORDED · recorded run artifacts is a recorded run replayed from verified stored artifacts. Freshness is measured against the recording, not your clock.",
+      "heading": "Recorded pipeline run"
+    }
+  },
+  "enteredReplay": {
+    "requests": [
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/ingest/state",
+      "/manifest.json",
+      "/demo.json",
+      "/pipeline_run.json"
+    ],
+    "counts": {
+      "api": 4,
+      "artifact-or-other": 3
+    },
+    "dom": {
+      "state": "ready",
+      "chipMode": "recorded"
+    }
+  },
+  "overview": {
+    "requests": [
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/ingest/state",
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/ingest/state"
+    ],
+    "counts": {
+      "api": 11
+    },
+    "dom": {
+      "heading": "Activity and analytics",
+      "chipMode": null,
+      "chipText": null
+    }
+  }
+}

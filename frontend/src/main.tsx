@@ -114,14 +114,14 @@ function WorkspaceNav({ route, go }: { route: WorkspaceRoute; go: (screen: Scree
   );
 }
 
-function WorkspaceShell({ route, go, ingest, children }: { route: WorkspaceRoute; go: (screen: Screen) => void; ingest: { state: IngestState | null; unavailable: boolean }; children: React.ReactNode }) {
+function WorkspaceShell({ route, go, mode, children }: { route: WorkspaceRoute; go: (screen: Screen) => void; mode: React.ReactNode; children: React.ReactNode }) {
   return <>
     <a className="skip" href="#main">Skip to content</a>
     <div className="topbar">
       <Brand home={() => go('landing')} />
       <span className="brand-sub muted small">Pipeline intelligence</span>
       <span className="spacer" />
-      <WorkspaceMode ingest={ingest} />
+      {mode}
       <ThemeToggle />
     </div>
     <div className="layout">
@@ -231,7 +231,7 @@ function ReplayScreens() {
   </div>;
 }
 
-function Workspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
+function LiveWorkspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
   const [ingest, setIngest] = useState<{ state: IngestState | null; unavailable: boolean }>({ state: null, unavailable: false });
   useEffect(() => {
     let live = true;
@@ -252,9 +252,20 @@ function Workspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) 
     timer = setInterval(load, 15000);
     return () => { live = false; clearInterval(timer); };
   }, []);
-  return <WorkspaceShell route={route} go={go} ingest={ingest}>
-    {route === 'replay' ? <ReplayScreens /> : <ProjectionScreens route={route} go={go} ingest={ingest} />}
+  return <WorkspaceShell route={route} go={go} mode={<WorkspaceMode ingest={ingest} />}>
+    <ProjectionScreens route={route} go={go} ingest={ingest} />
   </WorkspaceShell>;
+}
+
+/** Recorded runs read three static artifacts and nothing else, so they render outside the
+ * live workspace: no ingest probe, no projection, and a chip that says what they are. */
+function Workspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) => void }) {
+  if (route === 'replay') {
+    return <WorkspaceShell route={route} go={go} mode={<ModeIndicator mode="recorded" />}>
+      <ReplayScreens />
+    </WorkspaceShell>;
+  }
+  return <LiveWorkspace route={route} go={go} />;
 }
 
 function App() {

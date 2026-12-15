@@ -4,7 +4,8 @@
  * Requires a running frontend (LIVELENS_FRONTEND_PORT) whose replay proxy points at a verified
  * artifact origin, plus Chrome started with --remote-debugging-port. Exercises the six defects:
  * verified data, missing artifacts, tampered artifacts, Retry recovery, desktop/mobile geometry,
- * and live/replay navigation isolation. Writes PNGs to SCREENSHOT_DIR (default: evidence).
+ * live/replay navigation isolation, and the GNAR-49 rule that the replay route makes no /api
+ * request. Writes PNGs to SCREENSHOT_DIR (default: evidence).
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -56,16 +57,24 @@ const viewport = async (width, height, mobile) => {
   await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   await wait(120);
 };
+const navClick = async label => {
+  const clicked = await ev(`(() => { const b = Array.from(document.querySelectorAll('nav.rail button')).find(x => x.textContent.trim() === ${JSON.stringify(label)}); if (!b) return false; b.click(); return true; })()`);
+  assert(clicked, `rail item ${label} missing`);
+};
 const openReplay = async () => {
-  const clicked = await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === 'Historical replay'); if (!b) return false; b.click(); return true; })()`);
-  assert(clicked, 'Historical replay button missing');
-  assert(await waitFor(`!!document.querySelector('main.replay-main')`), 'replay screen did not mount');
+  await navClick('Recorded Runs');
+  assert(await waitFor(`!!document.querySelector('[data-replay-state]')`), 'replay screen did not mount');
 };
 const exitReplay = async () => {
-  const clicked = await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === 'Return to live projection'); if (!b) return false; b.click(); return true; })()`);
-  assert(clicked, 'Return to live projection button missing');
+  await navClick('Overview');
   assert(await waitFor(`!!document.querySelector('.rail')`), 'live shell did not return');
 };
+
+const apiRequests = [];
+ws.addEventListener('message', e => {
+  const m = JSON.parse(e.data);
+  if (m.method === 'Network.requestWillBeSent' && new URL(m.params.request.url).pathname.startsWith('/api')) apiRequests.push(m.params.request.url);
+});
 
 const results = [];
 const check = (name, fn) => {
@@ -97,16 +106,18 @@ await c('Fetch.enable', { patterns: [
 
 await viewport(1440, 900, false);
 await c('Page.navigate', { url: base });
-await waitFor(`!!document.querySelector('.rail')`);
+await waitFor(`!!document.querySelector('.landing')`);
+await ev(`location.hash = 'home'`);
+assert(await waitFor(`!!document.querySelector('.rail')`), 'workspace did not mount');
 await theme('light');
 await openReplay();
 
 // 1. Successful verified replay renders real data.
-assert(await waitFor(`document.querySelector('main.replay-main')?.dataset.replayState === 'ready'`), 'ready state not reached');
+assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'ready'`), 'ready state not reached');
 const ready = await ev(`(() => {
   const rows = document.querySelectorAll('.data-table tbody tr').length;
   const text = document.body.innerText;
-  return { state: document.querySelector('main.replay-main').dataset.replayState, rows,
+  return { state: document.querySelector('[data-replay-state]').dataset.replayState, rows,
     recorded: text.includes('2026-12-06T01:59:53.065Z'), hash: text.includes('Hash links match'),
     attribution: text.includes('U.S. Geological Survey'), banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'),
     unmatch: !text.includes('Integrity verification failed') };
@@ -123,11 +134,12 @@ check('1b ready replay legible in both appearances', () => {
   assert.equal(ready.rows, 10);
 });
 
-// 5. Desktop geometry: the replay main fills the workspace, not the old 216px first column.
-const desktop = await ev(`(() => { const r = document.querySelector('main.replay-main').getBoundingClientRect(); return { left: r.left, width: r.width, innerWidth: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, panel: document.querySelector('.panel')?.getBoundingClientRect().width }; })()`);
+// 5. Geometry: the replay main is the single content column beside the rail and reaches the
+// right edge; nothing overflows. (GNAR-43 gave every workspace route the same rail.)
+const desktop = await ev(`(() => { const r = document.querySelector('main#main').getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, innerWidth: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, panel: document.querySelector('.panel')?.getBoundingClientRect().width }; })()`);
 check('5a desktop 1440x900 replay fills the workspace', () => {
-  assert(desktop.left <= 1, JSON.stringify(desktop));
-  assert(desktop.width >= desktop.innerWidth - 2, JSON.stringify(desktop));
+  assert(desktop.left > 0 && desktop.left < 400, JSON.stringify(desktop));
+  assert(desktop.right >= desktop.innerWidth - 2, JSON.stringify(desktop));
   assert(desktop.panel > 1000, JSON.stringify(desktop));
   assert(!desktop.overflow, JSON.stringify(desktop));
 });
@@ -136,10 +148,9 @@ check('5a desktop 1440x900 replay fills the workspace', () => {
 await viewport(390, 844, true);
 await theme('light'); await screenshot('gnar24-replay-ready-mobile-light');
 await theme('dark'); await screenshot('gnar24-replay-ready-mobile-dark');
-const mobile = await ev(`(() => { const r = document.querySelector('main.replay-main').getBoundingClientRect(); return { left: r.left, width: r.width, innerWidth: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, panel: document.querySelector('.panel')?.getBoundingClientRect().width }; })()`);
+const mobile = await ev(`(() => { const r = document.querySelector('main#main').getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, innerWidth: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth, panel: document.querySelector('.panel')?.getBoundingClientRect().width }; })()`);
 check('5b mobile 390x844 replay fills the workspace', () => {
-  assert(mobile.left <= 1, JSON.stringify(mobile));
-  assert(mobile.width >= mobile.innerWidth - 2, JSON.stringify(mobile));
+  assert(mobile.right >= mobile.innerWidth - 2, JSON.stringify(mobile));
   assert(mobile.panel > 300, JSON.stringify(mobile));
   assert(!mobile.overflow, JSON.stringify(mobile));
 });
@@ -149,8 +160,8 @@ await viewport(1440, 900, false);
 await exitReplay();
 mode = 'missing';
 await openReplay();
-assert(await waitFor(`document.querySelector('main.replay-main')?.dataset.replayState === 'missing'`), 'missing state not reached');
-const missing = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('main.replay-main').dataset.replayState, title: text.includes('Artifacts not published'), rows: document.querySelectorAll('.data-table tbody tr').length, alert: !!document.querySelector('[role="alert"]'), retry: !!Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Retry') }; })()`);
+assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'missing'`), 'missing state not reached');
+const missing = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('[data-replay-state]').dataset.replayState, title: text.includes('Artifacts not published'), rows: document.querySelectorAll('.data-table tbody tr').length, alert: !!document.querySelector('[role="alert"]'), retry: !!Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Retry') }; })()`);
 console.log('missing', JSON.stringify(missing));
 check('2 missing artifacts render the missing state', () => {
   assert.equal(missing.state, 'missing');
@@ -162,8 +173,8 @@ check('2 missing artifacts render the missing state', () => {
 await exitReplay();
 mode = 'unavailable';
 await openReplay();
-assert(await waitFor(`document.querySelector('main.replay-main')?.dataset.replayState === 'unavailable'`), 'unavailable state not reached');
-const unavailable = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('main.replay-main').dataset.replayState, title: text.includes('Artifact server unavailable'), missing: text.includes('Artifacts not published'), rows: document.querySelectorAll('.data-table tbody tr').length }; })()`);
+assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'unavailable'`), 'unavailable state not reached');
+const unavailable = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('[data-replay-state]').dataset.replayState, title: text.includes('Artifact server unavailable'), missing: text.includes('Artifacts not published'), rows: document.querySelectorAll('.data-table tbody tr').length }; })()`);
 check('2b unavailable endpoint renders its own state', () => {
   assert.equal(unavailable.state, 'unavailable');
   assert(unavailable.title && !unavailable.missing, JSON.stringify(unavailable));
@@ -174,8 +185,8 @@ check('2b unavailable endpoint renders its own state', () => {
 await exitReplay();
 mode = 'tamper';
 await openReplay();
-assert(await waitFor(`document.querySelector('main.replay-main')?.dataset.replayState === 'integrity'`), 'integrity state not reached');
-const tampered = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('main.replay-main').dataset.replayState, title: text.includes('Integrity verification failed'), hash: text.includes('Hash links match'), rows: document.querySelectorAll('.data-table tbody tr').length, banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), alert: !!document.querySelector('[role="alert"]') }; })()`);
+assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'integrity'`), 'integrity state not reached');
+const tampered = await ev(`(() => { const text = document.body.innerText; return { state: document.querySelector('[data-replay-state]').dataset.replayState, title: text.includes('Integrity verification failed'), hash: text.includes('Hash links match'), rows: document.querySelectorAll('.data-table tbody tr').length, banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), alert: !!document.querySelector('[role="alert"]') }; })()`);
 console.log('tampered rejection', JSON.stringify(tampered));
 check('3 tampered artifacts rejected, never rendered', () => {
   assert.equal(tampered.state, 'integrity');
@@ -195,8 +206,8 @@ await ev(`window.__gnar24Marker = 'same-document'`);
 mode = 'pass';
 const retried = await ev(`(() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === 'Retry'); if (!b) return false; b.focus(); b.click(); return true; })()`);
 assert(retried, 'Retry button not found');
-assert(await waitFor(`document.querySelector('main.replay-main')?.dataset.replayState === 'ready'`), 'Retry did not recover');
-const recovery = await ev(`(() => ({ state: document.querySelector('main.replay-main').dataset.replayState, marker: window.__gnar24Marker, rows: document.querySelectorAll('.data-table tbody tr').length, focus: document.activeElement?.textContent?.trim() }))()`);
+assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'ready'`), 'Retry did not recover');
+const recovery = await ev(`(() => ({ state: document.querySelector('[data-replay-state]').dataset.replayState, marker: window.__gnar24Marker, rows: document.querySelectorAll('.data-table tbody tr').length, focus: document.activeElement?.textContent?.trim() }))()`);
 console.log('recovery', JSON.stringify(recovery));
 check('4 Retry recovers without a page reload', () => {
   assert.equal(recovery.state, 'ready');
@@ -206,7 +217,7 @@ check('4 Retry recovers without a page reload', () => {
 
 // 6. Navigation preserves banner state and never leaks replay data into live views.
 await exitReplay();
-const live = await ev(`(() => { const text = document.body.innerText; return { rail: !!document.querySelector('.rail'), replayMain: !!document.querySelector('main.replay-main'), banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), recorded: text.includes('2026-12-06T01:59:53.065Z'), recordedWindows: text.includes('Recorded windows') }; })()`);
+const live = await ev(`(() => { const text = document.body.innerText; return { rail: !!document.querySelector('.rail'), replayMain: !!document.querySelector('[data-replay-state]'), banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), recorded: text.includes('2026-12-06T01:59:53.065Z'), recordedWindows: text.includes('Recorded windows') }; })()`);
 console.log('live after exit', JSON.stringify(live));
 check('6a live view has no replay banner or data', () => {
   assert(live.rail, JSON.stringify(live));
@@ -214,10 +225,18 @@ check('6a live view has no replay banner or data', () => {
 });
 mode = 'pass';
 await openReplay();
-assert(await waitFor(`document.querySelector('main.replay-main')?.dataset.replayState === 'ready'`), 'replay did not reopen');
+assert(await waitFor(`document.querySelector('[data-replay-state]')?.dataset.replayState === 'ready'`), 'replay did not reopen');
 const back = await ev(`(() => { const text = document.body.innerText; return { banner: text.includes('HISTORICAL REPLAY') && text.includes('NOT LIVE'), rows: document.querySelectorAll('.data-table tbody tr').length }; })()`);
 check('6b returning to replay restores the NOT LIVE banner', () => {
   assert(back.banner && back.rows === 10, JSON.stringify(back));
+});
+
+// 6c. Recorded runs read their three artifacts and nothing else: no /api request for a full
+// ingest poll cycle on the replay route.
+apiRequests.length = 0;
+await wait(16_000);
+check('6c recorded runs make no /api request', () => {
+  assert.deepEqual(apiRequests, []);
 });
 
 await c('Fetch.disable');

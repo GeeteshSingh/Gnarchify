@@ -1,0 +1,74 @@
+{
+  "label": "before",
+  "replay": {
+    "requests": [
+      "/",
+      "/assets/index-dakfTWvs.js",
+      "/assets/index-DTzSODIU.css",
+      "/manifest.json",
+      "/demo.json",
+      "/pipeline_run.json",
+      "/api/ingest/state",
+      "/favicon.ico"
+    ],
+    "counts": {
+      "index": 1,
+      "assets": 2,
+      "artifact-or-other": 4,
+      "api": 1
+    },
+    "dom": {
+      "state": "ready",
+      "banner": true,
+      "rows": 10,
+      "hash": true,
+      "runHash": "efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6",
+      "recorded": true,
+      "chipMode": null,
+      "chipText": null,
+      "chipDescribe": null,
+      "heading": "Recorded pipeline run"
+    }
+  },
+  "enteredReplay": {
+    "requests": [
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/manifest.json",
+      "/demo.json",
+      "/pipeline_run.json",
+      "/api/ingest/state"
+    ],
+    "counts": {
+      "api": 4,
+      "artifact-or-other": 3
+    },
+    "dom": {
+      "state": "ready",
+      "chipMode": null
+    }
+  },
+  "overview": {
+    "requests": [
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/health",
+      "/api/metrics/windows",
+      "/api/provenance",
+      "/api/ingest/state"
+    ],
+    "counts": {
+      "api": 10
+    },
+    "dom": {
+      "heading": "Activity and analytics",
+      "chipMode": null,
+      "chipText": null
+    }
+  }
+}
