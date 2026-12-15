@@ -1,9 +1,9 @@
 # GNAR-54 — Deployment truth, build revision id, honest landing copy
 
 PR: GeeteshSingh/Gnarchify#51 · branch `GNAR-54-Deployment-truth`
-Base after rebase: `d6a1a09` (main, after #50/GNAR-55 merged). No merge, no deploy.
+Base after final rebase: `2a1ef6d` (main, after #50/GNAR-55 and #52/GNAR-56 merged). No merge, no deploy.
 
-Conflict resolution: rebase onto `d6a1a09` had one conflict in `docs/EVIDENCE.md` (both appended a section) — kept both. Their GNAR-55 changes (stage-named reconciliation, zero-pending omission, shared rule-outcome formatter, their harness files) auto-merged and are untouched. My additions re-applied on top. Geometry re-measured against `d6a1a09`.
+Conflict resolution: first rebase onto `d6a1a09` had one conflict in `docs/EVIDENCE.md` (both appended a section) — kept both. Second rebase onto `2a1ef6d` applied cleanly (GNAR-56 had already merged GNAR-55). Their GNAR-55 changes (stage-named reconciliation, zero-pending omission, shared rule-outcome formatter) and GNAR-56 changes (tooltip right-anchor flip, scoped `overflow-wrap`, desktop checker pane, `responsive-harness.mjs`) are merged verbatim and untouched. My additions re-applied on top. Geometry and overflow re-measured against `2a1ef6d`.
 
 ## A. Deployment-truth table
 
@@ -42,13 +42,14 @@ Full detail: `evidence/dot_retest_deployment_truth_2026-12-15.md`.
 | Secondary CTA | 0.00 px | 0.00 px |
 | Footer children | 0.00 px | 0.00 px (page-flow only; see note) |
 
-The landing fits exactly in the 1440×900 viewport on the base, so copy was tuned to stay at 900 px total (no scrollbar introduced → no 15 px width shift). Raw measure: `evidence/gnar54_2026-12-15/geometry.json` (re-run vs `d6a1a09`: header/h1/CTAs 0.00 px at 1440 and 390).
+The landing fits exactly in the 1440×900 viewport on the base, so copy was tuned to stay at 900 px total (no scrollbar introduced → no 15 px width shift). Raw measure: `evidence/gnar54_2026-12-15/geometry.json` (re-run vs `2a1ef6d`: header/h1/CTAs 0.00 px at 1440 and 390).
 
 ## Verify
 
 - `npm run build` + `vite preview`: pass.
-- `npm test`: 158 pass / 0 fail; `tsc --noEmit`: clean.
+- `npm test`: 160 pass / 0 fail; `tsc --noEmit`: clean.
 - `landing-harness.mjs` (extended): build id matches built revision, three-mode copy present, both entry points qualified; axe 0, painted contrast 0, no horizontal overflow at 390, both themes, 1440/390.
+- `responsive-harness.mjs` (GNAR-56, verbatim): **OK — overflow matrix 64 cases**, desktop checker panes scroll independently at 1363 and 1440; 0 horizontal overflow anywhere in the matrix.
 - Screenshots: `evidence/gnar54_2026-12-15/landing-*.png` (light/dark, 1440/390, full page).
 
 ## Skipped / caveats
