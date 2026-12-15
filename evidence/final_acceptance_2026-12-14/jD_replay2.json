@@ -1,0 +1,7 @@
+{
+  "text": "Skip to content LiveLens Pipeline intelligence DATA MODE · unavailable ◐ Playground WORKSPACE Workspace Overview Pipeline Health Data Explorer Sources Quarantine Data quality Consumer & recovery Alerts Recorded runs HISTORICAL REPLAY · NOT LIVE DEMO REPLAY Recorded pipeline run Verified artifacts from one recorded USGS run. Freshness is anchored to the recording, never to your clock. Integrity verification failed The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified. Retry LiveLens · DEMO_REPLAY · Historical recording, not a live connection",
+  "hasIntegrity": true,
+  "tablesShown": 0,
+  "chartsShown": 12,
+  "windowRows": 0
+}

@@ -1,0 +1,113 @@
+{
+  "initialRequests": [
+    "http://127.0.0.1:8090/",
+    "http://127.0.0.1:8090/assets/index-l5gkPlb8.js",
+    "http://127.0.0.1:8090/assets/index-H_iTuke9.css",
+    "http://127.0.0.1:8090/favicon.ico"
+  ],
+  "externalRequests": [],
+  "apiRequests": [],
+  "purpose": {
+    "h1": "See the whole journey of live data.",
+    "lead": "Connect a source, follow your data through every processing stage, and understand what happens when something goes wrong.",
+    "what": "What LiveLens is"
+  },
+  "stageIllustrationCount": 5,
+  "clickPlayground": "ok",
+  "afterClickHash": "#playground",
+  "playgroundHeading": "Follow one event through five stages.",
+  "scenarioOptions": [
+    {
+      "v": "normal",
+      "t": "Normal processing"
+    },
+    {
+      "v": "source-failure",
+      "t": "Source connection failure"
+    },
+    {
+      "v": "quarantine",
+      "t": "Invalid and duplicate records"
+    },
+    {
+      "v": "backlog",
+      "t": "Processing backlog"
+    }
+  ],
+  "selectedScenario": "source-failure",
+  "stagePurposes": [
+    {
+      "id": "collect",
+      "tech": "Source adapters",
+      "purpose": "Pull events from a source and pass every one on, including the bad ones.",
+      "state": "Working"
+    },
+    {
+      "id": "store",
+      "tech": "Kafka and Bronze",
+      "purpose": "Keep each raw payload unchanged on the broker and in Bronze.",
+      "state": "Inactive"
+    },
+    {
+      "id": "clean",
+      "tech": "Silver",
+      "purpose": "Parse, validate and deduplicate; quarantine bad rows with a reason instead of dropping them.",
+      "state": "Inactive"
+    },
+    {
+      "id": "analyse",
+      "tech": "Gold",
+      "purpose": "Aggregate accepted records into time windows and score them against a threshold.",
+      "state": "Inactive"
+    },
+    {
+      "id": "deliver",
+      "tech": "API and dashboard",
+      "purpose": "Serve read-only aggregates and the evidence behind each state.",
+      "state": "Inactive"
+    }
+  ],
+  "beforeStep": "Step 1 of 8 · paused",
+  "afterStepStatus": "Step 2 of 8 · paused",
+  "afterStepStageStates": [
+    "collect:working",
+    "store:working",
+    "clean:inactive",
+    "analyse:inactive",
+    "deliver:inactive"
+  ],
+  "failureStepTitle": "Retry is still failing",
+  "failureIndex": "4",
+  "failureStageStates": [
+    "collect:failed",
+    "store:degraded",
+    "clean:degraded",
+    "analyse:degraded",
+    "deliver:degraded"
+  ],
+  "failureStatesSummary": {
+    "failed": 1,
+    "degraded": 4
+  },
+  "downstreamImpact": [
+    "Direct failure here; stages downstream are affected, not failed.",
+    "Affected through its input; still functioning on existing records.",
+    "Affected through its input; still functioning on existing records.",
+    "Affected through its input; still functioning on existing records.",
+    "Affected through its input; still functioning on existing records."
+  ],
+  "notes": {
+    "What happened": "The retry also fails; the outage is longer than one interval.",
+    "Why in this example": "The source is unreachable, so this is not a downstream processing problem.",
+    "Stage affected": "Collect remains the only direct failure.",
+    "Other stages still functioning": "Every dependant still serves what it has; they are amber because their input is stale.",
+    "New records": "New records are held back at the source; there is nothing new to lose.",
+    "Existing records": "Existing records remain intact and readable.",
+    "Appropriate recovery": "Surface the repeated failure and the retry count; recover the connection before forcing a catch-up.",
+    "Evidence that supports it": "The health snapshot keeps dependants degraded while Collect is failed."
+  },
+  "afterResetStatus": "Step 1 of 8 · paused",
+  "afterResetStepTitle": "First poll returns",
+  "requestsAfterLoad": [],
+  "requestsAfterLoadNonAsset": []
+}

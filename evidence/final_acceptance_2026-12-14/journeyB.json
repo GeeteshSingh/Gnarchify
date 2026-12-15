@@ -1,0 +1,239 @@
+{
+  "heading": "Check a design against published engineering guidance.",
+  "starters": [
+    "Bounded CSV batch with file buffer",
+    "Continuous SSE with Kafka and Spark",
+    "Polling API with a Python consumer",
+    "High-rate stream with in-memory buffering"
+  ],
+  "disclaimer": "Conceptual check, not a guarantee. This compares your inputs against published engineering guidance. It is not a deployment plan, not production readiness, and not a guarantee that an architecture will meet its goals. No score is shown because none would be meaningful.",
+  "positive": {
+    "starter": "Continuous SSE with Kafka and Spark",
+    "summary": {
+      "Error": 0,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 8,
+      "Not applicable": 2
+    },
+    "findings": [
+      {
+        "id": "ARCH-001",
+        "status": "passed",
+        "title": "Continuous processing without a progress or recovery strategy"
+      },
+      {
+        "id": "ARCH-002",
+        "status": "passed",
+        "title": "Event-time analytics without a late-event policy"
+      },
+      {
+        "id": "ARCH-003",
+        "status": "passed",
+        "title": "Broker retention capacity smaller than the required retention"
+      },
+      {
+        "id": "ARCH-004",
+        "status": "passed",
+        "title": "Near broker capacity leaves little headroom"
+      },
+      {
+        "id": "ARCH-005",
+        "status": "passed",
+        "title": "Deduplication enabled without an identity strategy"
+      },
+      {
+        "id": "ARCH-006",
+        "status": "passed",
+        "title": "Exactly-once claimed without evidence across processing and sink"
+      },
+      {
+        "id": "ARCH-008",
+        "status": "passed",
+        "title": "Spark chosen where the workload does not justify it"
+      },
+      {
+        "id": "ARCH-010",
+        "status": "passed",
+        "title": "Schema validation disabled for a source that can change shape"
+      },
+      {
+        "id": "ARCH-007",
+        "status": "not_applicable",
+        "title": "Kafka used for a bounded batch where it adds no value"
+      },
+      {
+        "id": "ARCH-009",
+        "status": "not_applicable",
+        "title": "Unbounded in-memory buffering under a high rate"
+      }
+    ]
+  },
+  "negative": {
+    "starter": "High-rate stream with in-memory buffering",
+    "summary": {
+      "Error": 2,
+      "Warning": 3,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 0,
+      "Not applicable": 5
+    },
+    "errors": [
+      {
+        "id": "ARCH-001",
+        "status": "error",
+        "title": "Continuous processing without a progress or recovery strategy"
+      },
+      {
+        "id": "ARCH-009",
+        "status": "error",
+        "title": "Unbounded in-memory buffering under a high rate"
+      }
+    ]
+  },
+  "negativeExpanded": {
+    "title": "Continuous processing without a progress or recovery strategy",
+    "finding": "A continuously running stateful job has checkpointing switched off.",
+    "why": "Streaming or micro-batch processing that keeps state or tracks progress needs a durable position (offsets, checkpoint or watermark) so a restart resumes instead of replaying from the start or losing events. Without one, a crash silently drops or double-counts data.",
+    "correction": "Recommended correction:"
+  },
+  "ambiguous": {
+    "note": "sse-kafka-spark with event rate, event size and broker capacity cleared",
+    "summary": {
+      "Error": 0,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 3,
+      "Passed": 5,
+      "Not applicable": 2
+    },
+    "insufficient": [
+      {
+        "id": "ARCH-003",
+        "status": "insufficient_information",
+        "title": "Broker retention capacity smaller than the required retention"
+      },
+      {
+        "id": "ARCH-004",
+        "status": "insufficient_information",
+        "title": "Near broker capacity leaves little headroom"
+      },
+      {
+        "id": "ARCH-008",
+        "status": "insufficient_information",
+        "title": "Spark chosen where the workload does not justify it"
+      }
+    ]
+  },
+  "notApplicable": {
+    "starter": "Bounded CSV batch with file buffer",
+    "summary": {
+      "Error": 0,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 1,
+      "Not applicable": 9
+    },
+    "na": [
+      {
+        "id": "ARCH-001",
+        "status": "not_applicable",
+        "title": "Continuous processing without a progress or recovery strategy"
+      },
+      {
+        "id": "ARCH-002",
+        "status": "not_applicable",
+        "title": "Event-time analytics without a late-event policy"
+      },
+      {
+        "id": "ARCH-003",
+        "status": "not_applicable",
+        "title": "Broker retention capacity smaller than the required retention"
+      },
+      {
+        "id": "ARCH-004",
+        "status": "not_applicable",
+        "title": "Near broker capacity leaves little headroom"
+      },
+      {
+        "id": "ARCH-005",
+        "status": "not_applicable",
+        "title": "Deduplication enabled without an identity strategy"
+      },
+      {
+        "id": "ARCH-006",
+        "status": "not_applicable",
+        "title": "Exactly-once claimed without evidence across processing and sink"
+      },
+      {
+        "id": "ARCH-008",
+        "status": "not_applicable",
+        "title": "Spark chosen where the workload does not justify it"
+      },
+      {
+        "id": "ARCH-009",
+        "status": "not_applicable",
+        "title": "Unbounded in-memory buffering under a high rate"
+      },
+      {
+        "id": "ARCH-010",
+        "status": "not_applicable",
+        "title": "Schema validation disabled for a source that can change shape"
+      }
+    ]
+  },
+  "modifyRerun": {
+    "before": {
+      "Error": 0,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 1,
+      "Not applicable": 9
+    },
+    "after": {
+      "Error": 0,
+      "Warning": 0,
+      "Recommendation": 0,
+      "Info": 0,
+      "Insufficient information": 0,
+      "Passed": 1,
+      "Not applicable": 9
+    },
+    "arch005": {
+      "id": "ARCH-005",
+      "status": "not_applicable",
+      "title": "Deduplication enabled without an identity strategy"
+    }
+  },
+  "limitations": [
+    "Rules read the relationships among the inputs you supply; they cannot see code, configuration, or the actual source contract.",
+    "A passing design has no rule violation but is not verified for correctness, capacity in production, or fitness for your data.",
+    "Not covered: security, cost, multi-region failover, backpressure tuning, and sink write-amplification."
+  ],
+  "estimates": [
+    {
+      "label": "Throughput",
+      "value": "2.56 MB/s",
+      "arith": "5000 events/s × 512 bytes = 2.56 MB/s"
+    },
+    {
+      "label": "Daily volume",
+      "value": "221 GB/day",
+      "arith": "2.56 MB/s × 86,400 s/day = 221 GB/day"
+    },
+    {
+      "label": "Retained volume",
+      "value": "6.64 TB",
+      "arith": "221 GB/day × 30 days = 6.64 TB"
+    }
+  ]
+}
