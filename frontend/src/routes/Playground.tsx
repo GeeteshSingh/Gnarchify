@@ -5,7 +5,8 @@ import { ArchitectureChecker } from './ArchitectureChecker';
 import { playgroundViewFromHash, playgroundHash } from '../routes';
 import type { PlaygroundView, Screen } from '../routes';
 import { buildScenario, SCENARIOS, SCENARIO_IDS } from '../playground/scenarios';
-import type { PlaygroundRecord, StageView } from '../playground/scenarios';
+import type { PlaygroundRecord, ScenarioId, StageId, StageView } from '../playground/scenarios';
+import { SOURCES, SOURCE_IDS } from '../playground/fixtures';
 import { createPlayback, playbackReducer, SPEEDS, tickInterval } from '../playground/playback';
 
 function useReducedMotion(): boolean {
@@ -29,10 +30,10 @@ function usePlaygroundView(): PlaygroundView {
   return view;
 }
 
-const RECORD_LIMIT = 6;
+const RECORD_LIMIT = 8;
 
 function RecordTable({ records }: { records: PlaygroundRecord[] }) {
-  if (records.length === 0) return <p className="muted">No new records arrived in this step.</p>;
+  if (records.length === 0) return <p className="muted small">No new records arrived in this step.</p>;
   const shown = records.slice(0, RECORD_LIMIT);
   return (
     <>
@@ -76,26 +77,18 @@ function CopyPath({ path }: { path: string }) {
   </div>;
 }
 
-function StageCard({ stage, index, count }: { stage: StageView; index: number; count: number }) {
+function StageNode({ stage, index, count, selected, onSelect }: { stage: StageView; index: number; count: number; selected: boolean; onSelect: () => void }) {
   return (
-    <li className={`stage stage-${stage.state}`} data-stage={stage.id} data-stage-state={stage.state} data-count={count}>
-      <div className="stage-head">
-        <span className="stage-index" aria-hidden="true">{index + 1}</span>
-        <span className={`tag ${stage.tone}`} data-state-word={stage.stateWord}>{stage.stateWord}</span>
-      </div>
-      <span className="stage-name">{stage.name}</span>
-      <span className="stage-tech">{stage.tech}</span>
-      <p className="stage-purpose">{stage.purpose}</p>
-      <dl className="stage-facts">
-        <div><dt>{stage.metricLabel} (simulated)</dt><dd className="num">{stage.metricValue}</dd></div>
-        <div><dt>Evidence available</dt><dd>{stage.evidenceSummary}
-          <details className="stage-evidence">
-            <summary>Show exact evidence path</summary>
-            <CopyPath path={stage.evidencePath} />
-          </details>
-        </dd></div>
-        <div><dt>Dependency impact</dt><dd>{stage.dependency}</dd></div>
-      </dl>
+    <li className={`pg-stage pg-stage--${stage.tone}${selected ? ' is-selected' : ''}`} data-stage={stage.id} data-stage-state={stage.state} data-count={count} data-selected={selected}>
+      <button type="button" className="pg-stage-btn" aria-pressed={selected} aria-controls="pg-stage-detail" onClick={onSelect}>
+        <span className="pg-stage-top">
+          <span className="pg-stage-index" aria-hidden="true">{index + 1}</span>
+          <span className={`tag ${stage.tone}`} data-state-word={stage.stateWord}>{stage.stateWord}</span>
+        </span>
+        <span className="pg-stage-name">{stage.name}</span>
+        <span className="pg-stage-tech">{stage.tech}</span>
+        <span className="pg-stage-count"><strong className="num">{count.toLocaleString('en-US')}</strong> {stage.metricLabel.toLowerCase()}</span>
+      </button>
     </li>
   );
 }
@@ -107,6 +100,10 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   const step = steps[Math.min(state.index, steps.length - 1)];
   const scenario = SCENARIOS[state.scenario];
   const reduced = useReducedMotion();
+  const [selectedStage, setSelectedStage] = useState<StageId>('collect');
+  const selected = step.stages.find(stage => stage.id === selectedStage) ?? step.stages[0];
+  const selectedRecording = step.records.length;
+  const sourceScenarios = SCENARIO_IDS.filter(id => SCENARIOS[id].source === scenario.source);
 
   useEffect(() => {
     if (!state.playing) return;
@@ -115,8 +112,15 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
   }, [state.playing, state.index, state.speed]);
 
   const selectScenario = (value: string) => {
-    if ((SCENARIO_IDS as string[]).includes(value)) dispatch({ type: 'SELECT_SCENARIO', scenario: value as typeof state.scenario });
+    if ((SCENARIO_IDS as string[]).includes(value)) dispatch({ type: 'SELECT_SCENARIO', scenario: value as ScenarioId });
   };
+
+  const selectSource = (value: string) => {
+    const match = SCENARIO_IDS.find(id => SCENARIOS[id].source === value);
+    if (match) dispatch({ type: 'SELECT_SCENARIO', scenario: match });
+  };
+
+  const statusWord = state.playing ? `playing at ${state.speed}×` : state.completed ? 'scenario complete' : 'paused';
 
   return (
     <PublicShell screen="playground" go={go}>
@@ -125,40 +129,31 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
         <a href={`#${playgroundHash('architecture')}`} aria-current={view === 'architecture' ? 'page' : undefined}>Architecture checker</a>
       </nav>
       {view === 'architecture' ? <ArchitectureChecker /> : (
-        <main className="landing playground" id="main" tabIndex={-1}>
-          <section className="hero">
-            <p className="eyebrow">PLAYGROUND · SCENARIO PLAYBACK</p>
-            <h1>Follow one event through five stages.</h1>
-            <p className="hero-lead muted">Pick a scenario and step through what each stage does, where it breaks, and what stays working. Everything runs locally in this page with no backend, account or credential.</p>
-            <p className="hero-mode muted">
-              <ModeIndicator mode="simulation" basis="deterministic scenario" /> The playground is never live; every state and count is generated in your browser.
-            </p>
-          </section>
-
-          <section className="landing-section" aria-labelledby="simulated-heading">
-            <h2 id="simulated-heading">What is simulated here</h2>
-            <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
-            <p className="example-note"><span className="tag example">SIMULATION</span> Nothing on this page is a live measurement or a production claim.</p>
-          </section>
-
-          <section className="landing-section" aria-labelledby="scenario-heading">
-            <h2 id="scenario-heading">Scenario</h2>
-            <div className="scenario-picker">
-              <label htmlFor="scenario-select">Choose a scenario</label>
-              <select id="scenario-select" className="action" value={state.scenario} onChange={event => selectScenario(event.target.value)}>
-                {SCENARIO_IDS.map(id => <option key={id} value={id}>{SCENARIOS[id].name}</option>)}
-              </select>
-              <span className="tag example" aria-hidden="true">SIMULATION</span>
+        <main className="pg" id="main" data-route="playground" data-scenario={state.scenario} data-step-index={state.index} data-step-title={step.title} tabIndex={-1}>
+          <header className="pg-head">
+            <div className="pg-title">
+              <p className="eyebrow">PLAYGROUND</p>
+              <h1>Pipeline playground</h1>
             </div>
-            <p>{scenario.summary}</p>
-            <p className="muted">{scenario.whatToWatch}</p>
-            <p className="small muted">Source: {scenario.sourceName} · {scenario.transport}. {scenario.evidence}</p>
-          </section>
+            <p className="pg-lead">Step a recorded event through five stages and watch how one failure propagates.</p>
+            <ModeIndicator mode="simulation" basis="deterministic scenario" />
+          </header>
 
-          <section className="landing-section" aria-labelledby="controls-heading">
-            <h2 id="controls-heading">Playback</h2>
-            <div className="playback-controls" role="group" aria-label="Playback controls">
-              <div className="playback-buttons">
+          <div className="pg-toolbar">
+            <div className="pg-controls" role="group" aria-label="Scenario and playback controls">
+              <label className="pg-field">
+                <span>Scenario</span>
+                <select id="scenario-select" value={state.scenario} onChange={event => selectScenario(event.target.value)}>
+                  {SCENARIO_IDS.map(id => <option key={id} value={id}>{SCENARIOS[id].name}</option>)}
+                </select>
+              </label>
+              <label className="pg-field">
+                <span>Source</span>
+                <select id="source-select" value={scenario.source} onChange={event => selectSource(event.target.value)}>
+                  {SOURCE_IDS.map(id => <option key={id} value={id}>{SOURCES[id].name}</option>)}
+                </select>
+              </label>
+              <div className="playback-buttons" role="group" aria-label="Playback controls">
                 <button className="button small-button" data-control="play" onClick={() => dispatch({ type: 'PLAY' })}>Play</button>
                 <button className="button small-button" data-control="pause" onClick={() => dispatch({ type: 'PAUSE' })} disabled={!state.playing} title={state.playing ? undefined : 'Playback is not running, so there is nothing to pause'} aria-label={state.playing ? undefined : 'Pause (playback is not running)'}>Pause</button>
                 <button className="button small-button" data-control="resume" onClick={() => dispatch({ type: 'RESUME' })} disabled={state.playing || state.completed} title={state.playing ? 'Playback is already running' : state.completed ? 'The scenario has finished; use Reset to play it again' : undefined} aria-label={state.playing ? 'Resume (playback is already running)' : state.completed ? 'Resume (scenario complete, use Reset)' : undefined}>Resume</button>
@@ -171,46 +166,69 @@ export function Playground({ go }: { go: (screen: Screen) => void }) {
                 ))}
               </div>
             </div>
-            <p className="playback-status" aria-live="polite" data-playback-status>
-              Step {state.index + 1} of {state.total} · {state.playing ? `playing at ${state.speed}×` : state.completed ? 'scenario complete' : 'paused'}
-            </p>
-            <p className="muted small">Every control is a native button or select: Tab to it and press Enter or Space. {reduced ? 'Reduced motion is on, so the flow does not animate; counts still update.' : 'The flow animates only while playback is advancing.'}</p>
-          </section>
-
-          <section className="landing-section wide" aria-labelledby="journey-heading" data-scenario={state.scenario} data-step-index={state.index} data-step-title={step.title}>
-            <div className="section-head">
-              <h2 id="journey-heading">Data journey</h2>
-              <span className="tag example">SIMULATION</span>
+            <div className="pg-status-row">
+              <p className="pg-status" aria-live="polite" data-playback-status>
+                <strong className="num">Step {state.index + 1} of {state.total}</strong> · {step.title} · {statusWord}
+              </p>
+              <p className="pg-scenario-note muted small">{scenario.sourceName} · {scenario.transport} · {sourceScenarios.length} scenario{sourceScenarios.length === 1 ? '' : 's'} on this source</p>
             </div>
-            <p className="step-title"><strong>Step {step.index + 1}: {step.title}</strong> · {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving</p>
-            <p className="reconciliation small" data-testid="reconciliation" data-received={step.reconciliation.received} data-accepted={step.reconciliation.accepted} data-quarantined={step.reconciliation.quarantined} data-processed={step.reconciliation.processed}>
-              {!step.reconciliation.processed
-                ? 'Validation has not run at this step, so there is no accepted/quarantined split to show.'
-                : <>Counters reconcile: <strong><span className="num">{step.reconciliation.received.toLocaleString('en-US')}</span> received = <span className="num">{step.reconciliation.accepted.toLocaleString('en-US')}</span> accepted + <span className="num">{step.reconciliation.quarantined.toLocaleString('en-US')}</span> quarantined</strong>. <span className="muted">Cumulative totals for this simulated run.</span></>}
-            </p>
-            <ol className={`stages playground-stages${state.playing && !reduced ? ' advancing' : ''}`} aria-label="Five processing stages with current simulated state">
-              {step.stages.map((stage, index) => <StageCard key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} />)}
+          </div>
+
+          <section className="pg-visual" aria-labelledby="pg-flow-heading">
+            <div className="pg-visual-head">
+              <h2 id="pg-flow-heading">The five stages</h2>
+              <span className="small muted">Click a stage to inspect it. Step {step.index + 1}: {step.arriving} record{step.arriving === 1 ? '' : 's'} arriving.</span>
+              <span className="tag example" data-mode="simulation">SIMULATION</span>
+            </div>
+            <ol className={`pg-flow${state.playing && !reduced ? ' advancing' : ''}`} aria-label="Five processing stages with current simulated state">
+              {step.stages.map((stage, index) => (
+                <StageNode key={stage.id} stage={stage} index={index} count={step.counts[stage.id]} selected={stage.id === selectedStage} onSelect={() => setSelectedStage(stage.id)} />
+              ))}
             </ol>
           </section>
 
-          <section className="landing-section wide" aria-labelledby="detail-heading">
-            <div className="section-head">
-              <h2 id="detail-heading">{step.title}</h2>
-              <span className="tag example">SIMULATION</span>
+          <div className="pg-detail">
+            <section className="pg-stage-detail" id="pg-stage-detail" aria-labelledby="pg-stage-detail-title" aria-live="polite">
+              <div className="pg-detail-head">
+                <h2 id="pg-stage-detail-title">{selected.name} <span className="muted small">{selected.tech}</span></h2>
+                <span className={`tag ${selected.tone}`}>{selected.stateWord}</span>
+              </div>
+              <p className="pg-purpose">{selected.purpose}</p>
+              <dl className="pg-facts">
+                <div><dt>{selected.metricLabel}</dt><dd className="num">{step.counts[selected.id].toLocaleString('en-US')} · simulated</dd></div>
+                <div><dt>Dependency impact</dt><dd>{selected.dependency}</dd></div>
+                <div><dt>This step</dt><dd>{step.notes.why}</dd></div>
+              </dl>
+              <details className="stage-evidence">
+                <summary>Evidence for this stage</summary>
+                <p className="small muted">{selected.evidenceSummary}</p>
+                <CopyPath path={selected.evidencePath} />
+              </details>
+            </section>
+
+            <aside className="pg-step" aria-labelledby="pg-step-title">
+              <h2 id="pg-step-title" className="small-heading">What is happening</h2>
+              <p className="pg-step-title"><strong>Step {step.index + 1}: {step.title}</strong></p>
+              <p className="small muted">{step.notes.whatHappened}</p>
+              <p className="reconciliation small" data-testid="reconciliation" data-received={step.reconciliation.received} data-accepted={step.reconciliation.accepted} data-quarantined={step.reconciliation.quarantined} data-processed={step.reconciliation.processed}>
+                {!step.reconciliation.processed
+                  ? 'Validation has not run at this step, so there is no accepted/quarantined split to show.'
+                  : <>Counters reconcile: <strong><span className="num">{step.reconciliation.received.toLocaleString('en-US')}</span> received = <span className="num">{step.reconciliation.accepted.toLocaleString('en-US')}</span> accepted + <span className="num">{step.reconciliation.quarantined.toLocaleString('en-US')}</span> quarantined</strong></>}
+              </p>
+              <p className="small muted">{selectedRecording} record{selectedRecording === 1 ? '' : 's'} in this step. {step.notes.recovery}</p>
+            </aside>
+          </div>
+
+          <details className="pg-about">
+            <summary><span className="tag example">SIMULATION</span> What is simulated here, and where the records come from</summary>
+            <div className="pg-about-body">
+              <p>Simulated: the step timeline, arrival volume, queue depths, per-stage counts and stage states. Recorded: the Wikimedia, USGS and CSV records, copied from the captures named in <code>evidence/captures/</code>. Fabricated: malformed and duplicate rows in the quarantine scenario, which are labelled SYNTHETIC and never shown as real. No request leaves this page.</p>
+              <p className="small muted">Scenario source: {scenario.sourceName} · {scenario.transport}. {scenario.evidence}</p>
+              <h3 className="records-heading">Records arriving in this step</h3>
+              <RecordTable records={step.records} />
+              <p className="small muted">Every control is a native button or select: Tab to it and press Enter or Space. {reduced ? 'Reduced motion is on, so the flow does not animate; counts still update.' : 'The flow animates only while playback is advancing.'} The five stage tiles are buttons, so the stage detail is keyboard operable.</p>
             </div>
-            <dl className="playground-notes">
-              <div><dt>What happened</dt><dd>{step.notes.whatHappened}</dd></div>
-              <div><dt>Why in this example</dt><dd>{step.notes.why}</dd></div>
-              <div><dt>Stage affected</dt><dd>{step.notes.affected}</dd></div>
-              <div><dt>Other stages still functioning</dt><dd>{step.notes.othersWorking}</dd></div>
-              <div><dt>New records</dt><dd>{step.notes.newRecords}</dd></div>
-              <div><dt>Existing records</dt><dd>{step.notes.existingRecords}</dd></div>
-              <div><dt>Appropriate recovery</dt><dd>{step.notes.recovery}</dd></div>
-              <div><dt>Evidence that supports it</dt><dd>{step.notes.evidence}</dd></div>
-            </dl>
-            <h3 className="records-heading">Records arriving in this step</h3>
-            <RecordTable records={step.records} />
-          </section>
+          </details>
         </main>
       )}
     </PublicShell>

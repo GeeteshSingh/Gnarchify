@@ -1,0 +1,291 @@
+{
+  "harness": "frontend/scripts/ux-review-2026-12-15.mjs",
+  "date": "2026-12-15",
+  "base": "http://127.0.0.1:5261",
+  "routeIdentity": {
+    "captures": [
+      {
+        "name": "playground-before-playback",
+        "sha": "8c0a030d3aaff1b4c08e66024687a808fe34a81f84693ab1fd0e155e6a3f9565",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "0",
+        "state": "normal step 0"
+      },
+      {
+        "name": "playground-mid-normal",
+        "sha": "f2aa21d1c5ffe7cfe19be9a91d430f29198cb44b66bcf8fc47a7fb1d0498ea76",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "normal",
+        "step": "2",
+        "state": "normal step 2"
+      },
+      {
+        "name": "playground-mid-failure",
+        "sha": "83a38c58d5cf041788529dc4d9de20550e961af6cf1653dd68097e78794e81e0",
+        "route": "playground",
+        "h1": "Pipeline playground",
+        "h1Count": 1,
+        "scenario": "source-failure",
+        "step": "3",
+        "state": "source-failure step 3"
+      },
+      {
+        "name": "checker-findings",
+        "sha": "60039da51978847d1c815661e3f73428b7691044ac0182bfe9f4fb6b0e47f410",
+        "route": "playground/architecture",
+        "h1": "Architecture checker",
+        "h1Count": 1,
+        "scenario": null,
+        "step": null,
+        "state": "high-rate stream, errors expanded",
+        "findings": {
+          "groups": [
+            {
+              "severity": "error",
+              "count": 2
+            },
+            {
+              "severity": "warning",
+              "count": 3
+            },
+            {
+              "severity": "not_applicable",
+              "count": 5
+            }
+          ],
+          "nodes": [
+            "source",
+            "buffer",
+            "process",
+            "store",
+            "serve"
+          ],
+          "edges": [
+            "source>buffer",
+            "buffer>process",
+            "process>store",
+            "store>serve"
+          ]
+        }
+      }
+    ],
+    "distinctRoutes": [
+      "playground",
+      "playground/architecture"
+    ],
+    "distinctH1": [
+      "Pipeline playground",
+      "Architecture checker"
+    ],
+    "uniqueBytes": true,
+    "result": "PASS — every capture has an h1 and a data-route; distinct routes have distinct ids and h1 text; no two captures share bytes; same-route captures differ by state"
+  },
+  "firstViewport": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "scrollY": 0,
+    "documentHeight": 900,
+    "elements": {
+      "title": {
+        "selector": "main.pg h1",
+        "top": 113,
+        "left": 164,
+        "bottom": 140,
+        "right": 384,
+        "width": 220,
+        "height": 27,
+        "inside": true
+      },
+      "one-line explanation": {
+        "selector": ".pg-lead",
+        "top": 119,
+        "left": 396,
+        "bottom": 159,
+        "right": 863,
+        "width": 467,
+        "height": 40,
+        "inside": true
+      },
+      "scenario selector": {
+        "selector": "#scenario-select",
+        "top": 198,
+        "left": 89,
+        "bottom": 234,
+        "right": 309,
+        "width": 220,
+        "height": 36,
+        "inside": true
+      },
+      "source selector": {
+        "selector": "#source-select",
+        "top": 198,
+        "left": 321,
+        "bottom": 234,
+        "right": 532,
+        "width": 211,
+        "height": 36,
+        "inside": true
+      },
+      "playback controls": {
+        "selector": ".playback-buttons",
+        "top": 202,
+        "left": 544,
+        "bottom": 234,
+        "right": 969,
+        "width": 425,
+        "height": 32,
+        "inside": true
+      },
+      "speed control": {
+        "selector": ".pg-toolbar .seg",
+        "top": 200,
+        "left": 981,
+        "bottom": 234,
+        "right": 1114,
+        "width": 133,
+        "height": 34,
+        "inside": true
+      },
+      "five-stage visualisation": {
+        "selector": ".pg-flow",
+        "top": 334,
+        "left": 89,
+        "bottom": 454,
+        "right": 1351,
+        "width": 1262,
+        "height": 119,
+        "inside": true
+      },
+      "selected stage explanation": {
+        "selector": "#pg-stage-detail",
+        "top": 475,
+        "left": 72,
+        "bottom": 634,
+        "right": 788,
+        "width": 716,
+        "height": 159,
+        "inside": true
+      },
+      "current scenario status": {
+        "selector": ".pg-status",
+        "top": 247,
+        "left": 89,
+        "bottom": 265,
+        "right": 337,
+        "width": 248,
+        "height": 19,
+        "inside": true
+      }
+    },
+    "result": "PASS"
+  },
+  "failurePropagation": {
+    "collect": "failed",
+    "store": "degraded",
+    "clean": "degraded",
+    "analyse": "degraded",
+    "deliver": "degraded"
+  },
+  "checkerFindings": {
+    "groups": [
+      {
+        "severity": "error",
+        "count": 2
+      },
+      {
+        "severity": "warning",
+        "count": 3
+      },
+      {
+        "severity": "not_applicable",
+        "count": 5
+      }
+    ],
+    "nodes": [
+      "source",
+      "buffer",
+      "process",
+      "store",
+      "serve"
+    ],
+    "edges": [
+      "source>buffer",
+      "buffer>process",
+      "process>store",
+      "store>serve"
+    ]
+  },
+  "accessibility": [
+    {
+      "route": "playground",
+      "width": 1440,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "playground",
+      "width": 1440,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "playground",
+      "width": 390,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "playground",
+      "width": 390,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 122
+    },
+    {
+      "route": "checker",
+      "width": 1440,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    },
+    {
+      "route": "checker",
+      "width": 1440,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    },
+    {
+      "route": "checker",
+      "width": 390,
+      "theme": "light",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    },
+    {
+      "route": "checker",
+      "width": 390,
+      "theme": "dark",
+      "axeViolations": 0,
+      "contrastFailures": 0,
+      "contrastMeasured": 377
+    }
+  ]
+}

@@ -271,6 +271,18 @@ function App() {
     document.documentElement.dataset.route = screen;
   }, [screen]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+  useEffect(() => {
+    const root = document.getElementById('root');
+    const sync = () => {
+      const route = screen === 'playground'
+        ? (readHash(location.hash).startsWith('playground/architecture') ? 'playground/architecture' : 'playground')
+        : screen;
+      if (root) root.dataset.route = route;
+    };
+    sync();
+    addEventListener('hashchange', sync);
+    return () => removeEventListener('hashchange', sync);
+  }, [screen]);
   const go = (next: Screen) => {
     const hash = hashForScreen(next);
     if (readHash(location.hash) !== hash) {

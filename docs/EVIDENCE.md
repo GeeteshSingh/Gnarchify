@@ -821,6 +821,37 @@ FastAPI on `127.0.0.1:8147` with a seeded projection. No broker, no paid service
 | `evidence/impeccable_critique_polish_2026-12-14.md` | One batched critique (degraded single-context, documented), findings and the two applied once. | met |
 | `docs/STATIC_DEPLOY.md` | Exact build/serve commands, subpath, and the workspace-runtime requirement. | met |
 
+## Playground + checker workspaces (GNAR-41, 2026-12-15)
+
+Host `opstree-Latitude-3410`, Chrome 154.0.8037.57 (CDP 9561), Vite 7.3.8 on `127.0.0.1:5261`,
+public routes only, no backend.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/ux_review_2026-12-15.md` | Change summary, verification table, route-identity result, measured first-viewport fit, accessibility result, and what stays below the fold | met |
+| `evidence/ux_review_2026-12-15/assertions.md` + `assertions.json` | Raw harness log: per-capture h1/data-route/sha256, nine P0 rectangles at 1440x900, failure state map, axe and painted-contrast sweep | met |
+| `evidence/ux_review_2026-12-15/*.png` | Playground before playback, mid normal, mid failure; checker with findings; light captures at 1440 and 390 | met |
+| `evidence/ux_review_2026-12-15/unit_tests_2026-12-15.log` | `npm test` 136/136 | met |
+| `evidence/ux_review_2026-12-15/build_2026-12-15.log` | `npm run build` exit 0 | met |
+| `evidence/impeccable_critique_2026-12-15.md` | One critique for this screen change; three findings applied, the rest verified unchanged | met |
+| `frontend/scripts/ux-review-2026-12-15.mjs` + `run-ux-review-2026-12-15.sh` | The harness and runner that produced the captures and assertions | met |
+
+## Final independent acceptance, journeys A–E (2026-12-14, main `2f59eb9`)
+
+Independent reviewer on host `opstree-Latitude-3410`; frontend built from source and served as a
+static bundle for the public surfaces, and the real stack started with `scripts/local_up.py`
+(project `gnar9final`, isolated ports API 8810 · Kafka 19092 · replay 8811 · dashboard 5810).
+Chromium driven directly over CDP; **Playwright not installed and not added**.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/final_acceptance_2026-12-14.md` | Journey A–E step tables (pass/partial/unsupported), backend/DOM evidence per step, and a "what remains unsupported" list. | met |
+| `evidence/final_acceptance_2026-12-14/journeyA.json` | Landing + playground: purpose, one-click playground, scenario, step playback, failure propagation `{failed:1, degraded:4}`, reset, and **zero external/API requests**. | met |
+| `evidence/final_acceptance_2026-12-14/journeyB*.json` | Architecture checker: positive (8 passed), negative (2 errors), insufficient-information (3), not-applicable (9), and a modify→re-run flipping ARCH-001 to error. | met |
+| `evidence/final_acceptance_2026-12-14/journeyC2.json`, `jC3.json` | Live stack: add/validate/preview/start (records 0→61→4254), classification (sample 1000), pause/resume, controlled failure (`status -9`) + recovery, verified replay, disconnect (inactive). | met |
+| `evidence/final_acceptance_2026-12-14/jD.json`, `jD_replay2.json` | Playground makes no runtime mutation (7821==7821); tampered replay renders no verified data; unknown health not green; SSRF/loopback/metadata rejected; stale data marked NOT LIVE. | met |
+| `evidence/final_acceptance_2026-12-14/jE.json` and `*.png` | Desktop 1440 / mobile 390 (no overflow), light+dark, keyboard tab order, reduced motion, chart bars within viewBox, computed contrast (h1 15.46:1). Visual aesthetics: human review pending. | partial (DOM facts only) |
+| `docs/CONTRADICTIONS.md` | Not touched; no contradiction found between this pass and the spec. | n/a |
 ## Workspace hierarchy and route-identity captures (GNAR-43, 2026-12-15)
 
 Host `opstree-Latitude-3410`, Vite 7.3.8 preview on `127.0.0.1:5257`, FastAPI `127.0.0.1:8157`

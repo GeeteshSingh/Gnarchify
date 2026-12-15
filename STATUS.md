@@ -31,7 +31,8 @@ this file is the short resume point.
 
 Evidence index: [`docs/EVIDENCE.md`](docs/EVIDENCE.md). Notable files: `evidence/polish_2026-12-14.md`,
 `evidence/gnar37_workspace_2026-12-14.md`, `evidence/playground_2026-12-14.md`,
-`evidence/architecture_checker_2026-12-14.md`, `evidence/landing_ia_2026-12-14.md`.
+`evidence/architecture_checker_2026-12-14.md`, `evidence/landing_ia_2026-12-14.md`,
+`evidence/ux_review_2026-12-15.md`.
 
 ## Frozen configuration
 
