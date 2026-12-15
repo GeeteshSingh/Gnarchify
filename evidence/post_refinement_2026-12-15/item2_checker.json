@@ -1,0 +1,232 @@
+[
+ {
+  "item": 2,
+  "name": "advanced collapsed by default",
+  "status": "pass",
+  "detail": {
+   "expanded": "false",
+   "hidden": true
+  }
+ },
+ {
+  "item": 2,
+  "name": "advanced opens on click",
+  "status": "pass",
+  "detail": {
+   "expanded": "true",
+   "hidden": false
+  }
+ },
+ {
+  "item": 2,
+  "name": "advanced stays open across reload",
+  "status": "pass",
+  "detail": {
+   "expanded": "true",
+   "hidden": false
+  }
+ },
+ {
+  "item": 2,
+  "name": "advanced stays closed across reload",
+  "status": "pass",
+  "detail": {
+   "expanded": "false",
+   "hidden": true
+  }
+ },
+ {
+  "item": 2,
+  "name": "ARCH-001 fires after disabling checkpointing",
+  "status": "pass",
+  "detail": {
+   "loaded": "clicked",
+   "setCp": "no",
+   "status": "error"
+  }
+ },
+ {
+  "item": 2,
+  "name": "ARCH-003 fires after lowering broker capacity",
+  "status": "pass",
+  "detail": {
+   "setCap": "100",
+   "status": "error"
+  }
+ },
+ {
+  "item": 2,
+  "name": "ARCH-003 values match hand recomputation",
+  "status": "pass",
+  "detail": {
+   "expected": {
+    "Event rate (events/s)": "2500",
+    "Average event size (bytes)": "2048",
+    "Retention requirement (days)": "2",
+    "Broker retention capacity (GB)": "100",
+    "Derived retained volume (bytes)": "884736000000",
+    "Broker capacity (bytes)": "100000000000",
+    "Retained / capacity ratio": "8.85"
+   },
+   "got": {
+    "Event rate (events/s)": "2500",
+    "Average event size (bytes)": "2048",
+    "Retention requirement (days)": "2",
+    "Broker retention capacity (GB)": "100",
+    "Derived retained volume (bytes)": "884736000000",
+    "Broker capacity (bytes)": "100000000000",
+    "Retained / capacity ratio": "8.85"
+   },
+   "retainedFmt": "885 GB",
+   "ratio": "8.85"
+  }
+ },
+ {
+  "item": 2,
+  "name": "ARCH-001 values match the inputs",
+  "status": "pass",
+  "detail": {
+   "Workload": "streaming",
+   "Processing engine": "spark",
+   "Checkpointing": "no"
+  }
+ },
+ {
+  "item": 2,
+  "name": "mobile shows exactly one pane initially",
+  "status": "pass",
+  "detail": {
+   "visible": [
+    "cw-panel-config"
+   ],
+   "tabs": [
+    {
+     "id": "cw-tab-config",
+     "selected": "true",
+     "tabindex": "0"
+    },
+    {
+     "id": "cw-tab-diagram",
+     "selected": "false",
+     "tabindex": "-1"
+    },
+    {
+     "id": "cw-tab-findings",
+     "selected": "false",
+     "tabindex": "-1"
+    }
+   ],
+   "active": null,
+   "tablistVisible": true
+  }
+ },
+ {
+  "item": 2,
+  "name": "ArrowRight selects Architecture and moves focus",
+  "status": "pass",
+  "detail": {
+   "visible": [
+    "cw-panel-diagram"
+   ],
+   "tabs": [
+    {
+     "id": "cw-tab-config",
+     "selected": "false",
+     "tabindex": "-1"
+    },
+    {
+     "id": "cw-tab-diagram",
+     "selected": "true",
+     "tabindex": "0"
+    },
+    {
+     "id": "cw-tab-findings",
+     "selected": "false",
+     "tabindex": "-1"
+    }
+   ],
+   "active": "cw-tab-diagram",
+   "tablistVisible": true
+  }
+ },
+ {
+  "item": 2,
+  "name": "ArrowRight selects Findings",
+  "status": "pass",
+  "detail": {
+   "visible": [
+    "cw-panel-findings"
+   ],
+   "tabs": [
+    {
+     "id": "cw-tab-config",
+     "selected": "false",
+     "tabindex": "-1"
+    },
+    {
+     "id": "cw-tab-diagram",
+     "selected": "false",
+     "tabindex": "-1"
+    },
+    {
+     "id": "cw-tab-findings",
+     "selected": "true",
+     "tabindex": "0"
+    }
+   ],
+   "active": "cw-tab-findings",
+   "tablistVisible": true
+  }
+ },
+ {
+  "item": 2,
+  "name": "ArrowLeft returns to Architecture",
+  "status": "pass",
+  "detail": {
+   "visible": [
+    "cw-panel-diagram"
+   ],
+   "tabs": [
+    {
+     "id": "cw-tab-config",
+     "selected": "false",
+     "tabindex": "-1"
+    },
+    {
+     "id": "cw-tab-diagram",
+     "selected": "true",
+     "tabindex": "0"
+    },
+    {
+     "id": "cw-tab-findings",
+     "selected": "false",
+     "tabindex": "-1"
+    }
+   ],
+   "active": "cw-tab-diagram",
+   "tablistVisible": true
+  }
+ },
+ {
+  "item": 2,
+  "name": "tablist uses roving tabindex",
+  "status": "pass",
+  "detail": [
+   {
+    "id": "cw-tab-config",
+    "selected": "false",
+    "tabindex": "-1"
+   },
+   {
+    "id": "cw-tab-diagram",
+    "selected": "true",
+    "tabindex": "0"
+   },
+   {
+    "id": "cw-tab-findings",
+    "selected": "false",
+    "tabindex": "-1"
+   }
+  ]
+ }
+]

@@ -1,0 +1,171 @@
+[
+ {
+  "item": 3,
+  "name": "Overview shows Now card",
+  "status": "pass",
+  "detail": {
+   "nowText": "NowNot measuredno recorded minute window yet0 of 0sources actively running",
+   "lastInterval": "Not measured",
+   "activeSources": "0 of 0"
+  }
+ },
+ {
+  "item": 3,
+  "name": "Overview shows Attention/condition card",
+  "status": "pass",
+  "detail": {
+   "attentionEmpty": true,
+   "attentionCount": 0
+  }
+ },
+ {
+  "item": 3,
+  "name": "Overview shows Next action card",
+  "status": "pass",
+  "detail": {
+   "actionLabel": "Add a source",
+   "variant": "idle"
+  }
+ },
+ {
+  "item": 3,
+  "name": "every primary operational rail control exists",
+  "status": "pass",
+  "detail": {
+   "nav": [
+    "Playground",
+    "Overview",
+    "Sources",
+    "Data Journey",
+    "Explore Data",
+    "Alerts",
+    "Recorded Runs",
+    "Advanced ▸",
+    "Quarantine",
+    "Data quality",
+    "Consumer & recovery"
+   ],
+   "missing": []
+  }
+ },
+ {
+  "item": 3,
+  "name": "Advanced rail toggle exists",
+  "status": "pass",
+  "detail": {}
+ },
+ {
+  "item": 3,
+  "name": "every screen renders without a 404/not-found",
+  "status": "pass",
+  "detail": {
+   "home": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Overview"
+   },
+   "overview": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Activity and analytics"
+   },
+   "sources": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Sources"
+   },
+   "pipeline": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Data journey"
+   },
+   "explore": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Explore data"
+   },
+   "alerts": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Alerts"
+   },
+   "replay": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Recorded pipeline run"
+   },
+   "quarantine": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Quarantine and dead letters"
+   },
+   "quality": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Data quality"
+   },
+   "consumers": {
+    "main": true,
+    "notFound": false,
+    "err": false,
+    "heading": "Consumer and recovery"
+   }
+  }
+ },
+ {
+  "item": 3,
+  "name": "advanced screen reachable in one click after opening Advanced",
+  "status": "pass",
+  "detail": {
+   "advVisible": {
+    "hidden": false,
+    "labels": [
+     "Quarantine",
+     "Data quality",
+     "Consumer & recovery"
+    ]
+   },
+   "quarantineReached": {
+    "hash": "#quarantine",
+    "hasMain": true
+   }
+  }
+ },
+ {
+  "item": 3,
+  "name": "mobile: next action precedes attention",
+  "status": "pass",
+  "detail": {
+   "now": {
+    "top": 318,
+    "height": 162
+   },
+   "action": {
+    "top": 491,
+    "height": 137
+   },
+   "attention": {
+    "top": 640,
+    "height": 125
+   },
+   "width": 390
+  }
+ },
+ {
+  "item": 3,
+  "name": "no 4xx/5xx responses while visiting screens",
+  "status": "pass",
+  "detail": {
+   "bad": []
+  }
+ }
+]

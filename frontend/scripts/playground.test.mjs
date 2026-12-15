@@ -70,16 +70,67 @@ test('exactly four scenarios, each covering all five stages with every explanati
       for (const stage of STAGE_IDS) {
         assert.ok(Number.isInteger(step.counts[stage]) && step.counts[stage] >= 0);
       }
-      assert.equal(step.reconciliation.received, step.counts.store, `${id}/${index} received is what reached validation`);
-      assert.equal(step.reconciliation.accepted, step.counts.clean, `${id}/${index} accepted is what validation kept`);
-      assert.equal(step.reconciliation.received, step.reconciliation.accepted + step.reconciliation.quarantined, `${id}/${index} received = accepted + quarantined`);
-      assert.equal(step.reconciliation.processed, step.stages.find(s => s.id === 'clean').state !== 'inactive' && step.counts.clean > 0, `${id}/${index} processed flag matches the Clean state`);
+      const { received, accepted, quarantined, pending, validated, processed } = step.reconciliation;
+      assert.equal(received, step.counts.store, `${id}/${index} received is what reached validation`);
+      assert.equal(accepted, step.counts.clean, `${id}/${index} accepted is what validation kept`);
+      assert.equal(validated, accepted + quarantined, `${id}/${index} validated is accepted plus quarantined`);
+      assert.equal(received, accepted + quarantined + pending, `${id}/${index} received = accepted + quarantined + pending`);
+      assert.ok(pending >= 0, `${id}/${index} pending cannot be negative`);
+      assert.ok(quarantined <= received, `${id}/${index} quarantined never exceeds records that reached validation`);
+      assert.ok(quarantined <= validated, `${id}/${index} quarantined never exceeds validated records`);
+      assert.equal(processed, validated > 0, `${id}/${index} processed flag is true once validation has run`);
+      if (!processed) assert.equal(quarantined, 0, `${id}/${index} cannot show a quarantine before validation ran`);
     }
     for (const stage of STAGE_IDS) {
       const counts = buildScenario(id).map(step => step.counts[stage]);
       for (let i = 1; i < counts.length; i += 1) assert.ok(counts[i] >= counts[i - 1], `${id}/${stage} counts go backwards`);
     }
   }
+});
+
+test('stage counters are monotonic and quarantine only rises after validation ran', () => {
+  for (const id of SCENARIO_IDS) {
+    const steps = buildScenario(id);
+    for (const stage of STAGE_IDS) {
+      for (let i = 1; i < steps.length; i += 1) {
+        assert.ok(steps[i].counts[stage] >= steps[i - 1].counts[stage], `${id}/${i}/${stage} counts go backwards`);
+      }
+    }
+    for (const field of ['received', 'accepted', 'quarantined', 'validated']) {
+      for (let i = 1; i < steps.length; i += 1) {
+        assert.ok(steps[i].reconciliation[field] >= steps[i - 1].reconciliation[field], `${id}/${i} ${field} is not monotonic`);
+      }
+    }
+    for (let i = 1; i < steps.length; i += 1) {
+      const prev = steps[i - 1].reconciliation;
+      const curr = steps[i].reconciliation;
+      if (curr.quarantined > prev.quarantined) {
+        assert.ok(curr.validated > prev.validated, `${id}/${i} quarantined rose without validation running`);
+      }
+    }
+  }
+});
+
+test('the counter the Founder caught: normal step 3 splits into accepted and pending, not quarantine', () => {
+  const step = buildScenario('normal')[2];
+  assert.equal(step.title, 'Silver validates and deduplicates');
+  const { received, accepted, quarantined, pending } = step.reconciliation;
+  assert.deepEqual({ received, accepted, quarantined, pending }, { received: 30, accepted: 12, quarantined: 0, pending: 18 });
+  assert.equal(received, accepted + quarantined + pending);
+  assert.equal(quarantined, 0, 'the 18 records have not reached Clean yet, so none are quarantined');
+});
+
+test('quarantine scenario carries the authored rejects through the identity', () => {
+  const steps = buildScenario('quarantine');
+  for (let i = 1; i < steps.length; i += 1) {
+    assert.ok(steps[i].reconciliation.quarantined >= steps[i - 1].reconciliation.quarantined);
+  }
+  const last = steps.at(-1).reconciliation;
+  assert.equal(last.received, 54);
+  assert.equal(last.accepted, 45);
+  assert.equal(last.quarantined, 9);
+  assert.equal(last.pending, 0);
+  assert.equal(last.received, last.accepted + last.quarantined + last.pending);
 });
 
 test('every record is labelled, and synthetic records carry no provenance', () => {

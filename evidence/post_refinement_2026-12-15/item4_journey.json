@@ -1,0 +1,160 @@
+[
+ {
+  "item": 4,
+  "name": "sources screen loads",
+  "status": "pass",
+  "detail": {
+   "initialRow": null,
+   "empty": true
+  }
+ },
+ {
+  "item": 4,
+  "name": "add a source (Wikimedia SSE)",
+  "status": "pass",
+  "detail": {
+   "formPresent": true,
+   "added": {
+    "id": "19c5c1b1cc2c49469eab2f3f60e576be",
+    "state": "inactive",
+    "tagWord": "?Inactive",
+    "records": 0,
+    "hasValidateResult": false,
+    "hasPreviewTable": false
+   }
+  }
+ },
+ {
+  "item": 4,
+  "name": "validate source",
+  "status": "pass",
+  "detail": {
+   "validateText": "●Validevent stream reachable; first frame parsed"
+  }
+ },
+ {
+  "item": 4,
+  "name": "preview shows sample records",
+  "status": "pass",
+  "detail": {
+   "previewRows": 5
+  }
+ },
+ {
+  "item": 4,
+  "name": "start reaches connecting/running",
+  "status": "pass",
+  "detail": {
+   "id": "19c5c1b1cc2c49469eab2f3f60e576be",
+   "state": "connecting",
+   "tagWord": "▲Connecting",
+   "records": 0,
+   "hasValidateResult": false,
+   "hasPreviewTable": false
+  }
+ },
+ {
+  "item": 4,
+  "name": "records ingested increase",
+  "status": "pass",
+  "detail": {
+   "before": 0,
+   "after": 361
+  }
+ },
+ {
+  "item": 4,
+  "name": "projected record count increases via API",
+  "status": "pass",
+  "detail": {
+   "winBefore": 762,
+   "winAfter": 846
+  }
+ },
+ {
+  "item": 4,
+  "name": "pause sets paused",
+  "status": "pass",
+  "detail": {
+   "id": "19c5c1b1cc2c49469eab2f3f60e576be",
+   "state": "paused",
+   "tagWord": "?Paused",
+   "records": 837,
+   "hasValidateResult": false,
+   "hasPreviewTable": false
+  }
+ },
+ {
+  "item": 4,
+  "name": "resume reaches connecting/running",
+  "status": "pass",
+  "detail": {
+   "id": "19c5c1b1cc2c49469eab2f3f60e576be",
+   "state": "connecting",
+   "tagWord": "▲Connecting",
+   "records": 837,
+   "hasValidateResult": false,
+   "hasPreviewTable": false
+  }
+ },
+ {
+  "item": 4,
+  "name": "disconnect sets inactive",
+  "status": "pass",
+  "detail": {
+   "id": "19c5c1b1cc2c49469eab2f3f60e576be",
+   "state": "inactive",
+   "tagWord": "?Inactive",
+   "records": 1209,
+   "hasValidateResult": false,
+   "hasPreviewTable": false
+  }
+ },
+ {
+  "item": 4,
+  "name": "rail groupings did not hide any screen",
+  "status": "pass",
+  "detail": {
+   "home": {
+    "heading": "Overview",
+    "main": true
+   },
+   "overview": {
+    "heading": "Activity and analytics",
+    "main": true
+   },
+   "sources": {
+    "heading": "Sources",
+    "main": true
+   },
+   "pipeline": {
+    "heading": "Data journey",
+    "main": true
+   },
+   "explore": {
+    "heading": "Explore data",
+    "main": true
+   },
+   "alerts": {
+    "heading": "Alerts",
+    "main": true
+   },
+   "replay": {
+    "heading": "Recorded pipeline run",
+    "main": true
+   },
+   "quarantine": {
+    "heading": "Quarantine and dead letters",
+    "main": true
+   },
+   "quality": {
+    "heading": "Data quality",
+    "main": true
+   },
+   "consumers": {
+    "heading": "Consumer and recovery",
+    "main": true
+   }
+  }
+ }
+]

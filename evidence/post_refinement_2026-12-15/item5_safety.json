@@ -1,0 +1,69 @@
+[
+ {
+  "item": 5,
+  "name": "playground makes zero external network requests",
+  "status": "pass",
+  "detail": {
+   "total": 3,
+   "external": []
+  }
+ },
+ {
+  "item": 5,
+  "name": "playground makes zero backend /api requests",
+  "status": "pass",
+  "detail": {
+   "apiCalls": []
+  }
+ },
+ {
+  "item": 5,
+  "name": "landing makes no backend /api requests",
+  "status": "pass",
+  "detail": {
+   "apiCalls": []
+  }
+ },
+ {
+  "item": 5,
+  "name": "advanced screen \"Quarantine\" opens in one click",
+  "status": "pass",
+  "detail": {
+   "hash": "#quarantine",
+   "main": true
+  }
+ },
+ {
+  "item": 5,
+  "name": "advanced screen \"Data quality\" opens in one click",
+  "status": "pass",
+  "detail": {
+   "hash": "#quality",
+   "main": true
+  }
+ },
+ {
+  "item": 5,
+  "name": "advanced screen \"Consumer & recovery\" opens in one click",
+  "status": "pass",
+  "detail": {
+   "hash": "#consumers",
+   "main": true
+  }
+ },
+ {
+  "item": 5,
+  "name": "unknown state renders with the grey token",
+  "status": "pass",
+  "detail": {
+   "unknownCount": 2,
+   "healthyCount": 0,
+   "text": "?Not collecting",
+   "bg": "rgb(238, 238, 239)",
+   "color": "rgb(95, 95, 102)",
+   "unknownBg": "rgb(238, 238, 239)",
+   "healthyBg": "rgb(229, 240, 234)",
+   "icon": "?"
+  }
+ }
+]
