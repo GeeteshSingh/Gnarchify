@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import RULE_DOC from '../playground/architecture-rules.v1.json';
-import { evaluate, formatBytes } from '../playground/checker.ts';
-import type { Design, Report, RuleDoc, Status } from '../playground/checker.ts';
+import { evaluate, formatBytes, parseNumberInput } from '../playground/checker.ts';
+import type { Design, NumberField, Report, RuleDoc, Status } from '../playground/checker.ts';
 import { STARTERS, DEFAULT_DESIGN } from '../playground/starters.ts';
 
 const DOC = RULE_DOC as unknown as RuleDoc;
@@ -20,7 +20,7 @@ const PANES: { id: Pane; label: string }[] = [
 
 const STATUS_LABEL: Record<Status, string> = {
   error: 'Error', warning: 'Warning', recommendation: 'Recommendation', info: 'Info',
-  passed: 'Passed', insufficient_information: 'Insufficient information', not_applicable: 'Not applicable',
+  passed: 'Passed', insufficient_information: 'Not evaluated', not_applicable: 'Not applicable',
 };
 const STATUS_ORDER: Status[] = ['error', 'warning', 'recommendation', 'info', 'insufficient_information', 'passed', 'not_applicable'];
 const STATUS_CLASS: Record<Status, string> = {
@@ -29,7 +29,7 @@ const STATUS_CLASS: Record<Status, string> = {
 };
 const GROUP_LABEL: Record<Status, string> = {
   error: 'Errors', warning: 'Warnings', recommendation: 'Recommendations', info: 'Info',
-  insufficient_information: 'Insufficient information', passed: 'Passed', not_applicable: 'Not applicable',
+  insufficient_information: 'Not evaluated', passed: 'Passed', not_applicable: 'Not applicable',
 };
 
 function StatusTag({ status }: { status: Status }) {
@@ -51,13 +51,22 @@ function Select<T extends string>(props: { label: string; value: T; options: [T,
   );
 }
 
-function Num(props: { label: string; value: number | null; onChange: (v: number | null) => void; placeholder?: string; hint?: string }) {
+function Num(props: { label: string; field: NumberField; value: number | null; onChange: (v: number | null) => void; placeholder?: string; hint?: string }) {
+  const [error, setError] = useState<string | null>(null);
+  const errorId = `num-error-${props.field}`;
   return (
     <label className="field-label">
       {props.label}
-      <input className="field num" type="number" min={0} inputMode="numeric" value={props.value ?? ''} placeholder={props.placeholder}
-        onChange={e => { const raw = e.target.value; props.onChange(raw === '' ? null : Math.max(0, Number(raw))); }} />
-      {props.hint && <span className="muted small">{props.hint}</span>}
+      <input className="field num" type="text" inputMode="decimal" defaultValue={props.value ?? ''}
+        placeholder={props.placeholder} aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onChange={e => {
+          const parsed = parseNumberInput(e.target.value, props.field);
+          setError(parsed.error);
+          props.onChange(parsed.value);
+        }} />
+      {error && <span className="field-error" id={errorId} role="alert">{error}</span>}
+      {props.hint && !error && <span className="muted small">{props.hint}</span>}
     </label>
   );
 }
@@ -147,6 +156,7 @@ export function ArchitectureChecker() {
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [report, setReport] = useState<Report>(() => evaluate(DEFAULT_DESIGN, DOC));
   const [activeStarter, setActiveStarter] = useState(STARTERS[0].id);
+  const [loadCount, setLoadCount] = useState(0);
   const [advancedOpen, setAdvancedOpen] = useState<boolean>(() => readAdvancedOpen());
   const [pane, setPane] = useState<Pane>('config');
   const set = <K extends keyof Design>(key: K, value: Design[K]) => setDesign(d => ({ ...d, [key]: value }));
@@ -176,6 +186,7 @@ export function ArchitectureChecker() {
     if (!starter) return;
     setDesign(starter.design);
     setActiveStarter(id);
+    setLoadCount(count => count + 1);
     setReport(evaluate(starter.design, DOC));
   };
 
@@ -231,7 +242,7 @@ export function ArchitectureChecker() {
                   options={[['streaming', 'Streaming (continuous)'], ['micro_batch', 'Micro-batch (short interval)'], ['bounded_batch', 'Bounded batch (one run)'], ['unspecified', 'Not specified']]} />
                 <Select label="Latency requirement" value={design.latency} onChange={v => set('latency', v)}
                   options={[['realtime', 'Real time (< 1 s)'], ['near_realtime', 'Near real time (seconds–minutes)'], ['batch', 'Batch (minutes+)'], ['unspecified', 'Not specified']]} />
-                <Num label="Estimated event rate (events/s)" value={design.eventRate} onChange={v => set('eventRate', v)} placeholder="e.g. 2500" />
+                <Num key={`${loadCount}-eventRate`} label="Estimated event rate (events/s)" field="eventRate" value={design.eventRate} onChange={v => set('eventRate', v)} placeholder="e.g. 2500" />
                 <Select label="Processing engine" value={design.engine} onChange={v => set('engine', v)}
                   options={[['python_consumer', 'Python consumer'], ['spark', 'Spark'], ['none', 'None (batch script)'], ['unspecified', 'Not specified']]} />
                 <Select label="Buffering strategy" value={design.buffering} onChange={v => set('buffering', v)}
@@ -247,9 +258,15 @@ export function ArchitectureChecker() {
                 <fieldset>
                   <legend>Volume and retention</legend>
                   <div className="cw-fields">
-                    <Num label="Average event size (bytes)" value={design.eventBytes} onChange={v => set('eventBytes', v)} placeholder="e.g. 2048" />
-                    <Num label="Retention requirement (days)" value={design.retentionDays} onChange={v => set('retentionDays', v)} placeholder="e.g. 7" />
-                    <Num label="Broker retention capacity (GB)" value={design.brokerRetentionGb} onChange={v => set('brokerRetentionGb', v)} placeholder="e.g. 500" hint="Only when buffering is Kafka" />
+                    <Num key={`${loadCount}-eventBytes`} label="Average event size (bytes)" field="eventBytes" value={design.eventBytes} onChange={v => set('eventBytes', v)} placeholder="e.g. 2048" />
+                    <Num key={`${loadCount}-retentionDays`} label="Retention requirement (days)" field="retentionDays" value={design.retentionDays} onChange={v => set('retentionDays', v)} placeholder="e.g. 7" />
+                    <Num key={`${loadCount}-brokerRetentionGb`} label="Broker retention capacity (GB)" field="brokerRetentionGb" value={design.brokerRetentionGb} onChange={v => set('brokerRetentionGb', v)} placeholder="e.g. 500" hint="Only when buffering is Kafka" />
+                    {design.workload === 'bounded_batch' && (
+                      <>
+                        <Num key={`${loadCount}-batchDurationSeconds`} label="Batch duration (seconds)" field="batchDurationSeconds" value={design.batchDurationSeconds} onChange={v => set('batchDurationSeconds', v)} placeholder="e.g. 3600" hint="Needed before volume or retention can be projected" />
+                        <Num key={`${loadCount}-batchTotalEvents`} label="Total events in the batch" field="batchTotalEvents" value={design.batchTotalEvents} onChange={v => set('batchTotalEvents', v)} placeholder="e.g. 5000000" hint="Or give the duration above" />
+                      </>
+                    )}
                   </div>
                 </fieldset>
 
@@ -300,6 +317,7 @@ export function ArchitectureChecker() {
               <div className="estimate" key={i}>
                 <div className="kv"><span className="muted">{e.label}</span><span className="num">{e.value}</span></div>
                 <p className="small muted arithmetic">{e.arithmetic}</p>
+                {e.assumptions.map((assumption, j) => <p className="small muted estimate-assumption" key={j}>{assumption}</p>)}
               </div>
             ))}
           </div>
@@ -316,7 +334,7 @@ export function ArchitectureChecker() {
               </span>
             ))}
           </div>
-          <p className="muted small">{triggered.length} of {report.findings.length} checks raised something at version {report.version}. A clean result is not production readiness.</p>
+          <p className="muted small">{triggered.length} of {report.findings.length} checks raised something at ruleset {report.version}. A clean result means these structural rules held on the input you gave, not production readiness.</p>
           <div className="finding-groups">
             {groups.map(group => (
               <section key={group.status} className="finding-group" data-severity={group.status} aria-labelledby={`group-${group.status}`}>
@@ -328,10 +346,11 @@ export function ArchitectureChecker() {
                         <summary>
                           <StatusTag status={f.status} />
                           <span className="finding-id mono">{f.id}</span>
-                          <span className="finding-title">{f.finding}</span>
+                          <span className="finding-title">{f.status === 'passed' ? f.title : f.finding}</span>
                         </summary>
                         <div className="finding-body">
                           <p className="finding-rule"><strong>{f.title}</strong></p>
+                          {f.outcome && <p className="finding-outcome"><strong>Outcome:</strong> {f.outcome}</p>}
                           <p>{f.explanation}</p>
                           <div className="table-scroll" role="region" aria-label="Values the rule used" tabIndex={0}>
                             <table className="data-table values-used">
@@ -363,7 +382,8 @@ export function ArchitectureChecker() {
         </p>
         <div className="result-grid">
           <div className="result-col">
-            <h3>What is suitable</h3>
+            <h3>Rules that passed on this input</h3>
+            <p className="muted small">Passing means these structural rules held on the input you gave — not production readiness.</p>
             {report.suitable.length ? <ul className="bullets">{report.suitable.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p className="muted small">Nothing in the rule set passed outright; see what needs attention.</p>}
             <h3>What needs attention</h3>
             {report.needsAttention.length ? <ul className="bullets">{report.needsAttention.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p className="muted small">No errors or warnings were raised by the checks that applied.</p>}

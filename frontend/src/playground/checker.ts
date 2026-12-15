@@ -41,7 +41,34 @@ export type Design = {
   processingIdempotent: boolean | null;
   sinkTransactional: boolean | null;
   brokerRetentionGb: number | null;
+  batchDurationSeconds: number | null;
+  batchTotalEvents: number | null;
 };
+
+export type NumberField =
+  | 'eventRate' | 'eventBytes' | 'retentionDays' | 'brokerRetentionGb'
+  | 'batchDurationSeconds' | 'batchTotalEvents';
+
+const NUMBER_MIN: Record<NumberField, number> = {
+  eventRate: 1, eventBytes: 1, retentionDays: 0, brokerRetentionGb: 1,
+  batchDurationSeconds: 1, batchTotalEvents: 1,
+};
+
+/** Shared numeric validation. Invalid input is reported, never clamped to a
+ * plausible-looking value that then flows into a result. */
+export function parseNumberInput(raw: string, field: NumberField): { value: number | null; error: string | null } {
+  const text = raw.trim();
+  if (text === '') return { value: null, error: null };
+  const value = Number(text);
+  if (!Number.isFinite(value)) {
+    return { value: null, error: 'Enter a number, or leave this field blank.' };
+  }
+  const min = NUMBER_MIN[field];
+  if (value < min) {
+    return { value: null, error: min === 0 ? 'Enter zero or a positive number, or leave this field blank.' : 'Enter a value of at least 1, or leave this field blank.' };
+  }
+  return { value, error: null };
+}
 
 export type Severity = 'error' | 'warning' | 'recommendation' | 'info';
 export type Status = Severity | 'passed' | 'insufficient_information' | 'not_applicable';
@@ -75,6 +102,7 @@ export type RuleHit = {
   title: string;
   severity: Severity;
   status: Status;
+  outcome: string | null;
   finding: string;
   explanation: string;
   assumptions: string[];
@@ -83,7 +111,7 @@ export type RuleHit = {
   used: UsedValue[];
 };
 
-export type Estimate = { label: string; value: string; arithmetic: string };
+export type Estimate = { label: string; value: string; arithmetic: string; assumptions: string[] };
 export type Report = {
   version: string;
   findings: RuleHit[];
@@ -115,8 +143,12 @@ export function humanize(key: string): string {
     identityStrategy: 'Identity strategy', deliveryGuarantee: 'Delivery guarantee',
     processingIdempotent: 'Processing idempotent (evidence)', sinkTransactional: 'Sink transactional (evidence)',
     brokerRetentionGb: 'Broker retention capacity (GB)',
+    batchDurationSeconds: 'Batch duration (seconds)',
+    batchTotalEvents: 'Total events in the batch',
+    'derived.effectiveRate': 'Derived event rate (events/s)',
     'derived.bytesPerSecond': 'Derived throughput (bytes/s)',
     'derived.bytesPerDay': 'Derived volume (bytes/day)',
+    'derived.batchVolumeBytes': 'Batch volume (bytes)',
     'derived.retainedBytes': 'Derived retained volume (bytes)',
     'derived.brokerCapacityBytes': 'Broker capacity (bytes)',
     'derived.retainedOverCapacityRatio': 'Retained / capacity ratio',
@@ -152,21 +184,43 @@ export function derive(design: Design, thresholds: Record<string, number>): Cont
   const sparkBytes = thresholds.sparkMinBytesPerSecond ?? 5_000_000;
   const sparkEvents = thresholds.sparkMinEventsPerSecond ?? 2000;
 
+  const positive = (value: number | null): number | null =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+
   const rateKnown = typeof design.eventRate === 'number' && Number.isFinite(design.eventRate);
   const sizeKnown = typeof design.eventBytes === 'number' && Number.isFinite(design.eventBytes);
   const retentionKnown = typeof design.retentionDays === 'number' && Number.isFinite(design.retentionDays);
   const capacityKnown = typeof design.brokerRetentionGb === 'number' && Number.isFinite(design.brokerRetentionGb);
 
-  const bytesPerSecond = rateKnown && sizeKnown ? (design.eventRate as number) * (design.eventBytes as number) : null;
+  const bounded = design.workload === 'bounded_batch';
+  const durationSeconds = positive(design.batchDurationSeconds ?? null);
+  const totalEvents = positive(design.batchTotalEvents ?? null);
+
+  // A bounded batch has no continuous rate until it declares a duration or a total
+  // event count. Without one, every volume or retention figure would be invented.
+  const effectiveRate = bounded
+    ? durationSeconds !== null && totalEvents !== null
+      ? totalEvents / durationSeconds
+      : durationSeconds !== null && rateKnown
+        ? (design.eventRate as number)
+        : null
+    : rateKnown ? (design.eventRate as number) : null;
+
+  const bytesPerSecond = effectiveRate !== null && sizeKnown ? effectiveRate * (design.eventBytes as number) : null;
   const bytesPerDay = bytesPerSecond !== null ? bytesPerSecond * 86400 : null;
+  const batchVolumeBytes = bounded && sizeKnown && totalEvents !== null
+    ? totalEvents * (design.eventBytes as number)
+    : bounded && sizeKnown && durationSeconds !== null && effectiveRate !== null
+      ? effectiveRate * durationSeconds * (design.eventBytes as number)
+      : null;
   const retainedBytes = bytesPerDay !== null && retentionKnown ? bytesPerDay * (design.retentionDays as number) : null;
   const brokerCapacityBytes = capacityKnown ? (design.brokerRetentionGb as number) * 1_000_000_000 : null;
   const retainedOverCapacityRatio = retainedBytes !== null && brokerCapacityBytes !== null && brokerCapacityBytes > 0
     ? retainedBytes / brokerCapacityBytes : null;
 
   let sparkJustified: boolean | null = null;
-  if (rateKnown || bytesPerSecond !== null) {
-    const byRate = rateKnown ? (design.eventRate as number) >= sparkEvents : null;
+  if (effectiveRate !== null || bytesPerSecond !== null) {
+    const byRate = effectiveRate !== null ? effectiveRate >= sparkEvents : null;
     const byBytes = bytesPerSecond !== null ? bytesPerSecond >= sparkBytes : null;
     if (byRate === true || byBytes === true) sparkJustified = true;
     else if (byRate === false && byBytes === false) sparkJustified = false;
@@ -177,13 +231,15 @@ export function derive(design: Design, thresholds: Record<string, number>): Cont
   return {
     ...design,
     derived: {
+      effectiveRate,
       bytesPerSecond,
       bytesPerDay,
+      batchVolumeBytes,
       retainedBytes,
       brokerCapacityBytes,
       retainedOverCapacityRatio,
       sparkJustified,
-      highRate: rateKnown ? (design.eventRate as number) >= highRateThreshold : null,
+      highRate: effectiveRate !== null ? effectiveRate >= highRateThreshold : null,
       sourceVolatile: design.sourceType === UNKNOWN
         ? null
         : ['push_stream', 'polling_api', 'database_cdc'].includes(design.sourceType),
@@ -259,20 +315,30 @@ function usedValues(rule: Rule, context: Context): UsedValue[] {
   return rule.uses.map(key => ({ key, label: humanize(key), display: displayValue(readField(context, key)) }));
 }
 
+/** A passing rule states the concrete inputs and measured facts that satisfied it. */
+function passedOutcome(rule: Rule, context: Context, version: string): string {
+  const facts = rule.uses.map(key => `${humanize(key)} ${displayValue(readField(context, key))}`);
+  return `${rule.id} satisfied on ruleset ${version}: ${facts.join(', ')}.`;
+}
+
 export function evaluate(design: Design, doc: RuleDoc): Report {
   const context = derive(design, doc.thresholds ?? {});
-  const findings = doc.rules.map(rule => ({
-    id: rule.id,
-    title: rule.title,
-    severity: rule.severity,
-    status: statusFor(rule, context),
-    finding: rule.finding,
-    explanation: rule.explanation,
-    assumptions: rule.assumptions,
-    correction: rule.correction,
-    reference: rule.reference,
-    used: usedValues(rule, context),
-  }));
+  const findings = doc.rules.map(rule => {
+    const status = statusFor(rule, context);
+    return {
+      id: rule.id,
+      title: rule.title,
+      severity: rule.severity,
+      status,
+      outcome: status === 'passed' ? passedOutcome(rule, context, doc.version) : null,
+      finding: rule.finding,
+      explanation: rule.explanation,
+      assumptions: rule.assumptions,
+      correction: rule.correction,
+      reference: rule.reference,
+      used: usedValues(rule, context),
+    };
+  });
 
   const counts: Record<Status, number> = {
     error: 0, warning: 0, recommendation: 0, info: 0,
@@ -319,22 +385,50 @@ export function evaluate(design: Design, doc: RuleDoc): Report {
 function buildEstimates(design: Design, context: Context, thresholds: Record<string, number>): Estimate[] {
   const d = context.derived as Record<string, number | null | boolean>;
   const estimates: Estimate[] = [];
-  const rateKnown = typeof design.eventRate === 'number';
-  const sizeKnown = typeof design.eventBytes === 'number';
+  const bounded = design.workload === 'bounded_batch';
+  const duration = typeof design.batchDurationSeconds === 'number' && design.batchDurationSeconds > 0
+    ? design.batchDurationSeconds : null;
+  const totalEvents = typeof design.batchTotalEvents === 'number' && design.batchTotalEvents > 0
+    ? design.batchTotalEvents : null;
+
+  if (bounded && duration === null && totalEvents === null) {
+    return [{
+      label: 'Volume projection blocked',
+      value: 'needs a time basis',
+      arithmetic: 'A bounded batch has no throughput or retention figure until you enter its duration or total event count.',
+      assumptions: ['Add Duration (seconds) or Total events under Advanced → Volume and retention; the projection stays blocked until then.'],
+    }];
+  }
+
+  if (typeof d.batchVolumeBytes === 'number') {
+    const arithmetic = totalEvents !== null
+      ? `${totalEvents} events × ${design.eventBytes} bytes = ${formatBytes(d.batchVolumeBytes)} for this batch`
+      : `${design.eventRate} events/s × ${duration} s × ${design.eventBytes} bytes = ${formatBytes(d.batchVolumeBytes)} for this batch`;
+    estimates.push({
+      label: 'Batch volume',
+      value: formatBytes(d.batchVolumeBytes),
+      arithmetic,
+      assumptions: ['A measured total for this input, not a projected rate.'],
+    });
+  }
   if (typeof d.bytesPerSecond === 'number') {
     estimates.push({
       label: 'Throughput',
       value: `${formatBytes(d.bytesPerSecond)}/s`,
-      arithmetic: `${design.eventRate} events/s × ${design.eventBytes} bytes = ${formatBytes(d.bytesPerSecond)}/s`,
+      arithmetic: `${d.effectiveRate} events/s × ${design.eventBytes} bytes = ${formatBytes(d.bytesPerSecond)}/s`,
+      assumptions: [bounded
+        ? 'Projects the batch rate across a full second; assumes the rate held for the whole batch.'
+        : 'Assumes the event rate is sustained, not a peak.'],
     });
-  } else if (rateKnown !== sizeKnown) {
-    estimates.push({ label: 'Throughput', value: 'not computable', arithmetic: 'needs both event rate and average event size' });
   }
   if (typeof d.bytesPerDay === 'number') {
     estimates.push({
-      label: 'Daily volume',
+      label: bounded ? 'Projected daily volume' : 'Daily volume',
       value: `${formatBytes(d.bytesPerDay)}/day`,
       arithmetic: `${formatBytes(d.bytesPerSecond as number)}/s × 86,400 s/day = ${formatBytes(d.bytesPerDay)}/day`,
+      assumptions: [bounded
+        ? 'Projects this batch running back-to-back for 24 hours; a less frequent schedule produces proportionally less.'
+        : 'Assumes steady traffic across a full 24 hours.'],
     });
   }
   if (typeof d.retainedBytes === 'number') {
@@ -342,6 +436,7 @@ function buildEstimates(design: Design, context: Context, thresholds: Record<str
       label: 'Retained volume',
       value: formatBytes(d.retainedBytes),
       arithmetic: `${formatBytes(d.bytesPerDay as number)}/day × ${design.retentionDays} days = ${formatBytes(d.retainedBytes)}`,
+      assumptions: ['Assumes the daily volume repeats across the whole retention period; ignores replication and compression.'],
     });
   }
   if (typeof d.retainedOverCapacityRatio === 'number') {
@@ -349,10 +444,16 @@ function buildEstimates(design: Design, context: Context, thresholds: Record<str
       label: 'Retained vs broker capacity',
       value: `${(d.retainedOverCapacityRatio * 100).toFixed(0)}%`,
       arithmetic: `${formatBytes(d.retainedBytes as number)} ÷ ${formatBytes(d.brokerCapacityBytes as number)} = ${(d.retainedOverCapacityRatio * 100).toFixed(1)}%`,
+      assumptions: ['Assumes the provided capacity is usable disk, not raw disk minus replication.'],
     });
   }
   if (estimates.length === 0) {
-    estimates.push({ label: 'Resource estimates', value: 'not computable', arithmetic: 'add an event rate and average event size to see volume arithmetic' });
+    estimates.push({
+      label: 'Resource estimates',
+      value: 'not computable',
+      arithmetic: 'add an event rate and average event size to see volume arithmetic',
+      assumptions: [],
+    });
   }
   void thresholds;
   return estimates;
