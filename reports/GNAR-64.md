@@ -41,7 +41,7 @@ panel height changes stay native/instant (only opacity/transform animate) so geo
 
 ## PR
 - PR **#56** (https://github.com/GeeteshSingh/Gnarchify/pull/56), branch `GNAR-64-motion-loading`.
-  CI run **49634100236** — all green: RELEASE_GATE (pass, 7m50s), Tests/build/audits, Spark, Pipeline-replay, GitGuardian. Code + evidence commit `92b19e8`.
+  Code head `228ed4b`. CI run **49654773410** — all green: RELEASE_GATE (pass, 6m43s), Tests/build/audits, Spark, Pipeline-replay, GitGuardian.
   **Not merged, not deployed** (per brief).
 - The PR adds the `motion and loading system` step to `frontend/scripts/gate-release.sh`.
 
@@ -101,7 +101,7 @@ the deferral window is what suppresses the fast path.
 resolves — replacing the fixed 1200ms sleep that raced the skeleton.
 
 ## Local gate — run twice, one cold start
-Both on HEAD `39d15c3`, in `evidence/motion-loading/`:
+Both on HEAD `39d15c3` (code unchanged in `228ed4b`), in `evidence/motion-loading/`:
 - **Cold** (fresh WORK, empty projection DB; `local-gate-cold_2026-12-16.log`): **8/8 PASS, `gate: PASSED` (COLD_EXIT=0)**. a11y 36s.
 - **Warm** (same WORK, projection already seeded; `local-gate-warm_2026-12-16.log`): **8/8 PASS, `gate: PASSED` (WARM_EXIT=0)**. a11y 38s.
 
