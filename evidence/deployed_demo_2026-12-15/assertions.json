@@ -1,0 +1,815 @@
+{
+  "url": "https://livelens.pages.dev",
+  "startedAt": "2026-12-15T09:04:56.132Z",
+  "checks": {
+    "1_landing_headline": {
+      "pass": true,
+      "detail": {
+        "h1": "See the whole journey of live data.",
+        "ctas": [
+          "Open Live Playground",
+          "Open Engineering Workspace"
+        ],
+        "hrefs": [
+          "#playground",
+          "#overview"
+        ],
+        "route": "landing"
+      }
+    },
+    "1_landing_two_ctas": {
+      "pass": true,
+      "detail": [
+        "Open Live Playground",
+        "Open Engineering Workspace"
+      ]
+    },
+    "2_deeplink_playground": {
+      "pass": true,
+      "detail": {
+        "route": "playground",
+        "h1": "Pipeline playground"
+      }
+    },
+    "2_deeplink_architecture": {
+      "pass": true,
+      "detail": {
+        "route": "playground/architecture",
+        "h1": "Architecture checker"
+      }
+    },
+    "3_single_toggle_present": {
+      "pass": true,
+      "detail": {
+        "label": "Play",
+        "state": "play"
+      }
+    },
+    "3_reconciles_at_reset": {
+      "pass": true,
+      "detail": {
+        "received": 0,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 0
+      }
+    },
+    "3_playback_advances": {
+      "pass": true,
+      "detail": {
+        "from": 0,
+        "to": 1,
+        "label": "Pause"
+      }
+    },
+    "3_reconciles_while_playing": {
+      "pass": true,
+      "detail": {
+        "received": 12,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 12
+      }
+    },
+    "3_step_forward_one": {
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 2
+      }
+    },
+    "3_reconciles_after_step": {
+      "pass": true,
+      "detail": {
+        "received": 30,
+        "accepted": 12,
+        "quarantined": 0,
+        "pending": 18
+      }
+    },
+    "3_scrub_middle": {
+      "pass": true,
+      "detail": {
+        "want": 3,
+        "got": 3
+      }
+    },
+    "3_reconciles_at_middle": {
+      "pass": true,
+      "detail": {
+        "received": 45,
+        "accepted": 30,
+        "quarantined": 0,
+        "pending": 15
+      }
+    },
+    "3_scrub_last": {
+      "pass": true,
+      "detail": {
+        "want": 6,
+        "got": 6
+      }
+    },
+    "3_reconciles_at_last": {
+      "pass": true,
+      "detail": {
+        "received": 101,
+        "accepted": 82,
+        "quarantined": 0,
+        "pending": 19
+      }
+    },
+    "3_last_toggle_restart": {
+      "pass": true,
+      "detail": "Restart"
+    },
+    "4_failure_one_red_rest_amber": {
+      "pass": true,
+      "detail": {
+        "scenario": "source-failure",
+        "index": 3,
+        "failed": 1,
+        "degraded": 4,
+        "stages": {
+          "collect": "failed",
+          "store": "degraded",
+          "clean": "degraded",
+          "analyse": "degraded",
+          "deliver": "degraded"
+        }
+      }
+    },
+    "5_checker_groups": {
+      "pass": true,
+      "detail": {
+        "starters": 4,
+        "groups": [
+          {
+            "severity": "error",
+            "count": 2
+          },
+          {
+            "severity": "warning",
+            "count": 3
+          },
+          {
+            "severity": "not_applicable",
+            "count": 5
+          }
+        ],
+        "errors": 2,
+        "details": 10,
+        "closed": true
+      }
+    },
+    "5_finding_expands_with_reasoning": {
+      "pass": true,
+      "detail": {
+        "open": true,
+        "bodyText": "Continuous processing without a progress or recovery strategy Streaming or micro-batch processing that keeps state or tracks progress needs a durable position (",
+        "rows": 3,
+        "hasReasoning": true
+      }
+    },
+    "6_artifact_bytes_match_manifest": {
+      "pass": true,
+      "detail": {
+        "manifestMode": "DEMO_REPLAY",
+        "demoMode": "DEMO_REPLAY",
+        "sourceStatus": "historical_not_live",
+        "recordedAt": "2026-12-06T01:59:53.065Z",
+        "artifacts": {
+          "manifest.json": {
+            "status": 200,
+            "bytes": 402,
+            "sha256": "ded700b79835f551720812804fe3f209f6ef893011734438caf8d6de137f895e"
+          },
+          "demo.json": {
+            "status": 200,
+            "bytes": 2428,
+            "sha256": "b95bf0bb2b66e344504f7390f6a9766696d9db46a232a448cb19eeee7ac5a833"
+          },
+          "pipeline_run.json": {
+            "status": 200,
+            "bytes": 2345,
+            "sha256": "efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6"
+          }
+        }
+      }
+    },
+    "6_replay_verified_ready": {
+      "pass": true,
+      "detail": {
+        "state": "ready",
+        "banner": "HISTORICAL REPLAY · NOT LIVE · recorded 2026-12-06T01:59:53.065Z",
+        "notLive": true,
+        "hash": "Pipeline run efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6",
+        "integrity": true
+      }
+    },
+    "7_mobile_no_horizontal_overflow": {
+      "pass": true,
+      "detail": {
+        "landing": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflow": false,
+          "route": "landing",
+          "reached": true
+        },
+        "playground": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflow": false,
+          "route": "playground",
+          "reached": true
+        },
+        "checker": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflow": false,
+          "route": "playground/architecture",
+          "reached": true
+        },
+        "replay": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "overflow": false,
+          "route": "replay",
+          "reached": true
+        }
+      }
+    },
+    "7_checker_tabs_keyboard": {
+      "pass": true,
+      "detail": {
+        "start": {
+          "focused": "cw-tab-config",
+          "selected": "true"
+        },
+        "right1": {
+          "focused": "cw-tab-diagram",
+          "selected": [
+            "cw-tab-diagram"
+          ]
+        },
+        "right2": {
+          "focused": "cw-tab-findings",
+          "visible": "block"
+        },
+        "left": {
+          "focused": "cw-tab-diagram"
+        },
+        "home": {
+          "focused": "cw-tab-config",
+          "activePane": "cw-panel-config"
+        }
+      }
+    },
+    "8_only_pages_dev_host": {
+      "pass": true,
+      "detail": {
+        "total": 56,
+        "offHost": []
+      }
+    },
+    "8_no_operational_paths": {
+      "pass": false,
+      "detail": [
+        {
+          "url": "https://livelens.pages.dev/api/ingest/state",
+          "type": "Fetch",
+          "method": "GET"
+        },
+        {
+          "url": "https://livelens.pages.dev/api/ingest/state",
+          "type": "Fetch",
+          "method": "GET"
+        }
+      ]
+    },
+    "8_only_static_paths": {
+      "pass": false,
+      "detail": [
+        {
+          "url": "https://livelens.pages.dev/api/ingest/state",
+          "type": "Fetch",
+          "method": "GET"
+        },
+        {
+          "url": "https://livelens.pages.dev/api/ingest/state",
+          "type": "Fetch",
+          "method": "GET"
+        }
+      ]
+    },
+    "8_no_console_errors": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "requests": [
+    {
+      "url": "https://livelens.pages.dev/?cold=1",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=2",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=3",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=4",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=5",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=6",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=7",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/manifest.json",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/demo.json",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/pipeline_run.json",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/api/ingest/state",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=mlanding",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=mplayground",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=mchecker",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=mreplay",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/manifest.json",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/demo.json",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/pipeline_run.json",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/api/ingest/state",
+      "type": "Fetch",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/?cold=kb",
+      "type": "Document",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-dakfTWvs.js",
+      "type": "Script",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/assets/index-DTzSODIU.css",
+      "type": "Stylesheet",
+      "method": "GET"
+    },
+    {
+      "url": "https://livelens.pages.dev/favicon.ico",
+      "type": "Other",
+      "method": "GET"
+    }
+  ],
+  "playbackSnapshots": [
+    {
+      "label": "reset",
+      "index": 0,
+      "title": "First frames arrive",
+      "toggleLabel": "Play",
+      "toggleState": "play",
+      "reconciliation": {
+        "received": 0,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 0
+      },
+      "stages": {
+        "collect": {
+          "count": 12,
+          "state": "working"
+        },
+        "store": {
+          "count": 0,
+          "state": "inactive"
+        },
+        "clean": {
+          "count": 0,
+          "state": "inactive"
+        },
+        "analyse": {
+          "count": 0,
+          "state": "inactive"
+        },
+        "deliver": {
+          "count": 0,
+          "state": "inactive"
+        }
+      }
+    },
+    {
+      "label": "after_play",
+      "index": 1,
+      "title": "Broker accepts the first records",
+      "toggleLabel": "Pause",
+      "toggleState": "pause",
+      "reconciliation": {
+        "received": 12,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 12
+      },
+      "stages": {
+        "collect": {
+          "count": 30,
+          "state": "working"
+        },
+        "store": {
+          "count": 12,
+          "state": "working"
+        },
+        "clean": {
+          "count": 0,
+          "state": "inactive"
+        },
+        "analyse": {
+          "count": 0,
+          "state": "inactive"
+        },
+        "deliver": {
+          "count": 0,
+          "state": "inactive"
+        }
+      }
+    },
+    {
+      "label": "step_forward",
+      "index": 2,
+      "title": "Silver validates and deduplicates",
+      "toggleLabel": "Resume",
+      "toggleState": "resume",
+      "reconciliation": {
+        "received": 30,
+        "accepted": 12,
+        "quarantined": 0,
+        "pending": 18
+      },
+      "stages": {
+        "collect": {
+          "count": 45,
+          "state": "working"
+        },
+        "store": {
+          "count": 30,
+          "state": "working"
+        },
+        "clean": {
+          "count": 12,
+          "state": "working"
+        },
+        "analyse": {
+          "count": 0,
+          "state": "inactive"
+        },
+        "deliver": {
+          "count": 0,
+          "state": "inactive"
+        }
+      }
+    },
+    {
+      "label": "scrub_mid",
+      "index": 3,
+      "title": "Gold windows close",
+      "toggleLabel": "Resume",
+      "toggleState": "resume",
+      "reconciliation": {
+        "received": 45,
+        "accepted": 30,
+        "quarantined": 0,
+        "pending": 15
+      },
+      "stages": {
+        "collect": {
+          "count": 66,
+          "state": "working"
+        },
+        "store": {
+          "count": 45,
+          "state": "working"
+        },
+        "clean": {
+          "count": 30,
+          "state": "working"
+        },
+        "analyse": {
+          "count": 12,
+          "state": "working"
+        },
+        "deliver": {
+          "count": 0,
+          "state": "inactive"
+        }
+      }
+    },
+    {
+      "label": "scrub_last",
+      "index": 6,
+      "title": "Steady state continues",
+      "toggleLabel": "Restart",
+      "toggleState": "restart",
+      "reconciliation": {
+        "received": 101,
+        "accepted": 82,
+        "quarantined": 0,
+        "pending": 19
+      },
+      "stages": {
+        "collect": {
+          "count": 115,
+          "state": "working"
+        },
+        "store": {
+          "count": 101,
+          "state": "working"
+        },
+        "clean": {
+          "count": 82,
+          "state": "working"
+        },
+        "analyse": {
+          "count": 66,
+          "state": "working"
+        },
+        "deliver": {
+          "count": 45,
+          "state": "working"
+        }
+      }
+    }
+  ],
+  "failed": true,
+  "requestSummary": {
+    "total": 56,
+    "hosts": [
+      "livelens.pages.dev"
+    ],
+    "paths": [
+      "/",
+      "/api/ingest/state",
+      "/assets/index-DTzSODIU.css",
+      "/assets/index-dakfTWvs.js",
+      "/demo.json",
+      "/favicon.ico",
+      "/manifest.json",
+      "/pipeline_run.json"
+    ],
+    "offHost": [],
+    "operational": [
+      {
+        "url": "https://livelens.pages.dev/api/ingest/state",
+        "type": "Fetch",
+        "method": "GET"
+      },
+      {
+        "url": "https://livelens.pages.dev/api/ingest/state",
+        "type": "Fetch",
+        "method": "GET"
+      }
+    ],
+    "unknownPaths": [
+      {
+        "url": "https://livelens.pages.dev/api/ingest/state",
+        "type": "Fetch",
+        "method": "GET"
+      },
+      {
+        "url": "https://livelens.pages.dev/api/ingest/state",
+        "type": "Fetch",
+        "method": "GET"
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "finishedAt": "2026-12-15T09:05:05.405Z",
+  "pass": false
+}
