@@ -41,7 +41,7 @@ panel height changes stay native/instant (only opacity/transform animate) so geo
 
 ## PR
 - PR **#56** (https://github.com/GeeteshSingh/Gnarchify/pull/56), branch `GNAR-64-motion-loading`.
-  CI run **49633995649** (RELEASE_GATE + tests/build/audits). Code + evidence commit `92b19e8`.
+  CI run **49634100236** — all green: RELEASE_GATE (pass, 7m50s), Tests/build/audits, Spark, Pipeline-replay, GitGuardian. Code + evidence commit `92b19e8`.
   **Not merged, not deployed** (per brief).
 - The PR adds the `motion and loading system` step to `frontend/scripts/gate-release.sh`.
 
