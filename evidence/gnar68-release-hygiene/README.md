@@ -73,3 +73,25 @@ target because later base rules and two-class selectors outranked the early mobi
 - `npm test` → 179 pass (added `metadata.test.mjs` and `documentTitle` cases in `routes.test.mjs`).
 - `npm run build` → `tsc --noEmit` + `vite build` clean.
 - axe 0 violations, overflow matrix 0 cells.
+
+## Residual: classic `/favicon.ico` (follow-up)
+
+An independent load run measured a 309-byte `404` for `/favicon.ico` on every first visit. The
+SVG icon link was correct for modern browsers, but clients that probe the conventional path still
+got a 404. Added a real ICO container built from the same mark by
+`scripts/generate-brand-assets.mjs` (ICONDIR + two entries, 16×16 and 32×32, PNG-compressed
+frames — a genuine ICO header, not a renamed PNG) and an explicit
+`<link rel="icon" sizes="32x32" href="/favicon.ico">` fallback. `design-consistency-harness.mjs`
+now fetches every referenced or conventionally-probed asset on the built bundle and asserts 200
+plus a sensible content type, and checks `og:image` is absolute, on the canonical origin, resolves
+at its path and is 1200×630.
+
+| Asset | Status | Content-Type |
+|---|---|---|
+| `/favicon.ico` | 200 | `image/x-icon` |
+| `/favicon.svg` | 200 | `image/svg+xml` |
+| `/icon-192.png` | 200 | `image/png` |
+| `/icon-512.png` | 200 | `image/png` |
+| `/og-image.png` | 200 | `image/png` |
+| `/site.webmanifest` | 200 | `application/manifest+json` |
+| `/robots.txt` | 200 | `text/plain` |

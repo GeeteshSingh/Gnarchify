@@ -1046,3 +1046,5 @@ or new dependency. Verified on the built bundle via `vite preview` and the full 
 | `evidence/gnar68-release-hygiene/design-consistency.json` | Every route × 390/768/1363/1440 × both themes tooltip rects and hit tests | met |
 | `evidence/gnar68-release-hygiene/consistency.json` | Header, logo, gutter, button, icon and panel measurements across landing/playground/checker/replay/workspace | met |
 | `evidence/gnar68-release-hygiene/lighthouse-seo.json` | Lighthouse SEO and accessibility scores before/after | met |
+| `evidence/gnar68-release-hygiene/gate-release-favicon.log` | Follow-up gate after the classic favicon: 8/8 PASS including asset 200/content-type and og:image checks | met |
+| `evidence/gnar68-release-hygiene/design-consistency-favicon.json` | 105/105 assertions: tooltip matrix plus every probed asset 200 with sensible type and og:image 1200×630 | met |
