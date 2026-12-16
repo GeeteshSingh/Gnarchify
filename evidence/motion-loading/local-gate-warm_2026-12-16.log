@@ -1,0 +1,34 @@
+== build ==
+== seed + control plane ==
+== serve built bundle (vite preview) ==
+== headless chrome ==
+== capture identity: landing-harness.mjs ==
+   PASS (29s)
+== playground scenarios and playback: playground-harness.mjs ==
+   PASS (56s)
+== checker rules: architecture-harness.mjs ==
+   PASS (11s)
+== responsive overflow and desktop panes: responsive-harness.mjs ==
+   PASS (31s)
+== workspace hierarchy: workspace-hierarchy-harness.mjs ==
+   PASS (149s)
+== accessibility and contrast: a11y-check.mjs ==
+   PASS (38s)
+== design-system parity, collision and coverage: design-consistency-harness.mjs ==
+   PASS (49s)
+== motion and loading system: motion-loading-harness.mjs ==
+   PASS (14s)
+
+================ release gate summary ================
+  PASS  capture identity  (landing-harness.mjs, 29s)
+  PASS  playground scenarios and playback  (playground-harness.mjs, 56s)
+  PASS  checker rules  (architecture-harness.mjs, 11s)
+  PASS  responsive overflow and desktop panes  (responsive-harness.mjs, 31s)
+  PASS  workspace hierarchy  (workspace-hierarchy-harness.mjs, 149s)
+  PASS  accessibility and contrast  (a11y-check.mjs, 38s)
+  PASS  design-system parity, collision and coverage  (design-consistency-harness.mjs, 49s)
+  PASS  motion and loading system  (motion-loading-harness.mjs, 14s)
+  logs: /home/geeteshsingh/.capy/work/gnar64-gcold/logs/   screenshots: /home/geeteshsingh/.capy/work/gnar64-gcold/shots
+=====================================================
+gate: PASSED
+WARM_EXIT=0

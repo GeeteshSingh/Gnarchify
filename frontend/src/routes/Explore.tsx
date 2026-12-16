@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Panel, State } from '../components';
+import { Panel, SkeletonRows, State } from '../components';
+import { Spinner } from '../ui';
+import { useDeferredFlag } from '../motion';
 import type { Page, TierId, TierSummary, Column, RecordDetail } from '../explore';
 import { DISPLAY_LABELS, downloadExport, loadDetail, loadPage, loadSchema, loadTiers, shownRange } from '../explore';
 
@@ -21,6 +23,8 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
   const [exporting, setExporting] = useState(false);
   const [detail, setDetail] = useState<RecordDetail | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const showTiersLoading = useDeferredFlag(!tiers && !error);
+  const showRecordsLoading = useDeferredFlag(loading && !page);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,7 +93,7 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
 
   return <div className="content">
     <Panel title="Representation" aside={tiers ? <span className="small muted">{tiers.reduce((sum, t) => sum + t.rowCount, 0).toLocaleString()} rows across tiers</span> : null}>
-      {!tiers && !error && <State kind="loading">Loading tiers…</State>}
+      {!tiers && !error && (showTiersLoading ? <SkeletonRows rows={1} label="Loading tiers" /> : null)}
       {error && !tiers && <State kind="error">{error}</State>}
       {tiers && <>
         <div className="seg" role="tablist" aria-label="Data tier">
@@ -147,18 +151,18 @@ export function Explore({ initialSource }: { initialSource?: string | null } = {
       </>}
     </Panel>}
 
-    <Panel title="Records" aside={page ? <span className="small muted num">{page.total.toLocaleString()} matching · {page.measuredMs} ms</span> : null}>
+    <Panel title="Records" aside={(page || (loading && showRecordsLoading)) ? <span className="small muted num">{loading && page ? <><Spinner label="Refreshing records" /> </> : null}{page ? <>{page.total.toLocaleString()} matching · {page.measuredMs} ms</> : 'Loading records…'}</span> : null}>
       <div className="explore-toolbar">
         <button className="action" onClick={runExport} disabled={exporting || !page || page.total === 0}
           title={exporting ? 'An export is already running' : !page ? 'Wait for the first page of records' : page.total === 0 ? 'No matching records to export' : undefined}
           aria-label={exporting ? 'Export CSV (an export is already running)' : !page ? 'Export CSV (waiting for records)' : page.total === 0 ? 'Export CSV (no matching records)' : undefined}
-        >{exporting ? 'Exporting…' : 'Export CSV (max 5,000)'}</button>
+        >{exporting ? <><Spinner label="Exporting CSV" /> Exporting…</> : 'Export CSV (max 5,000)'}</button>
         {exportNote && <span className="small" role="status">{exportNote}</span>}
       </div>
-      {loading && <State kind="loading">Loading records…</State>}
+      {loading && !page && showRecordsLoading && <SkeletonRows rows={6} label="Loading records" />}
       {error && <State kind="error">{error}</State>}
       {!loading && page && page.rows.length === 0 && <State kind="empty">No records match these filters. Widen the time range, clear search, or pick another tier.</State>}
-      {!loading && page && page.rows.length > 0 && <>
+      {page && page.rows.length > 0 && <>
         <div className="table-scroll" role="group" aria-label="Scrollable records table" tabIndex={0}>
           <table className="data-table explore-table">
             <caption className="visually-hidden">{page.label} records, {range.start} to {range.end} of {page.total}</caption>

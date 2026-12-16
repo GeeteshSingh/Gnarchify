@@ -1,0 +1,107 @@
+{
+  "entrancePublic": {
+    "minOpacity": 0,
+    "settled": 1,
+    "animationDurationMs": 180,
+    "animationState": "finished",
+    "duringPointerEvents": "auto",
+    "duringOverlay": [],
+    "hash": "#playground",
+    "focus": {
+      "tag": "A",
+      "inNav": true
+    },
+    "reducedMotion": false
+  },
+  "entranceWorkspace": {
+    "minOpacity": 0,
+    "settled": 1,
+    "animationDurationMs": 180,
+    "indicator": {
+      "opacity": "1",
+      "transform": "matrix(1, 0, 0, 1, 0, 160)",
+      "height": "44.0156px",
+      "transition": "0.18s, 0.18s, 0.12s"
+    }
+  },
+  "duplicateValidate": {
+    "requests": 1,
+    "clicks": 5
+  },
+  "refreshPreserve": {
+    "minRows": 1,
+    "maxSkeleton": 0,
+    "samples": 45
+  },
+  "slowPublic": {
+    "skeletons": 0,
+    "emptyFrames": 0,
+    "overlays": 0
+  },
+  "slowSources": {
+    "sawSkeleton": true,
+    "skeletonMs": 186,
+    "contentMs": 671,
+    "diagnostic": {
+      "rows": 1,
+      "error": false
+    }
+  },
+  "reducedMotion": {
+    "durationStandard": "0ms",
+    "durationMicro": "0ms",
+    "entranceAnimation": "none"
+  },
+  "geometry": {
+    "checks": [
+      {
+        "width": 390,
+        "theme": "light",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      }
+    ]
+  }
+}

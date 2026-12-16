@@ -1,0 +1,55 @@
+{
+  "timing": {
+    "fast": {
+      "skeletonsSeen": 0,
+      "skeletonFirstMs": null,
+      "spinnersSeen": 0,
+      "metricsMs": 150,
+      "apiMaxResponseMs": 257
+    },
+    "slow": {
+      "skeletonsSeen": 19,
+      "skeletonFirstMs": 237,
+      "spinnersSeen": 0,
+      "metricsMs": 612,
+      "apiMaxResponseMs": 706
+    }
+  },
+  "noFlash": {
+    "fastSkeletonSamples": 0,
+    "fastSpinnerSamples": 0,
+    "slowSkeletonSeen": true,
+    "slowResolved": true
+  },
+  "layoutShift": {
+    "cls": 0.0116
+  },
+  "errorStates": {
+    "failure": {
+      "shown": true,
+      "elapsedMs": 1,
+      "text": "The local replay artifact server did not answer. Start the stack with scripts/local_up.py, or check that LIVELENS_REPLAY"
+    },
+    "timeout": {
+      "shown": true,
+      "elapsedMs": 10035,
+      "text": "The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a"
+    }
+  },
+  "staleResponse": {
+    "skel": 0,
+    "spin": 0,
+    "err": false,
+    "rootLen": 7930
+  },
+  "backForward": {
+    "backSkeleton": 0,
+    "backContent": true,
+    "forwardSkeleton": 0,
+    "forwardMetrics": true
+  },
+  "reducedMotion": {
+    "durationStandard": "0ms",
+    "entranceAnimation": "none"
+  }
+}

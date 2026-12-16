@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LastError, Panel, State, StatusTag } from '../components';
+import { LastError, Panel, SkeletonRows, State, StatusTag } from '../components';
+import { Spinner } from '../ui';
+import { useDeferredFlag } from '../motion';
 import {
   ADAPTERS, MAX_UPLOAD_BYTES, SourceApiError, createSourcesApi, errorView, formatCount,
   formatTime, removalCopy, sourceActions, sourceRowSummary, stateView, validateUpload,
@@ -29,6 +31,7 @@ export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void 
   const [editing, setEditing] = useState<string | null>(null);
   const [removing, setRemoving] = useState<{ source: Source; purge: boolean; busy: boolean } | null>(null);
   const inFlight = useRef<string | null>(null);
+  const showLoading = useDeferredFlag(!data && !loadError);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -130,7 +133,7 @@ export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void 
       title="Data sources"
       aside={<div className="row">
         <span className="small muted" data-testid="source-count">{sources.length} configured</span>
-        <button className="action" onClick={() => void load()} disabled={refreshing} aria-label="Refresh sources">{refreshing ? 'Refreshing…' : 'Refresh'}</button>
+        <button className="action" onClick={() => void load()} disabled={refreshing} aria-busy={refreshing} aria-label="Refresh sources">{refreshing ? <><Spinner label="Refreshing sources" /> Refreshing…</> : 'Refresh'}</button>
         <button className="action primary" onClick={() => setAdding(v => !v)} aria-expanded={adding}>{adding ? 'Close' : 'Add source'}</button>
       </div>}
     >
@@ -138,7 +141,9 @@ export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void 
         <strong>The source list could not be read.</strong> {loadError}
         <div className="row"><button className="action" onClick={() => void load()}>Retry</button></div>
       </div>}
-      {!data && !loadError && <State kind="loading">Reading the configured sources from the API…</State>}
+      {!data && !loadError && (showLoading
+        ? <><SkeletonRows rows={4} label="Reading the configured sources from the API" /><p className="small muted">Reading the configured sources from the API…</p></>
+        : null)}
 
       {data && sources.length === 0 && <div className="sources-empty" data-testid="sources-empty">
         <State kind="empty">No sources configured. Nothing is being ingested.</State>
@@ -184,10 +189,11 @@ export function Sources({ onOpenSource }: { onOpenSource?: (id: string) => void 
                 className={`action small ${action.key === 'remove' ? 'danger-ghost' : ''}`}
                 data-action={action.key}
                 disabled={busy}
+                aria-busy={busy && pendingAction === action.key}
                 title={busy ? 'Another action is still running for this source' : undefined}
                 aria-label={`${action.label} ${source.name}${busy ? ' (disabled: another action is running)' : ''}`}
                 onClick={() => void perform(source, action.key)}
-              >{action.label}</button>)}
+              >{busy && pendingAction === action.key ? <><Spinner label={`${action.label} in progress`} /> {action.label}</> : action.label}</button>)}
             </div>
             {busy && <p className="small muted source-pending" role="status">Requesting {pendingAction}…</p>}
             {(() => {

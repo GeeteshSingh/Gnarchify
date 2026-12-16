@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "gate:release": "bash scripts/gate-release.sh",
-    "test": "node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs scripts/analytics.test.mjs scripts/explore.test.mjs scripts/operations.test.mjs scripts/sources.test.mjs scripts/ingest-state.test.mjs scripts/freshness.test.mjs scripts/routes.test.mjs scripts/hero-demo.test.mjs scripts/mode.test.mjs scripts/architecture.test.mjs scripts/playground.test.mjs scripts/workspace.test.mjs scripts/runtime-required.test.mjs"
+    "test": "node --experimental-strip-types --test scripts/projection.test.mjs scripts/chart.test.mjs scripts/analytics.test.mjs scripts/explore.test.mjs scripts/operations.test.mjs scripts/sources.test.mjs scripts/ingest-state.test.mjs scripts/freshness.test.mjs scripts/routes.test.mjs scripts/hero-demo.test.mjs scripts/mode.test.mjs scripts/architecture.test.mjs scripts/playground.test.mjs scripts/workspace.test.mjs scripts/runtime-required.test.mjs scripts/motion.test.mjs"
   },
   "dependencies": {
     "react": "19.2.0",

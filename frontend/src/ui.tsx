@@ -17,6 +17,15 @@ export function SectionHeading({ id, children }: { id?: string; children: ReactN
   return <h2 id={id} className="section-heading">{children}</h2>;
 }
 
+/** A small, non-blocking spinner sized to its control (1em square, inherits currentColor).
+ * Render it only for a genuinely pending operation, and only once the deferral window in
+ * `useDeferredFlag` has elapsed so a fast call never shows it. */
+export function Spinner({ label }: { label?: string }) {
+  return <span className="inline-spinner" role="status" aria-live="polite" aria-label={label ?? 'Working'}>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle className="inline-spinner-track" cx="10" cy="10" r="8" /><circle className="inline-spinner-head" cx="10" cy="10" r="8" /></svg>
+  </span>;
+}
+
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'default' | 'small';
 

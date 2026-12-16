@@ -31,6 +31,24 @@ export function Panel({ title, aside, children, id }: { title?: string; aside?: 
   );
 }
 
+/** Skeleton primitives for asynchronous data panels. Shaped like the content they replace
+ * (a title line plus aligned rows) so arriving content does not shift the layout. Only render
+ * these on first load after the deferral window; a background refresh keeps real content. */
+export function Skeleton({ className }: { className?: string }) {
+  return <span className={`skeleton ${className ?? ''}`.trim()} aria-hidden="true" />;
+}
+
+export function SkeletonRows({ rows = 4, label }: { rows?: number; label?: string }) {
+  return <div className="skeleton-rows" role="status" aria-label={label ?? 'Loading data'}>
+    <span className="visually-hidden">{label ?? 'Loading data'}</span>
+    {Array.from({ length: rows }, (_, index) => <div className="skeleton-row" key={index}>
+      <Skeleton className="skeleton-cell skeleton-cell-wide" />
+      <Skeleton className="skeleton-cell" />
+      <Skeleton className="skeleton-cell skeleton-cell-narrow" />
+    </div>)}
+  </div>;
+}
+
 export function Kv({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="kv"><span className="muted">{label}</span><span>{children}</span></div>;
 }
