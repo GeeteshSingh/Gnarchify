@@ -1,0 +1,20 @@
+{
+  "phase": "http",
+  "lock_file": "/home/geeteshsingh/.capy/work/scalability.lock",
+  "lock_held": true,
+  "holder": "run-track-a.sh/http-cold-p4",
+  "begin_utc": "2026-12-16T07:52:21Z",
+  "end_utc": "2026-12-16T07:55:03Z",
+  "wall_seconds": 161.806761282,
+  "command": "node /home/geeteshsingh/.capy/work/wt-GNAR-69/frontend/scripts/load/http-load.mjs --port 4190 --steps 100,500,1000,2000,4000 --duration 15 --ramp 3        --mode cold --processes 4 --server-pid 3173458 --max-load-1m 9        --label http-cold-p4 --out /home/geeteshsingh/.capy/work/wt-GNAR-69/evidence/scalability/track-a/http --lock-note 'flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase'",
+  "server_pid": 3173458,
+  "port": 4190,
+  "host": "opstree-Latitude-3410",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "Intel(R) Core(TM) i5-10310U CPU @ 1.70GHz",
+  "cpus": 8,
+  "mem_total_mb": 15752,
+  "node": "v22.23.1",
+  "commit": "24ccf832e0cbb51474c2ddc71f31cf13fc2a4ae8",
+  "note": "Wall clock of the whole locked section. Two measurements cannot overlap: both tracks take this same lock."
+}

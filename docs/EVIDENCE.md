@@ -1036,3 +1036,20 @@ or new dependency. Verified on the built bundle via `vite preview` and the full 
 | `evidence/polish-residuals/gate-release.log` | Full `gate-release.sh` PASSED (7 harnesses), including the new 11-route × 390/768 "active tab fully inside the rail" assertion in `responsive-harness.mjs` | met |
 | `evidence/polish-residuals/session-1440-light.webm`, `capture-stats.json`, `recording-verification.md` | Continuous 34.8 s session recorded via `Page.startScreencast` with an rAF cursor overlay: source capture 51.3 fps avg (96% of intervals <33 ms; step/scrub/selection segments 60.2–60.8 fps, 100% <33 ms); container 60 fps / 60 tbr, 2089 frames, ends on theme change | met |
 | `frontend/scripts/landing-harness.mjs` (header identity) | `.public-bar` DOM node preserved across SPA landing→playground→landing (`sameBar=true`) after lifting `PublicShell` to `App` | met |
+
+## Scalability validation, track A: public frontend load (GNAR-69, 2026-12-16)
+
+Local only: the production-built bundle (`frontend/dist`) served by a reference static host on
+127.0.0.1. No traffic was sent to livelens.pages.dev, Wikimedia, USGS or any third party. Hardware,
+versions, tool licences and per-run conditions: `evidence/scalability/track-a/README.md`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/scalability/track-a/asset-delivery.json`, `asset-delivery.txt` | Build byte cost (JS 474,484 B raw / 138,777 B gzip, CSS 79,090 / 12,997, document 404 / 283) and the served cache contract (`public, max-age=0, must-revalidate` + ETag, 304 on revalidate); one visit = 3 requests, 152,057 B gzip | met |
+| `evidence/scalability/track-a/http/http-warm-p1.{json,csv}` | Single generator process pinned at 98–113% of one core from 10 virtual users: that series measures the generator, not the product | met |
+| `evidence/scalability/track-a/http/http-warm-p4.{json,csv}` | 500 → 15,000 concurrent users on 4 generator processes: throughput plateaus at 12.3–14.5k req/s while server CPU sits at 109–120% of one core; p95 ≤ 300 ms holds to 4,000 users, 99.947% success at 15,000, zero server-side errors | met |
+| `evidence/scalability/track-a/http/http-cold-p4.{json,csv}` | First-visit load (document + full assets every visit): bandwidth-bound at 2.8–3.8 Gbit/s; p95 ≤ 300 ms only to 1,000 users | met |
+| `evidence/scalability/track-a/browser/browser-main.{json,csv}`, `browser-max`, `browser-limit`, `browser-ceiling` | Chromium 159.0.8154.6: 1/4/8/12/16/24/32/48/64 concurrent contexts at 1440×900 and 390×844 — FCP/LCP, CLS, TBT, route change, scrub response, playback cadence (1,600 ms held at every level), asset waterfall | met |
+| `evidence/scalability/track-a/memory-after-load.txt` | Server RSS 62 MB baseline → 243 MB high-water at 15,000 open connections, identical across two identical runs (243,400 vs 243,456 kB): retention at the high-water mark, not unbounded growth | met |
+| `evidence/scalability/track-a/lock-log.txt`, `lock-record-*.json` | Every measured run held `flock ~/.capy/work/scalability.lock`; no two windows overlap | met |
+| `frontend/scripts/load/{serve-dist,http-load,browser-concurrency,asset-delivery}.mjs`, `run-track-a.sh` | The reproducible harness: dependency-free reference host, Node-core HTTP generator, Playwright browser journey, byte/header probe, and a flock-wrapped phase runner | met |

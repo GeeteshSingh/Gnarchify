@@ -1,0 +1,20 @@
+{
+  "phase": "browser",
+  "lock_file": "/home/geeteshsingh/.capy/work/scalability.lock",
+  "lock_held": true,
+  "holder": "run-track-a.sh/browser-ceiling",
+  "begin_utc": "2026-12-16T08:02:30Z",
+  "end_utc": "2026-12-16T08:04:44Z",
+  "wall_seconds": 134.532206191,
+  "command": "node /home/geeteshsingh/.capy/work/wt-GNAR-69/frontend/scripts/load/browser-concurrency.mjs --port 4190 --contexts 48,64        --viewports 1440x900 --label browser-ceiling --out /home/geeteshsingh/.capy/work/wt-GNAR-69/evidence/scalability/track-a/browser --lock-note 'flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase'",
+  "server_pid": 3249731,
+  "port": 4190,
+  "host": "opstree-Latitude-3410",
+  "kernel": "6.8.0-155-generic",
+  "cpu": "Intel(R) Core(TM) i5-10310U CPU @ 1.70GHz",
+  "cpus": 8,
+  "mem_total_mb": 15752,
+  "node": "v22.23.1",
+  "commit": "24ccf832e0cbb51474c2ddc71f31cf13fc2a4ae8",
+  "note": "Wall clock of the whole locked section. Two measurements cannot overlap: both tracks take this same lock."
+}

@@ -1,0 +1,87 @@
+{
+  "dist": "/home/geeteshsingh/.capy/work/wt-GNAR-69/frontend/dist",
+  "server_port": 4190,
+  "files": [
+    {
+      "path": "/assets/index-BFY06bYn.js",
+      "raw": 474484,
+      "gzip": 138777,
+      "brotli": 129001
+    },
+    {
+      "path": "/assets/index-Czq9WB3s.css",
+      "raw": 79090,
+      "gzip": 12997,
+      "brotli": 12506
+    },
+    {
+      "path": "/index.html",
+      "raw": 404,
+      "gzip": 283,
+      "brotli": 187
+    }
+  ],
+  "totals": {
+    "raw": 553978,
+    "gzip": 152057,
+    "brotli": 141694,
+    "js_gzip": 138777,
+    "css_gzip": 12997
+  },
+  "headers": [
+    {
+      "path": "/index.html",
+      "cold_status": 200,
+      "cold_cache_control": "public, max-age=0, must-revalidate",
+      "cold_etag": "\"1cda677edeb8b5d5aa2d12c3b62f1506\"",
+      "cold_content_encoding": "br",
+      "conditional_status": 304,
+      "conditional_bytes": 0
+    },
+    {
+      "path": "/assets/index-BFY06bYn.js",
+      "cold_status": 200,
+      "cold_cache_control": "public, max-age=0, must-revalidate",
+      "cold_etag": "\"2a768b745d42285f22cc89dd84173eac\"",
+      "cold_content_encoding": "br",
+      "conditional_status": 304,
+      "conditional_bytes": 0
+    },
+    {
+      "path": "/assets/index-Czq9WB3s.css",
+      "cold_status": 200,
+      "cold_cache_control": "public, max-age=0, must-revalidate",
+      "cold_etag": "\"b448dd433ed8f4cf81532588ac741c86\"",
+      "cold_content_encoding": "br",
+      "conditional_status": 304,
+      "conditional_bytes": 0
+    }
+  ],
+  "visits": {
+    "cold_bytes_gzip": 152057,
+    "cold_requests": 3,
+    "warm_bytes_gzip": 283,
+    "warm_requests": 3,
+    "note": "cold = document + every asset at full weight; warm = document + one 304 per asset (the live host sends max-age=0, must-revalidate, so a repeat navigation revalidates)"
+  },
+  "implied_ceiling_cold": [
+    {
+      "link_mbit": 10,
+      "cold_visits_per_s": 8,
+      "warm_visits_per_s_bandwidth_bound": null,
+      "note": "warm visits are bound by requests and latency, not bytes; the 304 revalidation is header-only"
+    },
+    {
+      "link_mbit": 100,
+      "cold_visits_per_s": 82,
+      "warm_visits_per_s_bandwidth_bound": null,
+      "note": "warm visits are bound by requests and latency, not bytes; the 304 revalidation is header-only"
+    },
+    {
+      "link_mbit": 1000,
+      "cold_visits_per_s": 822,
+      "warm_visits_per_s_bandwidth_bound": null,
+      "note": "warm visits are bound by requests and latency, not bytes; the 304 revalidation is header-only"
+    }
+  ]
+}

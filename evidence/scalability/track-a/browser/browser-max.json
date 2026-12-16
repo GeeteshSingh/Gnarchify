@@ -1,0 +1,1530 @@
+{
+  "label": "browser",
+  "chromium": "159.0.8154.6",
+  "chrome_path": "/home/geeteshsingh/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+  "playwright": "1.65.0",
+  "host": {
+    "cpus": 8,
+    "total_mb": 15753
+  },
+  "steps": [
+    {
+      "viewport": "1440x900",
+      "contexts": 12,
+      "contexts_ok": 12,
+      "errors": [],
+      "step_wall_seconds": 10.42,
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "host_before": {
+        "load1": 3.79,
+        "free_mb": 5977,
+        "total_mb": 15753
+      },
+      "host_after": {
+        "load1": 3.36,
+        "free_mb": 5778,
+        "total_mb": 15753
+      },
+      "summary": {
+        "fcp_ms": {
+          "mean": 1015.3,
+          "p95": 1076,
+          "max": 1076
+        },
+        "lcp_ms": {
+          "mean": 1015.3,
+          "p95": 1076,
+          "max": 1076
+        },
+        "cls": {
+          "mean": 0,
+          "max": 0
+        },
+        "tbt_ms": {
+          "mean": 263.5,
+          "p95": 309,
+          "max": 309
+        },
+        "dcl_ms": {
+          "mean": 585.7,
+          "max": 662.5
+        },
+        "load_ms": {
+          "mean": 586.7,
+          "max": 662.7
+        },
+        "route_change_ms": {
+          "mean": 307,
+          "max": 466.5
+        },
+        "scrub_ms": {
+          "mean": 12.9,
+          "max": 27.1
+        },
+        "playback_first_advance_ms": {
+          "mean": 1624.3,
+          "max": 1653.9
+        },
+        "playback_mean_interval_ms": {
+          "mean": 1599.5
+        },
+        "playback_steps_in_5s": {
+          "mean": 3
+        }
+      },
+      "runs": [
+        {
+          "context": 0,
+          "viewport": "1440x900",
+          "load_wall_ms": 704,
+          "vitals": {
+            "fcp_ms": 1076,
+            "lcp_ms": 1076,
+            "cls": 0,
+            "tbt_ms": 309,
+            "long_tasks": 3,
+            "dom_content_loaded_ms": 633.2,
+            "load_ms": 633.6
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 109.8,
+              "duration_ms": 332.6,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 111.3,
+              "duration_ms": 198.5,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 989.8,
+              "duration_ms": 9.5,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 343.3
+          },
+          "scrub": {
+            "to_label_update_ms": 8,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1631.2,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1601.2,
+            "max_interval_ms": 1602.7
+          }
+        },
+        {
+          "context": 1,
+          "viewport": "1440x900",
+          "load_wall_ms": 643,
+          "vitals": {
+            "fcp_ms": 1056,
+            "lcp_ms": 1056,
+            "cls": 0,
+            "tbt_ms": 239,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 581.2,
+            "load_ms": 581.5
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 105.2,
+              "duration_ms": 338.8,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 105.6,
+              "duration_ms": 194.7,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 921.3,
+              "duration_ms": 37.6,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 192.6
+          },
+          "scrub": {
+            "to_label_update_ms": 20.4,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1630.4,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1600.1,
+            "max_interval_ms": 1600.2
+          }
+        },
+        {
+          "context": 2,
+          "viewport": "1440x900",
+          "load_wall_ms": 743,
+          "vitals": {
+            "fcp_ms": 1052,
+            "lcp_ms": 1052,
+            "cls": 0,
+            "tbt_ms": 260,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 656.3,
+            "load_ms": 656.6
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 103.2,
+              "duration_ms": 334.3,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 104.1,
+              "duration_ms": 197.9,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 856.6,
+              "duration_ms": 86.8,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 349.6
+          },
+          "scrub": {
+            "to_label_update_ms": 7.2,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1624.2,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1596.6,
+            "max_interval_ms": 1610.8
+          }
+        },
+        {
+          "context": 3,
+          "viewport": "1440x900",
+          "load_wall_ms": 742,
+          "vitals": {
+            "fcp_ms": 1036,
+            "lcp_ms": 1036,
+            "cls": 0,
+            "tbt_ms": 285,
+            "long_tasks": 3,
+            "dom_content_loaded_ms": 662.5,
+            "load_ms": 662.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 104.3,
+              "duration_ms": 326.7,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 107.4,
+              "duration_ms": 201.5,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 857.3,
+              "duration_ms": 65.9,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 267.9
+          },
+          "scrub": {
+            "to_label_update_ms": 6.5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1616.9,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1594,
+            "max_interval_ms": 1607.7
+          }
+        },
+        {
+          "context": 4,
+          "viewport": "1440x900",
+          "load_wall_ms": 668,
+          "vitals": {
+            "fcp_ms": 1020,
+            "lcp_ms": 1020,
+            "cls": 0,
+            "tbt_ms": 262,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 565.2,
+            "load_ms": 565.4
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 92.3,
+              "duration_ms": 313.5,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 92.8,
+              "duration_ms": 191.8,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 802,
+              "duration_ms": 16.1,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 332.5
+          },
+          "scrub": {
+            "to_label_update_ms": 21,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1607.6,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1596.5,
+            "max_interval_ms": 1599.6
+          }
+        },
+        {
+          "context": 5,
+          "viewport": "1440x900",
+          "load_wall_ms": 702,
+          "vitals": {
+            "fcp_ms": 1036,
+            "lcp_ms": 1036,
+            "cls": 0,
+            "tbt_ms": 261,
+            "long_tasks": 3,
+            "dom_content_loaded_ms": 594.4,
+            "load_ms": 598.1
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 103.7,
+              "duration_ms": 318,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 104.1,
+              "duration_ms": 196.3,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 840.2,
+              "duration_ms": 42.2,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 391.1
+          },
+          "scrub": {
+            "to_label_update_ms": 6.4,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1628.1,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1609.1,
+            "max_interval_ms": 1611.5
+          }
+        },
+        {
+          "context": 6,
+          "viewport": "1440x900",
+          "load_wall_ms": 705,
+          "vitals": {
+            "fcp_ms": 1024,
+            "lcp_ms": 1024,
+            "cls": 0,
+            "tbt_ms": 285,
+            "long_tasks": 3,
+            "dom_content_loaded_ms": 604.5,
+            "load_ms": 604.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 107.7,
+              "duration_ms": 305.9,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 113.9,
+              "duration_ms": 179.7,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 846.7,
+              "duration_ms": 56.8,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 401.9
+          },
+          "scrub": {
+            "to_label_update_ms": 9.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1627.5,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1606.5,
+            "max_interval_ms": 1625.2
+          }
+        },
+        {
+          "context": 7,
+          "viewport": "1440x900",
+          "load_wall_ms": 644,
+          "vitals": {
+            "fcp_ms": 1008,
+            "lcp_ms": 1008,
+            "cls": 0,
+            "tbt_ms": 254,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 534.5,
+            "load_ms": 538.6
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 94.7,
+              "duration_ms": 301.5,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 99.6,
+              "duration_ms": 175,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 806.3,
+              "duration_ms": 46.7,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 184.2
+          },
+          "scrub": {
+            "to_label_update_ms": 27.1,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1620.3,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1600.2,
+            "max_interval_ms": 1600.9
+          }
+        },
+        {
+          "context": 8,
+          "viewport": "1440x900",
+          "load_wall_ms": 726,
+          "vitals": {
+            "fcp_ms": 968,
+            "lcp_ms": 968,
+            "cls": 0,
+            "tbt_ms": 260,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 601.8,
+            "load_ms": 603.2
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 107.6,
+              "duration_ms": 283.2,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 111.1,
+              "duration_ms": 159,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 886.3,
+              "duration_ms": 13.2,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 466.5
+          },
+          "scrub": {
+            "to_label_update_ms": 10.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1653.9,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1599.4,
+            "max_interval_ms": 1623.1
+          }
+        },
+        {
+          "context": 9,
+          "viewport": "1440x900",
+          "load_wall_ms": 666,
+          "vitals": {
+            "fcp_ms": 940,
+            "lcp_ms": 940,
+            "cls": 0,
+            "tbt_ms": 257,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 549.6,
+            "load_ms": 550.1
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 107.2,
+              "duration_ms": 277.9,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 110.4,
+              "duration_ms": 158.7,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 826.8,
+              "duration_ms": 61.8,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 325.7
+          },
+          "scrub": {
+            "to_label_update_ms": 19.3,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1612,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1599.1,
+            "max_interval_ms": 1600.3
+          }
+        },
+        {
+          "context": 10,
+          "viewport": "1440x900",
+          "load_wall_ms": 590,
+          "vitals": {
+            "fcp_ms": 988,
+            "lcp_ms": 988,
+            "cls": 0,
+            "tbt_ms": 254,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 472.4,
+            "load_ms": 472.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 103,
+              "duration_ms": 275.9,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 104.1,
+              "duration_ms": 169.6,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 801.5,
+              "duration_ms": 78.8,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 92.7
+          },
+          "scrub": {
+            "to_label_update_ms": 12.1,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1624.3,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1599.8,
+            "max_interval_ms": 1600
+          }
+        },
+        {
+          "context": 11,
+          "viewport": "1440x900",
+          "load_wall_ms": 715,
+          "vitals": {
+            "fcp_ms": 980,
+            "lcp_ms": 980,
+            "cls": 0,
+            "tbt_ms": 236,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 573.2,
+            "load_ms": 573.5
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 105.7,
+              "duration_ms": 270.9,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 110.2,
+              "duration_ms": 159.3,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            },
+            {
+              "name": "/favicon.ico",
+              "type": "other",
+              "start_ms": 773.4,
+              "duration_ms": 25.9,
+              "transfer_bytes": 309,
+              "encoded_bytes": 9
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 335.9
+          },
+          "scrub": {
+            "to_label_update_ms": 6.8,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1615,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1591.3,
+            "max_interval_ms": 1607.4
+          }
+        }
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "contexts": 16,
+      "contexts_ok": 16,
+      "errors": [],
+      "step_wall_seconds": 11.51,
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "host_before": {
+        "load1": 3.36,
+        "free_mb": 5778,
+        "total_mb": 15753
+      },
+      "host_after": {
+        "load1": 4.1,
+        "free_mb": 5945,
+        "total_mb": 15753
+      },
+      "summary": {
+        "fcp_ms": {
+          "mean": 1157,
+          "p95": 1472,
+          "max": 1472
+        },
+        "lcp_ms": {
+          "mean": 1157,
+          "p95": 1472,
+          "max": 1472
+        },
+        "cls": {
+          "mean": 0,
+          "max": 0
+        },
+        "tbt_ms": {
+          "mean": 265,
+          "p95": 349,
+          "max": 349
+        },
+        "dcl_ms": {
+          "mean": 690.3,
+          "max": 813.8
+        },
+        "load_ms": {
+          "mean": 691,
+          "max": 813.9
+        },
+        "route_change_ms": {
+          "mean": 321.2,
+          "max": 581.9
+        },
+        "scrub_ms": {
+          "mean": 12.8,
+          "max": 46.2
+        },
+        "playback_first_advance_ms": {
+          "mean": 1623.9,
+          "max": 1644.5
+        },
+        "playback_mean_interval_ms": {
+          "mean": 1600.4
+        },
+        "playback_steps_in_5s": {
+          "mean": 3
+        }
+      },
+      "runs": [
+        {
+          "context": 0,
+          "viewport": "1440x900",
+          "load_wall_ms": 732,
+          "vitals": {
+            "fcp_ms": 956,
+            "lcp_ms": 956,
+            "cls": 0,
+            "tbt_ms": 186,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 664.4,
+            "load_ms": 664.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 188.7,
+              "duration_ms": 384.1,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 190.3,
+              "duration_ms": 213.7,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 57.7
+          },
+          "scrub": {
+            "to_label_update_ms": 5.3,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1607.7,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1599.8,
+            "max_interval_ms": 1600.2
+          }
+        },
+        {
+          "context": 1,
+          "viewport": "1440x900",
+          "load_wall_ms": 932,
+          "vitals": {
+            "fcp_ms": 1168,
+            "lcp_ms": 1168,
+            "cls": 0,
+            "tbt_ms": 334,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 790,
+            "load_ms": 790.2
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 162.3,
+              "duration_ms": 366,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 164.1,
+              "duration_ms": 211,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 457.8
+          },
+          "scrub": {
+            "to_label_update_ms": 9.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1620.1,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1601.9,
+            "max_interval_ms": 1620.8
+          }
+        },
+        {
+          "context": 2,
+          "viewport": "1440x900",
+          "load_wall_ms": 801,
+          "vitals": {
+            "fcp_ms": 1140,
+            "lcp_ms": 1140,
+            "cls": 0,
+            "tbt_ms": 161,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 707.2,
+            "load_ms": 707.5
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 179.5,
+              "duration_ms": 374.7,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 180,
+              "duration_ms": 217,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 200.2
+          },
+          "scrub": {
+            "to_label_update_ms": 46.2,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1625.1,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1599.6,
+            "max_interval_ms": 1599.8
+          }
+        },
+        {
+          "context": 3,
+          "viewport": "1440x900",
+          "load_wall_ms": 734,
+          "vitals": {
+            "fcp_ms": 1096,
+            "lcp_ms": 1096,
+            "cls": 0,
+            "tbt_ms": 175,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 637.9,
+            "load_ms": 638.2
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 169.3,
+              "duration_ms": 373.5,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 169.7,
+              "duration_ms": 219.6,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 71.4
+          },
+          "scrub": {
+            "to_label_update_ms": 5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1619.4,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1599.1,
+            "max_interval_ms": 1599.4
+          }
+        },
+        {
+          "context": 4,
+          "viewport": "1440x900",
+          "load_wall_ms": 845,
+          "vitals": {
+            "fcp_ms": 1260,
+            "lcp_ms": 1260,
+            "cls": 0,
+            "tbt_ms": 306,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 746.7,
+            "load_ms": 747
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 173.2,
+              "duration_ms": 387.2,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 173.7,
+              "duration_ms": 226.9,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 276.6
+          },
+          "scrub": {
+            "to_label_update_ms": 11.6,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1644.5,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1594.4,
+            "max_interval_ms": 1599
+          }
+        },
+        {
+          "context": 5,
+          "viewport": "1440x900",
+          "load_wall_ms": 947,
+          "vitals": {
+            "fcp_ms": 1472,
+            "lcp_ms": 1472,
+            "cls": 0,
+            "tbt_ms": 347,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 813.8,
+            "load_ms": 813.9
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 165,
+              "duration_ms": 356,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 165.4,
+              "duration_ms": 204.8,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 520.5
+          },
+          "scrub": {
+            "to_label_update_ms": 8.1,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1639,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1600.6,
+            "max_interval_ms": 1603
+          }
+        },
+        {
+          "context": 6,
+          "viewport": "1440x900",
+          "load_wall_ms": 895,
+          "vitals": {
+            "fcp_ms": 1152,
+            "lcp_ms": 1152,
+            "cls": 0,
+            "tbt_ms": 247,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 726.4,
+            "load_ms": 726.8
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 166.3,
+              "duration_ms": 345.5,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 166.8,
+              "duration_ms": 195,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 383.9
+          },
+          "scrub": {
+            "to_label_update_ms": 13.5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1640.9,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1609.3,
+            "max_interval_ms": 1617.8
+          }
+        },
+        {
+          "context": 7,
+          "viewport": "1440x900",
+          "load_wall_ms": 889,
+          "vitals": {
+            "fcp_ms": 1220,
+            "lcp_ms": 1220,
+            "cls": 0,
+            "tbt_ms": 251,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 707.3,
+            "load_ms": 707.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 159,
+              "duration_ms": 340.4,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 162.7,
+              "duration_ms": 190.4,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 581.9
+          },
+          "scrub": {
+            "to_label_update_ms": 15.5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1615.3,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1592.9,
+            "max_interval_ms": 1602.3
+          }
+        },
+        {
+          "context": 8,
+          "viewport": "1440x900",
+          "load_wall_ms": 943,
+          "vitals": {
+            "fcp_ms": 1212,
+            "lcp_ms": 1212,
+            "cls": 0,
+            "tbt_ms": 314,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 772.7,
+            "load_ms": 773
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 158.7,
+              "duration_ms": 333.5,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 159.1,
+              "duration_ms": 187.3,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 239.5
+          },
+          "scrub": {
+            "to_label_update_ms": 7.8,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1611.4,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1598.3,
+            "max_interval_ms": 1604.8
+          }
+        },
+        {
+          "context": 9,
+          "viewport": "1440x900",
+          "load_wall_ms": 902,
+          "vitals": {
+            "fcp_ms": 1204,
+            "lcp_ms": 1204,
+            "cls": 0,
+            "tbt_ms": 349,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 712.1,
+            "load_ms": 712.4
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 157.5,
+              "duration_ms": 325.6,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 158,
+              "duration_ms": 181.4,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 443.8
+          },
+          "scrub": {
+            "to_label_update_ms": 5.9,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1610.1,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1588.9,
+            "max_interval_ms": 1598
+          }
+        },
+        {
+          "context": 10,
+          "viewport": "1440x900",
+          "load_wall_ms": 866,
+          "vitals": {
+            "fcp_ms": 1192,
+            "lcp_ms": 1192,
+            "cls": 0,
+            "tbt_ms": 280,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 677.9,
+            "load_ms": 678.1
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 153.9,
+              "duration_ms": 321.8,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 154.5,
+              "duration_ms": 176.6,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 365.4
+          },
+          "scrub": {
+            "to_label_update_ms": 7.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1619.5,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1602.6,
+            "max_interval_ms": 1608.4
+          }
+        },
+        {
+          "context": 11,
+          "viewport": "1440x900",
+          "load_wall_ms": 838,
+          "vitals": {
+            "fcp_ms": 1180,
+            "lcp_ms": 1180,
+            "cls": 0,
+            "tbt_ms": 267,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 638.7,
+            "load_ms": 644.1
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 146.4,
+              "duration_ms": 318.2,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 150.7,
+              "duration_ms": 172.5,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 263.7
+          },
+          "scrub": {
+            "to_label_update_ms": 16.5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1633.5,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1611.7,
+            "max_interval_ms": 1622.5
+          }
+        },
+        {
+          "context": 12,
+          "viewport": "1440x900",
+          "load_wall_ms": 885,
+          "vitals": {
+            "fcp_ms": 1176,
+            "lcp_ms": 1176,
+            "cls": 0,
+            "tbt_ms": 307,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 670.7,
+            "load_ms": 672
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 157.8,
+              "duration_ms": 300.6,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 158.3,
+              "duration_ms": 164.9,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 330.8
+          },
+          "scrub": {
+            "to_label_update_ms": 8.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1616.2,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1598.1,
+            "max_interval_ms": 1608.8
+          }
+        },
+        {
+          "context": 13,
+          "viewport": "1440x900",
+          "load_wall_ms": 854,
+          "vitals": {
+            "fcp_ms": 1160,
+            "lcp_ms": 1160,
+            "cls": 0,
+            "tbt_ms": 271,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 644.3,
+            "load_ms": 644.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 143.5,
+              "duration_ms": 300,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 144.2,
+              "duration_ms": 158.9,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 426
+          },
+          "scrub": {
+            "to_label_update_ms": 17.5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1636,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1608.8,
+            "max_interval_ms": 1616.6
+          }
+        },
+        {
+          "context": 14,
+          "viewport": "1440x900",
+          "load_wall_ms": 718,
+          "vitals": {
+            "fcp_ms": 864,
+            "lcp_ms": 864,
+            "cls": 0,
+            "tbt_ms": 194,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 535.6,
+            "load_ms": 535.9
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 150.9,
+              "duration_ms": 287.2,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 154.1,
+              "duration_ms": 151,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 267.1
+          },
+          "scrub": {
+            "to_label_update_ms": 10.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1631.6,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1600,
+            "max_interval_ms": 1603.1
+          }
+        },
+        {
+          "context": 15,
+          "viewport": "1440x900",
+          "load_wall_ms": 803,
+          "vitals": {
+            "fcp_ms": 1060,
+            "lcp_ms": 1060,
+            "cls": 0,
+            "tbt_ms": 251,
+            "long_tasks": 2,
+            "dom_content_loaded_ms": 599.4,
+            "load_ms": 599.7
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-BFY06bYn.js",
+              "type": "script",
+              "start_ms": 141.3,
+              "duration_ms": 288.5,
+              "transfer_bytes": 129301,
+              "encoded_bytes": 129001
+            },
+            {
+              "name": "/assets/index-Czq9WB3s.css",
+              "type": "link",
+              "start_ms": 142.3,
+              "duration_ms": 152.8,
+              "transfer_bytes": 12806,
+              "encoded_bytes": 12506
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 253.1
+          },
+          "scrub": {
+            "to_label_update_ms": 15.7,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1612.3,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1600.1,
+            "max_interval_ms": 1600.8
+          }
+        }
+      ]
+    }
+  ]
+}
