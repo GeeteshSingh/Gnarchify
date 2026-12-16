@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadProjection } from './projection';
 import type { Projection } from './projection';
-import { loadReplay, ReplayError } from './replay';
+import { loadReplay, ReplayError, REPLAY_FAILURES } from './replay';
 import type { ReplayFailure } from './replay';
 import { useObservation } from './useObservation';
 import { Overview } from './routes/Overview';
@@ -33,7 +33,7 @@ import { useDeferredFlag } from './motion';
 import { RuntimeRequired } from './RuntimeRequired';
 import { needsRuntimeExplanation } from './runtime';
 import { viewFreshness } from './freshness';
-import { screenFromHash, hashForScreen, readHash, hashQuery, PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from './routes';
+import { screenFromHash, hashForScreen, readHash, hashQuery, routeIdentity, PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from './routes';
 import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style.css';
@@ -202,10 +202,10 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
     {freshness?.kind === 'stale' && data && <div className="stalebar" role="status" data-testid="freshness-banner"><strong>STALE</strong> · {freshness.text} <button className="link" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Refreshing" /> Refreshing…</> : 'Refresh now'}</button></div>}
     <PageHeading eyebrow={title.eyebrow} title={title.title} lead={title.lead} />
     <div className="content">
-      {result.status === 'loading' && needsProjection && (showLoading
-        ? <Panel title="Connecting"><SkeletonRows rows={5} label="Waiting for the read-only API" /><p className="small muted">Waiting for the read-only API…</p></Panel>
-        : null)}
-      {result.status === 'error' && needsProjection && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry'}</button></Panel>}
+      {needsProjection && !data && <div className="loading-region">
+        {result.status === 'loading' && showLoading && <Panel title="Connecting"><SkeletonRows rows={5} label="Waiting for the read-only API" /><p className="small muted">Waiting for the read-only API…</p></Panel>}
+        {result.status === 'error' && <Panel title="The API did not answer"><State kind="error">LiveLens could not read the local API. Nothing on this page is measured while this is shown.</State><button className="action" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry'}</button></Panel>}
+      </div>}
       {data && route === 'home' && <Home data={data} dataMode={ingest.state?.dataMode ?? null} onOpenSources={() => go('sources')} onOpenSource={id => { location.hash = `source?id=${encodeURIComponent(id)}`; }} onOpenReplay={() => go('replay')} onOpenPlayground={() => go('playground')} onOpenOverview={() => go('overview')} onOpenPipeline={() => go('pipeline')} onOpenExplore={() => go('explore')} onOpenQuality={() => go('quality')} onOpenQuarantine={() => go('quarantine')} />}
       {data && route === 'overview' && <Overview data={data} onOpenPipeline={() => go('pipeline')} />}
       {route === 'pipeline' && <Pipeline onOpenSource={kind => { if ((sources as readonly string[]).includes(kind)) setSource(kind as SourceId); go('sources'); }} />}
@@ -223,20 +223,6 @@ function ProjectionScreens({ route, go, ingest }: { route: WorkspaceRoute; go: (
   </>;
 }
 
-const REPLAY_FAILURES: Record<ReplayFailure, { title: string; message: string }> = {
-  unavailable: {
-    title: 'Artifact server unavailable',
-    message: 'The local replay artifact server did not answer. Start the stack with scripts/local_up.py, or check that LIVELENS_REPLAY_PORT is free. No replay data is shown.',
-  },
-  missing: {
-    title: 'Artifacts not published',
-    message: 'The replay origin answered, but the verified artifacts are missing. Publish them with scripts/export_demo_replay.py (see docs/LOCAL_RUN_CONTRACT.md), then Retry. No replay data is shown.',
-  },
-  integrity: {
-    title: 'Integrity verification failed',
-    message: 'The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified.',
-  },
-};
 const replayFailure = (error: unknown): ReplayFailure => (error instanceof ReplayError ? error.kind : 'integrity');
 
 function ReplayScreens() {
@@ -250,10 +236,10 @@ function ReplayScreens() {
   return <div data-replay-state={state}>
     <div className="replaybar">RECORDED RUN · NOT LIVE {replay && <>· recorded <span className="num">{replay.recordedAt}</span></>}</div>
     <PageHeading eyebrow="RECORDED RUN" title="Recorded Run" lead="Verified artifacts from one recorded USGS run. It is a static recording: there is no live connection and no playback to scrub. Freshness is anchored to the recording, never to your clock." />
-    {result.status === 'loading' && (showLoading
-      ? <Panel title="Checking artifacts"><SkeletonRows rows={4} label="Loading and verifying replay artifacts" /><p className="small muted">Loading and verifying replay artifacts…</p></Panel>
-      : null)}
-    {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry'}</button></Panel>}
+    {!replay && <div className="loading-region">
+      {result.status === 'loading' && showLoading && <Panel title="Checking artifacts"><SkeletonRows rows={4} label="Loading and verifying replay artifacts" /><p className="small muted">Loading and verifying replay artifacts…</p></Panel>}
+      {failure && <Panel title={failure.title}><State kind="error">{failure.message}</State><button className="action" onClick={retry} disabled={retrying} aria-busy={retrying}>{retrying ? <><Spinner label="Retrying" /> Retrying…</> : 'Retry'}</button></Panel>}
+    </div>}
     {replay && <div className="stack">
       <div className="metrics">
         <div className="metric"><div className="muted small">Recorded at</div><div className="num small-num">{replay.recordedAt}</div><div className="muted small">Artifact timestamp</div></div>
@@ -327,8 +313,15 @@ function Workspace({ route, go }: { route: WorkspaceRoute; go: (screen: Screen) 
 
 function App() {
   const [screen, setScreen] = useState<Screen>(() => screenFromHash(location.hash));
+  // The entrance is keyed on the full route identity, not the parent screen: the playground's
+  // checker is a route of its own, so moving to it (and back) replays the entrance.
+  const [routeKey, setRouteKey] = useState(() => routeIdentity(screenFromHash(location.hash), location.hash));
   useEffect(() => {
-    const onHash = () => setScreen(screenFromHash(location.hash));
+    const onHash = () => {
+      const next = screenFromHash(location.hash);
+      setScreen(next);
+      setRouteKey(routeIdentity(next, location.hash));
+    };
     addEventListener('hashchange', onHash);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     return () => removeEventListener('hashchange', onHash);
@@ -361,13 +354,14 @@ function App() {
       }
     }
     setScreen(next);
+    setRouteKey(routeIdentity(next, hash));
   };
   if (screen === 'landing' || screen === 'playground') {
     // One PublicShell instance spans both backend-free routes so the public header DOM
     // node survives a landing <-> playground switch instead of being recreated.
     return (
       <PublicShell screen={screen} go={go}>
-        <RouteEntrance routeKey={screen}>
+        <RouteEntrance routeKey={routeKey}>
           {screen === 'landing' ? <Landing go={go} /> : <Playground go={go} />}
         </RouteEntrance>
       </PublicShell>

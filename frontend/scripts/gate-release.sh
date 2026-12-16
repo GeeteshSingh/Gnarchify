@@ -24,12 +24,14 @@ CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -
 API_PORT="${LIVELENS_API_PORT:-8177}"
 UI_PORT="${LIVELENS_FRONTEND_PORT:-5277}"
 CDP_PORT="${CDP_PORT:-9447}"
+REPLAY_PORT="${LIVELENS_REPLAY_PORT:-8001}"
 
 export LIVELENS_DB="$WORK/projection.sqlite3"
 export LIVELENS_SOURCES_DB="$WORK/sources.sqlite3"
 export PYTHONPATH="$ROOT/src"
 export LIVELENS_API_PORT="$API_PORT"
 export LIVELENS_FRONTEND_PORT="$UI_PORT"
+export LIVELENS_REPLAY_PORT="$REPLAY_PORT"
 export LIVELENS_PYTHON="$PY"
 # Every harness reads one of these two names for the DevTools endpoint; export both so a single
 # Chrome serves all of them.
@@ -63,6 +65,12 @@ echo "== seed + control plane =="
 "$PY" "$FRONTEND/scripts/workspace_seed.py" --projection "$LIVELENS_DB" --sources "$LIVELENS_SOURCES_DB" --mode active >/dev/null || fail "seed failed"
 "$PY" -m uvicorn livelens.api:app --host 127.0.0.1 --port "$API_PORT" >"$WORK/logs/api.log" 2>&1 &
 wait_http "http://127.0.0.1:$API_PORT/health" 80 || { tail -20 "$WORK/logs/api.log" >&2; fail "API did not start"; }
+
+echo "== serve recorded replay artifacts =="
+# The verified recording the Replay screen reads, on the port vite preview proxies to, so the
+# motion harness can measure a genuinely loaded recorded run (not just its failure states).
+"$PY" -m http.server "$REPLAY_PORT" --bind 127.0.0.1 --directory "$ROOT/evidence/demo_replay_usgs_verified_2026-12-06" >"$WORK/logs/replay.log" 2>&1 &
+wait_http "http://127.0.0.1:$REPLAY_PORT/manifest.json" 40 || { tail -20 "$WORK/logs/replay.log" >&2; fail "replay artifacts did not serve"; }
 
 echo "== serve built bundle (vite preview) =="
 ( cd "$FRONTEND" && npx vite preview --host 127.0.0.1 --port "$UI_PORT" --strictPort ) >"$WORK/logs/vite.log" 2>&1 &

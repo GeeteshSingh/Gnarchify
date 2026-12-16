@@ -1,0 +1,135 @@
+{
+  "cls": [
+    {
+      "name": "replay",
+      "width": 390,
+      "height": 844,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "replay",
+      "width": 768,
+      "height": 1024,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "workspace",
+      "width": 390,
+      "height": 844,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "workspace",
+      "width": 768,
+      "height": 1024,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "workspace",
+      "width": 1363,
+      "height": 900,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "replay",
+      "width": 1440,
+      "height": 900,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    }
+  ],
+  "entrance": [
+    {
+      "label": "landing->playground",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "playground->playground/architecture",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "playground/architecture->playground",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "playground->landing",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "landing->home",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "home->sources",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    }
+  ],
+  "timeout": {
+    "shown": true,
+    "ms": 9955,
+    "text": "The replay artifacts did not answer within 10 seconds, so nothing was loaded or verified. This is a timeout, not an integrity failure: no file is being reported as altered or from another run. Check that the artifact server is responding, then Retry. No replay data is shown.",
+    "title": "Replay request timed out",
+    "hasIntegrity": true,
+    "hasRetry": true
+  },
+  "checkerPresent": true
+}

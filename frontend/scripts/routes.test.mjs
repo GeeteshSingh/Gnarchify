@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screenFromHash, hashForScreen, readHash, hashQuery, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash } from '../src/routes.ts';
+import { screenFromHash, hashForScreen, readHash, hashQuery, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash, routeIdentity } from '../src/routes.ts';
 
 test('route `/` (no fragment) is the landing page', () => {
   assert.equal(screenFromHash(''), 'landing');
@@ -96,4 +96,12 @@ test('secondary screens keep their parent lit and advanced routes are detected',
   assert.equal(isAdvancedRoute('consumers'), true);
   assert.equal(isAdvancedRoute('home'), false);
   assert.equal(isAdvancedRoute('pipeline'), false);
+});
+
+test('every route change has its own entrance identity, including the checker', () => {
+  assert.equal(routeIdentity('playground', '#playground'), 'playground/walkthrough');
+  assert.equal(routeIdentity('playground', '#playground/architecture'), 'playground/architecture');
+  assert.notEqual(routeIdentity('playground', '#playground'), routeIdentity('playground', '#playground/architecture'));
+  assert.equal(routeIdentity('landing', ''), 'landing');
+  for (const route of WORKSPACE_ROUTES) assert.equal(routeIdentity(route, `#${route}`), route, route);
 });

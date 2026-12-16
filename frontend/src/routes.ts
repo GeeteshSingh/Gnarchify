@@ -71,6 +71,13 @@ export function playgroundHash(view: PlaygroundView): string {
   return view === 'architecture' ? 'playground/architecture' : 'playground';
 }
 
+/** The route identity the content entrance is keyed on. A playground sub-view is its own
+ * route, so switching between the walkthrough and the checker replays the entrance instead of
+ * inheriting the parent screen's key and animating nothing. */
+export function routeIdentity(screen: Screen, hash: string): string {
+  return screen === 'playground' ? `playground/${playgroundViewFromHash(hash)}` : screen;
+}
+
 /** The fragment to write for a screen; landing is the empty fragment (route `/`). */
 export function hashForScreen(screen: Screen): string {
   return screen === 'landing' ? '' : screen;

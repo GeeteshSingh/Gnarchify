@@ -1,0 +1,271 @@
+{
+  "cls": [
+    {
+      "name": "replay",
+      "width": 390,
+      "height": 844,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "replay",
+      "width": 768,
+      "height": 1024,
+      "ok": true,
+      "cls": 0.2783,
+      "entries": [
+        {
+          "value": 0.27834531607460056,
+          "t": 55.600000001490116,
+          "sources": [
+            {
+              "node": "MAIN.",
+              "prev": {
+                "x": 0,
+                "y": 456,
+                "w": 753,
+                "h": 568
+              },
+              "cur": {
+                "x": 0,
+                "y": 131,
+                "w": 753,
+                "h": 893
+              }
+            },
+            {
+              "node": "SPAN.mode mode-recorded",
+              "prev": {
+                "x": 594,
+                "y": 19,
+                "w": 94,
+                "h": 26
+              },
+              "cur": {
+                "x": 579,
+                "y": 19,
+                "w": 94,
+                "h": 26
+              }
+            },
+            {
+              "node": "BUTTON.icon-button",
+              "prev": {
+                "x": 700,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              },
+              "cur": {
+                "x": 685,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "workspace",
+      "width": 390,
+      "height": 844,
+      "ok": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "name": "workspace",
+      "width": 768,
+      "height": 1024,
+      "ok": true,
+      "cls": 0.2953,
+      "entries": [
+        {
+          "value": 0.29526878845881654,
+          "t": 49.5,
+          "sources": [
+            {
+              "node": "MAIN.",
+              "prev": {
+                "x": 0,
+                "y": 477,
+                "w": 753,
+                "h": 547
+              },
+              "cur": {
+                "x": 0,
+                "y": 131,
+                "w": 753,
+                "h": 893
+              }
+            },
+            {
+              "node": "BUTTON.icon-button",
+              "prev": {
+                "x": 700,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              },
+              "cur": {
+                "x": 685,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "workspace",
+      "width": 1363,
+      "height": 900,
+      "ok": true,
+      "cls": 0,
+      "entries": [
+        {
+          "value": 0.000016839982741769322,
+          "t": 51.19999999925494,
+          "sources": [
+            {
+              "node": "BUTTON.icon-button",
+              "prev": {
+                "x": 1295,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              },
+              "cur": {
+                "x": 1280,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "replay",
+      "width": 1440,
+      "height": 900,
+      "ok": true,
+      "cls": 0,
+      "entries": [
+        {
+          "value": 0.0000368195342156561,
+          "t": 54.100000001490116,
+          "sources": [
+            {
+              "node": "SPAN.mode mode-recorded",
+              "prev": {
+                "x": 1266,
+                "y": 19,
+                "w": 94,
+                "h": 26
+              },
+              "cur": {
+                "x": 1251,
+                "y": 19,
+                "w": 94,
+                "h": 26
+              }
+            },
+            {
+              "node": "BUTTON.icon-button",
+              "prev": {
+                "x": 1372,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              },
+              "cur": {
+                "x": 1357,
+                "y": 14,
+                "w": 36,
+                "h": 36
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "entrance": [
+    {
+      "label": "landing->playground",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "playground->playground/architecture",
+      "saw180": false,
+      "firstNonZero": null,
+      "maxCount": 0
+    },
+    {
+      "label": "playground/architecture->playground",
+      "saw180": false,
+      "firstNonZero": null,
+      "maxCount": 0
+    },
+    {
+      "label": "playground->landing",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "landing->home",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    },
+    {
+      "label": "home->sources",
+      "saw180": true,
+      "firstNonZero": {
+        "count": 1,
+        "durations": [
+          180
+        ],
+        "minOpacity": 0
+      },
+      "maxCount": 1
+    }
+  ],
+  "timeout": {
+    "shown": true,
+    "ms": 9963,
+    "text": "The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified.",
+    "title": "Integrity verification failed",
+    "hasIntegrity": false,
+    "hasRetry": true
+  },
+  "checkerPresent": true
+}

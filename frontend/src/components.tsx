@@ -22,9 +22,9 @@ export function StatusTag({ status, word }: { status: Status; word?: string }) {
   );
 }
 
-export function Panel({ title, aside, children, id }: { title?: string; aside?: React.ReactNode; children: React.ReactNode; id?: string }) {
+export function Panel({ title, aside, children, id, className }: { title?: string; aside?: React.ReactNode; children: React.ReactNode; id?: string; className?: string }) {
   return (
-    <section className="panel" id={id} aria-label={title}>
+    <section className={className ? `panel ${className}` : 'panel'} id={id} aria-label={title}>
       {(title || aside) && <div className="panel-head">{title && <h2>{title}</h2>}<span className="spacer" />{aside}</div>}
       {children}
     </section>
