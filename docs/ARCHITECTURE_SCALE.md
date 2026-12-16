@@ -78,9 +78,11 @@ ingest ticks — an ideal cache target; this is why caching belongs before any D
 
 **Measured bottleneck.** The single Silver consumer sustains **~38–39 events/s** (three independent
 drains: 38.5, 38.9, 39.0 — `track-c_drain_8k.json`, `qa/c_300.json`, `track-c_drain_20k.json`). The
-cause is structural: `consume_one` commits the offset synchronously per message
-(`pipeline.py`, `asynchronous=False`) and `silver.py` runs `PRAGMA synchronous=FULL`, so every event
-costs two durable flushes plus a per-row schema validation.
+cost decomposition measured afterwards (`reports/GNAR-74.md`,
+`evidence/scalability/device/diagnosis/`) puts ~92% of the 26.15 ms/event on **three** SQLite
+commits per event — the event plus the heartbeat and progress counters — at ~7.1 ms each on the
+default rollback journal with `synchronous=FULL`. The synchronous Kafka offset commit
+(`pipeline.py:227`) is ~5% and batching it changes nothing; per-event schema validation is ~1.3%.
 
 **What to change, in order of leverage.**
 

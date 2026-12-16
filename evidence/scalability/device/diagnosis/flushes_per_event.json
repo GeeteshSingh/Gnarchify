@@ -1,0 +1,19 @@
+{
+ "harness": "scripts/load/diagnose_cost.py flushes",
+ "command": "flock ~/.capy/work/scalability.lock -c '.venv/bin/python scripts/load/diagnose_cost.py flushes --events 50 --out evidence/scalability/device/diagnosis'",
+ "scope": "fdatasync/fsync syscalls issued by the consumer's per-event shape (heartbeat + apply + progress), counted with strace -f -c",
+ "events": 50,
+ "strace_output": [
+  "% time     seconds  usecs/call     calls    errors syscall",
+  "------ ----------- ----------- --------- --------- ----------------",
+  "100.00    0.013431          20       640           fdatasync",
+  "------ ----------- ----------- --------- --------- ----------------",
+  "100.00    0.013431          20       640           total"
+ ],
+ "syscalls": {
+  "fdatasync": 640
+ },
+ "syscalls_per_event": 12.8,
+ "generated_at": "2026-12-16T11:12:02.762Z",
+ "synthetic": true
+}

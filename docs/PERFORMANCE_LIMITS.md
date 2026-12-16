@@ -15,7 +15,7 @@ tables.
 | A — frontend HTTP | ~12–14k req/s; 15,000 users at 99.947% success; p95 ≤300 ms to 4,000 users | One `serve-dist.mjs` Node process pinning ≈1.1 core (server, not generator, once 4 generators run) | `track-a/http/http-warm-p4.csv` |
 | A — cold delivery | ~3.3–3.8 Gbit/s | Bytes per visit (152 kB gzip) ÷ link, then the same one-core server | `track-a/http/http-cold-p4.csv`, `asset-delivery.json` |
 | A — browser | 64 concurrent contexts, 0 failures; smooth only to ~8 (FCP ≥2.6 s at 32) | Shared CPU/GPU with no per-context isolation | `track-a/browser/browser-*.csv` |
-| C — pipeline | ~38–39 events/s sustained | Single-threaded Silver consumer: per-message synchronous Kafka offset commit + SQLite `synchronous=FULL` + per-row schema re-validation | `track-bc/track-c_drain_8k.json`, `track-c_drain_20k.json`, `qa/c_300.json` |
+| C — pipeline | ~38–39 events/s sustained | Single-threaded Silver consumer: **three** synchronous SQLite commits per event (event, heartbeat, progress) on the default rollback journal with `synchronous=FULL`; the Kafka offset commit is ~5% of the cost and batching it changes nothing. Measured decomposition: `reports/GNAR-74.md`, `evidence/scalability/device/diagnosis/` | `track-bc/track-c_drain_8k.json`, `track-c_drain_20k.json`, `qa/c_300.json` |
 | B — API | ~2.0 ok req/s, 8 in-flight per process | `RequestBudget` in application code (capacity 120, refill 2/s, max_inflight 8) — a **design limit**, not hardware | `qa/api_2rps.json`, `qa/api_20rps.json`, `src/livelens/api_limits.py` |
 
 The API and pipeline limits are **application-design limits that would move with a code change**

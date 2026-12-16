@@ -1098,3 +1098,20 @@ runs serialised through `flock ~/.capy/work/scalability.lock`; no third-party tr
 | `frontend/scripts/load/*.mjs`, `scripts/load/*.py` | Committed harnesses (header comments), stdlib/node only, no new product dependency | met |
 | `docs/scalability/make_charts.py`, `docs/scalability/*.svg` | Chart generator (stdlib) and the five result charts | met |
 | `evidence/gnar72_release_2026-12-16.md` | Release closeout: annotated tag `v1.0.0` target `976603b` verified via `git ls-remote --tags origin`; deployment `27984620…` and rollbacks `79ec2cf1…`, `0cd88108…` read from wrangler logs; live site 200 | met |
+
+## Bottleneck cost model (GNAR-76, 2026-12-16)
+
+Static analysis of the consumer and API paths plus targeted confirmations of each hypothesis,
+at commit `976603b` on `opstree-Latitude-3410`, serialised through
+`flock ~/.capy/work/scalability.lock`, every event synthetic. Write-up: `reports/GNAR-74.md`.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/scalability/device/diagnosis/README.md` | Exact environment, the isolated broker it used (`gnar76ls`, port 19293), the one command that regenerates every file, and the limits of the sample | met |
+| `evidence/scalability/device/diagnosis/sqlite_commits.json` | Raw commit latency per durability setting (rollback+FULL 7.10 ms, WAL+FULL 3.05 ms, WAL+NORMAL 0.024 ms) and per-event cost when K events share a transaction (8.40 ms at 1 → 0.095 at 100) | met |
+| `evidence/scalability/device/diagnosis/consumer_cost.json` | Product-shaped `Silver.apply` + counters with one variable changed: validation alone 0.34 ms/event; real shape 24.38 ms/event (41.0/s); WAL+FULL 8.96 (111.6/s); WAL+NORMAL 1.05 (954.6/s); the `count(*)` guard 0.012–0.045 ms | met |
+| `evidence/scalability/device/diagnosis/kafka_split.json` | Real `consume_one` on a real broker: Kafka side 1.25 ms/event alone, product path 26.15 ms/event (38.2/s, reproduces 38.5/s), batching the offset commit changes nothing, WAL+NORMAL gives 2.34 ms/event (428/s) | met |
+| `evidence/scalability/device/diagnosis/flushes_per_event.json` | `strace -f -c`: 640 `fdatasync` calls for 50 events = **12.8 durable flushes per event** | met |
+| `evidence/scalability/device/diagnosis/api_probe_cost.json` | `/health/snapshot` per probe: three `AdminClient` metadata probes at ~55 ms each, 170.1 ms total, 6004.7 ms with the broker dead, 0.81 ms with no broker configured; SQLite probes 0.5 ms | met |
+| `evidence/scalability/device/diagnosis/read_contention.json` | Reader process vs writer process: rollback journal p95 1002 ms with 7 failed reads out of 101; WAL p95 0.87 ms with none | met |
+| `scripts/load/diagnose_cost.py` | Committed harness (`sqlite-commits`, `consumer`, `kafka`, `api`, `contention`, `flushes`), stdlib + `requirements.txt` only, no new dependency, no product change | met |

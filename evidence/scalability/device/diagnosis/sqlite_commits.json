@@ -1,0 +1,72 @@
+{
+ "harness": "scripts/load/diagnose_cost.py sqlite-commits",
+ "command": "flock ~/.capy/work/scalability.lock -c '.venv/bin/python scripts/load/diagnose_cost.py sqlite-commits --out evidence/scalability/device/diagnosis'",
+ "scope": "raw SQLite on the same disk; no product code, one row per commit",
+ "sqlite_version": "3.45.1",
+ "commit_latency": [
+  {
+   "label": "rollback journal, synchronous=OFF",
+   "ms_per_commit": 0.116,
+   "median_commit_ms": 0.11,
+   "p95_commit_ms": 0.176
+  },
+  {
+   "label": "rollback journal, synchronous=NORMAL",
+   "ms_per_commit": 6.366,
+   "median_commit_ms": 7.51,
+   "p95_commit_ms": 17.991
+  },
+  {
+   "label": "rollback journal, synchronous=FULL",
+   "ms_per_commit": 11.337,
+   "median_commit_ms": 7.103,
+   "p95_commit_ms": 8.343
+  },
+  {
+   "label": "WAL, synchronous=FULL",
+   "ms_per_commit": 3.169,
+   "median_commit_ms": 3.046,
+   "p95_commit_ms": 7.714
+  },
+  {
+   "label": "WAL, synchronous=NORMAL",
+   "ms_per_commit": 0.044,
+   "median_commit_ms": 0.024,
+   "p95_commit_ms": 0.043
+  }
+ ],
+ "events_per_commit": [
+  {
+   "events_per_commit": 1,
+   "journal": "rollback",
+   "ms_per_event": 8.398,
+   "events_per_s": 119.1
+  },
+  {
+   "events_per_commit": 5,
+   "journal": "rollback",
+   "ms_per_event": 1.644,
+   "events_per_s": 608.1
+  },
+  {
+   "events_per_commit": 20,
+   "journal": "rollback",
+   "ms_per_event": 0.507,
+   "events_per_s": 1973.6
+  },
+  {
+   "events_per_commit": 100,
+   "journal": "rollback",
+   "ms_per_event": 0.095,
+   "events_per_s": 10548.3
+  },
+  {
+   "events_per_commit": 100,
+   "journal": "WAL",
+   "ms_per_event": 0.044,
+   "events_per_s": 22845.1
+  }
+ ],
+ "generated_at": "2026-12-16T11:09:16.262Z",
+ "synthetic": true
+}
