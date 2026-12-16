@@ -3,7 +3,8 @@
 **Scope.** How much concurrent load the *public frontend* carries when the production-built static
 bundle is served by a local static host, and where this host's own test rig becomes the limit instead
 of the product. Zero cost, no deploy, no product change, no third party contacted. Everything here is
-local loopback against `frontend/dist` built from `24ccf83`.
+local loopback against `frontend/dist` built from `24ccf83`; the branch is merged up to `main` at
+`c0b9dec`, and the small rebuild delta is recorded in §3.
 
 Hardware, versions, tool licences and per-run conditions: `evidence/scalability/track-a/README.md`.
 Raw results: `evidence/scalability/track-a/`.
@@ -140,6 +141,8 @@ Findings:
 
 ### Asset waterfall, one cold context
 
+At the build this track measured (`24ccf83`):
+
 | Request | Start | Duration | Transfer |
 |---|---|---|---|
 | `/assets/index-BFY06bYn.js` | 13.2 ms | 12.9 ms | 129,301 B (brotli) |
@@ -150,9 +153,11 @@ The two real assets are issued in parallel as soon as the document parses and bo
 27 ms over loopback, so on this host the waterfall is not the constraint — parse and execution are,
 which is why FCP and DCL track closely (156 / 70 ms at one context).
 
-`/favicon.ico` is requested and answered with a 404 by the reference host (309 B body). That is an
-observation about the bundle, not something this track changes: it is reported for the consolidator
-because a real host would serve the same 404 on every first visit.
+`/favicon.ico` was answered with a 404 at `24ccf83` (309 B body, an observation only — this track
+changes no product code). **That is fixed upstream:** after merging `main` at `c0b9dec`, the rebuild
+serves the full metadata set and the same single-context journey now requests `/favicon.svg` and gets
+`200` (482 B transfer, 290 B body), with `favicon.ico`, `icon-192.png`, `site.webmanifest` and
+`robots.txt` all `200` too. Nothing in this PR is needed for that fix.
 
 **Maximum verified concurrent browser contexts: 64.** All 64 loaded, ran the journey, and returned
 vitals with zero errors and 8 GB of RAM still free. The limit of this host was not reached at 64; the
@@ -162,6 +167,8 @@ test stopped there.
 
 ## 3. Asset delivery
 
+Measured at `24ccf83`, the build every load number in this report describes:
+
 | File | Raw | gzip | brotli |
 |---|---|---|---|
 | `assets/index-BFY06bYn.js` | 474,484 | 138,777 | 129,001 |
@@ -169,6 +176,19 @@ test stopped there.
 | `index.html` | 404 | 283 | 187 |
 
 **One cold visit = 3 requests, 152,057 B gzip. One warm visit = the document + two 304s.**
+
+Re-measured after merging `main` at `c0b9dec` (`evidence/scalability/track-a/rebuild-c0b9dec/`), which
+adds the metadata, manifest and icons; the load-bearing bytes are unchanged within 0.5%:
+
+| File | Raw | gzip | brotli |
+|---|---|---|---|
+| `assets/index-DJIvo1fm.js` | 475,190 | 138,980 | 129,151 |
+| `assets/index-CM2j00OB.css` | 79,320 | 13,040 | 12,546 |
+| `index.html` | 1,968 | 691 | 555 |
+
+One cold visit at `c0b9dec` is **152,713 B gzip** over 3 requests, against 152,057 B at `24ccf83`
+where the extra requests were a 309-byte `/favicon.ico` 404. The implied ceilings move by under 1%:
+8 / 81 / 818 cold visits per second at 10 / 100 / 1,000 Mbit/s.
 
 Cache headers actually served (and matching what was measured on the live host in
 `evidence/dot_retest_deployment_truth_2026-12-15.md`):

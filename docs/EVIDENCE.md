@@ -1037,6 +1037,7 @@ or new dependency. Verified on the built bundle via `vite preview` and the full 
 | `evidence/polish-residuals/session-1440-light.webm`, `capture-stats.json`, `recording-verification.md` | Continuous 34.8 s session recorded via `Page.startScreencast` with an rAF cursor overlay: source capture 51.3 fps avg (96% of intervals <33 ms; step/scrub/selection segments 60.2–60.8 fps, 100% <33 ms); container 60 fps / 60 tbr, 2089 frames, ends on theme change | met |
 | `frontend/scripts/landing-harness.mjs` (header identity) | `.public-bar` DOM node preserved across SPA landing→playground→landing (`sameBar=true`) after lifting `PublicShell` to `App` | met |
 
+
 ## Scalability validation, track A: public frontend load (GNAR-69, 2026-12-16)
 
 Local only: the production-built bundle (`frontend/dist`) served by a reference static host on
@@ -1052,4 +1053,17 @@ versions, tool licences and per-run conditions: `evidence/scalability/track-a/RE
 | `evidence/scalability/track-a/browser/browser-main.{json,csv}`, `browser-max`, `browser-limit`, `browser-ceiling` | Chromium 159.0.8154.6: 1/4/8/12/16/24/32/48/64 concurrent contexts at 1440×900 and 390×844 — FCP/LCP, CLS, TBT, route change, scrub response, playback cadence (1,600 ms held at every level), asset waterfall | met |
 | `evidence/scalability/track-a/memory-after-load.txt` | Server RSS 62 MB baseline → 243 MB high-water at 15,000 open connections, identical across two identical runs (243,400 vs 243,456 kB): retention at the high-water mark, not unbounded growth | met |
 | `evidence/scalability/track-a/lock-log.txt`, `lock-record-*.json` | Every measured run held `flock ~/.capy/work/scalability.lock`; no two windows overlap | met |
+| `evidence/scalability/track-a/rebuild-c0b9dec/` | The same bundle rebuilt at `main` `c0b9dec` after the metadata/favicon work: 152,713 B gzip per cold visit (was 152,057 B plus a 309 B `/favicon.ico` 404), and one single-context journey now requests `/favicon.svg` with a 200 — the 404 recorded at `24ccf83` is fixed upstream | met |
 | `frontend/scripts/load/{serve-dist,http-load,browser-concurrency,asset-delivery}.mjs`, `run-track-a.sh` | The reproducible harness: dependency-free reference host, Node-core HTTP generator, Playwright browser journey, byte/header probe, and a flock-wrapped phase runner | met |
+
+## Release hygiene: tooltip, SEO metadata, consistency (GNAR-68, 2026-12-16)
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar68-release-hygiene/README.md` | Before/after tooltip measurements, metadata and branding asset table with served content types, Lighthouse SEO 0.82→1.00, cross-route consistency table | met |
+| `evidence/gnar68-release-hygiene/gate-release.log` | Full `gate-release.sh` PASSED, 8/8 harnesses, including 32 new tooltip-in-viewport assertions | met |
+| `evidence/gnar68-release-hygiene/design-consistency.json` | Every route × 390/768/1363/1440 × both themes tooltip rects and hit tests | met |
+| `evidence/gnar68-release-hygiene/consistency.json` | Header, logo, gutter, button, icon and panel measurements across landing/playground/checker/replay/workspace | met |
+| `evidence/gnar68-release-hygiene/lighthouse-seo.json` | Lighthouse SEO and accessibility scores before/after | met |
+| `evidence/gnar68-release-hygiene/gate-release-favicon.log` | Follow-up gate after the classic favicon: 8/8 PASS including asset 200/content-type and og:image checks | met |
+| `evidence/gnar68-release-hygiene/design-consistency-favicon.json` | 105/105 assertions: tooltip matrix plus every probed asset 200 with sensible type and og:image 1200×630 | met |

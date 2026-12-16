@@ -87,6 +87,7 @@ That makes two things true, and both matter when reading the numbers:
 | `browser/browser-limit.{json,csv}` | 24 and 32 contexts |
 | `browser/browser-ceiling.{json,csv}` | 48 and 64 contexts |
 | `asset-delivery.{json,txt}` | byte cost per visit, served cache headers, implied ceilings |
+| `rebuild-c0b9dec/` | the same bundle rebuilt after merging `main` at `c0b9dec` (metadata + favicon work): byte cost per file, served headers, one single-context browser journey — the favicon now loads 200, so the 404 recorded at `24ccf83` no longer applies |
 | `memory-after-load.txt` | server RSS at baseline, at peak, and after idle, across two identical 15,000-user runs |
 | `lock-record-*.json` | lock holder, begin/end UTC and wall seconds per run |
 | `lock-log.txt` | the lock window of every run in this thread |
