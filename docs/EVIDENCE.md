@@ -1097,3 +1097,4 @@ runs serialised through `flock ~/.capy/work/scalability.lock`; no third-party tr
 | `evidence/scalability/qa/api_2rps.json`, `api_20rps.json` | Fixed-harness API load: pins at ~2.0 ok req/s, 429/503 beyond — confirms the per-process RequestBudget | met |
 | `frontend/scripts/load/*.mjs`, `scripts/load/*.py` | Committed harnesses (header comments), stdlib/node only, no new product dependency | met |
 | `docs/scalability/make_charts.py`, `docs/scalability/*.svg` | Chart generator (stdlib) and the five result charts | met |
+| `evidence/gnar72_release_2026-12-16.md` | Release closeout: annotated tag `v1.0.0` target `976603b` verified via `git ls-remote --tags origin`; deployment `27984620…` and rollbacks `79ec2cf1…`, `0cd88108…` read from wrangler logs; live site 200 | met |

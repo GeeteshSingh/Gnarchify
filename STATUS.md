@@ -1,15 +1,27 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-16. Branch: `GNAR-68-release-hygiene` (PR into `main`), release SHA listed under
-"Release hygiene" below. Version: **V1 Preview** + the public product
-surface. The measured release record is [`docs/PREVIEW_RELEASE_V1.md`](docs/PREVIEW_RELEASE_V1.md);
-this file is the short resume point.
+Updated: 2026-12-16. Release: tag **`v1.0.0`**, commit **`976603b20b296d80af9fbe1b8baffba0ea8b8e56`**,
+deployed to https://livelens.pages.dev. **Active development is paused pending real-user feedback.**
+The measured release record is [`docs/PREVIEW_RELEASE_V1.md`](docs/PREVIEW_RELEASE_V1.md); this file
+is the short resume point.
+
+## Release v1.0.0
+
+- **Tag** `v1.0.0` — annotated, points at `976603b` (verified on the remote with
+  `git ls-remote --tags origin`: `refs/tags/v1.0.0^{}` → `976603b20b296d80af9fbe1b8baffba0ea8b8e56`).
+  The prereleases `v1.0.0-rc` and `v1.0.0-rc.1` are unchanged.
+- **Release SHA** `976603b20b296d80af9fbe1b8baffba0ea8b8e56` (merge of #61, GNAR-71 scalability QA).
+- **Production deployment** (Cloudflare Pages project `livelens`)
+  `27984620-c0da-4437-84bb-76f8005a23e2`, created 2026-12-16, serving `976603b`.
+- **Rollback deployments still addressable:**
+  - `79ec2cf1-dab7-4d40-9de8-26f4c684e4c6` serving `24ccf83` (`24ccf832e0cbb51474c2ddc71f31cf13fc2a4ae8`),
+  - `0cd88108-ca91-4936-a988-a3f264075fb8` serving `e24851e` (`e24851eed3cf9994ec47b42d8620aadc18e784c4`).
 
 ## What is true now
 
-- **Core pipeline** is released at tag `v1.0.0-rc.1` (commit `6e44d3c`, CI run 47681112656) with one
-  stated exception: **AC-V1-10 (anomaly false alarms) is not met** (0.83–1.05 per 1,000 held-out,
-  upper 95% 1.30–1.57, target ≤1). 13 met, 0 partial, 1 not met.
+- **Core pipeline** is released as part of `v1.0.0` (previously tag `v1.0.0-rc.1`, commit `6e44d3c`,
+  CI run 47681112656) with one stated exception: **AC-V1-10 (anomaly false alarms) is not met**
+  (0.83–1.05 per 1,000 held-out, upper 95% 1.30–1.57, target ≤1). 13 met, 0 partial, 1 not met.
 - **Public experience** was added to `main` after that tag without a new release: landing page `/`,
   deterministic playground `#playground` (GNAR-35), architecture checker `#playground/architecture`
   (GNAR-36), Workspace home and read-only evidence screens (GNAR-37), and a full polish + subpath
@@ -91,13 +103,8 @@ integrity failure. Loading panels (projection, Home's workspace state, replay) r
 
 ## Open items
 
-1. **AC-V1-10** — accept the measured miss or revise the target, with a new freeze if the estimator
-   changes. No further tuning is planned.
-2. **Release of the public surface** — landing/playground/checker/workspace shipped after `v1.0.0-rc.1`
-   without a new tag; cut a tag when the public experience is the release of record.
-3. **Not measurable on the default path** — per-source consumer lag and recovery read a configured
-   evidence file and render "not measured" without it; a live lag query would be a new backend
-   endpoint, not a frontend change.
+Active development is paused pending real-user feedback. Outstanding work is recorded as V2 items in
+[`docs/BACKLOG.md`](docs/BACKLOG.md). No tuning or feature work is planned for the V1 line.
 
 ## Known limitations
 
@@ -106,12 +113,19 @@ The single consolidated list is [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITAT
   and no further windows are scored or plotted without a new freeze.
 - **AC-V1-10 is NOT MET and stays that way**: 0.83–1.05 false alarms per 1,000 held-out records
   (upper 95% 1.30–1.57) against a target of ≤1; detector config hash `b8fb072880a5cc1c` is frozen
-  and was not tuned in this pass.
+  and was not tuned.
 - **The Engineering Workspace is local-only by design**: the public host serves only the static
   bundle and the three approved replay JSON artifacts; `/api/*` screens open the local-setup panel
   on the public site and never expose the control plane, runtime DBs or credentials.
-- Remaining known edge: entering the workspace still drops keyboard focus to `body` after the
-  topbar swap; visual focus order is otherwise intact.
+- **Pipeline consumer is the throughput bottleneck**: ~38–39 events/s, limited by a per-message
+  synchronous offset commit, `synchronous=FULL` SQLite fsync, and per-row schema re-validation.
+- **The API is capped by its own `RequestBudget`**: 120 burst / 2 req/s / 8 in flight per process, a
+  design limit, not hardware.
+- **`/health/snapshot` does a synchronous broker probe**, pushing read p95 to ~440–860 ms under load.
+- **Workspace focus edge**: entering the workspace drops keyboard focus to `body` after the topbar
+  swap; visual focus order is otherwise intact.
+- **The secret scan runs `--log-opts=--all`**, so a commit on any pushed branch reddens every PR and
+  `main`; it should be scoped to the ref under test.
 - Also unchanged: 4 GiB is a cgroup cap on an 8 vCPU / 15.4 GiB host; detector calibration not
   demonstrated; real-feed numbers are conformance, not accuracy; CSV has a trust boundary but no
   egress isolation; lag not measurable by default; dead-letter/quality screens are evidence-backed;
