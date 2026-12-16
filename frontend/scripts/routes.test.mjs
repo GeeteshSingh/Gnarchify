@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screenFromHash, hashForScreen, readHash, hashQuery, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash, routeIdentity } from '../src/routes.ts';
+import { screenFromHash, hashForScreen, readHash, hashQuery, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash, routeIdentity, documentTitle } from '../src/routes.ts';
 
 test('route `/` (no fragment) is the landing page', () => {
   assert.equal(screenFromHash(''), 'landing');
@@ -104,4 +104,18 @@ test('every route change has its own entrance identity, including the checker', 
   assert.notEqual(routeIdentity('playground', '#playground'), routeIdentity('playground', '#playground/architecture'));
   assert.equal(routeIdentity('landing', ''), 'landing');
   for (const route of WORKSPACE_ROUTES) assert.equal(routeIdentity(route, `#${route}`), route, route);
+});
+
+test('every route has a distinct, non-empty document title', () => {
+  const seen = new Map();
+  const entries = [['landing', ''], ['playground', '#playground'], ['playground', '#playground/architecture'], ...WORKSPACE_ROUTES.map(r => [r, `#${r}`])];
+  for (const [screen, hash] of entries) {
+    const title = documentTitle(screen, hash);
+    assert.ok(title && title.includes('LiveLens'), `${screen} ${hash}: ${title}`);
+    assert.ok(!seen.has(title), `duplicate title for ${screen} ${hash}: ${title} (also ${seen.get(title)})`);
+    seen.set(title, `${screen} ${hash}`);
+  }
+  assert.equal(documentTitle('landing', ''), 'LiveLens — pipeline observability walkthrough');
+  assert.equal(documentTitle('playground', '#playground/architecture'), 'Architecture checker — LiveLens');
+  assert.equal(documentTitle('replay', '#replay'), 'Recorded runs — LiveLens');
 });

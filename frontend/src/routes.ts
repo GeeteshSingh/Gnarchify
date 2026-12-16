@@ -82,3 +82,21 @@ export function routeIdentity(screen: Screen, hash: string): string {
 export function hashForScreen(screen: Screen): string {
   return screen === 'landing' ? '' : screen;
 }
+
+/** Document title per route identity. The public landing keeps the full product title; every
+ * other screen names itself so a hash deep link reads correctly in the tab and in sharing. */
+export function documentTitle(screen: Screen, hash: string): string {
+  const identity = routeIdentity(screen, hash);
+  const names: Record<string, string> = {
+    landing: 'LiveLens — pipeline observability walkthrough',
+    playground: 'Playground — LiveLens',
+    'playground/architecture': 'Architecture checker — LiveLens',
+  };
+  if (names[identity]) return names[identity];
+  const labels: Partial<Record<WorkspaceRoute, string>> = {
+    home: 'Overview', overview: 'Activity and analytics', pipeline: 'Data journey', explore: 'Explore data',
+    sources: 'Sources', quarantine: 'Quarantine', quality: 'Data quality', consumers: 'Consumer & recovery',
+    alerts: 'Alerts', replay: 'Recorded runs', source: 'Source detail',
+  };
+  return `${labels[screen as WorkspaceRoute] ?? 'Workspace'} — LiveLens`;
+}

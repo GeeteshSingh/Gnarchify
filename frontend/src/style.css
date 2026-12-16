@@ -95,7 +95,8 @@ main { padding: var(--space-4xl) var(--size-content-gutter); max-width: 1450px; 
 .seg button { padding: var(--space-xs) var(--space-lg); border-radius: calc(var(--radius-control) - 2px); font-size: var(--font-size-caption); color: var(--color-ink-secondary); min-height: 28px; }
 .seg button.active { background: var(--color-surface-panel); color: var(--color-ink-primary); font-weight: 650; }
 .seg button:disabled { color: var(--color-ink-tertiary); cursor: not-allowed; }
-.action, select { border: 1px solid var(--color-rule-control); border-radius: var(--radius-control); background: var(--color-surface-panel); padding: var(--space-md) var(--space-xl); min-height: var(--size-control); }
+.action, select { border: 1px solid var(--color-rule-control); border-radius: var(--radius-control); background: var(--color-surface-panel); padding: 0 var(--space-xl); min-height: var(--size-control); }
+.action { display: inline-flex; align-items: center; justify-content: center; }
 .action:hover { background: var(--color-surface-raised); }
 
 /* ---- charts ---- */
@@ -401,7 +402,13 @@ details.secondary .bullets { color: var(--color-ink-secondary); }
 .mode-simulation { color: var(--color-state-degraded-fg); background: var(--color-state-degraded-bg); border-color: var(--color-state-degraded-border); }
 .mode-explain { position: absolute; top: calc(100% + var(--space-sm)); left: 0; z-index: 20; width: max-content; max-width: min(280px, calc(100vw - var(--space-4xl))); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-control); background: var(--color-surface-overlay); border: 1px solid var(--color-rule-strong); color: var(--color-ink-secondary); font-size: var(--font-size-caption); font-weight: 500; letter-spacing: var(--font-letter-spacing-normal); text-transform: none; white-space: normal; line-height: var(--font-line-height-caption); box-shadow: var(--elevation-overlay); opacity: 0; visibility: hidden; transition: opacity var(--duration-micro) var(--easing-standard); }
 .mode:hover .mode-explain, .mode:focus-visible .mode-explain, .mode:focus-within .mode-explain { opacity: 1; visibility: visible; }
-.topbar .mode-explain, .pg-head .mode-explain { left: auto; right: 0; }
+.topbar .mode-explain { left: auto; right: 0; }
+@media (min-width: 768px) {
+  /* The playground chip is right-aligned from 768px up, so the tooltip anchors to its right
+     edge. Below 768px the chip sits at the left gutter and anchoring right pushed the tooltip
+     ~53px off the 390px viewport, so it keeps the default left anchor there. */
+  .pg-head .mode-explain { left: auto; right: 0; }
+}
 .mode-explain { overflow-wrap: anywhere; }
 .nav-top { text-decoration: none; font-weight: 600; }
 
@@ -955,3 +962,11 @@ summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--color
 @keyframes dlg-panel-in { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
 .dlg-backdrop { animation: dlg-scrim-in var(--duration-standard) var(--easing-standard) both; }
 .dlg { animation: dlg-panel-in var(--duration-emphasis) var(--easing-enter) both; }
+
+/* Below 768px every control rises to the 44px touch target (MASTER.md 13.8). The base
+   `.button`/`.action`/`.primary-pill` rules sit after the earlier media block and the compact
+   variants carry a two-class selector, so both need this later, equal-specificity override. */
+@media (max-width: 767px) {
+  .button, .action, .primary-pill, .button.small-button, .action.small { min-height: 44px; }
+  .icon-button { min-width: 44px; }
+}
