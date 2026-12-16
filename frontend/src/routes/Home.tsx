@@ -121,13 +121,13 @@ export function Home({ data, dataMode, onOpenSources, onOpenSource, onOpenReplay
   }, [variant, failed.length, sources.length, attention, running]);
 
   if (workspace.result.status === 'loading') {
-    return <Panel title="Overview"><State kind="loading">Reading sources and pipeline state…</State></Panel>;
+    return <div className="loading-region"><Panel title="Overview"><State kind="loading">Reading sources and pipeline state…</State></Panel></div>;
   }
   if (workspace.result.status === 'error') {
-    return <Panel title="Workspace state unavailable">
+    return <div className="loading-region"><Panel title="Workspace state unavailable">
       <State kind="error">The source list could not be read, so ingestion state is unknown, not idle.</State>
       <button className="action" onClick={workspace.retry}>Retry</button>
-    </Panel>;
+    </Panel></div>;
   }
 
   return <div className="stack home" data-variant={variant}>

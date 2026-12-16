@@ -27,9 +27,17 @@ const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl)
 await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let id = 0; const pending = new Map();
 const networkLog = [];
+const held = [];            // replay artifact request ids paused for the timeout assertion
+let holdArtifacts = false;
 ws.addEventListener('message', e => {
   const m = JSON.parse(e.data);
   if (m.method === 'Network.requestWillBeSent') networkLog.push({ url: m.params.request.url, method: m.params.request.method });
+  if (m.method === 'Fetch.requestPaused') {
+    const { requestId, request } = m.params;
+    if (holdArtifacts && /\/(manifest|demo|pipeline_run)\.json$/.test(request.url)) held.push(requestId);
+    else c('Fetch.continueRequest', { requestId }).catch(() => {});
+    return;
+  }
   if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.reject(Error(m.error.message)) : p.resolve(m.result); }
 });
 const c = (method, params = {}) => new Promise((resolve, reject) => { const n = ++id; pending.set(n, { resolve, reject }); ws.send(JSON.stringify({ id: n, method, params })); });
@@ -81,6 +89,8 @@ const waitSourcesLoaded = async () => {
 
 const results = {};
 await c('Page.enable'); await c('Runtime.enable'); await c('Network.enable');
+await c('Fetch.enable', { patterns: [{ urlPattern: '*manifest.json*' }, { urlPattern: '*demo.json*' }, { urlPattern: '*pipeline_run.json*' }] });
+await c('Page.addScriptToEvaluateOnNewDocument', { source: `window.__cls = 0; window.__clsEntries = []; try { new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__clsEntries.push({ value: e.value, at: e.startTime, sources: (e.sources || []).map(s => s.node ? (s.node.nodeName + '.' + (s.node.className || '')) : null) }); } }).observe({ type: 'layout-shift', buffered: true }); } catch {}` });
 await setViewport(1440, 900);
 await setReducedMotion(false);
 
@@ -114,6 +124,43 @@ await setReducedMotion(false);
   assert.equal(duringOverlay.length, 0, `no overlay may block the page during entrance: ${JSON.stringify(duringOverlay)}`);
   assert.ok(active.inNav, `focus left the navigation after route change (${JSON.stringify(active)})`);
   assert.equal(hashOk.includes('playground'), true, 'route did not change to playground');
+}
+
+// ------------------------------- every route in the sequence animates exactly one 180ms entrance
+/** Clears the entrance class, performs one navigation, and samples the animations that start. */
+async function entranceOn(navigate) {
+  await ev(`document.querySelectorAll('.route-content').forEach(el => el.classList.remove('route-enter'))`);
+  await navigate();
+  let best = { count: 0, durations: [], minOpacity: 1 };
+  for (let i = 0; i < 18; i += 1) {
+    const st = await ev(`(() => { const els = [...document.querySelectorAll('.route-content')]; const anims = els.flatMap(el => el.getAnimations().filter(a => a.animationName === 'route-enter')); return { count: anims.length, durations: anims.map(a => a.effect.getComputedTiming().duration), minOpacity: els.length ? Math.min(...els.map(el => Number(getComputedStyle(el).opacity))) : 1 }; })()`);
+    if (st.count > best.count) best = st;
+    if (st.count > 0) { await wait(60); break; }
+    await wait(14);
+  }
+  await wait(220);
+  return best;
+}
+{
+  await c('Page.navigate', { url: `${base}/?t=${Date.now()}#playground` });
+  await poll(() => ev(`Boolean(document.querySelector('.public-nav') && document.querySelector('.pg-stage'))`), 9000);
+  await wait(300);
+  const checkerLink = `document.querySelector('.public-nav a[href="#playground"], .pg-tabs a[href="#playground/architecture"], a[href="#playground/architecture"]')`;
+  const sequence = [];
+  const record = (label, result) => {
+    sequence.push({ label, count: result.count, duration: result.durations[0] ?? null, minOpacity: result.minOpacity });
+    assert.equal(result.count, 1, `${label} must start exactly one content entrance (saw ${result.count})`);
+    assert.equal(result.durations[0], 180, `${label} entrance duration ${result.durations[0]}ms != 180ms`);
+    assert.ok(result.minOpacity < 0.99, `${label} entrance did not paint from opacity 0 (min ${result.minOpacity})`);
+  };
+  record('playground->checker', await entranceOn(() => ev(`(() => { const a = document.querySelector('a[href="#playground/architecture"]'); a.click(); return true; })()`)));
+  assert.ok(await poll(() => ev(`Boolean(document.querySelector('[data-route="architecture"]'))`), 6000), 'checker rendered');
+  record('checker->playground', await entranceOn(() => ev(`(() => { const a = document.querySelector('a[href="#playground"]'); a.click(); return true; })()`)));
+  assert.ok(await poll(() => ev(`Boolean(document.querySelector('.pg-stage'))`), 6000), 'walkthrough returned');
+  record('playground->checker (again)', await entranceOn(() => ev(`(() => { const a = document.querySelector('a[href="#playground/architecture"]'); a.click(); return true; })()`)));
+  const headerStable = await ev(`Boolean(document.querySelector('.public-bar .brand'))`);
+  results.entranceSequence = { sequence, headerStable };
+  assert.ok(headerStable, 'the public header survived the checker round trip');
 }
 
 // --------------------------------------------------------------- route entrance (workspace) + duplicate guard
@@ -219,6 +266,64 @@ await setReducedMotion(false);
   assert.equal(micro, '0ms', '--duration-micro must collapse to 0ms');
   assert.equal(entranceAnim, 'none', 'route entrance must not animate under reduced motion');
   await setReducedMotion(false);
+}
+
+// --------------------------------------------------------- CLS: loading must reserve its space
+/** Measures layout shift through a full load of one route at one width, with the observer
+ * installed before the document exists. Only real PerformanceObserver entries count. */
+async function measureCls(label, width, height, hash, readyExpression) {
+  await setViewport(width, height);
+  await c('Page.navigate', { url: 'about:blank' });
+  await wait(80);
+  await c('Page.navigate', { url: `${base}/?t=${Date.now()}#${hash}` });
+  await poll(() => ev(`Boolean(document.querySelector('.route-content'))`), 9000);
+  const ready = await poll(() => ev(readyExpression), 20000, 80);
+  await wait(900);
+  const entries = await ev(`window.__clsEntries || []`);
+  const cls = Number(entries.reduce((sum, e) => sum + e.value, 0).toFixed(4));
+  return { label, width, height, ready, cls, entries: entries.slice(0, 6) };
+}
+{
+  const cases = [];
+  for (const width of [390, 768]) {
+    const height = width === 390 ? 844 : 1024;
+    cases.push(await measureCls('replay', width, height, 'replay', `Boolean(document.querySelector('[data-replay-state="ready"]'))`));
+    cases.push(await measureCls('workspace', width, height, 'home', `document.querySelectorAll('.metric').length >= 3`));
+  }
+  results.layoutShift = cases;
+  for (const item of cases) {
+    assert.ok(item.ready, `${item.label} at ${item.width} did not finish loading`);
+    assert.ok(item.cls <= 0.02, `${item.label} CLS at ${item.width} is ${item.cls}, above the 0.02 budget: ${JSON.stringify(item.entries)}`);
+  }
+}
+
+// ------------------------------------------------ timeout is a timeout, never an integrity failure
+{
+  await setViewport(1363, 900);
+  holdArtifacts = true;
+  const started = Date.now();
+  await c('Page.navigate', { url: `${base}/?t=${Date.now()}#replay` });
+  await poll(() => ev(`Boolean(document.querySelector('.route-content'))`), 9000);
+  const shown = await poll(() => ev(`Boolean(document.querySelector('.state-note.error'))`), 15000, 100);
+  const elapsedMs = Date.now() - started;
+  const title = await ev(`(document.querySelector('.panel-head h2')?.textContent || '')`);
+  const text = await ev(`(document.querySelector('.state-note.error')?.textContent || '')`);
+  const retryVisible = await ev(`Boolean(document.querySelector('.panel button.action'))`);
+  results.timeoutState = { shown, elapsedMs, title, text, retryVisible };
+  assert.ok(shown, 'a hanging replay request must reach an error state, not an endless skeleton');
+  assert.ok(elapsedMs >= 9000 && elapsedMs <= 14000, `timeout fired after ${elapsedMs}ms, expected ~10s`);
+  assert.equal(title, 'Replay request timed out', `timeout panel title was "${title}"`);
+  assert.match(text, /timed out|did not answer within 10 seconds/i, 'timeout wording must name the timeout');
+  assert.doesNotMatch(text, /may be altered or from a different run/i, 'a timeout must not accuse the data of alteration');
+  assert.doesNotMatch(text, /Integrity verification failed/i, 'a timeout must never render the integrity message');
+  assert.ok(retryVisible, 'the timeout state must offer Retry');
+  // Retry works: release the artifacts and click once.
+  holdArtifacts = false;
+  for (const requestId of held.splice(0)) await c('Fetch.failRequest', { requestId, errorReason: 'Aborted' }).catch(() => {});
+  await ev(`(() => { const b = [...document.querySelectorAll('.panel button.action')].find(n => (n.textContent || '').includes('Retry')); b?.click(); return true; })()`);
+  const recovered = await poll(() => ev(`Boolean(document.querySelector('[data-replay-state="ready"]'))`), 12000, 100);
+  results.timeoutRetry = { recovered };
+  assert.ok(recovered, 'Retry from the timeout state must reload the recorded run');
 }
 
 // ----------------------------------------------------------------------------- geometry

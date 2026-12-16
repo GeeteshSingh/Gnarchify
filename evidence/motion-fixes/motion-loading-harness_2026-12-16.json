@@ -1,0 +1,174 @@
+{
+  "entrancePublic": {
+    "minOpacity": 0,
+    "settled": 1,
+    "animationDurationMs": 180,
+    "animationState": "finished",
+    "duringPointerEvents": "auto",
+    "duringOverlay": [],
+    "hash": "#playground",
+    "focus": {
+      "tag": "A",
+      "inNav": true
+    },
+    "reducedMotion": false
+  },
+  "entranceSequence": {
+    "sequence": [
+      {
+        "label": "playground->checker",
+        "count": 1,
+        "duration": 180,
+        "minOpacity": 0
+      },
+      {
+        "label": "checker->playground",
+        "count": 1,
+        "duration": 180,
+        "minOpacity": 0
+      },
+      {
+        "label": "playground->checker (again)",
+        "count": 1,
+        "duration": 180,
+        "minOpacity": 0
+      }
+    ],
+    "headerStable": true
+  },
+  "entranceWorkspace": {
+    "minOpacity": 0,
+    "settled": 1,
+    "animationDurationMs": 180,
+    "indicator": {
+      "opacity": "1",
+      "transform": "matrix(1, 0, 0, 1, 0, 160)",
+      "height": "44.0156px",
+      "transition": "0.18s, 0.18s, 0.12s"
+    }
+  },
+  "duplicateValidate": {
+    "requests": 1,
+    "clicks": 5
+  },
+  "refreshPreserve": {
+    "minRows": 1,
+    "maxSkeleton": 0,
+    "samples": 45
+  },
+  "slowPublic": {
+    "skeletons": 0,
+    "emptyFrames": 0,
+    "overlays": 0
+  },
+  "slowSources": {
+    "sawSkeleton": true,
+    "skeletonMs": 186,
+    "contentMs": 671,
+    "diagnostic": {
+      "rows": 1,
+      "error": false
+    }
+  },
+  "reducedMotion": {
+    "durationStandard": "0ms",
+    "durationMicro": "0ms",
+    "entranceAnimation": "none"
+  },
+  "layoutShift": [
+    {
+      "label": "replay",
+      "width": 390,
+      "height": 844,
+      "ready": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "label": "workspace",
+      "width": 390,
+      "height": 844,
+      "ready": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "label": "replay",
+      "width": 768,
+      "height": 1024,
+      "ready": true,
+      "cls": 0,
+      "entries": []
+    },
+    {
+      "label": "workspace",
+      "width": 768,
+      "height": 1024,
+      "ready": true,
+      "cls": 0,
+      "entries": []
+    }
+  ],
+  "timeoutState": {
+    "shown": true,
+    "elapsedMs": 10122,
+    "title": "Replay request timed out",
+    "text": "The replay artifacts did not answer within 10 seconds, so nothing was loaded or verified. This is a timeout, not an integrity failure: no file is being reported as altered or from another run. Check that the artifact server is responding, then Retry. No replay data is shown.",
+    "retryVisible": true
+  },
+  "timeoutRetry": {
+    "recovered": true
+  },
+  "geometry": {
+    "checks": [
+      {
+        "width": 390,
+        "theme": "light",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      },
+      {
+        "width": 390,
+        "theme": "dark",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      },
+      {
+        "width": 1440,
+        "theme": "light",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      },
+      {
+        "width": 1440,
+        "theme": "dark",
+        "headerHeight": 64,
+        "logoSize": 28,
+        "stageCount": 5,
+        "drift": {
+          "stages": [],
+          "toggle": [],
+          "status": []
+        }
+      }
+    ]
+  }
+}

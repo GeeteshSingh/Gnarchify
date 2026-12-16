@@ -65,6 +65,17 @@ changes stay instant; `prefers-reduced-motion` collapses every animation to inst
 the animation states; the full release gate passes. One continuous 35.8 s interaction recording and
 its capture script live under `evidence/gnar57-motion/`.
 
+## Motion, timeout and CLS corrections (GNAR-66)
+
+The route entrance is keyed on full route identity (`routeIdentity` in `frontend/src/routes.ts`),
+so `#playground/architecture` and the walk back both replay the same 180 ms content entrance as
+every other route without remounting the header or the playground state. A replay request aborted
+by the 10 s watchdog is classified `timeout` with its own honest wording and Retry, never as an
+integrity failure. Loading panels (projection, Home's workspace state, replay) reserve a
+`.loading-region` and the one-column `.layout` no longer stretches the rail, so measured CLS is
+0.0000 at 390/768 on replay and workspace; the motion harness asserts all three. Evidence:
+`evidence/motion-fixes/`.
+
 ## Frozen configuration
 
 - Detector config hash **`b8fb072880a5cc1c`**. Anomaly estimator **v2**, hash **`1c6a8834334bf7e0`**.

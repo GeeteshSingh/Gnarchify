@@ -32,7 +32,28 @@ export async function verifyReplay(manifestBytes: Uint8Array, demoBytes: Uint8Ar
   if (anomalies.windows.length !== windows.length || anomalies.windows.some((row, i) => row.minute !== windows[i].minute || row.count !== windows[i].count)) throw new Error('Replay observations mismatch');
   return { recordedAt: d.recorded_at, windows, anomalies, attribution: d.attribution, runHash };
 }
-export type ReplayFailure = 'unavailable' | 'missing' | 'integrity';
+export type ReplayFailure = 'unavailable' | 'missing' | 'integrity' | 'timeout';
+
+/** What the UI says for each cause. Kept here so the four states can be asserted distinct
+ * without rendering, and so a timeout can never borrow the integrity wording. */
+export const REPLAY_FAILURES: Record<ReplayFailure, { title: string; message: string }> = {
+  unavailable: {
+    title: 'Artifact server unavailable',
+    message: 'The local replay artifact server did not answer. Start the stack with scripts/local_up.py, or check that LIVELENS_REPLAY_PORT is free. No replay data is shown.',
+  },
+  missing: {
+    title: 'Artifacts not published',
+    message: 'The replay origin answered, but the verified artifacts are missing. Publish them with scripts/export_demo_replay.py (see docs/LOCAL_RUN_CONTRACT.md), then Retry. No replay data is shown.',
+  },
+  integrity: {
+    title: 'Integrity verification failed',
+    message: 'The artifacts were served, but their SHA-256 links or manifest metadata do not match. The files may be altered or from a different run. Nothing is rendered as verified.',
+  },
+  timeout: {
+    title: 'Replay request timed out',
+    message: 'The replay artifacts did not answer within 10 seconds, so nothing was loaded or verified. This is a timeout, not an integrity failure: no file is being reported as altered or from another run. Check that the artifact server is responding, then Retry. No replay data is shown.',
+  },
+};
 
 /** Why the replay artifacts could not be shown, kept distinct so the UI can name the real cause. */
 export class ReplayError extends Error {
@@ -40,8 +61,15 @@ export class ReplayError extends Error {
   constructor(kind: ReplayFailure, message: string) { super(message); this.kind = kind; this.name = 'ReplayError'; }
 }
 
+function aborted(error: unknown): boolean {
+  return (error as { name?: string } | null)?.name === 'AbortError';
+}
+
 function failureOf(error: unknown): ReplayFailure {
   if (error instanceof ReplayError) return error.kind;
+  // The 10s watchdog aborts the request. That is a timeout, never evidence that the
+  // artifacts' hashes fail to match, so it must not be classified as an integrity failure.
+  if (aborted(error)) return 'timeout';
   if (error instanceof RequestError) return error.status === 404 || error.status === 410 ? 'missing' : error.status >= 200 && error.status < 300 ? 'integrity' : 'unavailable';
   return 'integrity';
 }
@@ -52,6 +80,7 @@ export async function loadReplay(signal: AbortSignal): Promise<Replay> {
   const rejected = settled.filter(item => item.status === 'rejected') as PromiseRejectedResult[];
   const failures = rejected.map(item => failureOf(item.reason));
   const message = String(rejected[0]?.reason?.message ?? 'artifact request failed');
+  if (signal.aborted || failures.includes('timeout')) throw new ReplayError('timeout', 'the replay request did not answer within the 10 second limit');
   if (failures.includes('unavailable')) throw new ReplayError('unavailable', message);
   if (failures.includes('missing')) throw new ReplayError('missing', message);
   if (failures.length) throw new ReplayError('integrity', message);
