@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" font-family="ui-sans-serif,system-ui,sans-serif">
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="70" y="24" font-size="16" font-weight="600" fill="#111">Frontend HTTP p95 latency vs concurrent users</text>
+<line x1="70" y1="345" x2="700" y2="345" stroke="#888"/>
+<line x1="70" y1="40" x2="70" y2="345" stroke="#888"/>
+<line x1="70" y1="345.0" x2="700" y2="345.0" stroke="#eee"/>
+<text x="62" y="349.0" font-size="11" fill="#555" text-anchor="end">0</text>
+<line x1="70" y1="284.0" x2="700" y2="284.0" stroke="#eee"/>
+<text x="62" y="288.0" font-size="11" fill="#555" text-anchor="end">257</text>
+<line x1="70" y1="223.0" x2="700" y2="223.0" stroke="#eee"/>
+<text x="62" y="227.0" font-size="11" fill="#555" text-anchor="end">515</text>
+<line x1="70" y1="162.0" x2="700" y2="162.0" stroke="#eee"/>
+<text x="62" y="166.0" font-size="11" fill="#555" text-anchor="end">772</text>
+<line x1="70" y1="101.0" x2="700" y2="101.0" stroke="#eee"/>
+<text x="62" y="105.0" font-size="11" fill="#555" text-anchor="end">1,030</text>
+<line x1="70" y1="40.0" x2="700" y2="40.0" stroke="#eee"/>
+<text x="62" y="44.0" font-size="11" fill="#555" text-anchor="end">1,287</text>
+<text x="70.0" y="363" font-size="11" fill="#555" text-anchor="middle">100</text>
+<text x="359.5" y="363" font-size="11" fill="#555" text-anchor="middle">1,000</text>
+<text x="649.0" y="363" font-size="11" fill="#555" text-anchor="middle">10,000</text>
+<text x="385" y="388" font-size="12" fill="#333" text-anchor="middle">concurrent virtual users (log)</text>
+<text x="16" y="192" font-size="12" fill="#333" text-anchor="middle" transform="rotate(-90 16 192)">p95 latency (ms)</text>
+<path d="M272.4,328.8 L359.5,316.1 L446.7,314.0 L533.8,293.4 L561.9,247.8 L649.0,192.3 L700.0,67.7" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="272.4" cy="328.8" r="3" fill="#2563eb"/>
+<circle cx="359.5" cy="316.1" r="3" fill="#2563eb"/>
+<circle cx="446.7" cy="314.0" r="3" fill="#2563eb"/>
+<circle cx="533.8" cy="293.4" r="3" fill="#2563eb"/>
+<circle cx="561.9" cy="247.8" r="3" fill="#2563eb"/>
+<circle cx="649.0" cy="192.3" r="3" fill="#2563eb"/>
+<circle cx="700.0" cy="67.7" r="3" fill="#2563eb"/>
+<path d="M70.0,340.5 L272.4,329.2 L359.5,306.0 L446.7,269.0 L533.8,234.4" fill="none" stroke="#dc2626" stroke-width="2"/>
+<circle cx="70.0" cy="340.5" r="3" fill="#dc2626"/>
+<circle cx="272.4" cy="329.2" r="3" fill="#dc2626"/>
+<circle cx="359.5" cy="306.0" r="3" fill="#dc2626"/>
+<circle cx="446.7" cy="269.0" r="3" fill="#dc2626"/>
+<circle cx="533.8" cy="234.4" r="3" fill="#dc2626"/>
+<line x1="550" y1="46" x2="572" y2="46" stroke="#2563eb" stroke-width="2"/>
+<text x="578" y="50" font-size="11" fill="#333">warm 4-proc</text>
+<line x1="550" y1="64" x2="572" y2="64" stroke="#dc2626" stroke-width="2"/>
+<text x="578" y="68" font-size="11" fill="#333">cold 4-proc</text>
+</svg>

@@ -1,0 +1,162 @@
+{
+  "track": "B",
+  "synthetic_client": true,
+  "label": "qa-20rps",
+  "generated_at": "2026-12-16T08:29:04.956Z",
+  "base": "http://127.0.0.1:18010",
+  "offered_rate": 20.0,
+  "duration_s": 12.0,
+  "concurrency": 32,
+  "elapsed_s": 12.0,
+  "requests_attempted": 241,
+  "requests_ok": 24,
+  "success_rate": 0.0996,
+  "achieved_ok_per_sec": 2.0,
+  "offered_per_sec": 20.08,
+  "status_counts": {
+    "200": 24,
+    "429": 216,
+    "RemoteDisconnected": 1
+  },
+  "latency_ms_ok": {
+    "p50": 23.5,
+    "p95": 698.7,
+    "p99": 1262.0,
+    "max": 1262.0,
+    "n": 24
+  },
+  "per_second": [
+    {
+      "second": 0,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 4.1,
+      "p95": 1262.0
+    },
+    {
+      "second": 1,
+      "offered": 21,
+      "ok": 2,
+      "r429": 19,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 3.3,
+      "p95": 7.2
+    },
+    {
+      "second": 2,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 1.1,
+      "p95": 29.3
+    },
+    {
+      "second": 3,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 1.1,
+      "p95": 698.7
+    },
+    {
+      "second": 4,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.6,
+      "p95": 4.8
+    },
+    {
+      "second": 5,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.6,
+      "p95": 370.8
+    },
+    {
+      "second": 6,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.6,
+      "p95": 57.9
+    },
+    {
+      "second": 7,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.7,
+      "p95": 344.6
+    },
+    {
+      "second": 8,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.7,
+      "p95": 3.1
+    },
+    {
+      "second": 9,
+      "offered": 20,
+      "ok": 2,
+      "r429": 17,
+      "r503": 0,
+      "other": 0,
+      "errors": 1,
+      "p50": 0.7,
+      "p95": 2.3
+    },
+    {
+      "second": 10,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.9,
+      "p95": 23.5
+    },
+    {
+      "second": 11,
+      "offered": 20,
+      "ok": 2,
+      "r429": 18,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.9,
+      "p95": 672.8
+    }
+  ]
+}
