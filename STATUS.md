@@ -43,7 +43,8 @@ this file is the short resume point.
   `24ccf83`; this pass is not deployed until the Captain approves. Changes: the simulation tooltip
   now anchors left below 768 px (was ~53 px off the 390 px viewport) and right above it; search
   metadata (description, Open Graph, Twitter card, canonical, robots) and a repo-generated
-  1200x630 OG card with favicon/manifest; route-specific document titles; mobile controls reach
+  1200x630 OG card with favicon/manifest; a classic `/favicon.ico` (16+32 px ICO container) so the
+  conventional probe is never a 404; route-specific document titles; mobile controls reach
   the documented 44 px target and `.action` measures the shared 36 px token. Lighthouse SEO
   0.82 → 1.00.
 

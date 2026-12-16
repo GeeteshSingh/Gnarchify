@@ -1,0 +1,1897 @@
+{
+  "generatedAt": "2026-12-16T08:23:37.579Z",
+  "base": "http://127.0.0.1:5299",
+  "assertions": [
+    {
+      "label": "light 1440: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "light 1440: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "light 1440: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "light 1440: primary/secondary button height identical",
+      "pass": true,
+      "detail": "36 vs 36"
+    },
+    {
+      "label": "light 1440: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "light 1440: content gutter identical",
+      "pass": true,
+      "detail": "32px vs 32px"
+    },
+    {
+      "label": "light 1440: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "light 390: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "light 390: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "light 390: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "light 390: primary/secondary button height identical",
+      "pass": true,
+      "detail": "44 vs 44"
+    },
+    {
+      "label": "light 390: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "light 390: content gutter identical",
+      "pass": true,
+      "detail": "12px vs 12px"
+    },
+    {
+      "label": "light 390: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "dark 1440: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "dark 1440: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "dark 1440: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "dark 1440: primary/secondary button height identical",
+      "pass": true,
+      "detail": "36 vs 36"
+    },
+    {
+      "label": "dark 1440: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "dark 1440: content gutter identical",
+      "pass": true,
+      "detail": "32px vs 32px"
+    },
+    {
+      "label": "dark 1440: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "dark 390: header height identical across routes",
+      "pass": true,
+      "detail": "{\"landing\":64,\"playground\":64,\"checker\":64,\"replay\":64,\"workspace\":64}"
+    },
+    {
+      "label": "dark 390: logo box identical across routes",
+      "pass": true
+    },
+    {
+      "label": "dark 390: page-title font identical on app routes",
+      "pass": true,
+      "detail": "{\"playground\":\"24px\",\"checker\":\"24px\",\"replay\":\"24px\",\"workspace\":\"24px\"}"
+    },
+    {
+      "label": "dark 390: primary/secondary button height identical",
+      "pass": true,
+      "detail": "44 vs 44"
+    },
+    {
+      "label": "dark 390: icon button size identical",
+      "pass": true
+    },
+    {
+      "label": "dark 390: content gutter identical",
+      "pass": true,
+      "detail": "12px vs 12px"
+    },
+    {
+      "label": "dark 390: panel inner padding identical across routes",
+      "pass": true,
+      "detail": "[\"16px\",\"16px\",\"16px\",\"16px\"]"
+    },
+    {
+      "label": "light 390: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 768: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 1363: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 1440: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 390: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 768: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 1363: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "dark 1440: EVENT and DEGRADED never intersect",
+      "pass": true,
+      "detail": "{\"present\":true,\"intersects\":false}"
+    },
+    {
+      "label": "light 390 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293,\"top\":410.5,\"bottom\":476.3,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "light 390 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293}"
+    },
+    {
+      "label": "light 390 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293,\"top\":244.5,\"bottom\":310.3,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "light 390 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293}"
+    },
+    {
+      "label": "light 390 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":41,\"right\":321,\"top\":49.4,\"bottom\":115.2,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "light 390 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":41,\"right\":321}"
+    },
+    {
+      "label": "light 390 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":42.3,\"right\":322.3,\"top\":49.4,\"bottom\":99.3,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "light 390 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":42.3,\"right\":322.3}"
+    },
+    {
+      "label": "light 768 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":33,\"right\":313,\"top\":377.5,\"bottom\":443.3,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "light 768 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":33,\"right\":313}"
+    },
+    {
+      "label": "light 768 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":440,\"right\":720,\"top\":256.5,\"bottom\":322.3,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "light 768 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":440,\"right\":720}"
+    },
+    {
+      "label": "light 768 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672,\"top\":49.4,\"bottom\":115.2,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "light 768 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672}"
+    },
+    {
+      "label": "light 768 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672,\"top\":49.4,\"bottom\":99.3,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "light 768 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672}"
+    },
+    {
+      "label": "light 1363 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":94.5,\"right\":374.5,\"top\":513.5,\"bottom\":579.3,\"iw\":1363,\"ih\":900}"
+    },
+    {
+      "label": "light 1363 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":94.5,\"right\":374.5}"
+    },
+    {
+      "label": "light 1363 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1035,\"right\":1315,\"top\":150.7,\"bottom\":216.6,\"iw\":1348,\"ih\":900}"
+    },
+    {
+      "label": "light 1363 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1035,\"right\":1315}"
+    },
+    {
+      "label": "light 1363 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267,\"top\":49.4,\"bottom\":115.2,\"iw\":1348,\"ih\":900}"
+    },
+    {
+      "label": "light 1363 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267}"
+    },
+    {
+      "label": "light 1363 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267,\"top\":49.4,\"bottom\":99.3,\"iw\":1348,\"ih\":900}"
+    },
+    {
+      "label": "light 1363 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267}"
+    },
+    {
+      "label": "light 1440 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":133,\"right\":413,\"top\":513.5,\"bottom\":579.3,\"iw\":1440,\"ih\":900}"
+    },
+    {
+      "label": "light 1440 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":133,\"right\":413}"
+    },
+    {
+      "label": "light 1440 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1079.5,\"right\":1359.5,\"top\":150.7,\"bottom\":216.6,\"iw\":1425,\"ih\":900}"
+    },
+    {
+      "label": "light 1440 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1079.5,\"right\":1359.5}"
+    },
+    {
+      "label": "light 1440 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344,\"top\":49.4,\"bottom\":115.2,\"iw\":1425,\"ih\":900}"
+    },
+    {
+      "label": "light 1440 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344}"
+    },
+    {
+      "label": "light 1440 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344,\"top\":49.4,\"bottom\":99.3,\"iw\":1425,\"ih\":900}"
+    },
+    {
+      "label": "light 1440 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344}"
+    },
+    {
+      "label": "dark 390 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293,\"top\":410.5,\"bottom\":476.3,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "dark 390 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293}"
+    },
+    {
+      "label": "dark 390 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293,\"top\":244.5,\"bottom\":310.3,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "dark 390 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":13,\"right\":293}"
+    },
+    {
+      "label": "dark 390 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":41,\"right\":321,\"top\":49.4,\"bottom\":115.2,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "dark 390 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":41,\"right\":321}"
+    },
+    {
+      "label": "dark 390 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":42.3,\"right\":322.3,\"top\":49.4,\"bottom\":99.3,\"iw\":390,\"ih\":844}"
+    },
+    {
+      "label": "dark 390 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":42.3,\"right\":322.3}"
+    },
+    {
+      "label": "dark 768 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":33,\"right\":313,\"top\":377.5,\"bottom\":443.3,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "dark 768 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":33,\"right\":313}"
+    },
+    {
+      "label": "dark 768 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":440,\"right\":720,\"top\":256.5,\"bottom\":322.3,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "dark 768 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":440,\"right\":720}"
+    },
+    {
+      "label": "dark 768 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672,\"top\":49.4,\"bottom\":115.2,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "dark 768 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672}"
+    },
+    {
+      "label": "dark 768 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672,\"top\":49.4,\"bottom\":99.3,\"iw\":753,\"ih\":900}"
+    },
+    {
+      "label": "dark 768 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":392,\"right\":672}"
+    },
+    {
+      "label": "dark 1363 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":94.5,\"right\":374.5,\"top\":513.5,\"bottom\":579.3,\"iw\":1363,\"ih\":900}"
+    },
+    {
+      "label": "dark 1363 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":94.5,\"right\":374.5}"
+    },
+    {
+      "label": "dark 1363 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1035,\"right\":1315,\"top\":150.7,\"bottom\":216.6,\"iw\":1348,\"ih\":900}"
+    },
+    {
+      "label": "dark 1363 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1035,\"right\":1315}"
+    },
+    {
+      "label": "dark 1363 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267,\"top\":49.4,\"bottom\":115.2,\"iw\":1348,\"ih\":900}"
+    },
+    {
+      "label": "dark 1363 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267}"
+    },
+    {
+      "label": "dark 1363 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267,\"top\":49.4,\"bottom\":99.3,\"iw\":1348,\"ih\":900}"
+    },
+    {
+      "label": "dark 1363 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":987,\"right\":1267}"
+    },
+    {
+      "label": "dark 1440 landing: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":133,\"right\":413,\"top\":513.5,\"bottom\":579.3,\"iw\":1440,\"ih\":900}"
+    },
+    {
+      "label": "dark 1440 landing: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":133,\"right\":413}"
+    },
+    {
+      "label": "dark 1440 playground: SIMULATION tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1079.5,\"right\":1359.5,\"top\":150.7,\"bottom\":216.6,\"iw\":1425,\"ih\":900}"
+    },
+    {
+      "label": "dark 1440 playground: SIMULATION tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1079.5,\"right\":1359.5}"
+    },
+    {
+      "label": "dark 1440 replay: RECORDED tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344,\"top\":49.4,\"bottom\":115.2,\"iw\":1425,\"ih\":900}"
+    },
+    {
+      "label": "dark 1440 replay: RECORDED tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344}"
+    },
+    {
+      "label": "dark 1440 workspace: LIVE tooltip fully inside the viewport",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344,\"top\":49.4,\"bottom\":99.3,\"iw\":1425,\"ih\":900}"
+    },
+    {
+      "label": "dark 1440 workspace: LIVE tooltip hit-tests to itself",
+      "pass": true,
+      "detail": "{\"left\":1064,\"right\":1344}"
+    },
+    {
+      "label": "replay: header chip is not covered by the recording banner",
+      "pass": true,
+      "detail": "{\"chipCoveredByBanner\":false,\"chipVisible\":true,\"barTop\":64,\"headerBottom\":64}"
+    },
+    {
+      "label": "replay: banner sits below the sticky header",
+      "pass": true,
+      "detail": "{\"chipCoveredByBanner\":false,\"chipVisible\":true,\"barTop\":64,\"headerBottom\":64}"
+    },
+    {
+      "label": "sidebar paints the full column on #home",
+      "pass": true,
+      "detail": "{\"layoutBottom\":1270,\"railBottom\":900,\"painted\":true}"
+    },
+    {
+      "label": "sidebar paints the full column on #sources",
+      "pass": true,
+      "detail": "{\"layoutBottom\":900,\"railBottom\":900,\"painted\":true}"
+    },
+    {
+      "label": "sidebar paints the full column on #replay",
+      "pass": true,
+      "detail": "{\"layoutBottom\":1274,\"railBottom\":900,\"painted\":true}"
+    },
+    {
+      "label": "asset /favicon.ico returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /favicon.ico has a sensible content type",
+      "pass": true,
+      "detail": "image/x-icon"
+    },
+    {
+      "label": "asset /favicon.svg returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /favicon.svg has a sensible content type",
+      "pass": true,
+      "detail": "image/svg+xml"
+    },
+    {
+      "label": "asset /icon-192.png returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /icon-192.png has a sensible content type",
+      "pass": true,
+      "detail": "image/png"
+    },
+    {
+      "label": "asset /icon-512.png returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /icon-512.png has a sensible content type",
+      "pass": true,
+      "detail": "image/png"
+    },
+    {
+      "label": "asset /og-image.png returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /og-image.png has a sensible content type",
+      "pass": true,
+      "detail": "image/png"
+    },
+    {
+      "label": "asset /site.webmanifest returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /site.webmanifest has a sensible content type",
+      "pass": true,
+      "detail": "application/manifest+json"
+    },
+    {
+      "label": "asset /robots.txt returns 200",
+      "pass": true,
+      "detail": "status 200"
+    },
+    {
+      "label": "asset /robots.txt has a sensible content type",
+      "pass": true,
+      "detail": "text/plain"
+    },
+    {
+      "label": "og:image is absolute and on the canonical origin",
+      "pass": true,
+      "detail": "https://livelens.pages.dev / https://livelens.pages.dev/og-image.png"
+    },
+    {
+      "label": "og:image resolves at its absolute path and is 1200x630",
+      "pass": true,
+      "detail": "{\"status\":200,\"dims\":{\"w\":1200,\"h\":630}}"
+    }
+  ],
+  "failures": [],
+  "parity": {
+    "light-1440": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": null,
+        "titleFont": "47.2px",
+        "titleLine": "50.976px",
+        "gutter": "32px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      }
+    },
+    "light-390": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": null,
+        "titleFont": "29.6px",
+        "titleLine": "31.968px",
+        "gutter": "12px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 335,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 335,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      }
+    },
+    "dark-1440": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1372,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": null,
+        "titleFont": "47.2px",
+        "titleLine": "50.976px",
+        "gutter": "32px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 1425,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 32,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "32px",
+        "button": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "buttonHeight": 36,
+        "iconButton": {
+          "x": 1357,
+          "y": 14,
+          "w": 36,
+          "h": 36,
+          "bottom": 50
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "32px"
+      }
+    },
+    "dark-390": {
+      "landing": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": null,
+        "titleFont": "29.6px",
+        "titleLine": "31.968px",
+        "gutter": "12px"
+      },
+      "playground": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "checker": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "replay": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 334,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      },
+      "workspace": {
+        "header": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64
+        },
+        "logo": {
+          "x": 12,
+          "y": 18,
+          "w": 28,
+          "h": 28,
+          "bottom": 46
+        },
+        "headerPaddingLeft": "12px",
+        "button": {
+          "x": 335,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "buttonHeight": 44,
+        "iconButton": {
+          "x": 335,
+          "y": 10,
+          "w": 44,
+          "h": 44,
+          "bottom": 54
+        },
+        "panelPadding": "16px",
+        "titleFont": "24px",
+        "titleLine": "30px",
+        "gutter": "12px"
+      }
+    }
+  },
+  "collision": [
+    {
+      "theme": "light",
+      "width": 390,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "light",
+      "width": 1363,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 1363,
+      "present": true,
+      "intersects": false
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "present": true,
+      "intersects": false
+    }
+  ],
+  "tooltips": [
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 13,
+      "right": 293,
+      "top": 410.5,
+      "bottom": 476.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 13,
+      "right": 293,
+      "top": 244.5,
+      "bottom": 310.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 41,
+      "right": 321,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 42.3,
+      "right": 322.3,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 33,
+      "right": 313,
+      "top": 377.5,
+      "bottom": 443.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 440,
+      "right": 720,
+      "top": 256.5,
+      "bottom": 322.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 392,
+      "right": 672,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 392,
+      "right": 672,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1363,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 94.5,
+      "right": 374.5,
+      "top": 513.5,
+      "bottom": 579.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1363,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1363,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 1035,
+      "right": 1315,
+      "top": 150.7,
+      "bottom": 216.6,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1348,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1363,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 987,
+      "right": 1267,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1348,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1363,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 987,
+      "right": 1267,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1348,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 133,
+      "right": 413,
+      "top": 513.5,
+      "bottom": 579.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1440,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 1079.5,
+      "right": 1359.5,
+      "top": 150.7,
+      "bottom": 216.6,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1425,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 1064,
+      "right": 1344,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1425,
+      "ih": 900
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 1064,
+      "right": 1344,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1425,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 13,
+      "right": 293,
+      "top": 410.5,
+      "bottom": 476.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 13,
+      "right": 293,
+      "top": 244.5,
+      "bottom": 310.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 41,
+      "right": 321,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 42.3,
+      "right": 322.3,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 390,
+      "ih": 844
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 33,
+      "right": 313,
+      "top": 377.5,
+      "bottom": 443.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 440,
+      "right": 720,
+      "top": 256.5,
+      "bottom": 322.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 392,
+      "right": 672,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 392,
+      "right": 672,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 753,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1363,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 94.5,
+      "right": 374.5,
+      "top": 513.5,
+      "bottom": 579.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1363,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1363,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 1035,
+      "right": 1315,
+      "top": 150.7,
+      "bottom": 216.6,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1348,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1363,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 987,
+      "right": 1267,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1348,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1363,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 987,
+      "right": 1267,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1348,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "landing",
+      "label": "SIMULATION",
+      "left": 133,
+      "right": 413,
+      "top": 513.5,
+      "bottom": 579.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1440,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "playground",
+      "label": "SIMULATION",
+      "left": 1079.5,
+      "right": 1359.5,
+      "top": 150.7,
+      "bottom": 216.6,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1425,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "replay",
+      "label": "RECORDED",
+      "left": 1064,
+      "right": 1344,
+      "top": 49.4,
+      "bottom": 115.2,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1425,
+      "ih": 900
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "workspace",
+      "label": "LIVE",
+      "left": 1064,
+      "right": 1344,
+      "top": 49.4,
+      "bottom": 99.3,
+      "inside": true,
+      "hitsSelf": true,
+      "iw": 1425,
+      "ih": 900
+    }
+  ],
+  "replay": {
+    "chipCoveredByBanner": false,
+    "chipVisible": true,
+    "barTop": 64,
+    "headerBottom": 64
+  },
+  "sidebar": [
+    {
+      "hash": "#home",
+      "layoutBottom": 1270,
+      "railBottom": 900,
+      "painted": true
+    },
+    {
+      "hash": "#sources",
+      "layoutBottom": 900,
+      "railBottom": 900,
+      "painted": true
+    },
+    {
+      "hash": "#replay",
+      "layoutBottom": 1274,
+      "railBottom": 900,
+      "painted": true
+    }
+  ],
+  "assets": [
+    {
+      "path": "/favicon.ico",
+      "status": 200,
+      "contentType": "image/x-icon"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/icon-192.png",
+      "status": 200,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/icon-512.png",
+      "status": 200,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/og-image.png",
+      "status": 200,
+      "contentType": "image/png"
+    },
+    {
+      "path": "/site.webmanifest",
+      "status": 200,
+      "contentType": "application/manifest+json"
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "contentType": "text/plain"
+    }
+  ]
+}

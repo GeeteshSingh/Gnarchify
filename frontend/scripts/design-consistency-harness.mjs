@@ -179,8 +179,36 @@ for (const hash of ['#home', '#sources', '#replay']) {
   ok(s.painted && s.layoutBottom >= s.railBottom, `sidebar paints the full column on ${hash}`, JSON.stringify(s));
 }
 
+// ---- 5. Every referenced or conventionally-probed asset resolves on the built bundle ----
+const assets = [
+  ['/favicon.ico', /image\/(x-icon|vnd\.microsoft\.icon)/],
+  ['/favicon.svg', /image\/svg\+xml/],
+  ['/icon-192.png', /image\/png/],
+  ['/icon-512.png', /image\/png/],
+  ['/og-image.png', /image\/png/],
+  ['/site.webmanifest', /application\/manifest\+json/],
+  ['/robots.txt', /text\/plain/],
+];
+const assetRows = [];
+for (const [path, type] of assets) {
+  const res = await fetch(base + path);
+  const ct = res.headers.get('content-type') || '';
+  assetRows.push({ path, status: res.status, contentType: ct });
+  ok(res.status === 200, `asset ${path} returns 200`, `status ${res.status}`);
+  ok(type.test(ct), `asset ${path} has a sensible content type`, ct);
+}
+
+const html = await (await fetch(base + '/')).text();
+const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] || '';
+const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1] || '';
+ok(!!ogImage && !!ogUrl && new URL(ogImage).origin === new URL(ogUrl).origin, 'og:image is absolute and on the canonical origin', `${ogUrl} / ${ogImage}`);
+const ogRes = await fetch(base + new URL(ogImage).pathname);
+const ogBytes = Buffer.from(await ogRes.arrayBuffer());
+const ogDims = ogBytes.length > 24 && ogBytes.toString('latin1', 1, 4) === 'PNG' ? { w: ogBytes.readUInt32BE(16), h: ogBytes.readUInt32BE(20) } : null;
+ok(ogRes.status === 200 && ogDims?.w === 1200 && ogDims?.h === 630, 'og:image resolves at its absolute path and is 1200x630', JSON.stringify({ status: ogRes.status, dims: ogDims }));
+
 await socket.close();
-const report = { generatedAt: new Date().toISOString(), base, assertions: asserts, failures, parity, collision, tooltips, replay, sidebar };
+const report = { generatedAt: new Date().toISOString(), base, assertions: asserts, failures, parity, collision, tooltips, replay, sidebar, assets: assetRows };
 await writeFile(`${outDir}/design-consistency.json`, JSON.stringify(report, null, 2));
 for (const a of asserts) console.log(`${a.pass ? 'PASS' : 'FAIL'}  ${a.label}${a.pass ? '' : `  ${a.detail || ''}`}`);
 console.log(`\n${asserts.filter(a => a.pass).length}/${asserts.length} assertions passed`);
