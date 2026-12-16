@@ -36,19 +36,17 @@ Targets come from the track briefs and `docs/MASTER_SPEC.md` §10; they are targ
 | No crash at declared capacity | Server and consumer stable at all measured steps; no server 5xx at 15,000 users | **Met** |
 | Graceful degradation beyond capacity | HTTP: flat throughput, rising latency, 99.947% + client resets at 15,000. API: `429`/`503` instead of collapse | **Met** |
 | Pipeline maximum sustained throughput | ~38–39 events/s (reproduced 3×) | **Measured** (no fixed numeric AC; reported as fact) |
-| Track D — resilience (broker failure, upstream outage, slow consumer, memory pressure, recovery) | Not run within the completed window | **Not attempted** — see below |
+| Track D — bounded resilience (broker failure/restart, slow consumer, upstream outage, traffic spike) | Broker down 12 s → zero produce errors, healthy ~10.3 s after restart, inserts resumed ~1 s, backlog drained, no loss; `SIGSTOP` 12 s → inserts frozen, `/health` degrades honestly, `SIGCONT` resumes with **no duplicates**; upstream outage 12 s → producer flat, consumer drains, feed catches up; 100-request spike → 8 served, 92×503, no crash | **Met** — deliberate faults injected and restored, no loss/duplication (`evidence/scalability/track-bc/track-d_{broker,slow,outage}.json`; `reports/GNAR-70.md`) |
 
 ### Not attempted, with reason
 
-- **Track D (bounded resilience).** Failure injection (broker kill/restart, upstream outage, slow
-  consumer, memory pressure) was scoped for the backend track but the bounded run finished after the
-  pipeline and API measurements; there is **no Track D evidence file** and none is claimed here.
-  The resilience behaviour that *is* exercised — API `429`/`503` under overload and the consumer
-  leaving a growing broker backlog instead of losing events — is visible in the B and C evidence, but
-  deliberate failure-and-recovery is unmeasured.
-- **API load as produced by the backend track** recorded 0 requests (the harness workers exited before
-  the feeder populated the queue). It was corrected by this thread and re-run; the numbers in this
-  document are from the fixed harness, not the broken track runs.
+- **Memory-pressure / OOM fault (Track D).** Deliberately not run: it risks OOM-killing the shared
+  Kafka broker and is unnecessary to establish the ceilings above. The other four resilience faults
+  (broker failure/restart, slow consumer, upstream outage, traffic spike) **were** run and are recorded
+  in `track-d_*.json`. Stated as not-run rather than inferred.
+- **API load as originally produced by the backend track** recorded 0 requests (the harness workers
+  exited before the feeder populated the queue). It was corrected by this thread and re-run; the API
+  numbers in this document are from the working harness, not the broken track runs.
 
 ## Explicit limitations — what these numbers do **not** say
 

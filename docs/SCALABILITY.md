@@ -21,6 +21,7 @@ Four separate measurements, kept separate, per `docs/MASTER_SPEC.md` §10:
 | A — browser | real headless Chromium rendering and interaction, one context per concurrent user | `frontend/scripts/load/browser-concurrency.mjs` (Playwright driver, not shipped) | `evidence/scalability/track-a/browser/` |
 | B — API | read-heavy (95/5) requests against the local read-only API | `scripts/load/api_load.py` | `evidence/scalability/track-bc/track-b_*.json`, `evidence/scalability/qa/` |
 | C — pipeline | synthetic events through a real local broker into the Bronze→Silver consumer | `scripts/load/pipeline_bench.py`, `scripts/load/drain_bench.py` | `evidence/scalability/track-bc/track-c_*.json` |
+| D — resilience | deliberate, time-boxed faults (broker restart, slow consumer, upstream outage, traffic spike) injected and restored against the local stack | `scripts/load/failure_inject.sh`, `scripts/load/burst_probe.py` | `evidence/scalability/track-bc/track-d_{broker,slow,outage}.json` |
 
 Rules that kept the numbers honest:
 
@@ -184,6 +185,21 @@ thread's 4.5k drain land at ~38–39/s. See [Verification](#verification-what-wa
 Zero loss and zero duplication held on every completed drain (`missing_at_stop: 0`,
 `duplicate_events: 0`); events not yet stored at stop remain in the Kafka topic as backlog, they are
 not lost (`missing_note` in each result).
+
+### D — bounded resilience
+
+Four faults were injected deliberately, time-boxed and restored against the local stack
+(`track-d_{broker,slow,outage}.json`; summarised in `reports/GNAR-70.md`):
+
+| Fault | Duration | Behaviour | Outcome |
+|---|---:|---|---|
+| Broker failure/restart | 12 s | consumer stalls (stored frozen), producer buffers with **0 produce errors**; broker healthy ~10.3 s after restart, inserts resume within ~1 s | backlog drains, **no loss** |
+| Slow consumer (`SIGSTOP`) | 12 s | inserts frozen; heartbeat ages past the 30 s stale threshold so `/health` degrades honestly; `SIGCONT` resumes | resume with **no duplicates** |
+| Upstream outage (feed stopped) | 12 s | producer flat, consumer drains the existing backlog; feed resumes and catches up | caught up |
+| Traffic spike | 100 concurrent requests | 8 served, 92×503 | graceful degradation, no crash |
+
+A deliberate OOM/memory-pressure fault was **not run** — it risks OOM-killing the shared broker and is
+unnecessary to establish the ceilings above.
 
 ### B — API throughput
 

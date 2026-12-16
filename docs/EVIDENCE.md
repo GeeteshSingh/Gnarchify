@@ -1087,6 +1087,9 @@ runs serialised through `flock ~/.capy/work/scalability.lock`; no third-party tr
 | `evidence/scalability/track-bc/track-c_drain_8k.json` | Sustained Bronze→Silver drain: 8,000 in 207.9 s = **38.5 events/s** | met |
 | `evidence/scalability/track-bc/track-c_drain_20k.json` | 20,000 backlog, 11,610 in 296.8 s = 39.0/s (incomplete in 5 min) | met |
 | `evidence/scalability/track-bc/track-c_*eps.json` | Windowed "achieved" matrix (stored/offer-window) — a snapshot, not sustained; superseded by the drain figures | met (superseded) |
+| `evidence/scalability/track-bc/track-d_broker.json` | Broker failure/restart (12 s): producer 0 errors, healthy ~10.3 s after restart, inserts resume ~1 s, backlog drains, no loss | met |
+| `evidence/scalability/track-bc/track-d_slow.json` | Slow consumer `SIGSTOP` (12 s): inserts frozen, `/health` degrades honestly, resumes with no duplicates | met |
+| `evidence/scalability/track-bc/track-d_outage.json` | Upstream outage (12 s): producer flat, consumer drains backlog, feed catches up; traffic spike 100→8 served / 92×503, no crash | met |
 | `evidence/scalability/track-bc/track-b_*rps.json` | Backend API runs with `requests_attempted: 0` — evidence of the harness worker/feeder race, kept as-is | not valid (bug) |
 | `evidence/scalability/qa/c_300.json` | Independent re-run: 4,500 events fully drained in 115.7 s = **38.9/s**, p50 latency 54.2 s at 300/s offered | met |
 | `evidence/scalability/qa/http_10.json` | Independent HTTP spot check: 10 users, 3,382.7 req/s, 100%, p95 5.51 ms, generator 116% core | met |

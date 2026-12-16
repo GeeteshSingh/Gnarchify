@@ -43,10 +43,15 @@ charts, and an architecture note for 10k/50k/100k. Zero cost; no product change;
    `None` sentinel; pre-fix files kept as evidence of the bug.
 3. **Track B's 0-request API runs were also against a down API**, but the fix is required regardless.
 
-### Not attempted
+### Track D — bounded resilience (merged via #62)
 
-Track D (resilience: broker failure/restart, upstream outage, slow consumer, memory pressure, recovery)
-— no evidence file produced; stated **not attempted, none claimed**.
+Track D was completed by GNAR-70 and merged in #62 (`ac950d4`); this consolidation now reflects it:
+broker failure/restart (12 s) → 0 produce errors, healthy ~10.3 s after restart, inserts resume ~1 s,
+backlog drains, no loss; slow consumer `SIGSTOP` (12 s) → `/health` degrades honestly, resumes with no
+duplicates; upstream outage (12 s) → producer flat, consumer drains, feed catches up; 100-request spike
+→ 8 served, 92×503, no crash. A deliberate OOM/memory-pressure fault was **not run** (risks OOM-killing
+the shared broker). Evidence `evidence/scalability/track-bc/track-d_{broker,slow,outage}.json`,
+summary `reports/GNAR-70.md`.
 
 ## PR
 
