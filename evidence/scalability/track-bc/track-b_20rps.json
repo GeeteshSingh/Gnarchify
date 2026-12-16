@@ -1,0 +1,195 @@
+{
+  "track": "B",
+  "synthetic_client": true,
+  "label": "api-20rps",
+  "generated_at": "2026-12-16T08:29:01.030Z",
+  "base": "http://127.0.0.1:18010",
+  "offered_rate": 20.0,
+  "duration_s": 15.0,
+  "concurrency": 32,
+  "elapsed_s": 14.95,
+  "requests_attempted": 300,
+  "requests_ok": 74,
+  "success_rate": 0.2467,
+  "achieved_ok_per_sec": 4.95,
+  "offered_per_sec": 20.07,
+  "status_counts": {
+    "200": 74,
+    "503": 39,
+    "429": 187
+  },
+  "latency_ms_ok": {
+    "p50": 33.7,
+    "p95": 3174.2,
+    "p99": 5650.5,
+    "max": 6029.8,
+    "n": 74
+  },
+  "per_second": [
+    {
+      "second": 0,
+      "offered": 20,
+      "ok": 20,
+      "r429": 0,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 14.4,
+      "p95": 901.2
+    },
+    {
+      "second": 1,
+      "offered": 20,
+      "ok": 20,
+      "r429": 0,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 30.1,
+      "p95": 5650.5
+    },
+    {
+      "second": 2,
+      "offered": 20,
+      "ok": 13,
+      "r429": 0,
+      "r503": 7,
+      "other": 0,
+      "errors": 0,
+      "p50": 38.0,
+      "p95": 6029.8
+    },
+    {
+      "second": 3,
+      "offered": 20,
+      "ok": 13,
+      "r429": 0,
+      "r503": 7,
+      "other": 0,
+      "errors": 0,
+      "p50": 16.5,
+      "p95": 5422.1
+    },
+    {
+      "second": 4,
+      "offered": 20,
+      "ok": 2,
+      "r429": 0,
+      "r503": 18,
+      "other": 0,
+      "errors": 0,
+      "p50": 7.0,
+      "p95": 2625.3
+    },
+    {
+      "second": 5,
+      "offered": 20,
+      "ok": 5,
+      "r429": 8,
+      "r503": 7,
+      "other": 0,
+      "errors": 0,
+      "p50": 6.1,
+      "p95": 1310.7
+    },
+    {
+      "second": 6,
+      "offered": 20,
+      "ok": 1,
+      "r429": 19,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 9.2,
+      "p95": 22.7
+    },
+    {
+      "second": 7,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 3.3,
+      "p95": 6.4
+    },
+    {
+      "second": 8,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 2.6,
+      "p95": 12.5
+    },
+    {
+      "second": 9,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 1.0,
+      "p95": 1.6
+    },
+    {
+      "second": 10,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.9,
+      "p95": 1.5
+    },
+    {
+      "second": 11,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.6,
+      "p95": 0.8
+    },
+    {
+      "second": 12,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.6,
+      "p95": 0.8
+    },
+    {
+      "second": 13,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.6,
+      "p95": 0.7
+    },
+    {
+      "second": 14,
+      "offered": 20,
+      "ok": 0,
+      "r429": 20,
+      "r503": 0,
+      "other": 0,
+      "errors": 0,
+      "p50": 0.7,
+      "p95": 0.8
+    }
+  ]
+}

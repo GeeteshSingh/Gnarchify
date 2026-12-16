@@ -1,0 +1,512 @@
+{
+  "track": "D",
+  "scenario": "outage",
+  "synthetic": true,
+  "generated_at": "2026-12-16T09:34:30.155Z",
+  "rate": 100,
+  "duration": 40.0,
+  "fault_at": 12.0,
+  "fault_secs": 12.0,
+  "produced_ok": 2824,
+  "produced_err": 0,
+  "stored_final": 2735,
+  "events": [
+    {
+      "t": 12.0,
+      "action": "outage-start"
+    },
+    {
+      "t": 61.4,
+      "action": "outage-end"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1.0,
+      "produced_ok": 0,
+      "produced_err": 0,
+      "stored": null,
+      "health": null
+    },
+    {
+      "t": 4.0,
+      "produced_ok": 200,
+      "produced_err": 0,
+      "stored": 158,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:10.529Z"
+      ]
+    },
+    {
+      "t": 5.0,
+      "produced_ok": 200,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:12.078Z"
+      ]
+    },
+    {
+      "t": 7.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:14.247Z"
+      ]
+    },
+    {
+      "t": 9.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": 337,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:15.087Z"
+      ]
+    },
+    {
+      "t": 10.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": 387,
+      "health": null
+    },
+    {
+      "t": 24.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": 595,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:29.112Z"
+      ]
+    },
+    {
+      "t": 24.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": 596,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:29.112Z"
+      ]
+    },
+    {
+      "t": 25.0,
+      "produced_ok": 624,
+      "produced_err": 0,
+      "stored": 622,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:31.470Z"
+      ]
+    },
+    {
+      "t": 26.0,
+      "produced_ok": 624,
+      "produced_err": 0,
+      "stored": 645,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:32.065Z"
+      ]
+    },
+    {
+      "t": 27.0,
+      "produced_ok": 824,
+      "produced_err": 0,
+      "stored": 679,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:33.798Z"
+      ]
+    },
+    {
+      "t": 28.0,
+      "produced_ok": 824,
+      "produced_err": 0,
+      "stored": 751,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:34.866Z"
+      ]
+    },
+    {
+      "t": 29.0,
+      "produced_ok": 824,
+      "produced_err": 0,
+      "stored": 763,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:35.118Z"
+      ]
+    },
+    {
+      "t": 30.0,
+      "produced_ok": 1024,
+      "produced_err": 0,
+      "stored": 799,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:36.465Z"
+      ]
+    },
+    {
+      "t": 31.0,
+      "produced_ok": 1024,
+      "produced_err": 0,
+      "stored": 843,
+      "health": null
+    },
+    {
+      "t": 33.0,
+      "produced_ok": 1024,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:40.211Z"
+      ]
+    },
+    {
+      "t": 35.0,
+      "produced_ok": 1224,
+      "produced_err": 0,
+      "stored": 982,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:41.264Z"
+      ]
+    },
+    {
+      "t": 36.0,
+      "produced_ok": 1224,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:43.119Z"
+      ]
+    },
+    {
+      "t": 38.0,
+      "produced_ok": 1424,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:45.087Z"
+      ]
+    },
+    {
+      "t": 40.0,
+      "produced_ok": 1424,
+      "produced_err": 0,
+      "stored": 1174,
+      "health": null
+    },
+    {
+      "t": 42.0,
+      "produced_ok": 1624,
+      "produced_err": 0,
+      "stored": 1289,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:49.057Z"
+      ]
+    },
+    {
+      "t": 44.0,
+      "produced_ok": 1624,
+      "produced_err": 0,
+      "stored": 1335,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:50.286Z"
+      ]
+    },
+    {
+      "t": 45.0,
+      "produced_ok": 1824,
+      "produced_err": 0,
+      "stored": 1357,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:51.055Z"
+      ]
+    },
+    {
+      "t": 46.0,
+      "produced_ok": 1824,
+      "produced_err": 0,
+      "stored": null,
+      "health": null
+    },
+    {
+      "t": 49.0,
+      "produced_ok": 2024,
+      "produced_err": 0,
+      "stored": null,
+      "health": null
+    },
+    {
+      "t": 52.0,
+      "produced_ok": 2024,
+      "produced_err": 0,
+      "stored": 1606,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:58.410Z"
+      ]
+    },
+    {
+      "t": 53.0,
+      "produced_ok": 2190,
+      "produced_err": 0,
+      "stored": 1642,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:33:59.058Z"
+      ]
+    },
+    {
+      "t": 54.0,
+      "produced_ok": 2190,
+      "produced_err": 0,
+      "stored": 1672,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:00.159Z"
+      ]
+    },
+    {
+      "t": 55.0,
+      "produced_ok": 2424,
+      "produced_err": 0,
+      "stored": 1718,
+      "health": null
+    },
+    {
+      "t": 58.0,
+      "produced_ok": 2424,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:05.143Z"
+      ]
+    },
+    {
+      "t": 60.0,
+      "produced_ok": 2624,
+      "produced_err": 0,
+      "stored": 1824,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:06.085Z"
+      ]
+    },
+    {
+      "t": 61.0,
+      "produced_ok": 2624,
+      "produced_err": 0,
+      "stored": 1853,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:07.099Z"
+      ]
+    },
+    {
+      "t": 62.4,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 1930,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:09.115Z"
+      ]
+    },
+    {
+      "t": 64.1,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 1979,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:10.743Z"
+      ]
+    },
+    {
+      "t": 65.7,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2014,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:11.808Z"
+      ]
+    },
+    {
+      "t": 66.8,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2055,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:12.956Z"
+      ]
+    },
+    {
+      "t": 67.9,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2105,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:13.997Z"
+      ]
+    },
+    {
+      "t": 69.0,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:16.089Z"
+      ]
+    },
+    {
+      "t": 71.0,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2234,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:17.098Z"
+      ]
+    },
+    {
+      "t": 72.1,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2272,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:18.098Z"
+      ]
+    },
+    {
+      "t": 73.1,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2304,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:19.094Z"
+      ]
+    },
+    {
+      "t": 74.1,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:21.340Z"
+      ]
+    },
+    {
+      "t": 76.3,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": null,
+      "health": null
+    },
+    {
+      "t": 79.3,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:26.340Z"
+      ]
+    },
+    {
+      "t": 81.3,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2632,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:27.449Z"
+      ]
+    },
+    {
+      "t": 82.4,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2668,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:28.477Z"
+      ]
+    },
+    {
+      "t": 83.4,
+      "produced_ok": 2824,
+      "produced_err": 0,
+      "stored": 2712,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:34:29.614Z"
+      ]
+    }
+  ],
+  "db": "/home/geeteshsingh/.capy/work/GNAR-70/res-d-outage-15f80.sqlite3",
+  "consumer_log": "/home/geeteshsingh/.capy/work/GNAR-70/res-consumer-d-outage-15f80.log"
+}

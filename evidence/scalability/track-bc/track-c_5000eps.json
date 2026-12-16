@@ -1,0 +1,39 @@
+{
+  "track": "C",
+  "synthetic": true,
+  "generated_at": "2026-12-16T08:01:53.228Z",
+  "host_lock": "held_by_caller",
+  "topic": "livelens.bronze.scal.5000b",
+  "group": "gnar70-scal-5000b-252cb5",
+  "partition": 0,
+  "db": "/home/geeteshsingh/.capy/work/GNAR-70/silver-5000b-dfd1cf.sqlite3",
+  "offered_rate": 5000,
+  "requested_events": 60000,
+  "produced_events": 60000,
+  "delivered_ok": 60000,
+  "delivered_err": 0,
+  "generation_seconds": 23.684,
+  "generation_rate": 2533.3,
+  "offer_seconds": 12.001,
+  "drain_seconds": 61.721,
+  "drained": false,
+  "stored_events": 2799,
+  "achieved_events_per_sec": 233.2,
+  "steady_inserts_per_sec": null,
+  "drain_events_per_sec": 38.0,
+  "missing_at_stop": 57201,
+  "duplicate_events": 0,
+  "unexpected_events": 0,
+  "missing_note": "events produced but not yet committed at stop; they remain in the Kafka topic (backlog), not lost",
+  "latency_ms": {
+    "p50": 36250.0693359375,
+    "p95": 69411.58862304688,
+    "p99": 72394.68334960938,
+    "max": 72400.08374023438,
+    "sampled": 2657
+  },
+  "ingest_time_span": [
+    "2026-12-16T08:00:12.419Z",
+    "2026-12-16T08:00:12.419Z"
+  ]
+}
