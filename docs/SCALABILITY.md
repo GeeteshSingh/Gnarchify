@@ -150,9 +150,15 @@ From `evidence/scalability/track-a/browser/browser-*.csv`:
 
 ### C — pipeline Bronze→Silver throughput
 
-The consumer (single-threaded, `src/livelens/pipeline.py`) inserts events into SQLite with
-`synchronous=FULL` and commits the Kafka offset synchronously per message (`consume_one`, line ~227,
-`asynchronous=False`). That pair of durable flushes per event is the wall. Measured two ways:
+The consumer (single-threaded, `src/livelens/pipeline.py`) performs **three** SQLite commits per
+event — the event itself (`silver.py:154`), the consumer heartbeat (`silver.py:82`) and the consumer
+progress counter (`silver.py:100`) — on the projection's default rollback journal with
+`synchronous=FULL` (`silver.py:17`), and commits the Kafka offset synchronously per message
+(`consume_one`, `pipeline.py:227`, `asynchronous=False`). One such SQLite commit costs **7.10 ms**
+on this disk, so the three of them are ~92% of the 26.15 ms/event the path measures
+(`evidence/scalability/device/diagnosis/`, `reports/GNAR-74.md`). The Kafka offset commit is ~5% and
+batching it changes nothing; per-event JSON-Schema validation is ~1.3%. Three flushes per event are
+the wall, not the broker.
 
 **Sustained drain** (preload a backlog, let it drain, divide) — the honest sustained number:
 
@@ -238,8 +244,9 @@ concurrency is capped at 8 in-flight per process regardless of core count.
   process**, not the generator, is the limit — but note the host has 8 threads, so the server is a
   one-core bottleneck on a multi-core box.
 - **Pipeline:** the producer generates at >1,500 events/s into Kafka without trouble; the single
-  Silver consumer is the limit at ~38/s. The bottleneck is application code (per-message synchronous
-  commit + `synchronous=FULL`), not the broker.
+  Silver consumer is the limit at ~38/s. The bottleneck is application code — three durable SQLite
+  commits per event on a rollback journal — not the broker and not the Kafka offset commit
+  (`reports/GNAR-74.md`).
 - **Host is shared.** Ambient load from other crew stacks was 27–44% of the host throughout; absolute
   throughput on a quiet host would be higher. Browser contexts share one GPU/CPU with no isolation.
 

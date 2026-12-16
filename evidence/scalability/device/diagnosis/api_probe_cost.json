@@ -1,0 +1,113 @@
+{
+ "harness": "scripts/load/diagnose_cost.py api",
+ "command": "flock ~/.capy/work/scalability.lock -c '.venv/bin/python scripts/load/diagnose_cost.py api --bootstrap 127.0.0.1:19293 --dead-port 127.0.0.1:19299 --out evidence/scalability/device/diagnosis'",
+ "scope": "build_snapshot() in-process: every probe /health/snapshot performs",
+ "events_in_projection": 1000,
+ "reachable_broker": {
+  "probe_broker": {
+   "ms_median": 55.32,
+   "ms_min": 55.24,
+   "ms_max": 55.96,
+   "reps": 5,
+   "result": "pass",
+   "reason": "broker metadata readable"
+  },
+  "probe_topic_bronze": {
+   "ms_median": 54.86,
+   "ms_min": 54.14,
+   "ms_max": 55.33,
+   "reps": 5,
+   "result": "pass",
+   "reason": "topic livelens.bronze.raw.v1 is missing on the broker; ingestion is degraded until it is provisioned"
+  },
+  "probe_topic_dlq": {
+   "ms_median": 54.52,
+   "ms_min": 4.08,
+   "ms_max": 56.41,
+   "reps": 5,
+   "result": "unknown",
+   "reason": "DLQ topic livelens.quarantine.raw.v1 is not provisioned and no rejected frames are recorded; absent,"
+  },
+  "probe_silver": {
+   "ms_median": 0.63,
+   "ms_min": 0.51,
+   "ms_max": 0.71,
+   "reps": 5,
+   "result": "pass",
+   "reason": "projection database readable: 1000 events, 0 quarantined"
+  },
+  "probe_gold": {
+   "ms_median": 0.41,
+   "ms_min": 0.38,
+   "ms_max": 0.47,
+   "reps": 5,
+   "result": "pass",
+   "reason": "aggregate windows readable: 1 windows from 0 sources; latest window 2026-12-16T11:10:00Z"
+  },
+  "probe_registry_unconfigured": {
+   "ms_median": 0.0,
+   "ms_min": 0.0,
+   "ms_max": 0.01,
+   "reps": 5,
+   "result": "unknown",
+   "reason": "schema registry not configured (LIVELENS_APICURIO_URL unset); envelopes are validated locally, so th"
+  },
+  "build_snapshot_total": {
+   "ms_median": 170.14,
+   "ms_min": 167.81,
+   "ms_max": 175.62,
+   "reps": 5,
+   "result": null,
+   "reason": ""
+  }
+ },
+ "dead_broker": {
+  "probe_broker": {
+   "ms_median": 2001.1,
+   "ms_min": 2001.07,
+   "ms_max": 2001.58,
+   "reps": 3,
+   "result": "fail",
+   "reason": "broker metadata request failed"
+  },
+  "build_snapshot_total": {
+   "ms_median": 6004.66,
+   "ms_min": 6004.52,
+   "ms_max": 6006.56,
+   "reps": 3,
+   "result": null,
+   "reason": ""
+  }
+ },
+ "no_broker_configured": {
+  "build_snapshot_total": {
+   "ms_median": 0.81,
+   "ms_min": 0.66,
+   "ms_max": 1.03,
+   "reps": 5,
+   "result": null,
+   "reason": ""
+  }
+ },
+ "cheap_alternative": {
+  "note": "the two SQLite probes alone are what a broker-free snapshot would need",
+  "probe_silver": {
+   "ms_median": 0.46,
+   "ms_min": 0.35,
+   "ms_max": 0.7,
+   "reps": 5,
+   "result": "pass",
+   "reason": "projection database readable: 1000 events, 0 quarantined"
+  },
+  "probe_gold": {
+   "ms_median": 0.52,
+   "ms_min": 0.43,
+   "ms_max": 0.64,
+   "reps": 5,
+   "result": "pass",
+   "reason": "aggregate windows readable: 1 windows from 0 sources; latest window 2026-12-16T11:10:00Z"
+  }
+ },
+ "generated_at": "2026-12-16T11:10:48.852Z",
+ "synthetic": true
+}

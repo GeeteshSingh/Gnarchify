@@ -1,0 +1,46 @@
+{
+ "harness": "scripts/load/diagnose_cost.py kafka",
+ "command": "flock ~/.capy/work/scalability.lock -c '.venv/bin/python scripts/load/diagnose_cost.py kafka --bootstrap 127.0.0.1:19293 --out evidence/scalability/device/diagnosis'",
+ "scope": "real broker, real consume loop; one synthetic event per message",
+ "broker": "127.0.0.1:19293",
+ "events": 300,
+ "variants": [
+  {
+   "variant": "no store, synchronous Kafka commit per message",
+   "messages": 300,
+   "wall_s": 0.375,
+   "ms_per_event": 1.249,
+   "events_per_s": 800.8
+  },
+  {
+   "variant": "no store, synchronous Kafka commit every 50",
+   "messages": 300,
+   "wall_s": 0.181,
+   "ms_per_event": 0.602,
+   "events_per_s": 1660.8
+  },
+  {
+   "variant": "product path: Silver + sync Kafka commit per message",
+   "messages": 300,
+   "wall_s": 7.846,
+   "ms_per_event": 26.153,
+   "events_per_s": 38.2
+  },
+  {
+   "variant": "product path with the Kafka commit batched every 50",
+   "messages": 300,
+   "wall_s": 7.546,
+   "ms_per_event": 25.152,
+   "events_per_s": 39.8
+  },
+  {
+   "variant": "product path with SQLite WAL + synchronous=NORMAL",
+   "messages": 300,
+   "wall_s": 0.701,
+   "ms_per_event": 2.337,
+   "events_per_s": 428.0
+  }
+ ],
+ "generated_at": "2026-12-16T11:10:12.019Z",
+ "synthetic": true
+}

@@ -1,0 +1,68 @@
+{
+ "harness": "scripts/load/diagnose_cost.py consumer",
+ "command": "flock ~/.capy/work/scalability.lock -c '.venv/bin/python scripts/load/diagnose_cost.py consumer --out evidence/scalability/device/diagnosis'",
+ "scope": "Silver.apply + the consumer counters only; no Kafka in any variant",
+ "events": 300,
+ "record_bytes_median": 1275.0,
+ "payload_bytes_median": 300.0,
+ "variants": [
+  {
+   "variant": "V0 validate_record only (compiled validator, no database)",
+   "events": 300,
+   "wall_s": 0.102,
+   "ms_per_event": 0.341,
+   "events_per_s": 2931.3
+  },
+  {
+   "variant": "V1 heartbeat + apply + progress, rollback + synchronous=FULL (product path)",
+   "events": 300,
+   "wall_s": 7.314,
+   "ms_per_event": 24.381,
+   "events_per_s": 41.0
+  },
+  {
+   "variant": "V2 apply only (one transaction per event)",
+   "events": 300,
+   "wall_s": 5.192,
+   "ms_per_event": 17.307,
+   "events_per_s": 57.8
+  },
+  {
+   "variant": "V3 V1 with WAL + synchronous=FULL",
+   "events": 300,
+   "wall_s": 2.687,
+   "ms_per_event": 8.958,
+   "events_per_s": 111.6
+  },
+  {
+   "variant": "V4 V1 with WAL + synchronous=NORMAL",
+   "events": 300,
+   "wall_s": 0.314,
+   "ms_per_event": 1.048,
+   "events_per_s": 954.6
+  },
+  {
+   "variant": "V5 V1 with synchronous=OFF (no flush at all)",
+   "events": 300,
+   "wall_s": 0.287,
+   "ms_per_event": 0.956,
+   "events_per_s": 1046.2
+  }
+ ],
+ "capacity_guard_count_star": [
+  {
+   "rows": 1000,
+   "ms_per_count_star": 0.0158
+  },
+  {
+   "rows": 5000,
+   "ms_per_count_star": 0.019
+  },
+  {
+   "rows": 20000,
+   "ms_per_count_star": 0.0338
+  }
+ ],
+ "generated_at": "2026-12-16T11:09:52.276Z",
+ "synthetic": true
+}

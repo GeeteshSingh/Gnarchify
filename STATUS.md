@@ -117,11 +117,15 @@ The single consolidated list is [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITAT
 - **The Engineering Workspace is local-only by design**: the public host serves only the static
   bundle and the three approved replay JSON artifacts; `/api/*` screens open the local-setup panel
   on the public site and never expose the control plane, runtime DBs or credentials.
-- **Pipeline consumer is the throughput bottleneck**: ~38–39 events/s, limited by a per-message
-  synchronous offset commit, `synchronous=FULL` SQLite fsync, and per-row schema re-validation.
+- **Pipeline consumer is the throughput bottleneck**: ~38–39 events/s, limited by **three
+  `synchronous=FULL` SQLite commits per event** (event, heartbeat, progress) at ~7.1 ms each — ~92% of
+  the measured 26.15 ms/event. The synchronous offset commit is ~5% and schema validation ~1.3%;
+  neither is the cause (`reports/GNAR-74.md`).
 - **The API is capped by its own `RequestBudget`**: 120 burst / 2 req/s / 8 in flight per process, a
   design limit, not hardware.
-- **`/health/snapshot` does a synchronous broker probe**, pushing read p95 to ~440–860 ms under load.
+- **`/health/snapshot` builds three `AdminClient`s per request** at ~55 ms each (170 ms median, 6.0 s
+  with the broker dead), which is the read p95 tail; projection reads can additionally block behind
+  the consumer's rollback-journal commits (measured p95 1002 ms, gone under WAL).
 - **Workspace focus edge**: entering the workspace drops keyboard focus to `body` after the topbar
   swap; visual focus order is otherwise intact.
 - **The secret scan runs `--log-opts=--all`**, so a commit on any pushed branch reddens every PR and

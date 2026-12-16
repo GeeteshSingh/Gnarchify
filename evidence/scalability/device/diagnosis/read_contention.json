@@ -1,0 +1,25 @@
+{
+ "harness": "scripts/load/diagnose_cost.py contention",
+ "command": "flock ~/.capy/work/scalability.lock -c '.venv/bin/python scripts/load/diagnose_cost.py contention --out evidence/scalability/device/diagnosis'",
+ "scope": "one reader process polling probe_silver while another process writes 400 events; separate processes, no shared GIL",
+ "seconds": 10.0,
+ "writer_events": 400,
+ "cases": {
+  "rollback": {
+   "reads": 101,
+   "p50_ms": 0.66,
+   "p95_ms": 1002.18,
+   "max_ms": 2004.31,
+   "errors": 7
+  },
+  "wal": {
+   "reads": 1745,
+   "p50_ms": 0.58,
+   "p95_ms": 0.87,
+   "max_ms": 19.01,
+   "errors": 0
+  }
+ },
+ "generated_at": "2026-12-16T11:11:10.018Z",
+ "synthetic": true
+}
