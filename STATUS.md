@@ -1,6 +1,7 @@
 # STATUS (resume from here)
 
-Updated: 2026-12-14. Branch: `main` at `2f59eb9`. Version: **V1 Preview** + the public product
+Updated: 2026-12-16. Branch: `GNAR-68-release-hygiene` (PR into `main`), release SHA listed under
+"Release hygiene" below. Version: **V1 Preview** + the public product
 surface. The measured release record is [`docs/PREVIEW_RELEASE_V1.md`](docs/PREVIEW_RELEASE_V1.md);
 this file is the short resume point.
 
@@ -25,21 +26,26 @@ this file is the short resume point.
   facts; a bounded batch blocks volume/retention until a duration or total event count is supplied;
   every estimate carries its assumption labels; invalid numeric input is rejected inline and never
   clamped (GNAR-51, `evidence/gnar51_reproduction_2026-12-15.md`).
-<<<<<<< HEAD
-- **Responsive and checker gear (GNAR-56).** The only horizontal overflow found on the live site (`/#playground` at 768–1363 px, both themes) came from the right-aligned mode tooltip anchored `left:0`; it now flips to `right:0`, and long unbroken copy wraps via scoped `overflow-wrap`. On desktop the checker configuration pane scrolls independently with a sticky **Validate** and stable neighbouring panes. `frontend/scripts/responsive-harness.mjs` runs the 64-case matrix in `gate-release.sh` (`evidence/gnar56_responsive_2026-12-15.md`).
-=======
 - **Outcome wording and counter scope.** One shared `formatRuleOutcome` renders every rule outcome
   (id + ruleset version + measured facts) the same way in the findings list, the per-rule detail
   and the verdict block; a passing rule no longer reads as its failure title. The playground
   identity names the Clean stage (`records reached Clean = accepted + quarantined + pending`) and
   drops the pending explanation when pending is zero (GNAR-55,
   `evidence/GNAR-55/reproduction_2026-12-15.md`).
->>>>>>> origin/main
+- **Responsive and checker gear (GNAR-56).** The only horizontal overflow found on the live site (`/#playground` at 768–1363 px, both themes) came from the right-aligned mode tooltip anchored `left:0`; it now flips to `right:0`, and long unbroken copy wraps via scoped `overflow-wrap`. On desktop the checker configuration pane scrolls independently with a sticky **Validate** and stable neighbouring panes. `frontend/scripts/responsive-harness.mjs` runs the 64-case matrix in `gate-release.sh` (`evidence/gnar56_responsive_2026-12-15.md`).
 - **Two experiences, two runtime needs.** Landing + playground + checker + `#replay` are a static,
   backend-free bundle. The workspace reads `/api/*` and needs `scripts/local_up.py`; on the public
   site it now opens a local-setup screen (GNAR-51) that names the real start commands, offers the
   recorded run, and keeps the probe's own error in diagnostics — never a failing dashboard and never
   invented numbers.
+- **Release hygiene (GNAR-68).** Release SHA `bf26834` (implementation commit on branch `GNAR-68-release-hygiene`, PR #58). Production remains
+  `https://livelens.pages.dev`, deployment `79ec2cf1-dab7-4d40-9de8-26f4c684e4c6` serving source
+  `24ccf83`; this pass is not deployed until the Captain approves. Changes: the simulation tooltip
+  now anchors left below 768 px (was ~53 px off the 390 px viewport) and right above it; search
+  metadata (description, Open Graph, Twitter card, canonical, robots) and a repo-generated
+  1200x630 OG card with favicon/manifest; route-specific document titles; mobile controls reach
+  the documented 44 px target and `.action` measures the shared 36 px token. Lighthouse SEO
+  0.82 → 1.00.
 
 ## Verification (measured in this repository)
 
@@ -95,8 +101,19 @@ integrity failure. Loading panels (projection, Home's workspace state, replay) r
 ## Known limitations
 
 The single consolidated list is [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). In brief:
-anomaly target missed; 4 GiB is a cgroup cap on an 8 vCPU / 15.4 GiB host; detector calibration not
-demonstrated; real-feed numbers are conformance, not accuracy; CSV has a trust boundary but no egress
-isolation; lag not measurable by default; dead-letter/quality screens are evidence-backed; registry
-not started by default; no screen-reader pass; automated scans are not WCAG conformance; single-node,
-single-consumer; Spark opt-in with measured limits; playground is a simulation; checker is conceptual.
+- **Anomaly evaluation is deliberately unscored on the default path**: the held-out suite is frozen
+  and no further windows are scored or plotted without a new freeze.
+- **AC-V1-10 is NOT MET and stays that way**: 0.83–1.05 false alarms per 1,000 held-out records
+  (upper 95% 1.30–1.57) against a target of ≤1; detector config hash `b8fb072880a5cc1c` is frozen
+  and was not tuned in this pass.
+- **The Engineering Workspace is local-only by design**: the public host serves only the static
+  bundle and the three approved replay JSON artifacts; `/api/*` screens open the local-setup panel
+  on the public site and never expose the control plane, runtime DBs or credentials.
+- Remaining known edge: entering the workspace still drops keyboard focus to `body` after the
+  topbar swap; visual focus order is otherwise intact.
+- Also unchanged: 4 GiB is a cgroup cap on an 8 vCPU / 15.4 GiB host; detector calibration not
+  demonstrated; real-feed numbers are conformance, not accuracy; CSV has a trust boundary but no
+  egress isolation; lag not measurable by default; dead-letter/quality screens are evidence-backed;
+  registry not started by default; no screen-reader pass; automated scans are not WCAG conformance;
+  single-node, single-consumer; Spark opt-in with measured limits; playground is a simulation;
+  checker is conceptual.

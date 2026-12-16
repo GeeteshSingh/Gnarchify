@@ -1,0 +1,10 @@
+{
+  "before": {
+    "seo": 0.82,
+    "metaDescription": 0
+  },
+  "after": {
+    "seo": 1,
+    "accessibility": 1
+  }
+}

@@ -1036,3 +1036,13 @@ or new dependency. Verified on the built bundle via `vite preview` and the full 
 | `evidence/polish-residuals/gate-release.log` | Full `gate-release.sh` PASSED (7 harnesses), including the new 11-route × 390/768 "active tab fully inside the rail" assertion in `responsive-harness.mjs` | met |
 | `evidence/polish-residuals/session-1440-light.webm`, `capture-stats.json`, `recording-verification.md` | Continuous 34.8 s session recorded via `Page.startScreencast` with an rAF cursor overlay: source capture 51.3 fps avg (96% of intervals <33 ms; step/scrub/selection segments 60.2–60.8 fps, 100% <33 ms); container 60 fps / 60 tbr, 2089 frames, ends on theme change | met |
 | `frontend/scripts/landing-harness.mjs` (header identity) | `.public-bar` DOM node preserved across SPA landing→playground→landing (`sameBar=true`) after lifting `PublicShell` to `App` | met |
+
+## Release hygiene: tooltip, SEO metadata, consistency (GNAR-68, 2026-12-16)
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/gnar68-release-hygiene/README.md` | Before/after tooltip measurements, metadata and branding asset table with served content types, Lighthouse SEO 0.82→1.00, cross-route consistency table | met |
+| `evidence/gnar68-release-hygiene/gate-release.log` | Full `gate-release.sh` PASSED, 8/8 harnesses, including 32 new tooltip-in-viewport assertions | met |
+| `evidence/gnar68-release-hygiene/design-consistency.json` | Every route × 390/768/1363/1440 × both themes tooltip rects and hit tests | met |
+| `evidence/gnar68-release-hygiene/consistency.json` | Header, logo, gutter, button, icon and panel measurements across landing/playground/checker/replay/workspace | met |
+| `evidence/gnar68-release-hygiene/lighthouse-seo.json` | Lighthouse SEO and accessibility scores before/after | met |

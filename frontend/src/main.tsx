@@ -33,7 +33,7 @@ import { useDeferredFlag } from './motion';
 import { RuntimeRequired } from './RuntimeRequired';
 import { needsRuntimeExplanation } from './runtime';
 import { viewFreshness } from './freshness';
-import { screenFromHash, hashForScreen, readHash, hashQuery, routeIdentity, PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from './routes';
+import { screenFromHash, hashForScreen, readHash, hashQuery, routeIdentity, documentTitle, PRIMARY_NAV, ADVANCED_NAV, activeNavId, isAdvancedRoute } from './routes';
 import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style.css';
@@ -332,6 +332,12 @@ function App() {
     document.documentElement.dataset.route = screen;
   }, [screen]);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+  useEffect(() => {
+    document.title = documentTitle(screen, location.hash);
+    const onHash = () => { document.title = documentTitle(screenFromHash(location.hash), location.hash); };
+    addEventListener('hashchange', onHash);
+    return () => removeEventListener('hashchange', onHash);
+  }, [screen]);
   useEffect(() => {
     const root = document.getElementById('root');
     const sync = () => {
