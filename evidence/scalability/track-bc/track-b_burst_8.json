@@ -1,0 +1,12 @@
+{
+  "n": 8,
+  "path": "/health/snapshot",
+  "status_counts": {
+    "200": 8
+  },
+  "ok": 8,
+  "ok_latency_ms": {
+    "max": 175.9,
+    "p50": 169.2
+  }
+}

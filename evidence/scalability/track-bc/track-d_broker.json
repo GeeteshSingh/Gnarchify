@@ -1,0 +1,673 @@
+{
+  "track": "D",
+  "scenario": "broker",
+  "synthetic": true,
+  "generated_at": "2026-12-16T09:29:38.092Z",
+  "rate": 100,
+  "duration": 40.0,
+  "fault_at": 12.0,
+  "fault_secs": 12.0,
+  "produced_ok": 4000,
+  "produced_err": 0,
+  "stored_final": null,
+  "events": [
+    {
+      "t": 12.0,
+      "action": "broker-start"
+    },
+    {
+      "t": 25.6,
+      "action": "broker-restart"
+    },
+    {
+      "t": 35.8,
+      "action": "broker-healthy",
+      "recovery_s": 10.3
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1.0,
+      "produced_ok": 0,
+      "produced_err": 0,
+      "stored": 18,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:29.807Z"
+      ]
+    },
+    {
+      "t": 2.0,
+      "produced_ok": 200,
+      "produced_err": 0,
+      "stored": 56,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:30.939Z"
+      ]
+    },
+    {
+      "t": 3.0,
+      "produced_ok": 200,
+      "produced_err": 0,
+      "stored": 100,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:32.049Z"
+      ]
+    },
+    {
+      "t": 4.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:33.945Z"
+      ]
+    },
+    {
+      "t": 6.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": 212,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:34.914Z"
+      ]
+    },
+    {
+      "t": 7.0,
+      "produced_ok": 400,
+      "produced_err": 0,
+      "stored": 267,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:36.347Z"
+      ]
+    },
+    {
+      "t": 8.0,
+      "produced_ok": 600,
+      "produced_err": 0,
+      "stored": 286,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:36.947Z"
+      ]
+    },
+    {
+      "t": 9.0,
+      "produced_ok": 600,
+      "produced_err": 0,
+      "stored": 322,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:37.990Z"
+      ]
+    },
+    {
+      "t": 10.0,
+      "produced_ok": 800,
+      "produced_err": 0,
+      "stored": 370,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:39.038Z"
+      ]
+    },
+    {
+      "t": 11.0,
+      "produced_ok": 800,
+      "produced_err": 0,
+      "stored": 417,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.242Z"
+      ]
+    },
+    {
+      "t": 12.0,
+      "produced_ok": 1000,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 14.0,
+      "produced_ok": 1000,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 15.0,
+      "produced_ok": 1000,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 16.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 17.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 18.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 19.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 20.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 21.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 22.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 23.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 24.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 25.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 26.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 27.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 28.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 29.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 30.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 440,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:40.864Z"
+      ]
+    },
+    {
+      "t": 31.0,
+      "produced_ok": 1036,
+      "produced_err": 0,
+      "stored": 452,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:28:59.812Z"
+      ]
+    },
+    {
+      "t": 32.0,
+      "produced_ok": 2799,
+      "produced_err": 0,
+      "stored": 474,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:00.781Z"
+      ]
+    },
+    {
+      "t": 33.0,
+      "produced_ok": 2799,
+      "produced_err": 0,
+      "stored": 494,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:01.781Z"
+      ]
+    },
+    {
+      "t": 34.0,
+      "produced_ok": 2998,
+      "produced_err": 0,
+      "stored": null,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:03.921Z"
+      ]
+    },
+    {
+      "t": 36.0,
+      "produced_ok": 2998,
+      "produced_err": 0,
+      "stored": 600,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:04.821Z"
+      ]
+    },
+    {
+      "t": 37.0,
+      "produced_ok": 3200,
+      "produced_err": 0,
+      "stored": 635,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:05.811Z"
+      ]
+    },
+    {
+      "t": 38.0,
+      "produced_ok": 3200,
+      "produced_err": 0,
+      "stored": 672,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:06.814Z"
+      ]
+    },
+    {
+      "t": 39.0,
+      "produced_ok": 3400,
+      "produced_err": 0,
+      "stored": 708,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:07.831Z"
+      ]
+    },
+    {
+      "t": 40.0,
+      "produced_ok": 3400,
+      "produced_err": 0,
+      "stored": 744,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:08.844Z"
+      ]
+    },
+    {
+      "t": 41.0,
+      "produced_ok": 3600,
+      "produced_err": 0,
+      "stored": 806,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:10.450Z"
+      ]
+    },
+    {
+      "t": 42.0,
+      "produced_ok": 3600,
+      "produced_err": 0,
+      "stored": 821,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:10.864Z"
+      ]
+    },
+    {
+      "t": 43.0,
+      "produced_ok": 3800,
+      "produced_err": 0,
+      "stored": 896,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:12.741Z"
+      ]
+    },
+    {
+      "t": 44.0,
+      "produced_ok": 3800,
+      "produced_err": 0,
+      "stored": 926,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:13.439Z"
+      ]
+    },
+    {
+      "t": 45.0,
+      "produced_ok": 3800,
+      "produced_err": 0,
+      "stored": 939,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:13.809Z"
+      ]
+    },
+    {
+      "t": 46.0,
+      "produced_ok": 3800,
+      "produced_err": 0,
+      "stored": 995,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:15.440Z"
+      ]
+    },
+    {
+      "t": 47.0,
+      "produced_ok": 3800,
+      "produced_err": 0,
+      "stored": 1030,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:16.341Z"
+      ]
+    },
+    {
+      "t": 48.6,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1075,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:17.435Z"
+      ]
+    },
+    {
+      "t": 49.6,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1121,
+      "health": null
+    },
+    {
+      "t": 51.7,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1212,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:20.631Z"
+      ]
+    },
+    {
+      "t": 52.8,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1259,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:22.704Z"
+      ]
+    },
+    {
+      "t": 54.9,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1348,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:23.894Z"
+      ]
+    },
+    {
+      "t": 56.1,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1395,
+      "health": null
+    },
+    {
+      "t": 58.1,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1484,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:26.919Z"
+      ]
+    },
+    {
+      "t": 59.1,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1530,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:28.317Z"
+      ]
+    },
+    {
+      "t": 60.5,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1593,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:30.162Z"
+      ]
+    },
+    {
+      "t": 62.4,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1666,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:31.219Z"
+      ]
+    },
+    {
+      "t": 63.4,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1711,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:32.259Z"
+      ]
+    },
+    {
+      "t": 64.5,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1757,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:33.285Z"
+      ]
+    },
+    {
+      "t": 65.5,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1803,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:34.327Z"
+      ]
+    },
+    {
+      "t": 66.5,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1848,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:35.338Z"
+      ]
+    },
+    {
+      "t": 67.5,
+      "produced_ok": 4000,
+      "produced_err": 0,
+      "stored": 1924,
+      "health": [
+        0,
+        0,
+        "2026-12-16T09:29:37.067Z"
+      ]
+    }
+  ],
+  "db": "/home/geeteshsingh/.capy/work/GNAR-70/res-d-broker-0cd47.sqlite3",
+  "consumer_log": "/home/geeteshsingh/.capy/work/GNAR-70/res-consumer-d-broker-0cd47.log"
+}
