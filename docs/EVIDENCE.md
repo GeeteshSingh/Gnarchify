@@ -1067,3 +1067,33 @@ versions, tool licences and per-run conditions: `evidence/scalability/track-a/RE
 | `evidence/gnar68-release-hygiene/lighthouse-seo.json` | Lighthouse SEO and accessibility scores before/after | met |
 | `evidence/gnar68-release-hygiene/gate-release-favicon.log` | Follow-up gate after the classic favicon: 8/8 PASS including asset 200/content-type and og:image checks | met |
 | `evidence/gnar68-release-hygiene/design-consistency-favicon.json` | 105/105 assertions: tooltip matrix plus every probed asset 200 with sensible type and og:image 1200×630 | met |
+
+## Scalability validation (GNAR-69/70/71, 2026-12-16)
+
+Measured on `opstree-Latitude-3410` (i5-10310U, 4C/8T, 15.7 GB), commit `24ccf83`. Full method and
+verdicts in `docs/SCALABILITY.md`, `docs/PERFORMANCE_LIMITS.md`, `docs/ARCHITECTURE_SCALE.md`. All
+runs serialised through `flock ~/.capy/work/scalability.lock`; no third-party traffic.
+
+| File | What it shows | Status |
+|---|---|---|
+| `evidence/scalability/track-a/README.md` | Run conditions: hardware, software, licence review, why the local static host is a reference host not a CDN | met |
+| `evidence/scalability/track-a/http/http-warm-p4.csv\|json` | Frontend HTTP, 4 generators, 500–15,000 warm VUs: 11.7k–13.9k req/s, 100% to 10k, 99.947% at 15k, per-step generator vs server CPU | met |
+| `evidence/scalability/track-a/http/http-cold-p4.csv\|json` | Cold delivery 100–4,000 VUs: ~9–10k req/s, 3.3–3.8 Gbit/s | met |
+| `evidence/scalability/track-a/http/http-warm-p1.csv\|json` | Single-process generator-bound series (~10.8k req/s ceiling) | met |
+| `evidence/scalability/track-a/browser/browser-*.csv\|json` | Real Chromium 1→64 contexts at 1440×900 and 390×844: FCP/CLS/TBT/route/scrub/playback cadence; CLS 0 everywhere | met |
+| `evidence/scalability/track-a/asset-delivery.json\|txt` | Bundle sizes (152,057 B gzip/visit), served cache headers + ETag/304, bandwidth-implied ceilings | met |
+| `evidence/scalability/track-a/lock-log.txt`, `lock-record-*.json` | Locked window of every run (no overlap with the other track) | met |
+| `evidence/scalability/track-a/memory-after-load.txt` | Frontend server RSS plateaus ~243 MB (no unbounded growth) | met |
+| `evidence/scalability/track-bc/track-c_drain_8k.json` | Sustained Bronze→Silver drain: 8,000 in 207.9 s = **38.5 events/s** | met |
+| `evidence/scalability/track-bc/track-c_drain_20k.json` | 20,000 backlog, 11,610 in 296.8 s = 39.0/s (incomplete in 5 min) | met |
+| `evidence/scalability/track-bc/track-c_*eps.json` | Windowed "achieved" matrix (stored/offer-window) — a snapshot, not sustained; superseded by the drain figures | met (superseded) |
+| `evidence/scalability/track-bc/track-d_broker.json` | Broker failure/restart (12 s): producer 0 errors, healthy ~10.3 s after restart, inserts resume ~1 s, backlog drains, no loss | met |
+| `evidence/scalability/track-bc/track-d_slow.json` | Slow consumer `SIGSTOP` (12 s): inserts frozen, `/health` degrades honestly, resumes with no duplicates | met |
+| `evidence/scalability/track-bc/track-d_outage.json` | Upstream outage (12 s): producer flat, consumer drains backlog, feed catches up; traffic spike 100→8 served / 92×503, no crash | met |
+| `evidence/scalability/track-bc/track-b_*rps.json` | Backend API runs with `requests_attempted: 0` — evidence of the harness worker/feeder race, kept as-is | not valid (bug) |
+| `evidence/scalability/qa/c_300.json` | Independent re-run: 4,500 events fully drained in 115.7 s = **38.9/s**, p50 latency 54.2 s at 300/s offered | met |
+| `evidence/scalability/qa/http_10.json` | Independent HTTP spot check: 10 users, 3,382.7 req/s, 100%, p95 5.51 ms, generator 116% core | met |
+| `evidence/scalability/qa/browser_4.json` | Independent browser spot check: 4 contexts, load 412.9 ms p50, 0 errors | met |
+| `evidence/scalability/qa/api_2rps.json`, `api_20rps.json` | Fixed-harness API load: pins at ~2.0 ok req/s, 429/503 beyond — confirms the per-process RequestBudget | met |
+| `frontend/scripts/load/*.mjs`, `scripts/load/*.py` | Committed harnesses (header comments), stdlib/node only, no new product dependency | met |
+| `docs/scalability/make_charts.py`, `docs/scalability/*.svg` | Chart generator (stdlib) and the five result charts | met |
