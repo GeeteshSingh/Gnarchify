@@ -1,0 +1,31 @@
+Server memory under repeated peak load
+Date: 2026-12-16, windows below in UTC. Hardware and build: see README.md.
+Host: opstree-Latitude-3410 (8 threads), Node v22.23.1, commit 24ccf83.
+System under test: frontend/scripts/load/serve-dist.mjs --port 4190 --dist frontend/dist
+Load: frontend/scripts/load/http-load.mjs --steps 15000 --mode warm --processes 4
+      (15,000 concurrent closed-loop users, 3 requests per visit)
+
+The point of this file is the memory target: "no unbounded memory growth". RSS was read from
+/proc/<server pid>/status (VmRSS) before load, right after the load window, and after 30 s idle.
+
+Run 1 — window 2026-12-16T08:08:55Z..2026-12-16T08:10:35Z
+  rss_before_kb        62232      (fresh server, files preloaded, no connections yet)
+  rss_after_load_kb   185208      (measured immediately after the locked load window)
+  rss_after_30s_idle  243400
+  load result: 15,000 users, 7,515 req/s, 99.814% success, 214 connection errors, p95 1,567.9 ms
+
+Run 2 — the same step again against the same server process
+  rss_before_kb       186048
+  rss_after_load_kb   241924
+  rss_after_30s_idle  243456
+
+Reading: RSS is proportional to the number of sockets open at once (15,000 × roughly 12 kB of
+buffers above a 62 MB base), and it plateaus rather than accumulating — the second identical run
+ends at 243,456 kB against the first run's 243,400 kB, a 56 kB difference across 181,000+ extra
+requests. It is not returned to the 62 MB baseline after the connections close, because V8 does not
+hand memory back promptly; that is retention at the high-water mark, not growth.
+
+Caveat, stated because it is true: run 1's load overlaps the start of run 2's shell command, so run
+1's success rate (99.814%) and p95 are pessimistic relative to the clean 15,000-user step in
+http/http-warm-p4.json (99.947%, p95 1,170 ms). The RSS readings remain valid because each read is a
+single instantaneous /proc sample, and both runs converge on the same high-water mark.

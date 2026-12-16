@@ -1,0 +1,15 @@
+path                                  raw      gzip    brotli
+/assets/index-BFY06bYn.js             474484   138777   129001
+/assets/index-Czq9WB3s.css             79090    12997    12506
+/index.html                              404      283      187
+
+headers (cold / conditional):
+/index.html  200 public, max-age=0, must-revalidate  cond=304 etag="1cda677edeb8b5d5aa2d12c3b62f1506"
+/assets/index-BFY06bYn.js  200 public, max-age=0, must-revalidate  cond=304 etag="2a768b745d42285f22cc89dd84173eac"
+/assets/index-Czq9WB3s.css  200 public, max-age=0, must-revalidate  cond=304 etag="b448dd433ed8f4cf81532588ac741c86"
+
+cold visit: 152057 bytes gzip over 3 requests
+warm visit: document only + 2 × 304
+10 Mbit/s -> 8 cold visits/s
+100 Mbit/s -> 82 cold visits/s
+1000 Mbit/s -> 822 cold visits/s

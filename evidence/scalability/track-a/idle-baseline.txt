@@ -1,0 +1,17 @@
+=== idle baseline 2026-12-16T07:36:12Z ===
+host_cpu_busy_pct=11 over 10002ms
+load1=2.87
+top - 13:06:22 up 12:06,  1 user,  load average: 2.87, 2.21, 1.55
+Tasks: 455 total,   1 running, 454 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  5.8 us,  3.5 sy,  0.0 ni, 90.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :  15752.8 total,    460.5 free,   9903.0 used,   6503.5 buff/cache     
+MiB Swap:   8192.0 total,   7852.5 free,    339.5 used.   5849.8 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+3044553 geetesh+  20   0   52.6g  91832  66812 S   9.1   0.6   0:04.65 chrome
+3044610 geetesh+  20   0 1448.4g 191512 143540 S   9.1   1.2   0:05.83 chrome
+3068454 geetesh+  20   0   16412   6316   4092 R   9.1   0.0   0:00.01 top
+      1 root      20   0   24556  15512   9580 S   0.0   0.1   0:46.89 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.03 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+

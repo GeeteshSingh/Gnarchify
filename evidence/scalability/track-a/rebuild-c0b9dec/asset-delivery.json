@@ -1,0 +1,129 @@
+{
+  "dist": "/home/geeteshsingh/.capy/work/wt-GNAR-69/frontend/dist",
+  "server_port": 4190,
+  "files": [
+    {
+      "path": "/assets/index-DJIvo1fm.js",
+      "raw": 475190,
+      "gzip": 138981,
+      "brotli": 129151
+    },
+    {
+      "path": "/og-image.png",
+      "raw": 50590,
+      "gzip": 46964,
+      "brotli": 47230
+    },
+    {
+      "path": "/assets/index-CM2j00OB.css",
+      "raw": 79323,
+      "gzip": 13041,
+      "brotli": 12546
+    },
+    {
+      "path": "/icon-512.png",
+      "raw": 10778,
+      "gzip": 10079,
+      "brotli": 10219
+    },
+    {
+      "path": "/icon-192.png",
+      "raw": 4258,
+      "gzip": 4265,
+      "brotli": 4262
+    },
+    {
+      "path": "/favicon.ico",
+      "raw": 1336,
+      "gzip": 1354,
+      "brotli": 1320
+    },
+    {
+      "path": "/index.html",
+      "raw": 1968,
+      "gzip": 691,
+      "brotli": 555
+    },
+    {
+      "path": "/site.webmanifest",
+      "raw": 609,
+      "gzip": 324,
+      "brotli": 293
+    },
+    {
+      "path": "/favicon.svg",
+      "raw": 290,
+      "gzip": 213,
+      "brotli": 182
+    },
+    {
+      "path": "/robots.txt",
+      "raw": 23,
+      "gzip": 43,
+      "brotli": 27
+    }
+  ],
+  "totals": {
+    "raw": 624365,
+    "gzip": 215955,
+    "brotli": 205785,
+    "js_gzip": 138981,
+    "css_gzip": 13041
+  },
+  "headers": [
+    {
+      "path": "/index.html",
+      "cold_status": 200,
+      "cold_cache_control": "public, max-age=0, must-revalidate",
+      "cold_etag": "\"ec6968747ac52577deecab41d53c650c\"",
+      "cold_content_encoding": "br",
+      "conditional_status": 304,
+      "conditional_bytes": 0
+    },
+    {
+      "path": "/assets/index-DJIvo1fm.js",
+      "cold_status": 200,
+      "cold_cache_control": "public, max-age=0, must-revalidate",
+      "cold_etag": "\"b79127e91bc7d77ccfbdc05d900b89ff\"",
+      "cold_content_encoding": "br",
+      "conditional_status": 304,
+      "conditional_bytes": 0
+    },
+    {
+      "path": "/assets/index-CM2j00OB.css",
+      "cold_status": 200,
+      "cold_cache_control": "public, max-age=0, must-revalidate",
+      "cold_etag": "\"e69cd4d6d7b5dd19ba422210bcfb66c9\"",
+      "cold_content_encoding": "br",
+      "conditional_status": 304,
+      "conditional_bytes": 0
+    }
+  ],
+  "visits": {
+    "cold_bytes_gzip": 152713,
+    "cold_requests": 3,
+    "warm_bytes_gzip": 691,
+    "warm_requests": 3,
+    "note": "cold = document + every asset at full weight; warm = document + one 304 per asset (the live host sends max-age=0, must-revalidate, so a repeat navigation revalidates)"
+  },
+  "implied_ceiling_cold": [
+    {
+      "link_mbit": 10,
+      "cold_visits_per_s": 8,
+      "warm_visits_per_s_bandwidth_bound": null,
+      "note": "warm visits are bound by requests and latency, not bytes; the 304 revalidation is header-only"
+    },
+    {
+      "link_mbit": 100,
+      "cold_visits_per_s": 81,
+      "warm_visits_per_s_bandwidth_bound": null,
+      "note": "warm visits are bound by requests and latency, not bytes; the 304 revalidation is header-only"
+    },
+    {
+      "link_mbit": 1000,
+      "cold_visits_per_s": 818,
+      "warm_visits_per_s_bandwidth_bound": null,
+      "note": "warm visits are bound by requests and latency, not bytes; the 304 revalidation is header-only"
+    }
+  ]
+}

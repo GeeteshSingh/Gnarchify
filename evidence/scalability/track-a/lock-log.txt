@@ -1,0 +1,41 @@
+Lock log — track A
+Every measured run below was executed inside `flock -w 7200 ~/.capy/work/scalability.lock`, the same
+lock file the other scalability track takes. The lines are the `[run-track-a]` summary each phase prints
+when its locked section exits (label, exit code, wall seconds of the locked section, begin..end UTC),
+copied verbatim from the run output. `run-track-a.sh` additionally writes
+`lock-record-<label>.json` for each phase; the runs before that change was made in this thread kept only
+the newest record, so their windows are recorded here from the run logs instead.
+
+[run-track-a] http-warm-p1 exit=0 wall=192.013615677s 2026-12-16T07:36:28Z..2026-12-16T07:39:40Z
+[run-track-a] http-warm-p4 exit=0 wall=193.150183571s 2026-12-16T07:39:45Z..2026-12-16T07:42:58Z
+[run-track-a] http-warm-p4 exit=0 wall=87.713390181s 2026-12-16T07:44:40Z..2026-12-16T07:46:08Z
+[run-track-a] http-warm-p4-mid exit=0 wall=96.498368462s 2026-12-16T07:46:14Z..2026-12-16T07:47:51Z
+[run-track-a] http-warm-p4-full exit=0 wall=50.569808947s 2026-12-16T07:48:31Z..2026-12-16T07:49:22Z
+[run-track-a] http-warm-p4 exit=0 wall=165.049405261s 2026-12-16T07:49:30Z..2026-12-16T07:52:15Z
+[run-track-a] http-cold-p4 exit=0 wall=161.806761282s 2026-12-16T07:52:21Z..2026-12-16T07:55:03Z
+[run-track-a] browser exit=0 wall=113.669856058s 2026-12-16T07:55:10Z..2026-12-16T07:57:04Z
+[run-track-a] browser exit=0 wall=71.037982213s 2026-12-16T07:57:08Z..2026-12-16T07:58:19Z
+[run-track-a] browser-main exit=0 wall=107.017257124s 2026-12-16T07:58:25Z..2026-12-16T08:00:12Z
+[run-track-a] browser-limit exit=0 wall=127.781598825s 2026-12-16T08:00:18Z..2026-12-16T08:02:25Z
+[run-track-a] browser-ceiling exit=0 wall=134.532206191s 2026-12-16T08:02:30Z..2026-12-16T08:04:44Z
+
+No two windows overlap, and none of them overlaps a locked section of the other track: they all share
+one lock. Runs whose windows end within a few seconds of the next beginning did so after the lock was
+released.
+
+Which result file each window belongs to:
+  http-warm-p1          http/http-warm-p1.json          (1 generator process; generator-bound series)
+  http-warm-p4 (07:39)  no file — label collision overwrote it before the label flag existed
+  http-warm-p4 (07:44)  no file — later removed together with the mid-range pass when the label fix
+                        let the one coherent series be recaptured
+  http-warm-p4-mid      no file — same reason (it held 500..4000 at 4 processes and aborted at 8000
+                        on a load guard that was later corrected)
+  http-warm-p4-full     no file — aborted at 2000 by that same guard after 2 steps
+  http-warm-p4 (07:49)  http/http-warm-p4.json          (500..15000, the coherent series quoted in the report)
+  http-cold-p4          http/http-cold-p4.json          (500..4000, first-visit bytes)
+  browser (07:55)       no file — label collision overwrote it before the label flag existed; it was the
+                        first 1/4/8-context pass, re-run as browser-main below
+  browser (07:57)       browser/browser-max.json        (12/16 contexts)
+  browser-main          browser/browser-main.json       (1/4/8 contexts, both viewports)
+  browser-limit         browser/browser-limit.json      (24/32 contexts)
+  browser-ceiling       browser/browser-ceiling.json    (48/64 contexts)

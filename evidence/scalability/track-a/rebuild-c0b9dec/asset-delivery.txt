@@ -1,0 +1,22 @@
+path                                  raw      gzip    brotli
+/assets/index-DJIvo1fm.js             475190   138981   129151
+/og-image.png                          50590    46964    47230
+/assets/index-CM2j00OB.css             79323    13041    12546
+/icon-512.png                          10778    10079    10219
+/icon-192.png                           4258     4265     4262
+/favicon.ico                            1336     1354     1320
+/index.html                             1968      691      555
+/site.webmanifest                        609      324      293
+/favicon.svg                             290      213      182
+/robots.txt                               23       43       27
+
+headers (cold / conditional):
+/index.html  200 public, max-age=0, must-revalidate  cond=304 etag="ec6968747ac52577deecab41d53c650c"
+/assets/index-DJIvo1fm.js  200 public, max-age=0, must-revalidate  cond=304 etag="b79127e91bc7d77ccfbdc05d900b89ff"
+/assets/index-CM2j00OB.css  200 public, max-age=0, must-revalidate  cond=304 etag="e69cd4d6d7b5dd19ba422210bcfb66c9"
+
+cold visit: 152713 bytes gzip over 3 requests
+warm visit: document only + 2 × 304
+10 Mbit/s -> 8 cold visits/s
+100 Mbit/s -> 81 cold visits/s
+1000 Mbit/s -> 818 cold visits/s

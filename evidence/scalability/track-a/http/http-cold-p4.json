@@ -1,0 +1,280 @@
+{
+  "label": "http-cold-p4",
+  "mode": "cold",
+  "processes": 4,
+  "duration_s": 15,
+  "ramp_s": 3,
+  "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+  "results": [
+    {
+      "vu": 100,
+      "workers": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "measured_wall_seconds": 15.3,
+      "requests": 147248,
+      "connection_errors": 0,
+      "success_rate_pct": 100,
+      "p50_ms": 9.44,
+      "p95_ms": 18.89,
+      "p99_ms": 25.74,
+      "p999_ms": 42.42,
+      "max_ms": 60.73,
+      "status_classes": {
+        "2xx": 147248
+      },
+      "errors": {},
+      "bytes_served": 6954882910,
+      "full_responses": 147248,
+      "revalidations_304": 0,
+      "rps": 9623.3,
+      "mbit_per_s": 3636.25,
+      "generator_cpu_pct_of_one_core": 212,
+      "generator_cpu_pct_of_host": 26.5,
+      "server_cpu_pct_of_one_core": 113.7,
+      "server_rss_mb_start": 60.4,
+      "server_rss_mb_end": 88.8,
+      "host_cpu_busy_pct": 73.3,
+      "ambient_cpu_pct_of_host": 32.5,
+      "per_cpu_busy_pct": [
+        72,
+        71,
+        73,
+        70,
+        69,
+        70,
+        77,
+        82
+      ],
+      "host_ram_end": {
+        "total_mb": 15753,
+        "available_mb": 6066
+      },
+      "load1_at_start": 4.03,
+      "load1_at_end": 5.36,
+      "step_started_utc": "2026-12-16T07:53:33.498Z",
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "mode": "cold",
+      "processes": 4
+    },
+    {
+      "vu": 500,
+      "workers": [
+        125,
+        125,
+        125,
+        125
+      ],
+      "measured_wall_seconds": 15.3,
+      "requests": 152724,
+      "connection_errors": 0,
+      "success_rate_pct": 100,
+      "p50_ms": 47.68,
+      "p95_ms": 66.86,
+      "p99_ms": 100.9,
+      "p999_ms": 138.35,
+      "max_ms": 185.08,
+      "status_classes": {
+        "2xx": 152724
+      },
+      "errors": {},
+      "bytes_served": 7212555006,
+      "full_responses": 152724,
+      "revalidations_304": 0,
+      "rps": 9981.1,
+      "mbit_per_s": 3770.94,
+      "generator_cpu_pct_of_one_core": 199.3,
+      "generator_cpu_pct_of_host": 24.9,
+      "server_cpu_pct_of_one_core": 113.2,
+      "server_rss_mb_start": 88.8,
+      "server_rss_mb_end": 109.4,
+      "host_cpu_busy_pct": 68.2,
+      "ambient_cpu_pct_of_host": 29.1,
+      "per_cpu_busy_pct": [
+        65,
+        67,
+        62,
+        74,
+        67,
+        62,
+        71,
+        72
+      ],
+      "host_ram_end": {
+        "total_mb": 15753,
+        "available_mb": 6093
+      },
+      "load1_at_start": 5.36,
+      "load1_at_end": 6.13,
+      "step_started_utc": "2026-12-16T07:53:52.199Z",
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "mode": "cold",
+      "processes": 4
+    },
+    {
+      "vu": 1000,
+      "workers": [
+        250,
+        250,
+        250,
+        250
+      ],
+      "measured_wall_seconds": 15.3,
+      "requests": 132956,
+      "connection_errors": 0,
+      "success_rate_pct": 100,
+      "p50_ms": 107.29,
+      "p95_ms": 164.77,
+      "p99_ms": 228.6,
+      "p999_ms": 289.26,
+      "max_ms": 344.92,
+      "status_classes": {
+        "2xx": 132956
+      },
+      "errors": {},
+      "bytes_served": 6293819775,
+      "full_responses": 132956,
+      "revalidations_304": 0,
+      "rps": 8689.1,
+      "mbit_per_s": 3290.57,
+      "generator_cpu_pct_of_one_core": 253.4,
+      "generator_cpu_pct_of_host": 31.7,
+      "server_cpu_pct_of_one_core": 112,
+      "server_rss_mb_start": 109.4,
+      "server_rss_mb_end": 111.9,
+      "host_cpu_busy_pct": 79.6,
+      "ambient_cpu_pct_of_host": 33.9,
+      "per_cpu_busy_pct": [
+        77,
+        82,
+        78,
+        83,
+        78,
+        80,
+        78,
+        80
+      ],
+      "host_ram_end": {
+        "total_mb": 15753,
+        "available_mb": 6140
+      },
+      "load1_at_start": 6.13,
+      "load1_at_end": 7.07,
+      "step_started_utc": "2026-12-16T07:54:10.862Z",
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "mode": "cold",
+      "processes": 4
+    },
+    {
+      "vu": 2000,
+      "workers": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "measured_wall_seconds": 15.3,
+      "requests": 114414,
+      "connection_errors": 0,
+      "success_rate_pct": 100,
+      "p50_ms": 175.94,
+      "p95_ms": 320.99,
+      "p99_ms": 402.01,
+      "p999_ms": 18064.82,
+      "max_ms": 18077.39,
+      "status_classes": {
+        "2xx": 114414
+      },
+      "errors": {},
+      "bytes_served": 5404972623,
+      "full_responses": 114414,
+      "revalidations_304": 0,
+      "rps": 7477.9,
+      "mbit_per_s": 2826.09,
+      "generator_cpu_pct_of_one_core": 224,
+      "generator_cpu_pct_of_host": 28,
+      "server_cpu_pct_of_one_core": 101.1,
+      "server_rss_mb_start": 111.9,
+      "server_rss_mb_end": 118.5,
+      "host_cpu_busy_pct": 84.4,
+      "ambient_cpu_pct_of_host": 43.7,
+      "per_cpu_busy_pct": [
+        84,
+        85,
+        85,
+        83,
+        83,
+        83,
+        87,
+        84
+      ],
+      "host_ram_end": {
+        "total_mb": 15753,
+        "available_mb": 5634
+      },
+      "load1_at_start": 7.07,
+      "load1_at_end": 8.65,
+      "step_started_utc": "2026-12-16T07:54:29.570Z",
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "mode": "cold",
+      "processes": 4
+    },
+    {
+      "vu": 4000,
+      "workers": [
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "measured_wall_seconds": 15.3,
+      "requests": 140411,
+      "connection_errors": 0,
+      "success_rate_pct": 100,
+      "p50_ms": 367.19,
+      "p95_ms": 466.96,
+      "p99_ms": 537.08,
+      "p999_ms": 18238.19,
+      "max_ms": 18307.8,
+      "status_classes": {
+        "2xx": 140411
+      },
+      "errors": {},
+      "bytes_served": 6620457937,
+      "full_responses": 140411,
+      "revalidations_304": 0,
+      "rps": 9176.3,
+      "mbit_per_s": 3461.35,
+      "generator_cpu_pct_of_one_core": 283.9,
+      "generator_cpu_pct_of_host": 35.5,
+      "server_cpu_pct_of_one_core": 120.2,
+      "server_rss_mb_start": 119.2,
+      "server_rss_mb_end": 131.9,
+      "host_cpu_busy_pct": 79.3,
+      "ambient_cpu_pct_of_host": 28.8,
+      "per_cpu_busy_pct": [
+        82,
+        82,
+        78,
+        76,
+        77,
+        80,
+        77,
+        80
+      ],
+      "host_ram_end": {
+        "total_mb": 15753,
+        "available_mb": 5849
+      },
+      "load1_at_start": 8.65,
+      "load1_at_end": 9.04,
+      "step_started_utc": "2026-12-16T07:54:48.363Z",
+      "lock_note": "flock /home/geeteshsingh/.capy/work/scalability.lock held for the whole phase",
+      "mode": "cold",
+      "processes": 4
+    }
+  ]
+}

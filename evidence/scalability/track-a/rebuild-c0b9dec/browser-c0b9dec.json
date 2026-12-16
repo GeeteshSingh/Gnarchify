@@ -1,0 +1,133 @@
+{
+  "label": "browser-c0b9dec",
+  "chromium": "159.0.8154.6",
+  "chrome_path": "/home/geeteshsingh/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+  "playwright": "1.65.0",
+  "host": {
+    "cpus": 8,
+    "total_mb": 15753
+  },
+  "steps": [
+    {
+      "viewport": "1440x900",
+      "contexts": 1,
+      "contexts_ok": 1,
+      "errors": [],
+      "step_wall_seconds": 8.21,
+      "lock_note": "flock held for this rebuild verification",
+      "host_before": {
+        "load1": 3.29,
+        "free_mb": 6851,
+        "total_mb": 15753
+      },
+      "host_after": {
+        "load1": 3.01,
+        "free_mb": 6812,
+        "total_mb": 15753
+      },
+      "summary": {
+        "fcp_ms": {
+          "mean": 208,
+          "p95": 208,
+          "max": 208
+        },
+        "lcp_ms": {
+          "mean": 208,
+          "p95": 208,
+          "max": 208
+        },
+        "cls": {
+          "mean": 0,
+          "max": 0
+        },
+        "tbt_ms": {
+          "mean": 43,
+          "p95": 43,
+          "max": 43
+        },
+        "dcl_ms": {
+          "mean": 94.8,
+          "max": 94.8
+        },
+        "load_ms": {
+          "mean": 95,
+          "max": 95
+        },
+        "route_change_ms": {
+          "mean": 50.3,
+          "max": 50.3
+        },
+        "scrub_ms": {
+          "mean": 3.5,
+          "max": 3.5
+        },
+        "playback_first_advance_ms": {
+          "mean": 1606.6,
+          "max": 1606.6
+        },
+        "playback_mean_interval_ms": {
+          "mean": 1608.3
+        },
+        "playback_steps_in_5s": {
+          "mean": 3
+        }
+      },
+      "runs": [
+        {
+          "context": 0,
+          "viewport": "1440x900",
+          "load_wall_ms": 105,
+          "vitals": {
+            "fcp_ms": 208,
+            "lcp_ms": 208,
+            "cls": 0,
+            "tbt_ms": 43,
+            "long_tasks": 1,
+            "dom_content_loaded_ms": 94.8,
+            "load_ms": 95
+          },
+          "waterfall": [
+            {
+              "name": "/assets/index-DJIvo1fm.js",
+              "type": "script",
+              "start_ms": 13,
+              "duration_ms": 18.5,
+              "transfer_bytes": 129451,
+              "encoded_bytes": 129151
+            },
+            {
+              "name": "/assets/index-CM2j00OB.css",
+              "type": "link",
+              "start_ms": 13.9,
+              "duration_ms": 14.6,
+              "transfer_bytes": 12846,
+              "encoded_bytes": 12546
+            },
+            {
+              "name": "/favicon.svg",
+              "type": "other",
+              "start_ms": 194.9,
+              "duration_ms": 2.9,
+              "transfer_bytes": 482,
+              "encoded_bytes": 182
+            }
+          ],
+          "route_change": {
+            "to_playground_ms": 50.3
+          },
+          "scrub": {
+            "to_label_update_ms": 3.5,
+            "from": "1/7",
+            "to": "3/7"
+          },
+          "playback": {
+            "first_advance_ms": 1606.6,
+            "steps_in_5s": 3,
+            "mean_interval_ms": 1608.3,
+            "max_interval_ms": 1616
+          }
+        }
+      ]
+    }
+  ]
+}

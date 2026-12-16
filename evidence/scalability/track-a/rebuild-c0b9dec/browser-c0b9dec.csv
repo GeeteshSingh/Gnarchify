@@ -1,0 +1,2 @@
+viewport,contexts,contexts_ok,fcp_ms,lcp_ms,cls,tbt_ms,dcl_ms,load_ms,route_change_ms,scrub_ms,playback_first_advance_ms,playback_mean_interval_ms,step_wall_s
+1440x900,1,1,208,208,0,43,94.8,95,50.3,3.5,1606.6,1608.3,8.21
