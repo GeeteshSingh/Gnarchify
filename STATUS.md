@@ -38,7 +38,7 @@ this file is the short resume point.
   site it now opens a local-setup screen (GNAR-51) that names the real start commands, offers the
   recorded run, and keeps the probe's own error in diagnostics — never a failing dashboard and never
   invented numbers.
-- **Release hygiene (GNAR-68).** Release SHA `bf26834` on `main`. Production remains
+- **Release hygiene (GNAR-68).** Release SHA `bf26834` (implementation commit on branch `GNAR-68-release-hygiene`, PR #58). Production remains
   `https://livelens.pages.dev`, deployment `79ec2cf1-dab7-4d40-9de8-26f4c684e4c6` serving source
   `24ccf83`; this pass is not deployed until the Captain approves. Changes: the simulation tooltip
   now anchors left below 768 px (was ~53 px off the 390 px viewport) and right above it; search
