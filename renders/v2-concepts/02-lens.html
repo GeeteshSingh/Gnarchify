@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lens assistant — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+<style>
+  .lens-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--v2-space-4); }
+  .lens-state { display: grid; gap: var(--v2-space-3); align-content: start; text-align: left; cursor: pointer; }
+  .lens-state .top { display: flex; align-items: center; gap: var(--v2-space-3); }
+  .lens-state svg { width: 56px; height: 56px; }
+  .lens-state[aria-pressed="true"] { border-color: var(--v2-color-accent-lens); box-shadow: 0 0 0 1px var(--v2-color-accent-lens); }
+  .lens-state .name { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-caption); letter-spacing: 0.04em; text-transform: uppercase; color: var(--v2-color-accent-lens); }
+  .lens-state p { color: var(--v2-color-ink-secondary); font-size: var(--v2-font-size-ui); }
+  .lens-state .signal { font-size: var(--v2-font-size-caption); color: var(--v2-color-ink-tertiary); border-top: 1px solid var(--v2-color-rule-hairline); padding-top: var(--v2-space-2); }
+  @media (max-width: 1023px) { .lens-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .lens-board { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-surface="Lens assistant">
+<header class="cbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Lens assistant</span>
+  <span class="spacer"></span>
+  <span class="tagline">V2 concept 02</span>
+</header>
+
+<main class="wrap">
+  <div class="stack" style="gap:8px;margin-bottom:24px">
+    <p class="eyebrow">The assistant is an instrument, not a personality</p>
+    <h1 class="title" style="font-size:var(--v2-font-size-title)">Eight states, each bound to a real signal</h1>
+    <p class="lead">The Lens focuses attention on what the engine already knows. No model call, no invented reasoning. Select a state to preview its dock copy.</p>
+  </div>
+
+  <div class="lens-board" id="board">
+    <button class="panel lens-state" type="button" data-state="idle" aria-pressed="true">
+      <div class="top">
+        <svg class="aperture" data-state="idle" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">idle</span>
+      </div>
+      <p>Nothing selected. Pick a station, a record or a rule finding and the Lens focuses on it.</p>
+      <div class="signal">Signal: no selection, route mounted</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="explaining" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">explaining</span>
+      </div>
+      <p>Clean is working: 18 accepted, 2 quarantined, 0 pending from 20 received.</p>
+      <div class="signal">Signal: a target is selected in the scenario engine</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="validating" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="validating" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">validating</span>
+      </div>
+      <p>Checking 10 rules (ruleset v1) against the current design. Volume and retention rules stay blocked until a rate, size or duration is supplied.</p>
+      <div class="signal">Signal: evaluation inputs changed, result pending</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="processing" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="processing" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">processing</span>
+      </div>
+      <p>Reading the recorded run.</p>
+      <div class="signal">Signal: a real pending request or step transition</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="waiting" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="waiting" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">waiting</span>
+      </div>
+      <p>Event rate is blank. Enter events per second to evaluate the retention rules.</p>
+      <div class="signal">Signal: a required field is empty or runtime is needed</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="warning" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="warning" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">warning</span>
+      </div>
+      <p>Required retention uses more than 75% of broker capacity. Add headroom: increase capacity, shorten retention, or compress events.</p>
+      <div class="signal">Signal: engine reports degraded or a warning rule fires</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="failure" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="failure" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">failure</span>
+      </div>
+      <p>The replay artifacts did not match their recorded hashes. Reload from the recorded run; this is an integrity failure, not a timeout.</p>
+      <div class="signal">Signal: engine failed, HTTP error, integrity failure or timeout</div>
+    </button>
+    <button class="panel lens-state" type="button" data-state="recovery" aria-pressed="false">
+      <div class="top">
+        <svg class="aperture" data-state="recovery" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+        <span class="name">recovery</span>
+      </div>
+      <p>The source answered again. Catch-up is in progress.</p>
+      <div class="signal">Signal: a previously failing signal returned to working</div>
+    </button>
+  </div>
+</main>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="idle" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/>
+        <path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/>
+      </svg>
+      <span class="stateword">idle</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h2 class="lens-title">Nothing selected.</h2>
+    <p class="lens-body">Pick a station, a record or a rule finding and the Lens focuses on it.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: idle. Nothing selected.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: idle" title="Lens assistant">
+    <svg class="aperture" data-state="idle" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/>
+    </svg>
+  </button>
+</aside>
+
+<footer class="concept-foot">
+  <span>LiveLens V2 concept · Lens states are a pure function of application signals</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+
+<script src="./assets/concept.js"></script>
+<script>
+(function () {
+  const copy = {
+    idle: ['Nothing selected.', 'Pick a station, a record or a rule finding and the Lens focuses on it.'],
+    explaining: ['Clean is working.', '18 accepted, 2 quarantined, 0 pending from 20 received. Example step from the Normal processing scenario.'],
+    validating: ['Checking 10 rules (ruleset v1).', 'Volume and retention rules stay blocked until a rate, size or duration is supplied.'],
+    processing: ['Reading the recorded run.', 'The artifacts are loaded once; no state is guessed.'],
+    waiting: ['Event rate is blank.', 'Enter events per second to evaluate the retention rules.'],
+    warning: ['Retention is close to capacity.', 'Required retention uses more than 75% of broker capacity. Add headroom: increase capacity, shorten retention, or compress events.'],
+    failure: ['The artifacts failed their hash check.', 'Reload from the recorded run; this is an integrity failure, not a timeout.'],
+    recovery: ['The source answered again.', 'Catch-up is in progress.']
+  };
+  document.querySelectorAll('.lens-state').forEach((el) => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.lens-state').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      el.setAttribute('aria-pressed', 'true');
+      const s = el.dataset.state;
+      LiveLensConcept.setLens(s, copy[s][0], copy[s][1]);
+      document.querySelector('.lens-orbit').setAttribute('aria-label', 'Lens: ' + s);
+    });
+  });
+})();
+</script>
+</body>
+</html>

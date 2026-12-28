@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+</head>
+<body data-surface="Landing">
+<header class="cbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Landing</span>
+  <span class="spacer"></span>
+  <a class="btn sm" href="#playground">Playground</a>
+  <a class="btn sm" href="#workspace">Workspace</a>
+  <span class="tagline">V2 concept 01</span>
+</header>
+
+<main class="wrap">
+  <section class="grid cols-2" style="align-items:center">
+    <div class="stack" style="gap:16px">
+      <p class="eyebrow">A laboratory for live data</p>
+      <h1 class="display">See the whole journey of live data.</h1>
+      <p class="lead">Connect a source, follow the beam through every stage, and see exactly where it slows, breaks or recovers. The bench is honest: every value is either measured or labelled example.</p>
+      <div class="row cta-row" style="gap:12px">
+        <a class="btn primary" href="#playground">Open the Pipeline Laboratory</a>
+        <a class="btn" href="#workspace">Open the Engineering Workspace</a>
+      </div>
+      <p class="muted" style="font-size:var(--v2-font-size-caption)"><span class="chip neutral"><span class="glyph">◌</span>EXAMPLE</span> This page is a simulation. The workspace needs a local runtime.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="bench-title">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px">
+        <div>
+          <p class="eyebrow">Bench view</p>
+          <h2 id="bench-title" style="font-size:var(--v2-font-size-title)">One beam, five stations</h2>
+        </div>
+        <span class="chip healthy"><span class="glyph">●</span>Healthy</span>
+      </div>
+      <div class="beam" id="beam">
+        <div class="beam-plane" role="group" aria-label="Pipeline stations">
+          <svg class="beam-path" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+            <path class="beam-line" d="M 80 110 C 240 40, 320 180, 500 110 S 760 40, 920 110"/>
+          </svg>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <div class="row" role="group" aria-label="Bench controls">
+          <button class="btn sm" id="play">Pause</button>
+          <button class="btn sm" id="step">Step</button>
+          <button class="btn sm" id="degrade" aria-pressed="false">Degrade Clean</button>
+        </div>
+        <p class="mono muted" style="font-size:var(--v2-font-size-caption)">step <span id="stepnum">1</span> / 5</p>
+      </div>
+    </section>
+  </section>
+
+  <section class="grid cols-3" style="margin-top:32px">
+    <article class="panel stack">
+      <h3>Follow a failure</h3>
+      <p class="muted">A stalled source leaves Bronze stale. A degraded Clean quarantines rows instead of dropping them. The beam shows the same propagation at every magnification.</p>
+      <a href="./04-pipeline-lab.html">Open the laboratory</a>
+    </article>
+    <article class="panel stack">
+      <h3>Test an architecture</h3>
+      <p class="muted">Draw the topology you are considering and run the real ruleset: ten rules, ruleset v1, every finding names the values it used.</p>
+      <a href="./05-architecture-studio.html">Open the studio</a>
+    </article>
+    <article class="panel stack">
+      <h3>Replay a real run</h3>
+      <p class="muted">A recorded USGS run from 2026-12-06, rendered from its verified artifacts against the recording's own clock. Not live.</p>
+      <a href="./07-recorded-runs.html">Open recorded runs</a>
+    </article>
+  </section>
+</main>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/>
+        <path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/>
+      </svg>
+      <span class="stateword">explaining</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h3 class="lens-title">Collect is where the beam enters.</h3>
+    <p class="lens-body">Source adapters pull SSE push, HTTP polling and CSV files. Select another station to follow the same event downstream.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: explaining. Collect is where the beam enters.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: explaining" title="Lens assistant">
+    <svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/>
+    </svg>
+  </button>
+</aside>
+
+<footer class="concept-foot">
+  <span>LiveLens V2 concept · Optical Bench</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+
+<script src="./assets/concept.js"></script>
+<script>
+(function () {
+  const stages = [
+    { id:'collect', name:'Collect', tech:'Source adapters', detail:'SSE push, HTTP poll, CSV' },
+    { id:'store', name:'Store', tech:'Kafka and Bronze', detail:'Broker delivery, raw payloads' },
+    { id:'clean', name:'Clean', tech:'Silver', detail:'Parse, validate, deduplicate' },
+    { id:'analyse', name:'Analyse', tech:'Gold', detail:'Windowed aggregates' },
+    { id:'deliver', name:'Deliver', tech:'API and dashboard', detail:'Read-only projection' }
+  ];
+  const plane = document.querySelector('.beam-plane');
+  const path = plane.querySelector('.beam-path');
+  let index = 0, degraded = false, playing = false, timer = null;
+  stages.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'station'; b.type = 'button'; b.dataset.id = s.id;
+    b.style.background = 'transparent'; b.style.border = '0';
+    b.innerHTML = '<span class="idx mono">' + String(i + 1).padStart(2,'0') + '</span>' +
+      '<span class="name">' + s.name + '</span><span class="tech">' + s.tech + '</span>' +
+      '<span class=" tech muted">' + s.detail + '</span>' +
+      '<span class="chip neutral" style="margin-top:6px;justify-self:start"><span class="glyph">◌</span>Example</span>';
+    b.addEventListener('click', () => { index = i; playing = false; paint(); });
+    plane.appendChild(b);
+  });
+  function paint() {
+    [...plane.querySelectorAll('.station')].forEach((el, i) => {
+      el.setAttribute('aria-current', i === index ? 'step' : 'false');
+      el.style.background = i === index ? 'var(--v2-color-panel)' : 'transparent';
+      el.style.border = i === index ? '1px solid var(--v2-color-accent-signal)' : '1px solid var(--v2-color-rule-hairline)';
+      el.style.borderRadius = 'var(--v2-radius-panel)';
+      el.style.padding = '12px';
+      el.style.minHeight = '132px';
+      el.style.textAlign = 'left';
+    });
+    const line = plane.querySelector('.beam-line');
+    line.classList.toggle('failed', degraded && index >= 2);
+    line.classList.toggle('degraded', degraded && index === 2);
+    document.getElementById('stepnum').textContent = String(index + 1);
+    document.getElementById('degrade').textContent = degraded ? 'Restore Clean' : 'Degrade Clean';
+    document.getElementById('degrade').setAttribute('aria-pressed', degraded ? 'true' : 'false');
+    document.getElementById('play').textContent = playing ? 'Pause' : 'Play';
+    const s = stages[index];
+    if (degraded && index >= 2) {
+      LiveLensConcept.setLens('warning', 'Clean is degraded.', 'Rows are quarantined, not dropped. Gold is only as fresh as its input. The example step is propagated downstream.');
+    } else {
+      LiveLensConcept.setLens('explaining', s.name + ' is station ' + (index + 1) + ' of 5.', s.tech + ' — ' + s.detail + '. Example values only.');
+    }
+  }
+  plane.addEventListener('click', (e) => { if (e.target.closest('.station')) e.stopPropagation(); });
+  document.getElementById('play').onclick = () => { playing = !playing; if (playing) { timer = setInterval(() => { index = (index + 1) % 5; paint(); }, 1400); } else clearInterval(timer); paint(); };
+  document.getElementById('step').onclick = () => { playing = false; clearInterval(timer); index = (index + 1) % 5; paint(); };
+  document.getElementById('degrade').onclick = () => { degraded = !degraded; paint(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rail-mode');
+  paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+[
+  {
+    "page": "01-landing.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/01-landing-light-1440.png"
+  },
+  {
+    "page": "01-landing.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/01-landing-light-390.png"
+  },
+  {
+    "page": "01-landing.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/01-landing-dark-1440.png"
+  },
+  {
+    "page": "01-landing.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/01-landing-dark-390.png"
+  },
+  {
+    "page": "02-lens.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/02-lens-light-1440.png"
+  },
+  {
+    "page": "02-lens.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/02-lens-light-390.png"
+  },
+  {
+    "page": "02-lens.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/02-lens-dark-1440.png"
+  },
+  {
+    "page": "02-lens.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/02-lens-dark-390.png"
+  },
+  {
+    "page": "03-onboarding.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/03-onboarding-light-1440.png"
+  },
+  {
+    "page": "03-onboarding.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/03-onboarding-light-390.png"
+  },
+  {
+    "page": "03-onboarding.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/03-onboarding-dark-1440.png"
+  },
+  {
+    "page": "03-onboarding.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/03-onboarding-dark-390.png"
+  },
+  {
+    "page": "04-pipeline-lab.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/04-pipeline-lab-light-1440.png"
+  },
+  {
+    "page": "04-pipeline-lab.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/04-pipeline-lab-light-390.png"
+  },
+  {
+    "page": "04-pipeline-lab.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/04-pipeline-lab-dark-1440.png"
+  },
+  {
+    "page": "04-pipeline-lab.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/04-pipeline-lab-dark-390.png"
+  },
+  {
+    "page": "05-architecture-studio.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/05-architecture-studio-light-1440.png"
+  },
+  {
+    "page": "05-architecture-studio.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/05-architecture-studio-light-390.png"
+  },
+  {
+    "page": "05-architecture-studio.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/05-architecture-studio-dark-1440.png"
+  },
+  {
+    "page": "05-architecture-studio.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/05-architecture-studio-dark-390.png"
+  },
+  {
+    "page": "06-workspace.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/06-workspace-light-1440.png"
+  },
+  {
+    "page": "06-workspace.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/06-workspace-light-390.png"
+  },
+  {
+    "page": "06-workspace.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/06-workspace-dark-1440.png"
+  },
+  {
+    "page": "06-workspace.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/06-workspace-dark-390.png"
+  },
+  {
+    "page": "07-recorded-runs.html",
+    "theme": "light",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/07-recorded-runs-light-1440.png"
+  },
+  {
+    "page": "07-recorded-runs.html",
+    "theme": "light",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/07-recorded-runs-light-390.png"
+  },
+  {
+    "page": "07-recorded-runs.html",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/07-recorded-runs-dark-1440.png"
+  },
+  {
+    "page": "07-recorded-runs.html",
+    "theme": "dark",
+    "width": 390,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/07-recorded-runs-dark-390.png"
+  }
+]

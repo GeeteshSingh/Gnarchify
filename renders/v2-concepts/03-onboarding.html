@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source onboarding — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+<style>
+  .stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--v2-space-2); margin-bottom: var(--v2-space-4); }
+  .step { border-top: 2px solid var(--v2-color-rule-hairline); padding-top: var(--v2-space-2); }
+  .step.done { border-top-color: var(--v2-color-accent-signal); }
+  .step.now { border-top-color: var(--v2-color-accent-lens); }
+  .step .n { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); color: var(--v2-color-ink-tertiary); }
+  .step .t { font-size: var(--v2-font-size-caption); color: var(--v2-color-ink-secondary); }
+  .kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--v2-space-3); }
+  .kind { text-align: left; display: grid; gap: 6px; padding: var(--v2-space-3); border-radius: var(--v2-radius-control); border: 1px solid var(--v2-color-rule-hairline); background: var(--v2-color-panel); color: inherit; }
+  .kind[aria-pressed="true"] { border-color: var(--v2-color-accent-signal); box-shadow: 0 0 0 1px var(--v2-color-accent-signal); }
+  .kind .tag { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); color: var(--v2-color-ink-tertiary); }
+  .kind b { font-weight: 600; font-size: var(--v2-font-size-body); }
+  .kind span { font-size: var(--v2-font-size-caption); color: var(--v2-color-ink-tertiary); }
+  @media (max-width: 767px) { .kinds, .stepper { grid-template-columns: 1fr; } .stepper { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body data-surface="Source onboarding">
+<header class="cbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Add a source</span>
+  <span class="spacer"></span>
+  <span class="tagline">V2 concept 03</span>
+</header>
+
+<main class="wrap">
+  <div class="grid cols-2">
+    <section class="stack" style="gap:16px">
+      <div>
+        <p class="eyebrow">Guided setup</p>
+        <h1 class="title" style="font-size:var(--v2-font-size-title);margin-top:4px">Bring one real feed onto the bench</h1>
+        <p class="lead" style="margin-top:8px">The Lens walks the same four steps the API enforces: choose a kind, supply config, validate, preview, then start. Nothing is saved until you confirm.</p>
+      </div>
+
+      <div class="notice replay">This screen configures a source on <strong>your local control plane</strong> (raise it with <span class="mono">python3 scripts/local_up.py</span>). On the public site the same page shows the local-setup guidance instead of a form.</div>
+
+      <div class="stepper" aria-label="Setup steps">
+        <div class="step done"><span class="n mono">01</span><div class="t">Choose a kind</div></div>
+        <div class="step now"><span class="n mono">02</span><div class="t">Configure</div></div>
+        <div class="step"><span class="n mono">03</span><div class="t">Validate &amp; preview</div></div>
+        <div class="step"><span class="n mono">04</span><div class="t">Start</div></div>
+      </div>
+
+      <div class="panel stack" style="gap:16px">
+        <div>
+          <h2>01 · Source kind</h2>
+          <p class="muted" style="font-size:var(--v2-font-size-caption);margin-top:4px">Only the three adapters the control plane implements are offered. There is no generic URL kind.</p>
+        </div>
+        <div class="kinds" role="group" aria-label="Source kind">
+          <button class="kind" type="button" aria-pressed="true" data-kind="wikimedia.recentchange">
+            <span class="tag">wikimedia.recentchange</span>
+            <b>Wikimedia SSE</b>
+            <span>Server-sent events. A single-line User-Agent is required.</span>
+          </button>
+          <button class="kind" type="button" aria-pressed="false" data-kind="usgs.earthquake.summary">
+            <span class="tag">usgs.earthquake.summary</span>
+            <b>USGS polling</b>
+            <span>GeoJSON feed, one request per interval, at least 60 s.</span>
+          </button>
+          <button class="kind" type="button" aria-pressed="false" data-kind="upload.csv">
+            <span class="tag">upload.csv</span>
+            <b>CSV upload</b>
+            <span>Bounded file, ≤1 MiB, ≤1,000 rows, spooled by the server.</span>
+          </button>
+        </div>
+      </div>
+
+      <form class="panel stack" style="gap:16px" id="cfg" novalidate>
+        <h2>02 · Configuration</h2>
+        <div class="grid cols-2" style="gap:16px">
+          <div class="field">
+            <label for="name">Display name</label>
+            <input id="name" value="Wikimedia RecentChanges" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="endpoint">Endpoint</label>
+            <input id="endpoint" class="mono" value="https://stream.wikimedia.org/v2/stream/recentchange">
+          </div>
+          <div class="field">
+            <label for="ua">User-Agent (single line)</label>
+            <input id="ua" class="mono" value="LiveLens/1.0 (+local lab)">
+            <span class="hint">Sent as one line; never a secret.</span>
+          </div>
+          <div class="field">
+            <label for="interval">Poll interval (seconds)</label>
+            <input id="interval" class="mono" value="" inputmode="numeric" aria-describedby="interval-err">
+            <span class="hint">Not used by this adapter.</span>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row" style="justify-content:space-between">
+          <span class="muted" style="font-size:var(--v2-font-size-caption)">Saving sends <span class="mono">POST /sources</span> with <span class="mono">{kind, config, enabled}</span>.</span>
+          <div class="row">
+            <button class="btn" type="button" id="validate">Validate</button>
+            <button class="btn" type="button" id="preview">Preview</button>
+            <button class="btn primary" type="button" id="save">Save source</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <aside class="stack" style="gap:16px">
+      <section class="panel stack" aria-label="What the Lens sees">
+        <h2>What happens next</h2>
+        <div class="stack" style="gap:12px">
+          <div>
+            <div class="row"><span class="chip neutral"><span class="glyph">1</span>Validate</span></div>
+            <p class="muted" style="font-size:var(--v2-font-size-ui);margin-top:6px">The server checks the adapter's config. A failed validation returns its own message; the form shows it under the field.</p>
+          </div>
+          <div>
+            <div class="row"><span class="chip neutral"><span class="glyph">2</span>Preview</span></div>
+            <p class="muted" style="font-size:var(--v2-font-size-ui);margin-top:6px">A bounded preview of the first records, before anything runs.</p>
+          </div>
+          <div>
+            <div class="row"><span class="chip neutral"><span class="glyph">3</span>Start</span></div>
+            <p class="muted" style="font-size:var(--v2-font-size-ui);margin-top:6px">One request starts ingestion. Pause, resume, disconnect, edit and remove stay available on the Sources screen.</p>
+          </div>
+        </div>
+      </section>
+      <section class="panel flat">
+        <p class="k">Example first record</p>
+        <p class="mono" style="margin-top:8px;font-size:var(--v2-font-size-caption)">cy.wikipedia.org · edit · bot · 907 bytes</p>
+        <p class="muted" style="font-size:var(--v2-font-size-caption);margin-top:6px">From the recorded capture, not live. Real values appear only after Preview.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+      <span class="stateword">explaining</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h3 class="lens-title">Wikimedia SSE is selected.</h3>
+    <p class="lens-body">It needs a single-line User-Agent. The poll interval field is ignored by this adapter, so validate leaves it out of the check.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: explaining. Wikimedia SSE needs a single-line User-Agent.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: explaining"><svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg></button>
+</aside>
+
+<footer class="concept-foot">
+  <span>LiveLens V2 concept · onboarding is bound to the real source contract</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+
+<script src="./assets/concept.js"></script>
+<script>
+(function () {
+  const kinds = {
+    'wikimedia.recentchange': ['Wikimedia SSE is selected.', 'It needs a single-line User-Agent. The poll interval field is ignored by this adapter.'],
+    'usgs.earthquake.summary': ['USGS polling is selected.', 'One upstream request per interval, and the interval must be at least 60 seconds.'],
+    'upload.csv': ['CSV upload is selected.', 'The file must be .csv and at most 1 MiB. The server spools it and creates an upload.csv source.']
+  };
+  document.querySelectorAll('.kind').forEach((el) => el.addEventListener('click', () => {
+    document.querySelectorAll('.kind').forEach(x => x.setAttribute('aria-pressed','false'));
+    el.setAttribute('aria-pressed','true');
+    const c = kinds[el.dataset.kind];
+    LiveLensConcept.setLens('explaining', c[0], c[1]);
+  }));
+  document.getElementById('validate').addEventListener('click', () => {
+    LiveLensConcept.setLens('validating', 'Checking the adapter configuration.', 'POST /sources would validate the fields against the control plane. This concept does not call the API.');
+  });
+  document.getElementById('save').addEventListener('click', () => {
+    const ua = document.getElementById('ua').value.trim();
+    if (!ua) LiveLensConcept.setLens('waiting', 'User-Agent is blank.', 'Enter a single-line User-Agent before saving the source.');
+    else LiveLensConcept.setLens('waiting', 'Confirm before saving.', 'Saving creates one source on your local control plane. Preview is recommended first.');
+  });
+  document.getElementById('preview').addEventListener('click', () => {
+    LiveLensConcept.setLens('waiting', 'Preview needs a saved source.', 'Save the configuration first; preview then reads a bounded sample.');
+  });
+})();
+</script>
+</body>
+</html>

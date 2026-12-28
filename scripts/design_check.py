@@ -31,7 +31,7 @@ TOKENS_CSS = ROOT / "design-system" / "tokens.css"
 MASTER_MD = ROOT / "design-system" / "MASTER.md"
 STYLE_TILE = ROOT / "design-system" / "style-tile.html"
 TOKEN_GROUPS = ("color", "space", "radius", "border", "font", "duration", "easing",
-                "elevation", "opacity", "size", "breakpoint")
+                "elevation", "opacity", "size", "breakpoint", "v2")
 
 STATES = ["healthy", "degraded", "stale", "replaying", "failed", "unknown"]
 
@@ -335,6 +335,55 @@ def _cvd_for(series, appearance):
     print()
 
 
+def check_v2_contrast(flat):
+    """V2 'Optical Bench' namespace: light and dark are checked independently."""
+    def color(name, appearance):
+        return str(resolve(flat, name, appearance))
+
+    text_pairs = [
+        ("V2 body text on canvas", "v2-color-ink-primary", "v2-color-canvas"),
+        ("V2 body text on panel", "v2-color-ink-primary", "v2-color-panel"),
+        ("V2 body text on raised", "v2-color-ink-primary", "v2-color-raised"),
+        ("V2 secondary label on panel", "v2-color-ink-secondary", "v2-color-panel"),
+        ("V2 tertiary text on panel", "v2-color-ink-tertiary", "v2-color-panel"),
+        ("V2 inverse text on accent", "v2-color-ink-inverse", "v2-color-accent-signal"),
+        ("V2 lens brass on panel", "v2-color-accent-lens", "v2-color-panel"),
+    ]
+    for state in STATES:
+        text_pairs.append((f"V2 {state} text on chip", f"v2-color-state-{state}-fg", f"v2-color-state-{state}-bg"))
+        text_pairs.append((f"V2 {state} text on panel", f"v2-color-state-{state}-fg", "v2-color-panel"))
+
+    non_text_pairs = [
+        ("V2 focus ring on canvas", "v2-color-focus-ring", "v2-color-canvas"),
+        ("V2 focus ring on panel", "v2-color-focus-ring", "v2-color-panel"),
+        ("V2 input boundary on panel", "v2-color-rule-control", "v2-color-panel"),
+    ]
+    for state in STATES:
+        non_text_pairs.append((f"V2 {state} border on panel", f"v2-color-state-{state}-border", "v2-color-panel"))
+    for i in range(1, 7):
+        non_text_pairs.append((f"V2 series {i} on panel", f"v2-color-chart-series-{i}", "v2-color-panel"))
+
+    print("## 2b. V2 Optical Bench contrast — both appearances, independently designed\n")
+    for appearance in APPEARANCES:
+        print(f"### V2 {appearance}\n")
+        print("| Pair | Foreground | Background | Ratio | Verdict |")
+        print("|---|---|---|---|---|")
+        for label, fg, bg in text_pairs:
+            ratio = contrast(color(fg, appearance), color(bg, appearance))
+            if ratio < 4.5:
+                failures.append(f"v2 text contrast {label} ({appearance})")
+            print(f"| {label} | {color(fg, appearance)} | {color(bg, appearance)} | {ratio:.2f}:1 | {'pass' if ratio >= 4.5 else 'FAIL'} |")
+        for label, fg, bg in non_text_pairs:
+            ratio = contrast(color(fg, appearance), color(bg, appearance))
+            if ratio < 3.0:
+                failures.append(f"v2 non-text contrast {label} ({appearance})")
+            print(f"| {label} | {color(fg, appearance)} | {color(bg, appearance)} | {ratio:.2f}:1 | {'pass' if ratio >= 3.0 else 'FAIL'} |")
+        print()
+    for appearance in APPEARANCES:
+        series = [str(resolve(flat, f"v2-color-chart-series-{i}", appearance)) for i in range(1, 7)]
+        _cvd_for(series, appearance)
+
+
 def check_scales(flat):
     print("## 4. Structural checks\n")
     problems = []
@@ -483,6 +532,7 @@ def main() -> int:
     print("Identity: Instrument Slate. One theme (dark). Contrast per WCAG 2.2 AA; CVD per Machado 2009.\n")
     check_parity(flat)
     check_contrast(flat)
+    check_v2_contrast(flat)
     check_cvd(flat)
     check_scales(flat)
     check_master_refs(flat)

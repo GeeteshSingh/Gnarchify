@@ -16,7 +16,7 @@
 <style>
 /* tokens:begin */
 /* LiveLens design tokens — GENERATED FILE, do not edit.
- * Source: design-system/tokens.json (sha256 819bc2ed04585cc63a3dd85a7f6e9a1636eedef32aa5b786d43183c5931f6b51)
+ * Source: design-system/tokens.json (sha256 9466b5172778bc2b52b1f2bc09e13f59d3eaa7c011a9101af6e50bcf54eda615)
  * Rebuild: python3 scripts/build_tokens.py
  * Identity: porcelain/graphite. Two appearances from one semantic palette.
  * :root carries the light appearance; dark is applied by the OS preference or [data-theme]. */
@@ -197,6 +197,112 @@
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1440px;
 
+  /* v2 */
+  --v2-color-canvas: #EEF1F5;
+  --v2-color-panel: #FFFFFF;
+  --v2-color-raised: #E5E9EF;
+  --v2-color-sunken: #E9EDF2;
+  --v2-color-overlay: #FFFFFF;
+  --v2-color-scrim: #0B1018;
+  --v2-color-ink-primary: #101418;
+  --v2-color-ink-secondary: #414854;
+  --v2-color-ink-tertiary: #5C6573;
+  --v2-color-ink-disabled: #8B94A1;
+  --v2-color-ink-inverse: #FFFFFF;
+  --v2-color-rule-hairline: #D5DBE3;
+  --v2-color-rule-strong: #B7C0CC;
+  --v2-color-rule-control: #6E7886;
+  --v2-color-focus-ring: #1746C8;
+  --v2-color-focus-offset: #FFFFFF;
+  --v2-color-accent-signal: #1746C8;
+  --v2-color-accent-lens: #8A5A0A;
+  --v2-color-accent-selection-bg: #E3ECFA;
+  --v2-color-state-healthy-fg: #1C6B44;
+  --v2-color-state-healthy-bg: #E2F1E8;
+  --v2-color-state-healthy-border: #0F3A25;
+  --v2-color-state-degraded-fg: #7A4E08;
+  --v2-color-state-degraded-bg: #F6EEDF;
+  --v2-color-state-degraded-border: #4A3005;
+  --v2-color-state-stale-fg: #515865;
+  --v2-color-state-stale-bg: #E9ECF0;
+  --v2-color-state-stale-border: #7C8694;
+  --v2-color-state-replaying-fg: #1746C8;
+  --v2-color-state-replaying-bg: #E2EBFC;
+  --v2-color-state-replaying-border: #1B49B8;
+  --v2-color-state-failed-fg: #B3262D;
+  --v2-color-state-failed-bg: #FAE5E6;
+  --v2-color-state-failed-border: #6E1216;
+  --v2-color-state-unknown-fg: #5C6573;
+  --v2-color-state-unknown-bg: #E9ECF0;
+  --v2-color-state-unknown-border: #7C8694;
+  --v2-color-chart-grid: #E2E7ED;
+  --v2-color-chart-axis: #545D6B;
+  --v2-color-chart-series-1: #0F38AA;
+  --v2-color-chart-series-2: #65050A;
+  --v2-color-chart-series-3: #167957;
+  --v2-color-chart-series-4: #658412;
+  --v2-color-chart-series-5: #0392BD;
+  --v2-color-chart-series-6: #2F134F;
+  --v2-font-family-display: 'Space Grotesk', ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --v2-font-family-data: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --v2-font-size-display: 56px;
+  --v2-font-size-display-sm: 40px;
+  --v2-font-size-title: 28px;
+  --v2-font-size-title-sm: 20px;
+  --v2-font-size-heading: 16px;
+  --v2-font-size-body: 14px;
+  --v2-font-size-ui: 13px;
+  --v2-font-size-caption: 12px;
+  --v2-font-size-micro: 11px;
+  --v2-font-size-metric: 32px;
+  --v2-font-weight-regular: 400;
+  --v2-font-weight-medium: 500;
+  --v2-font-weight-semibold: 600;
+  --v2-font-weight-bold: 700;
+  --v2-font-tracking-display: -0.03em;
+  --v2-font-tracking-heading: -0.015em;
+  --v2-font-tracking-data: 0.01em;
+  --v2-space-0: 2px;
+  --v2-space-1: 4px;
+  --v2-space-2: 8px;
+  --v2-space-3: 12px;
+  --v2-space-4: 16px;
+  --v2-space-5: 24px;
+  --v2-space-6: 32px;
+  --v2-space-7: 48px;
+  --v2-space-8: 64px;
+  --v2-space-9: 96px;
+  --v2-radius-chip: 4px;
+  --v2-radius-control: 8px;
+  --v2-radius-panel: 16px;
+  --v2-radius-surface: 22px;
+  --v2-radius-lens: 999px;
+  --v2-size-button: 40px;
+  --v2-size-button-sm: 32px;
+  --v2-size-input: 40px;
+  --v2-size-icon-sm: 16px;
+  --v2-size-icon-md: 20px;
+  --v2-size-icon-lg: 24px;
+  --v2-size-icon-xl: 32px;
+  --v2-size-lens: 64px;
+  --v2-size-header: 68px;
+  --v2-size-rail: 232px;
+  --v2-size-gutter: 40px;
+  --v2-size-panel-pad: 24px;
+  --v2-size-node: 148px;
+  --v2-size-hit-touch: 44px;
+  --v2-duration-press: 120ms;
+  --v2-duration-enter: 180ms;
+  --v2-duration-emphasis: 240ms;
+  --v2-duration-scene: 360ms;
+  --v2-duration-lens: 2400ms;
+  --v2-easing-crisp: cubic-bezier(0.2, 0, 0, 1);
+  --v2-easing-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --v2-elevation-none: none;
+  --v2-elevation-raised: 0 1px 2px rgba(8, 16, 32, 0.08);
+  --v2-elevation-overlay: 0 18px 48px rgba(8, 16, 32, 0.28);
+  --v2-elevation-lens: 0 10px 30px rgba(8, 16, 32, 0.22);
+
   /* prefers-reduced-motion collapses every duration to the state-change floor. */
   --motion-reduced: 0ms;
 }
@@ -257,6 +363,53 @@
     --color-chart-seq-5: #6aafff;
     --color-selection-bg: #1b2a3a;
     --color-selection-rule: #6aafff;
+
+    /* v2 */
+    --v2-color-canvas: #0B1018;
+    --v2-color-panel: #121924;
+    --v2-color-raised: #1A2431;
+    --v2-color-sunken: #080C12;
+    --v2-color-overlay: #19222F;
+    --v2-color-scrim: #03060A;
+    --v2-color-ink-primary: #EDF1F6;
+    --v2-color-ink-secondary: #B4C0D0;
+    --v2-color-ink-tertiary: #8593A6;
+    --v2-color-ink-disabled: #5E6B7D;
+    --v2-color-ink-inverse: #0B1018;
+    --v2-color-rule-hairline: #263243;
+    --v2-color-rule-strong: #3B4A5E;
+    --v2-color-rule-control: #8798AE;
+    --v2-color-focus-ring: #8AB6FF;
+    --v2-color-focus-offset: #121924;
+    --v2-color-accent-signal: #8AB6FF;
+    --v2-color-accent-lens: #F2B64B;
+    --v2-color-accent-selection-bg: #152238;
+    --v2-color-state-healthy-fg: #6AD695;
+    --v2-color-state-healthy-bg: #0C1F16;
+    --v2-color-state-healthy-border: #4C9A6C;
+    --v2-color-state-degraded-fg: #F0B968;
+    --v2-color-state-degraded-bg: #1D160A;
+    --v2-color-state-degraded-border: #A67D38;
+    --v2-color-state-stale-fg: #93A1B4;
+    --v2-color-state-stale-bg: #0D1219;
+    --v2-color-state-stale-border: #6C7C91;
+    --v2-color-state-replaying-fg: #8AB6FF;
+    --v2-color-state-replaying-bg: #0C1730;
+    --v2-color-state-replaying-border: #4E7ED6;
+    --v2-color-state-failed-fg: #FF7A73;
+    --v2-color-state-failed-bg: #210D0E;
+    --v2-color-state-failed-border: #A8474B;
+    --v2-color-state-unknown-fg: #93A1B4;
+    --v2-color-state-unknown-bg: #0D1219;
+    --v2-color-state-unknown-border: #6C7C91;
+    --v2-color-chart-grid: #222D3B;
+    --v2-color-chart-axis: #93A1B4;
+    --v2-color-chart-series-1: #B7CFE0;
+    --v2-color-chart-series-2: #C28A3C;
+    --v2-color-chart-series-3: #4DAC8D;
+    --v2-color-chart-series-4: #D7C931;
+    --v2-color-chart-series-5: #C4659F;
+    --v2-color-chart-series-6: #9383E1;
   }
 }
 
@@ -315,6 +468,53 @@
   --color-chart-seq-5: #6aafff;
   --color-selection-bg: #1b2a3a;
   --color-selection-rule: #6aafff;
+
+  /* v2 */
+  --v2-color-canvas: #0B1018;
+  --v2-color-panel: #121924;
+  --v2-color-raised: #1A2431;
+  --v2-color-sunken: #080C12;
+  --v2-color-overlay: #19222F;
+  --v2-color-scrim: #03060A;
+  --v2-color-ink-primary: #EDF1F6;
+  --v2-color-ink-secondary: #B4C0D0;
+  --v2-color-ink-tertiary: #8593A6;
+  --v2-color-ink-disabled: #5E6B7D;
+  --v2-color-ink-inverse: #0B1018;
+  --v2-color-rule-hairline: #263243;
+  --v2-color-rule-strong: #3B4A5E;
+  --v2-color-rule-control: #8798AE;
+  --v2-color-focus-ring: #8AB6FF;
+  --v2-color-focus-offset: #121924;
+  --v2-color-accent-signal: #8AB6FF;
+  --v2-color-accent-lens: #F2B64B;
+  --v2-color-accent-selection-bg: #152238;
+  --v2-color-state-healthy-fg: #6AD695;
+  --v2-color-state-healthy-bg: #0C1F16;
+  --v2-color-state-healthy-border: #4C9A6C;
+  --v2-color-state-degraded-fg: #F0B968;
+  --v2-color-state-degraded-bg: #1D160A;
+  --v2-color-state-degraded-border: #A67D38;
+  --v2-color-state-stale-fg: #93A1B4;
+  --v2-color-state-stale-bg: #0D1219;
+  --v2-color-state-stale-border: #6C7C91;
+  --v2-color-state-replaying-fg: #8AB6FF;
+  --v2-color-state-replaying-bg: #0C1730;
+  --v2-color-state-replaying-border: #4E7ED6;
+  --v2-color-state-failed-fg: #FF7A73;
+  --v2-color-state-failed-bg: #210D0E;
+  --v2-color-state-failed-border: #A8474B;
+  --v2-color-state-unknown-fg: #93A1B4;
+  --v2-color-state-unknown-bg: #0D1219;
+  --v2-color-state-unknown-border: #6C7C91;
+  --v2-color-chart-grid: #222D3B;
+  --v2-color-chart-axis: #93A1B4;
+  --v2-color-chart-series-1: #B7CFE0;
+  --v2-color-chart-series-2: #C28A3C;
+  --v2-color-chart-series-3: #4DAC8D;
+  --v2-color-chart-series-4: #D7C931;
+  --v2-color-chart-series-5: #C4659F;
+  --v2-color-chart-series-6: #9383E1;
 }
 
 [data-theme="light"] {
@@ -372,6 +572,53 @@
   --color-chart-seq-5: #1f6fb2;
   --color-selection-bg: #e9f1fb;
   --color-selection-rule: #0066cc;
+
+  /* v2 */
+  --v2-color-canvas: #EEF1F5;
+  --v2-color-panel: #FFFFFF;
+  --v2-color-raised: #E5E9EF;
+  --v2-color-sunken: #E9EDF2;
+  --v2-color-overlay: #FFFFFF;
+  --v2-color-scrim: #0B1018;
+  --v2-color-ink-primary: #101418;
+  --v2-color-ink-secondary: #414854;
+  --v2-color-ink-tertiary: #5C6573;
+  --v2-color-ink-disabled: #8B94A1;
+  --v2-color-ink-inverse: #FFFFFF;
+  --v2-color-rule-hairline: #D5DBE3;
+  --v2-color-rule-strong: #B7C0CC;
+  --v2-color-rule-control: #6E7886;
+  --v2-color-focus-ring: #1746C8;
+  --v2-color-focus-offset: #FFFFFF;
+  --v2-color-accent-signal: #1746C8;
+  --v2-color-accent-lens: #8A5A0A;
+  --v2-color-accent-selection-bg: #E3ECFA;
+  --v2-color-state-healthy-fg: #1C6B44;
+  --v2-color-state-healthy-bg: #E2F1E8;
+  --v2-color-state-healthy-border: #0F3A25;
+  --v2-color-state-degraded-fg: #7A4E08;
+  --v2-color-state-degraded-bg: #F6EEDF;
+  --v2-color-state-degraded-border: #4A3005;
+  --v2-color-state-stale-fg: #515865;
+  --v2-color-state-stale-bg: #E9ECF0;
+  --v2-color-state-stale-border: #7C8694;
+  --v2-color-state-replaying-fg: #1746C8;
+  --v2-color-state-replaying-bg: #E2EBFC;
+  --v2-color-state-replaying-border: #1B49B8;
+  --v2-color-state-failed-fg: #B3262D;
+  --v2-color-state-failed-bg: #FAE5E6;
+  --v2-color-state-failed-border: #6E1216;
+  --v2-color-state-unknown-fg: #5C6573;
+  --v2-color-state-unknown-bg: #E9ECF0;
+  --v2-color-state-unknown-border: #7C8694;
+  --v2-color-chart-grid: #E2E7ED;
+  --v2-color-chart-axis: #545D6B;
+  --v2-color-chart-series-1: #0F38AA;
+  --v2-color-chart-series-2: #65050A;
+  --v2-color-chart-series-3: #167957;
+  --v2-color-chart-series-4: #658412;
+  --v2-color-chart-series-5: #0392BD;
+  --v2-color-chart-series-6: #2F134F;
 }
 
 @media (prefers-reduced-motion: reduce) {
