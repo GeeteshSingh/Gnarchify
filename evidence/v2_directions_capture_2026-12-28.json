@@ -1,0 +1,642 @@
+[
+  {
+    "dir": "tidal",
+    "page": "landing",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-landing-light-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "landing",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-landing-light-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "landing",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-landing-dark-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "landing",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-landing-dark-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "lens",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-lens-light-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "lens",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-lens-light-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "lens",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-lens-dark-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "lens",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-lens-dark-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "pipeline-lab",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-pipeline-lab-light-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "pipeline-lab",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-pipeline-lab-light-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "pipeline-lab",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-pipeline-lab-dark-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "pipeline-lab",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-pipeline-lab-dark-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "architecture",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-architecture-light-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "architecture",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-architecture-light-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "architecture",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-architecture-dark-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "architecture",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-architecture-dark-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "index",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-index-light-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "index",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-index-light-390.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "index",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "tidal/shots/tidal-index-dark-1440.png"
+  },
+  {
+    "dir": "tidal",
+    "page": "index",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "tidal/shots/tidal-index-dark-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "landing",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-landing-light-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "landing",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-landing-light-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "landing",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-landing-dark-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "landing",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-landing-dark-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "lens",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-lens-light-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "lens",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-lens-light-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "lens",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-lens-dark-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "lens",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-lens-dark-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "pipeline-lab",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-pipeline-lab-light-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "pipeline-lab",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-pipeline-lab-light-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "pipeline-lab",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-pipeline-lab-dark-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "pipeline-lab",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-pipeline-lab-dark-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "architecture",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-architecture-light-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "architecture",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-architecture-light-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "architecture",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-architecture-dark-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "architecture",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-architecture-dark-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "index",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-index-light-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "index",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-index-light-390.png"
+  },
+  {
+    "dir": "prism",
+    "page": "index",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "prism/shots/prism-index-dark-1440.png"
+  },
+  {
+    "dir": "prism",
+    "page": "index",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "prism/shots/prism-index-dark-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "landing",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-landing-light-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "landing",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-landing-light-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "landing",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-landing-dark-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "landing",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-landing-dark-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "lens",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-lens-light-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "lens",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-lens-light-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "lens",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-lens-dark-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "lens",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-lens-dark-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "pipeline-lab",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-pipeline-lab-light-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "pipeline-lab",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-pipeline-lab-light-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "pipeline-lab",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-pipeline-lab-dark-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "pipeline-lab",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-pipeline-lab-dark-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "architecture",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-architecture-light-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "architecture",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-architecture-light-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "architecture",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-architecture-dark-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "architecture",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-architecture-dark-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "index",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-index-light-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "index",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-index-light-390.png"
+  },
+  {
+    "dir": "transit",
+    "page": "index",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "transit/shots/transit-index-dark-1440.png"
+  },
+  {
+    "dir": "transit",
+    "page": "index",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "transit/shots/transit-index-dark-390.png"
+  },
+  {
+    "dir": "",
+    "page": "index",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/gallery-light-1440.png"
+  },
+  {
+    "dir": "",
+    "page": "index",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/gallery-light-390.png"
+  },
+  {
+    "dir": "",
+    "page": "index",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "overflow": -15,
+    "axe": [],
+    "shot": "shots/gallery-dark-1440.png"
+  },
+  {
+    "dir": "",
+    "page": "index",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "overflow": 0,
+    "axe": [],
+    "shot": "shots/gallery-dark-390.png"
+  }
+]

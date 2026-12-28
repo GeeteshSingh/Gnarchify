@@ -1,0 +1,150 @@
+{
+  "measuredAt": "2026-12-28T11:04:40.971Z",
+  "chrome": "/home/geeteshsingh/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+  "bytes": {
+    "index.html": {
+      "raw": 2067,
+      "gzip": 962
+    },
+    "companion-canvas.js": {
+      "raw": 3021,
+      "gzip": 1197
+    },
+    "companion-webgl.js": {
+      "raw": 2363,
+      "gzip": 1151
+    }
+  },
+  "runs": [
+    {
+      "label": "c2d-warm",
+      "spike": {
+        "mode": "canvas2d",
+        "ms": 7,
+        "bytes": 0
+      },
+      "wallMs": 359,
+      "nav": {
+        "paint": [
+          [
+            "first-paint",
+            268
+          ],
+          [
+            "first-contentful-paint",
+            268
+          ]
+        ],
+        "nav": 141
+      },
+      "fallback": {
+        "mode": null
+      }
+    },
+    {
+      "label": "c2d-2",
+      "spike": {
+        "mode": "canvas2d",
+        "ms": 0.8000000007450581,
+        "bytes": 0
+      },
+      "wallMs": 468,
+      "nav": {
+        "paint": [
+          [
+            "first-paint",
+            360
+          ],
+          [
+            "first-contentful-paint",
+            360
+          ]
+        ],
+        "nav": 213
+      },
+      "fallback": {
+        "mode": null
+      }
+    },
+    {
+      "label": "c2d-4g",
+      "spike": {
+        "mode": "canvas2d",
+        "ms": 2.800000000745058,
+        "bytes": 0
+      },
+      "wallMs": 512,
+      "nav": {
+        "paint": [
+          [
+            "first-paint",
+            312
+          ],
+          [
+            "first-contentful-paint",
+            312
+          ]
+        ],
+        "nav": 243
+      },
+      "fallback": {
+        "mode": null
+      }
+    },
+    {
+      "label": "gl-warm",
+      "spike": {
+        "mode": "webgl",
+        "ms": 1.699999999254942
+      },
+      "wallMs": 1508,
+      "nav": {
+        "paint": [],
+        "nav": 202
+      },
+      "fallback": {
+        "mode": null
+      }
+    },
+    {
+      "label": "gl-4g",
+      "spike": {
+        "mode": "webgl",
+        "ms": 0.19999999925494194
+      },
+      "wallMs": 1454,
+      "nav": {
+        "paint": [],
+        "nav": 222
+      },
+      "fallback": {
+        "mode": null
+      }
+    },
+    {
+      "label": "gl-off",
+      "spike": {
+        "mode": "fallback",
+        "ms": 163.30000000074506
+      },
+      "wallMs": 227,
+      "nav": {
+        "paint": [
+          [
+            "first-paint",
+            168
+          ],
+          [
+            "first-contentful-paint",
+            168
+          ]
+        ],
+        "nav": 157
+      },
+      "fallback": {
+        "hidden": false,
+        "mode": "svg"
+      }
+    }
+  ]
+}

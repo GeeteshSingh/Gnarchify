@@ -70,3 +70,96 @@ installed licences, the official package documentation and our own spike measure
 - Do not install arbitrary scripts, grant permissions, or buy anything. `impeccable`'s compiled launcher and
   screenshot tooling stay unused unless the owner approves the download.
 - A skill never overrides security, accessibility, the master spec or the evidence rules.
+
+---
+
+## 2. Data in Motion creative revision (GNAR-81, 2026-12-28)
+
+Scope: three directions for Landing, Lens companion and Pipeline Laboratory plus Architecture Studio briefs and
+the comparison gallery (`renders/v2-directions/`). No product code changed. Skills below were read in full in
+this thread: `frontend-design` (org scope), `ui-ux-pro-max` (project), `impeccable` (project) and
+`emil-design-eng` (org scope). The following records concrete decisions, not a list of names.
+
+### 2.1 `frontend-design` — visual identity and composition
+
+- **Grounded in the subject, then three plans reviewed before code.** Each direction was planned around a real
+  data-engineering metaphor (watershed / optical instrument / transit operations) with its own palette, type and
+  layout wireframe before any page was written. When the three plans all started to converge on "a row of five
+  cards", the landing composition for each was revised: Tidal got an asymmetric watershed, Prism a centred
+  statement + rail, Transit an operations board. This is the skill's two-pass plan-review rule applied.
+- **Boldness spent in one place per direction.** Tidal spends it on the flowing watershed; Prism on the
+  perspective rail; Transit on the station map. The rest of each direction is kept quiet: plain buttons, one
+  geometry family, no repeated decorative cards.
+- **Generic-default checks caught and removed.** Dropped the "eyebrow above every section" pattern from all
+  three directions (replaced with short headings where they carry meaning); removed the "→" suffix from CTAs;
+  avoided a white-card wall on pale grey by using directional surface systems; rejected the terracotta-on-cream
+  generated default; Tidal and Transit use bespoke type pairings instead of the single default grotesk. The
+  status word + glyph + colour pattern stays because V1/V2 accessibility requires it.
+- **Writing as design content.** Headlines answer the five-second question in plain words ("Make every stage of
+  your data pipeline visible.", "Every record has a route.", "See where your data flows — and where it pools."),
+  with errors naming what happened and one next action. "Simulation", "Recorded evidence" and "Local runtime" are
+  separate mode tabs rather than a disclaimer paragraph in the hero.
+- **Failure states give direction.** The source-failure view says one direct failure, four affected, zero
+  dropped and names the retry/offset rule, rather than showing a vague red state.
+
+### 2.2 `ui-ux-pro-max` — usability and accessibility checks
+
+- Ran `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "real-time pipeline dashboard accessibility motion"
+  --domain ux -n 5` (local data only, no network). Its top matches were **Motion Sensitivity**, **Reduced
+  Motion**, **Excessive Motion** (high severity) and **Never Block Paste**.
+- From those results: each direction allows only 1–2 animated elements per view (one flow/rail/dash element,
+  never every card); every CSS file ends with a `prefers-reduced-motion: reduce` rule that removes motion and
+  keeps the readable final state; no scroll-jacking or parallax; the mode tabs and state selectors are real
+  buttons, not hover-only affordances; the Lab's seek/speed controls never block paste or focus.
+- Priority-table checks applied directly: 44 px minimum targets on mobile (`.btn`, `.theme-btn`, `.scenario-btn`,
+  `.state-btn`, `.mode-tab`, `.speed-btn`, `.nav a`, `.station`, `.rail-stage` are 44 px below 767 px);
+  labels stay visible (no placeholder-only labels in the architecture inspector); status is conveyed by word,
+  glyph and colour, never colour alone; focus-visible outline is present on every control; contrast fixes for
+  small data labels came out of the axe pass, not from palette guesses.
+- Rejected from the skill's palette/landing queries: any Google Fonts `@import` or CDN font (no third-party
+  request), and a generic dark-OLED + green CTA look.
+
+### 2.3 `impeccable` — modes, replacement vs refinement, and visual proof
+
+- **Redesign replaces; it does not split the difference.** The rejected Optical Bench was treated as an
+  anti-reference, not polished. Each direction redefines the visual world, type, palette, companion and layouts
+  from a new premise; nothing of the round brass reticle or the blue-galaxy bench survives as a logo or motif.
+- **Mode per surface.** Landing is Persuade (the journey is the hero, one decisive CTA), Pipeline Laboratory and
+  Architecture Studio are Operate (scanability, state precision, native controls first), and the companion pages
+  are Experience/Read hybrids (the artifact leads, explanation is short). This is why the Pipeline Lab shows the
+  reconciliation identity beside the counters and why the Landing uses a single bold statement instead of a
+  feature wall.
+- **Visual verification, not test-only acceptance.** Its "verify by looking at the rendered result" rule drove
+  the screenshot inspection loop: 64 captures were taken, key pages were opened and critiqued, and the result
+  was four fixes (quarantine/accept gating until the engine actually processed records, full-text titles on
+  truncated chips, removal of redundant aria-labels, contrast corrections, target sizes). A green axe run alone
+  was not treated as visual acceptance.
+- Its absolute bans were honored: no glassmorphism, no decorative gradient, no fake AI chat/thinking UI and no
+  invented numbers. The companions are hand-drawn SVG with deterministic state geometry, not "AI mascots".
+
+### 2.4 `emil-design-eng` — interaction and motion craft
+
+- Pressable controls in all directions use `:active { transform: scale(0.97) }` (0.985 for large station/rail
+  targets) with 120–160 ms transitions on transform and colour only; no `transition: all` anywhere.
+- Hover styles are gated behind `@media (hover: hover) and (pointer: fine)`; focus-visible outlines are kept.
+- Easing is the custom arrive curve `cubic-bezier(0.23, 1, 0.32, 1)`; UI durations stay under 300 ms; the only
+  longer loop is a low-contrast flow/dash hint that stops under reduced motion and never drives state.
+- State changes are transitions (interruptible), not restarting keyframe sequences, and are never attached to
+  keyboard-only actions. The scenario playback advances whole engine steps rather than animating records
+  continuously.
+- The contract's stricter reduced-motion requirement (collapse to instant) takes priority over the skill's
+  softer "gentler, not zero" preference, per the project's instruction hierarchy.
+
+### 2.5 Other skills that were requested — availability recorded honestly
+
+- **`build-web-data-visualization`** — skill files are not present in this thread's installed locations or disk
+  search; no claim of use. Equivalent practices were applied from the repo's existing contract: a fixed
+  left-to-right layered topology (no force layout), directional connectors, screen-reader topology summary,
+  direct labels and data tables/values that match the headline, and the capture + axe verification loop.
+- **`chrome-devtools`** — skill files and MCP tools did not surface in this session; not claimed. Browser
+  diagnostics ran with the repo's CDP harness (`renders/v2-directions/capture.mjs`) on Chromium 1255: axe,
+  overflow, 64 screenshots, and the companion spike timing bytes with network throttling and a no-WebGL launch.
+- **`game-studio`** — not installed in this session; not claimed. The companion HUD/overlay budget from Phase 1
+  was respected by design: companions sit in flow or as a small marker, never as an obstructive panel.
+- **`webapp-testing`** — not installed; the CDP capture harness covers the same functional/visual acceptance
+  intent for concept pages.

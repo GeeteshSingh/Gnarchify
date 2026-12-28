@@ -1,0 +1,77 @@
+[
+ {
+  "name": "tidal landing failure toggles rail state",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "tidal landing failure shows collect failed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "tidal station select updates explanation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prism lab starts at quarantine step 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prism lab step 1 does not show quarantine rows yet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prism lab next advances to step 2",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prism lab reconciliation accepted/quarantined",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prism lab stage Clean degraded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "prism lab scenario switch resets and selects",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "transit lens warning state updates title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "transit lens failure state updates companion",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "ARCH-007 passed finding has no failure-shaped title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "architecture node selects linked finding",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "architecture companion follows node state",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "no external network requests across smoke pages",
+  "ok": true,
+  "detail": ""
+ }
+]

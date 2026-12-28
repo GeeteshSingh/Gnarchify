@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism — LiveLens V2 direction brief</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Prism direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Prism direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html" aria-current="page">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="badge">Prism · Direction brief</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="dir-title">
+    <p class="kicker">Direction 2 of 3 · concept brief</p>
+    <h1 class="title" id="dir-title">Prism — a precision optical bench for data movement.</h1>
+    <p class="lead" style="margin-top:10px">The pipeline is an instrument rail: five calibrated stages mount on a shared beam, and a source failure makes one stage fail while its four dependants read amber. Light is <strong>Daylight Lab</strong> (cool porcelain, cobalt beam); dark is <strong>Blackout Lab</strong> (deep navy-black, ice-blue signal and warm prism brass).</p>
+    <div class="photos">
+      <a class="photo-link" href="./landing.html"><img src="./shots/prism-landing-light-1440.png" alt="Prism landing light"><span>Landing · light</span></a>
+      <a class="photo-link" href="./landing.html"><img src="./shots/prism-landing-dark-1440.png" alt="Prism landing dark"><span>Landing · dark</span></a>
+      <a class="photo-link" href="./landing.html"><img src="./shots/prism-landing-light-390.png" alt="Prism landing mobile"><span>Landing · mobile</span></a>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <a class="btn primary" href="./landing.html">Open Landing</a>
+      <a class="btn" href="./lens.html">Meet Prism (Lens)</a>
+      <a class="btn" href="./pipeline-lab.html">Open Pipeline Lab</a>
+      <a class="btn" href="./architecture.html">Architecture treatment</a>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="tokens-title">
+    <h2 id="tokens-title">Design tokens and typography</h2>
+    <div class="swatches">
+      <div class="swatch"><div class="c" style="background:var(--bg)"></div><div><b>Canvas</b><code>light #E8ECF4 · dark #07090F</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--surface)"></div><div><b>Surface</b><code>light #FFFFFF · dark #0F131D</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--ink)"></div><div><b>Ink</b><code>light #0B1220 · dark #F1F4FA</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--accent)"></div><div><b>Signal</b><code>light #1D4ED8 · dark #9CBCFF</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--mark)"></div><div><b>Prism brass</b><code>light #B3471C · dark #FF8A5B</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--ok-bg)"></div><div><b>Healthy fill</b><code>light #D9EEE4 · dark #0B2B1F</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--warn-bg)"></div><div><b>Degraded fill</b><code>light #F8E4C4 · dark #2F230C</code></div></div>
+      <div class="swatch"><div class="c" style="background:var(--bad-bg)"></div><div><b>Failed fill</b><code>light #F9DAD6 · dark #35130F</code></div></div>
+    </div>
+    <div class="type-row">
+      <div><p class="caption">Space Grotesk · display + interface</p><p class="big">Every stage,<br>measured.</p></div>
+      <div><p class="caption">JetBrains Mono · every value and id</p><p class="data">stage collect · received 82<br>reconciliation: 20 = 14 + 6 + 0<br>ruleset v1 · ARCH-002 · E_VALUE_NOT_NUMERIC</p><p class="caption" style="margin-top:8px">Radius 4 / 6 / 10 / 12 px. Spacing 4, 8, 12, 16, 24, 32, 40. Component geometry is square-cornered like a lab instrument; the 3D rail is CSS perspective only.</p></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="motion-title">
+    <h2 id="motion-title">Motion storyboard</h2>
+    <div class="motion">
+      <div><span class="t">0 ms</span><div class="bar"><i style="--w:15%"></i></div><h3>Calibrate</h3><p>Page enters with one masked sweep along the rail; no per-card fade-up.</p></div>
+      <div><span class="t">120 ms</span><div class="bar"><i style="--w:45%"></i></div><h3>Press</h3><p>Pressable stages scale to 0.985 on transform only, in 120 ms with custom ease-out.</p></div>
+      <div><span class="t">240 ms</span><div class="bar"><i style="--w:76%"></i></div><h3>Shift</h3><p>A failure step recolours the stage borders and the rail light in 240 ms; counts jump to the new engine step.</p></div>
+      <div><span class="t">reduce</span><div class="bar"><i style="--w:100%"></i></div><h3>Still</h3><p>Reduced motion removes the sweep and keeps state words and colour pairs legible without movement.</p></div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="perf-title">
+    <h2 id="perf-title">Performance feasibility</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Measured (Chromium 1255, this device)</h3>
+        <ul>
+          <li>Minimal hand-written WebGL companion: <strong>2,363 B raw / 1,151 B gzip</strong>; first in-page frame 0.2–1.7 ms (SwiftShader).</li>
+          <li>Canvas 2D companion: <strong>3,021 B raw / 1,197 B gzip</strong>; first frame under 3 ms.</li>
+          <li>No-WebGL fallback: SVG rendered in 163 ms; the shipped Prism character is SVG + CSS, so the fallback is the default.</li>
+          <li>Lazy contract: the spike scripts load on demand only, never in the initial page bundle. Directions ship 0 kB of framework JS.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Trade-offs</h3>
+        <ul>
+          <li>CSS perspective on the landing rail is cheap and readable by screen readers; flattening it under reduced motion and on mobile keeps text unrotated.</li>
+          <li>No Three.js / R3F; avoids the measured 254 kB gzip lazy chunk.</li>
+          <li>All interactions are native buttons and selects, keeping keyboard reachability and axe contrast simple.</li>
+          <li>The 3D rail could later be enhanced with a ~1.2 kB Canvas layer behind a flag, but it is not required for the identity.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="fix-title">
+    <h2 id="fix-title">Regression ledger fixed in this direction</h2>
+    <div class="card" style="padding:15px;margin-top:12px">
+      <ul style="margin:0;padding-left:16px;display:grid;gap:5px;font-size:11px;color:var(--ink-2)">
+        <li><strong>ARCH-007:</strong> the passed finding uses the shared passed wording (“ARCH-007 PASSED on ruleset v1…”) and never the failure-shaped rule title.</li>
+        <li><strong>Chart headline vs values:</strong> the direction brief prints only values that match the sentence; chart claims and numbers share one formatter.</li>
+        <li><strong>Assistant overlay:</strong> Prism sits in a layout column or collapses to an inline marker; it never floats over content.</li>
+        <li><strong>Recorded Runs previews:</strong> recorded/not-live states use explicit wording and a timestamp, with no ambiguous failure-shaped previews.</li>
+        <li><strong>Status words:</strong> only healthy, degraded, stale, replaying, failed, unknown are used for operational state.</li>
+        <li><strong>Logo:</strong> the approved V1 rounded-square waveform mark is restored in every header.</li>
+        <li><strong>Empty space and geometry:</strong> a single 4/6/10/12 radius family and compact spacing keep the screen dense without crowding.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="review-title">
+    <h2 id="review-title">Four-perspective review</h2>
+    <div class="review">
+      <div class="card"><h3>Non-technical stakeholder</h3><p>The centred headline and the rail with “Collect / Store / Clean / Analyse / Deliver” make the product legible in one glance; failure simulation is one click.</p></div>
+      <div class="card"><h3>College student / beginner</h3><p>Technical names sit inside disclosure rows. The stage detail explains what each step does in plain verbs before naming the tier.</p></div>
+      <div class="card"><h3>Junior data engineer</h3><p>State words, counts and the reconciliation equation are always visible together. Notes name the evidence and one recovery action.</p></div>
+      <div class="card"><h3>Senior / hiring manager</h3><p>The instrument metaphor is restrained and every value is traceable to the engine; architecture findings show rule id, ruleset version and used values.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Prism · concept brief</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/engine.js"></script>
+</body>
+</html>

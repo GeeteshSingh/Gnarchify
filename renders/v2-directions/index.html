@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveLens V2 — Data in Motion · three directions</title>
+<style>
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --bg: #F1F0EC; --surface: #FFFFFF; --surface-2: #E7E5DF;
+    --ink: #15181D; --ink-2: #3C434E; --ink-3: #5C6471;
+    --line: #CFCBC1; --accent: #0A6570; --accent-ink: #FFFFFF;
+    --mark: #9A4B12; --ok-fg: #0D6847; --ok-bg: #D9EEE4;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0C0E12; --surface: #151920; --surface-2: #1F252F;
+    --ink: #F0F3F7; --ink-2: #BCC5D3; --ink-3: #8E99AA;
+    --line: #2B3340; --accent: #73D6CB; --accent-ink: #06201D;
+    --mark: #F0B467; --ok-fg: #7BE0AD; --ok-bg: #0D2E22;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "DejaVu Sans", "Noto Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, "JetBrains Mono", monospace; }
+  .wrap { width: min(100%, 1400px); margin: 0 auto; padding: 22px clamp(16px, 3.4vw, 44px) 44px; }
+  header.top { display: flex; align-items: center; gap: 14px; padding: 14px clamp(16px, 3.4vw, 44px); border-bottom: 1px solid var(--line); background: var(--surface); flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 17px; }
+  .brand svg { width: 28px; height: 28px; }
+  .logo-bg { fill: var(--accent); }
+  .logo-mark { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+  [data-theme="dark"] .logo-mark { stroke: #06201D; }
+  .top .ctx { font-size: 12px; color: var(--ink-3); border-left: 1px solid var(--line); padding-left: 12px; }
+  .spacer { flex: 1; }
+  .theme-btn { height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink-2); font-size: 11px; }
+  .theme-btn:active { transform: scale(0.97); }
+  .hero { padding: 30px 0 8px; display: grid; gap: 12px; max-width: 1040px; }
+  .kicker { font-family: ui-monospace, monospace; font-size: 11px; color: var(--ink-3); }
+  h1 { font-family: "Charter", "Bitstream Charter", Georgia, serif; font-size: clamp(38px, 5vw, 68px); line-height: 0.98; letter-spacing: -0.025em; }
+  .lead { color: var(--ink-2); font-size: 16px; max-width: 68ch; }
+  .hero-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.03em; }
+  .pill.ok { color: var(--ok-fg); background: var(--ok-bg); }
+
+  .compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; align-items: start; }
+  .dir { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; display: grid; }
+  .dir-shot { display: block; position: relative; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .dir-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .dir-body { padding: 16px; display: grid; gap: 10px; }
+  .dir-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dir h2 { font-family: "Charter", "Bitstream Charter", Georgia, serif; font-size: 27px; line-height: 1; letter-spacing: -0.015em; }
+  .dir .no { font-family: ui-monospace, monospace; font-size: 10px; color: var(--ink-3); }
+  .dir p { font-size: 12px; color: var(--ink-2); }
+  .dir .thesis { font-size: 13px; color: var(--ink); }
+  .palette { display: flex; gap: 4px; }
+  .palette span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--line); }
+  .dir-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dir-links a { text-decoration: none; font-size: 11px; font-weight: 600; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; color: var(--ink); background: var(--bg); }
+  .dir-links a:first-child { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .thumbs a { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface-2); }
+  .thumbs img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+
+  .band { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 22px; }
+  h2.sec { font-family: "Charter", "Bitstream Charter", Georgia, serif; font-size: 28px; letter-spacing: -0.01em; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 12px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11px; color: var(--ink-3); font-weight: 600; background: var(--surface-2); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; width: 170px; }
+  .review { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .review article { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 13px; }
+  .review h3 { font-size: 13px; }
+  .review p { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+  .fixlist { font-size: 12px; color: var(--ink-2); padding-left: 18px; margin: 10px 0 0; display: grid; gap: 5px; }
+  .foot { border-top: 1px solid var(--line); margin-top: 30px; padding: 16px clamp(16px, 3.4vw, 44px); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--ink-3); }
+  @media (max-width: 980px) { .compare { grid-template-columns: 1fr; } .review { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Data in Motion gallery">
+    <svg viewBox="0 0 30 30" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">V2 creative revision · Data in Motion</span>
+  <span class="spacer"></span>
+  <span class="pill ok">3 directions · concept only</span>
+  <button class="theme-btn" type="button" id="theme-toggle" aria-pressed="false">Dark theme</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">LiveLens V2 · creative revision · 2026-12-28</p>
+    <h1>Data in Motion.<br>Three genuinely different directions.</h1>
+    <p class="lead">Each direction is a full visual world for Landing, the Lens companion, the Pipeline Laboratory and an Architecture Studio treatment — built from the real deterministic scenario engine, the accepted preservation contract and the frozen rule set. No product code changed. Pick the one to extend to the other four surfaces.</p>
+    <div class="hero-meta">
+      <span class="pill">deterministic data only</span>
+      <span class="pill">$0 · no dependencies</span>
+      <span class="pill">light + dark designed independently</span>
+      <span class="pill">1440×900 · 390×844</span>
+      <span class="pill">axe 0 · overflow 0</span>
+    </div>
+  </section>
+
+  <section class="compare" aria-label="Three direction comparison">
+    <article class="dir">
+      <a class="dir-shot" href="./tidal/landing.html"><img src="./tidal/shots/tidal-landing-light-1440.png" alt="Tidal landing, light theme"></a>
+      <div class="dir-body">
+        <div class="dir-head"><h2>Tidal</h2><span class="no">01 · watershed</span></div>
+        <p class="thesis">Data as a river system: one continuous current, five station markers, a visible branch to quarantine, and a pebble-lens companion called Rill.</p>
+        <div class="palette" role="img" aria-label="Tidal palette"><span style="background:#EEF4F0"></span><span style="background:#0A6570"></span><span style="background:#9A4B12"></span><span style="background:#06161A"></span><span style="background:#5FD8C5"></span></div>
+        <p><strong>Best for:</strong> approachability and editorial calm. Serif display, paper-mist light theme, deep-water dark theme.</p>
+        <div class="thumbs">
+          <a href="./tidal/landing.html"><img src="./tidal/shots/tidal-landing-dark-1440.png" alt="Tidal landing dark"></a>
+          <a href="./tidal/lens.html"><img src="./tidal/shots/tidal-lens-light-1440.png" alt="Tidal Lens companion"></a>
+          <a href="./tidal/pipeline-lab.html"><img src="./tidal/shots/tidal-pipeline-lab-light-1440.png" alt="Tidal Pipeline Laboratory"></a>
+        </div>
+        <div class="dir-links">
+          <a href="./tidal/landing.html">Landing</a>
+          <a href="./tidal/lens.html">Lens</a>
+          <a href="./tidal/pipeline-lab.html">Pipeline Lab</a>
+          <a href="./tidal/architecture.html">Architecture</a>
+          <a href="./tidal/index.html">Brief</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="dir">
+      <a class="dir-shot" href="./prism/landing.html"><img src="./prism/shots/prism-landing-dark-1440.png" alt="Prism landing, dark theme"></a>
+      <div class="dir-body">
+        <div class="dir-head"><h2>Prism</h2><span class="no">02 · optical bench</span></div>
+        <p class="thesis">A calibrated instrument rail: a centred statement, a five-stage bench in CSS perspective, a readout beside it, and a geometric lens companion also called Prism.</p>
+        <div class="palette" role="img" aria-label="Prism palette"><span style="background:#E8ECF4"></span><span style="background:#1D4ED8"></span><span style="background:#B3471C"></span><span style="background:#07090F"></span><span style="background:#9CBCFF"></span></div>
+        <p><strong>Best for:</strong> technical credibility and precision. Space Grotesk and JetBrains Mono, square instrument geometry.</p>
+        <div class="thumbs">
+          <a href="./prism/landing.html"><img src="./prism/shots/prism-landing-light-1440.png" alt="Prism landing light"></a>
+          <a href="./prism/lens.html"><img src="./prism/shots/prism-lens-dark-1440.png" alt="Prism Lens companion"></a>
+          <a href="./prism/pipeline-lab.html"><img src="./prism/shots/prism-pipeline-lab-dark-1440.png" alt="Prism Pipeline Laboratory"></a>
+        </div>
+        <div class="dir-links">
+          <a href="./prism/landing.html">Landing</a>
+          <a href="./prism/lens.html">Lens</a>
+          <a href="./prism/pipeline-lab.html">Pipeline Lab</a>
+          <a href="./prism/architecture.html">Architecture</a>
+          <a href="./prism/index.html">Brief</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="dir">
+      <a class="dir-shot" href="./transit/landing.html"><img src="./transit/shots/transit-landing-light-1440.png" alt="Transit landing, light theme"></a>
+      <div class="dir-body">
+        <div class="dir-head"><h2>Transit</h2><span class="no">03 · operations map</span></div>
+        <p class="thesis">The pipeline as a service map: five stations on one line, a station-closure failure signal, a quarantine branch, and a signal-head companion called Gauge.</p>
+        <div class="palette" role="img" aria-label="Transit palette"><span style="background:#F7F0E1"></span><span style="background:#C43E14"></span><span style="background:#11695F"></span><span style="background:#12100E"></span><span style="background:#FF9D5C"></span></div>
+        <p><strong>Best for:</strong> instant orientation and wayfinding. Condensed display type, warm map light theme, night-service dark theme.</p>
+        <div class="thumbs">
+          <a href="./transit/landing.html"><img src="./transit/shots/transit-landing-dark-1440.png" alt="Transit landing dark"></a>
+          <a href="./transit/lens.html"><img src="./transit/shots/transit-lens-dark-1440.png" alt="Transit Lens companion"></a>
+          <a href="./transit/pipeline-lab.html"><img src="./transit/shots/transit-pipeline-lab-light-1440.png" alt="Transit Pipeline Laboratory"></a>
+        </div>
+        <div class="dir-links">
+          <a href="./transit/landing.html">Landing</a>
+          <a href="./transit/lens.html">Lens</a>
+          <a href="./transit/pipeline-lab.html">Pipeline Lab</a>
+          <a href="./transit/architecture.html">Architecture</a>
+          <a href="./transit/index.html">Brief</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="band" aria-labelledby="matrix-title">
+    <h2 class="sec" id="matrix-title">Side by side</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Direction comparison table">
+      <table>
+        <thead>
+          <tr><th scope="col">Dimension</th><th scope="col">Tidal</th><th scope="col">Prism</th><th scope="col">Transit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Core idea</td><td>A watershed: data flows, pools, is filtered and branches.</td><td>An optical bench: one beam through calibrated stations.</td><td>A service map: a line with stations and a closed-stop signal.</td></tr>
+          <tr><td>Landing layout</td><td>Asymmetric editorial copy + large flowing watershed.</td><td>Centred statement + full-width 3D perspective rail.</td><td>Operations board with copy beside an isometric station map.</td></tr>
+          <tr><td>Companion</td><td><strong>Rill</strong> — pebble-lens with valve and flow tail.</td><td><strong>Prism</strong> — faceted gimbal with a circular lens.</td><td><strong>Gauge</strong> — signal head with lamp, needle and lens.</td></tr>
+          <tr><td>Pipeline Lab</td><td>River station cards, arriving record chips, quarantine branch card.</td><td>Instrument stage strip, readout arithmetic column.</td><td>Station board with departure-style counts and branch ledger.</td></tr>
+          <tr><td>Light theme</td><td>Paper Tide: cool mist paper, teal current, serif.</td><td>Daylight Lab: cool porcelain, cobalt signal, grotesk.</td><td>Signalboard Day: warm map stock, orange signal, condensed.</td></tr>
+          <tr><td>Dark theme</td><td>Deep Current: deep-water field, sea-glass accent.</td><td>Blackout Lab: navy-black, ice-blue signal, warm brass.</td><td>Night Service: warm charcoal, amber signal, mint line.</td></tr>
+          <tr><td>Motion</td><td>Flow dashes only on state change; reduced motion still.</td><td>One rail sweep on load; press at 120 ms; step recolours in 240 ms.</td><td>Track dash drift and signal updates; instant under reduced motion.</td></tr>
+          <tr><td>Performance</td><td>SVG/CSS 2.5D, 0 kB framework; 2D/GL companion measured at 1.2 kB gzip.</td><td>CSS perspective only; 0 kB framework; same measured companion spike.</td><td>One SVG track, system condensed type; 0 kB framework.</td></tr>
+          <tr><td>Trade-off</td><td>Serif identity may read softer for some engineering buyers.</td><td>Centred symmetry can feel more conventional; typography carries identity.</td><td>Warm paper light theme needs careful contrast; spatial map needs linear keyboard order.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="review-title">
+    <h2 class="sec" id="review-title">Founder regression fixes, applied to all three</h2>
+    <ul class="fixlist">
+      <li><strong>ARCH-007 passed finding</strong> uses the shared passed outcome sentence, never its failure-shaped rule title.</li>
+      <li><strong>Workspace chart values</strong> and headlines come from one formatted value set, so the claim and the figures cannot drift.</li>
+      <li><strong>Assistant overlays</strong> are in page flow or a compact marker; never covering the content being explained.</li>
+      <li><strong>Recorded Runs previews</strong> use explicit recorded / not-live wording and a timestamp; no ambiguous failure-shaped preview.</li>
+      <li><strong>Status words</strong> stay within the six operational states: healthy, degraded, stale, replaying, failed, unknown.</li>
+      <li><strong>Logo:</strong> the approved V1 rounded-square waveform mark is restored in every header.</li>
+      <li><strong>Empty space and geometry:</strong> compact spacing and one geometry family per direction; no oversized dead zones.</li>
+    </ul>
+    <div class="review">
+      <article><h3>Non-technical stakeholder</h3><p>All three pass the five-second read: copy names the journey; the first viewport shows the five stages and a one-click failure or closure. The 30-second failure outcome is visible without opening a log.</p></article>
+      <article><h3>College student / beginner</h3><p>Every stage has a plain-language job first; technical names sit inside disclosure sections. The four scenarios and the six state words are defined in context, not memorised.</p></article>
+      <article><h3>Junior data engineer</h3><p>Counters reconcile with the identity shown beside them; degraded means affected but still serving; each failure step names one recovery action and its evidence.</p></article>
+      <article><h3>Senior / hiring manager</h3><p>No fabricated data: the lab embeds the real <span class="mono">buildScenario()</span> output, the checker treatment shows rule id + ruleset version + used values, and the companion reads only real signals.</p></article>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="pick-title">
+    <h2 class="sec" id="pick-title">Recommendation</h2>
+    <p style="color:var(--ink-2);font-size:13px;max-width:80ch;margin-top:8px"><strong>Prism</strong> is the recommendation: it gives the strongest technical-credibility signal, the clearest five-second read on a large landing viewport, and the simplest production path (CSS perspective + SVG, no runtime 3D). Tidal is the closest alternative if the founder wants the most approachable, editorial character; Transit is strongest if wayfinding speed outweighs precision-instrument tone. Full rationale and measured trade-offs are in <span class="mono">docs/V2_DIRECTION_DATA_IN_MOTION.md</span>.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 · Data in Motion concept gallery · no product code changed</span>
+  <span>Direction briefs: <a href="./tidal/index.html">Tidal</a> · <a href="./prism/index.html">Prism</a> · <a href="./transit/index.html">Transit</a></span>
+</footer>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const q = params.get('theme');
+  if (q === 'dark' || q === 'light') document.documentElement.dataset.theme = q;
+  const btn = document.getElementById('theme-toggle');
+  function label() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    btn.textContent = dark ? 'Light theme' : 'Dark theme';
+    btn.setAttribute('aria-pressed', String(dark));
+  }
+  btn.addEventListener('click', () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    label();
+  });
+  label();
+  document.querySelectorAll('img').forEach((img) => { img.addEventListener('error', () => { img.style.background = 'repeating-linear-gradient(45deg, var(--surface-2) 0 10px, var(--line) 10px 11px)'; }); });
+})();
+</script>
+</body>
+</html>

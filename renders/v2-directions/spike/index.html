@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D companion feasibility spike — Data in Motion</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #EEF4F0; color: #0E1F1E; padding: 28px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { width: 260px; height: 260px; border: 1px solid #C4D6CF; border-radius: 18px; background: #FCFEFC; }
+  figure { margin: 0; display: grid; gap: 8px; }
+  figcaption { font-size: 12px; color: #4B6460; }
+  svg { width: 260px; height: 260px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 style="font-size:22px;margin:0 0 14px">Lazy 3D companion spike</h1>
+  <div class="row">
+    <figure>
+      <canvas id="c2d" width="260" height="260" aria-label="Canvas 2D companion"></canvas>
+      <figcaption>Hand-written Canvas 2D companion</figcaption>
+    </figure>
+    <figure>
+      <canvas id="gl" width="260" height="260" aria-label="WebGL companion"></canvas>
+      <figcaption>Minimal hand-written WebGL companion</figcaption>
+    </figure>
+    <figure>
+      <svg id="fallback" hidden viewBox="0 0 260 260" aria-label="SVG fallback companion">
+        <circle cx="130" cy="130" r="92" fill="#D2E9E8" stroke="#0E1F1E" stroke-width="2.4"/>
+        <circle cx="130" cy="130" r="48" fill="#FCFEFC" stroke="#0E1F1E" stroke-width="2.4"/>
+        <circle cx="130" cy="130" r="24" fill="#0A6570"/>
+        <circle cx="122" cy="121" r="6" fill="#fff"/>
+      </svg>
+      <figcaption>SVG fallback (no-WebGL / reduced-motion baseline)</figcaption>
+    </figure>
+  </div>
+</main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const kind = params.get('kind') || 'canvas2d';
+  const script = document.createElement('script');
+  script.src = kind === 'webgl' ? './companion-webgl.js' : './companion-canvas.js';
+  script.defer = true;
+  script.onload = () => { window.__spikeLoadedAt = performance.now(); };
+  document.head.appendChild(script);
+</script>
+</body>
+</html>
