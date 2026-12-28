@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism — Landing — LiveLens V2 direction</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Prism direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Prism direction">
+    <a href="./landing.html" aria-current="page">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="badge">Prism · Data in Motion</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap">
+  <section class="hero-center" aria-labelledby="prism-title">
+    <p class="kicker">A precision instrument for data movement</p>
+    <h1 class="huge" id="prism-title">Make every stage of your data pipeline visible.</h1>
+    <p class="lead">LiveLens follows each record from source to delivery. When a source stalls or a row is rejected, see which stage failed, what was affected, and the next action — without reading logs.</p>
+    <div class="hero-actions">
+      <button class="btn primary" type="button" id="trace-failure">Simulate a source failure</button>
+      <a class="btn" href="#how">See the five stages</a>
+    </div>
+    <div class="hero-modes" role="tablist" aria-label="How the live demo is produced">
+      <button class="mode-tab" role="tab" type="button" aria-selected="true" data-mode="sim">Simulation</button>
+      <button class="mode-tab" role="tab" type="button" aria-selected="false" data-mode="recorded">Recorded evidence</button>
+      <button class="mode-tab" role="tab" type="button" aria-selected="false" data-mode="local">Local runtime</button>
+    </div>
+    <p class="mode-note" id="mode-note" role="status">Deterministic simulation from the scenario engine. No source is connected and values are marked example.</p>
+  </section>
+
+  <section class="rail-shell" data-flow="ok" id="rail-shell" aria-labelledby="rail-title">
+    <div class="rail-head">
+      <div>
+        <h2 id="rail-title" style="font-size:18px">Calibrated pipeline rail</h2>
+        <p class="caption" id="rail-sub">Wikimedia stream · example step</p>
+      </div>
+      <span class="pill" data-tone="ok" id="rail-state">● Healthy</span>
+    </div>
+    <div class="rail-view">
+      <div class="rail-plane">
+        <span class="rail-line" aria-hidden="true"></span>
+        <button class="rail-stage" type="button" data-station="collect" data-state="working">
+          <span class="rs-idx">01 / collect</span>
+          <span class="rs-name">Collect</span>
+          <span class="rs-tech">Source adapters</span>
+          <span class="rs-count">82</span>
+          <span class="rs-label">records received</span>
+          <span class="pill rs-state" data-tone="ok" data-word>Working</span>
+        </button>
+        <button class="rail-stage" type="button" data-station="store" data-state="working">
+          <span class="rs-idx">02 / store</span>
+          <span class="rs-name">Store</span>
+          <span class="rs-tech">Kafka + Bronze</span>
+          <span class="rs-count">66</span>
+          <span class="rs-label">records stored</span>
+          <span class="pill rs-state" data-tone="ok" data-word>Working</span>
+        </button>
+        <button class="rail-stage" type="button" data-station="clean" data-state="working">
+          <span class="rs-idx">03 / clean</span>
+          <span class="rs-name">Clean</span>
+          <span class="rs-tech">Silver</span>
+          <span class="rs-count">45</span>
+          <span class="rs-label">records accepted</span>
+          <span class="pill rs-state" data-tone="ok" data-word>Working</span>
+        </button>
+        <button class="rail-stage" type="button" data-station="analyse" data-state="working">
+          <span class="rs-idx">04 / analyse</span>
+          <span class="rs-name">Analyse</span>
+          <span class="rs-tech">Gold windows</span>
+          <span class="rs-count">30</span>
+          <span class="rs-label">records aggregated</span>
+          <span class="pill rs-state" data-tone="ok" data-word>Working</span>
+        </button>
+        <button class="rail-stage" type="button" data-station="deliver" data-state="working">
+          <span class="rs-idx">05 / deliver</span>
+          <span class="rs-name">Deliver</span>
+          <span class="rs-tech">Read-only API</span>
+          <span class="rs-count">12</span>
+          <span class="rs-label">records served</span>
+          <span class="pill rs-state" data-tone="ok" data-word>Working</span>
+        </button>
+      </div>
+    </div>
+    <div class="rail-foot">
+      <p class="rail-explain" id="rail-explain"><b>Collect</b> pulls events from the source. Select any stage for its plain-language job and technical name.</p>
+      <p class="caption mono" id="rail-step">step 5 / 7 · example</p>
+    </div>
+  </section>
+
+  <div class="strip">
+    <article class="card strip-card">
+      <h3>Failure has a shape</h3>
+      <p>One direct failure turns red. Its four dependants turn amber, never red, because they are still serving existing records.</p>
+      <p class="mono caption">Collect failed · 4 affected · 0 dropped</p>
+    </article>
+    <article class="card strip-card">
+      <h3>Rejected rows leave a receipt</h3>
+      <p>Clean sends malformed or duplicate rows to quarantine with a reason code. Accepted records continue; nothing disappears.</p>
+      <p class="mono caption">14 accepted + 6 quarantined = 20 received</p>
+    </article>
+    <article class="card strip-card">
+      <h3>Evidence stays attached</h3>
+      <p>Every stage names the recorded capture or contract that supports it, and the run is replayable against its own clock.</p>
+      <a class="btn sm" href="./pipeline-lab.html">Open the laboratory</a>
+    </article>
+  </div>
+
+  <section class="band" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+      <div>
+        <h2 id="how-title">Five stages, one record path</h2>
+        <p class="muted" style="font-size:12px;margin-top:4px">Plain job first. Open the technical detail when you need it.</p>
+      </div>
+      <span class="pill" data-tone="neutral">Progressive disclosure</span>
+    </div>
+    <div class="step-grid">
+      <article class="step-box"><span class="n">01</span><h3>Collect</h3><p>Pull events from a source and pass every one on, bad rows included.</p><details><summary>Technical name</summary>Source adapters over SSE push or pulled polls.</details></article>
+      <article class="step-box"><span class="n">02</span><h3>Store</h3><p>Keep raw payloads unchanged before cleaning so nothing is lost.</p><details><summary>Technical name</summary>Kafka topic and Bronze raw tier.</details></article>
+      <article class="step-box"><span class="n">03</span><h3>Clean</h3><p>Parse, validate and deduplicate; quarantine bad rows with a reason.</p><details><summary>Technical name</summary>Silver tier · deterministic event id · E_SCHEMA_* quarantine codes.</details></article>
+      <article class="step-box"><span class="n">04</span><h3>Analyse</h3><p>Aggregate accepted records into time windows and score them.</p><details><summary>Technical name</summary>Gold event-time windows · uncalibrated anomaly score.</details></article>
+      <article class="step-box"><span class="n">05</span><h3>Deliver</h3><p>Serve read-only results and the evidence behind every state.</p><details><summary>Technical name</summary>Read-only API projection and bounded explorer tiers.</details></article>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="next-title">
+    <h2 id="next-title">Continue the walkthrough</h2>
+    <div class="strip" style="margin-top:14px">
+      <article class="card strip-card"><h3>Meet Prism, the Lens</h3><p>A deterministic companion that explains the selected station, the rule finding, or the failed step.</p><a class="btn sm" href="./lens.html">Open Lens companion</a></article>
+      <article class="card strip-card"><h3>Step through a failure</h3><p>Quarantine, source failure, backlog and normal processing, each driven by the deterministic engine.</p><a class="btn sm" href="./pipeline-lab.html">Open Pipeline Lab</a></article>
+      <article class="card strip-card"><h3>Test an architecture</h3><p>A structured canvas over the existing Design contract with findings linked to the node they affect.</p><a class="btn sm" href="./architecture.html">Open Architecture treatment</a></article>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Prism · concept, not product code</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/data.js"></script>
+<script>
+(function () {
+  const DATA = window.LL_DATA;
+  const info = {
+    collect: '<b>Collect</b> pulls events from the source — push stream or timed poll. <span class="muted">Technical: source adapters; SSE or polling transport.</span>',
+    store: '<b>Store</b> keeps each raw payload unchanged before any validation. <span class="muted">Technical: Kafka topic and Bronze raw tier.</span>',
+    clean: '<b>Clean</b> parses, validates and deduplicates, sending rejected rows to quarantine with a reason code. <span class="muted">Technical: Silver tier; deterministic event id.</span>',
+    analyse: '<b>Analyse</b> groups accepted records into event-time windows and scores them. <span class="muted">Technical: Gold windows; uncalibrated score.</span>',
+    deliver: '<b>Deliver</b> serves read-only aggregates and their evidence. <span class="muted">Technical: read-only API projection.</span>'
+  };
+  const labels = { collect: 'received', store: 'stored', clean: 'accepted', analyse: 'aggregated', deliver: 'served' };
+  let failing = false, open = 'collect';
+  function render() {
+    const scenario = DATA.scenarios[failing ? 'source-failure' : 'normal'];
+    const step = scenario.steps[failing ? 3 : 4];
+    document.getElementById('rail-shell').dataset.flow = failing ? 'failed' : 'ok';
+    document.querySelectorAll('.rail-stage').forEach((el) => {
+      const id = el.dataset.station;
+      const st = step.stages.find((s) => s.id === id);
+      el.dataset.state = st.state;
+      el.querySelector('.rs-count').textContent = step.counts[id].toLocaleString('en-US');
+      const word = el.querySelector('[data-word]');
+      word.textContent = st.stateWord;
+      word.dataset.tone = st.state === 'failed' ? 'fail' : st.state === 'degraded' ? 'warn' : st.state === 'working' ? 'ok' : 'neutral';
+    });
+    const badge = document.getElementById('rail-state');
+    badge.dataset.tone = failing ? 'fail' : 'ok';
+    badge.innerHTML = failing ? '<span aria-hidden="true">✕</span> Source failure' : '<span aria-hidden="true">●</span> Healthy';
+    document.getElementById('rail-sub').textContent = scenario.sourceName + ' · ' + step.title + ' · example values';
+    document.getElementById('rail-step').textContent = `step ${step.index + 1} / ${scenario.steps.length} · ${failing ? 'simulated failure' : 'simulated'}`;
+    document.getElementById('rail-explain').innerHTML = info[open];
+    document.getElementById('trace-failure').textContent = failing ? 'Return to healthy run' : 'Simulate a source failure';
+  }
+  document.querySelectorAll('.rail-stage').forEach((el) => el.addEventListener('click', () => {
+    open = el.dataset.station;
+    document.querySelectorAll('.rail-stage').forEach((x) => x.classList.toggle('is-open', x === el));
+    render();
+  }));
+  document.getElementById('trace-failure').addEventListener('click', () => { failing = !failing; render(); });
+  const notes = {
+    sim: 'Deterministic simulation from the scenario engine. No source is connected and values are marked example.',
+    recorded: 'Recorded evidence replays a verified USGS capture from 2026-12-06 against its own clock. It is not live.',
+    local: 'Local runtime reads the Engineering Workspace on this machine. The public site does not connect to it.'
+  };
+  document.querySelectorAll('.mode-tab').forEach((tab) => tab.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tab').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    document.getElementById('mode-note').textContent = notes[tab.dataset.mode];
+  }));
+  document.querySelector('.rail-stage[data-station="collect"]').classList.add('is-open');
+  render();
+})();
+</script>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism — Lens companion — LiveLens V2</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Prism direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Prism direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html" aria-current="page">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="badge">Prism · Lens companion</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap">
+  <div class="section-head">
+    <div>
+      <p class="kicker">Lens companion · Prism direction</p>
+      <h1 class="title">Prism turns application state into one clear, calibrated explanation.</h1>
+    </div>
+    <span class="pill" data-tone="neutral">8 states · deterministic</span>
+  </div>
+
+  <section class="lens-layout" data-lens-demo aria-label="Prism companion states">
+    <div class="bench-stage">
+      <div class="bench-grid" aria-hidden="true"></div>
+      <svg class="companion" data-companion data-state="explaining" viewBox="0 0 260 280" aria-hidden="true">
+        <path class="arm" d="M58 158 C 28 150, 26 122, 50 112"/>
+        <circle class="tip" cx="46" cy="108" r="8"/>
+        <path class="arm" d="M202 158 C 232 150, 234 122, 210 112"/>
+        <circle class="tip" cx="214" cy="108" r="8"/>
+        <path class="arm" d="M130 44 V 22"/>
+        <circle class="tip" cx="130" cy="18" r="9"/>
+        <polygon class="facet" points="130,42 202,84 202,182 130,226 58,182 58,84"/>
+        <polygon class="shell" points="130,64 180,93 180,168 130,198 80,168 80,93"/>
+        <circle class="lens-outer" cx="130" cy="131" r="48"/>
+        <circle class="iris" cx="130" cy="131" r="25"/>
+        <circle class="glint" cx="121" cy="121" r="6"/>
+        <path class="mark" d="M84 92 L 106 100 M176 92 L 154 100"/>
+        <path class="ray" d="M182 131 H 246"/>
+        <path class="ray" d="M130 183 V 226"/>
+        <path class="shell" d="M86 160 C 108 171, 152 171, 174 160" fill="none"/>
+      </svg>
+      <div class="caption" style="position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <span class="pill" data-lens-chip data-tone="focus">Explaining</span>
+        <span class="mono">Prism · optical companion</span>
+      </div>
+    </div>
+
+    <div class="lens-side">
+      <div class="state-grid" role="group" aria-label="Representative Lens states">
+        <button class="state-btn" type="button" data-lens-state="idle">Idle</button>
+        <button class="state-btn" type="button" data-lens-state="explaining">Explaining</button>
+        <button class="state-btn" type="button" data-lens-state="validating">Validating</button>
+        <button class="state-btn" type="button" data-lens-state="processing">Processing</button>
+        <button class="state-btn" type="button" data-lens-state="waiting">Waiting</button>
+        <button class="state-btn" type="button" data-lens-state="warning">Warning</button>
+        <button class="state-btn" type="button" data-lens-state="failure">Failure</button>
+        <button class="state-btn" type="button" data-lens-state="recovery">Recovery</button>
+      </div>
+      <section class="card lens-card" aria-label="Lens message">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="pill" data-lens-chip data-tone="focus">Explaining</span>
+          <span class="caption">State is derived from a real application signal</span>
+        </div>
+        <h2 data-lens-title>Clean is degraded: 6 of 20 rows quarantined</h2>
+        <p class="body" data-lens-body>14 accepted, 6 quarantined, 0 pending from 20 received. The six rejected rows stay inspectable with reason codes.</p>
+        <p class="signal" data-lens-signal>Scenario "quarantine", step 2 · Clean state degraded · reconciliation from buildScenario().</p>
+        <p class="sr" role="status" aria-live="polite" data-lens-live>Explaining. Clean is degraded: 6 of 20 rows quarantined.</p>
+        <div><button class="btn sm primary" type="button" data-lens-action>Show the rejected rows</button></div>
+      </section>
+      <section class="card lens-card" data-quarantine-evidence>
+        <h3>Bound to the same step</h3>
+        <p class="caption">Four malformed rows and two duplicates: E_SCHEMA_MISSING_TIME, E_SCHEMA_MISSING_ID, E_VALUE_NOT_NUMERIC, E_SCHEMA_BAD_TIME and two E_DUPLICATE_EVENT_ID rows. All counted, never dropped.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="lens-contract" aria-label="Lens contract">
+    <article><h3>Presentation carries personality</h3><p>Prism's facets, lens and gimbal tips change with state. The words remain the engine's own values, not a character's opinion.</p></article>
+    <article><h3>No hidden inference</h3><p>No free-text input, no model call, no thinking animation. Missing data reads as not measured and the next supported action is shown.</p></article>
+    <article><h3>Progressive overlay</h3><p>Prism sits beside the content or collapses to a compact marker; it never covers the record it is explaining.</p></article>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Prism · Lens companion concept</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/engine.js"></script>
+</body>
+</html>

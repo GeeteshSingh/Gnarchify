@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidal — Landing — LiveLens V2 direction</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Tidal direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Tidal direction">
+    <a href="./landing.html" aria-current="page">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-badge">Tidal · Data in Motion</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="kicker">The watershed instrument for live data</p>
+      <h1 class="display" id="hero-title">See where your data <em>flows</em> — and where it pools.</h1>
+      <p class="lead">LiveLens follows every record from source to result, so you can watch it gather, get cleaned, split off when it is rejected, and leave in time. One trace answers what happened, and why.</p>
+      <div class="hero-cta">
+        <button class="btn primary" type="button" id="trace-failure">Trace a failing pipeline</button>
+        <a class="btn ghost" href="#how-it-flows">How it flows</a>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="How this page is produced">
+        <button class="mode-tab" role="tab" type="button" aria-selected="true" data-mode="sim">Simulation</button>
+        <button class="mode-tab" role="tab" type="button" aria-selected="false" data-mode="recorded">Recorded evidence</button>
+        <button class="mode-tab" role="tab" type="button" aria-selected="false" data-mode="local">Local runtime</button>
+      </div>
+      <p class="mode-note" id="mode-note" role="status">Deterministic simulation from the scenario engine. No source is connected and every number is marked example.</p>
+    </div>
+
+    <section class="watershed" aria-labelledby="flow-title" data-flow="ok" id="watershed">
+      <div class="watershed-head">
+        <div>
+          <h2 id="flow-title" style="font-size:20px">The river of one data run</h2>
+          <p class="caption" id="flow-sub">Wikimedia stream · steady state · example values</p>
+        </div>
+        <span class="pill" data-tone="ok" id="flow-state"><span aria-hidden="true">●</span> Healthy</span>
+      </div>
+      <div class="watershed-stage">
+        <svg class="tide-svg" viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
+          <path class="tide-pool" d="M0 190 C 160 120, 240 250, 400 190 S 640 120, 790 180 S 930 230, 1000 180 L1000 360 L0 360 Z"/>
+          <path class="tide-base" d="M30 180 C 170 80, 260 260, 420 180 S 650 90, 790 180 S 920 250, 975 180"/>
+          <path class="tide-flow" d="M30 180 C 170 80, 260 260, 420 180 S 650 90, 790 180 S 920 250, 975 180"/>
+          <path class="tide-branch" d="M500 190 C 520 260, 560 300, 640 318"/>
+        </svg>
+        <div class="stations" role="group" aria-label="Five pipeline stages">
+          <button class="station" type="button" data-station="collect" data-state="working" aria-pressed="false">
+            <span class="s-dot" aria-hidden="true"></span>
+            <span class="s-name">Collect</span>
+            <span class="s-tech">Source adapters</span>
+            <span class="s-count" data-count>82</span>
+            <span class="s-label">received</span>
+            <span class="pill" data-tone="ok" data-word>Working</span>
+          </button>
+          <button class="station" type="button" data-station="store" data-state="working" aria-pressed="false">
+            <span class="s-dot" aria-hidden="true"></span>
+            <span class="s-name">Store</span>
+            <span class="s-tech">Kafka + Bronze</span>
+            <span class="s-count" data-count>66</span>
+            <span class="s-label">stored</span>
+            <span class="pill" data-tone="ok" data-word>Working</span>
+          </button>
+          <button class="station" type="button" data-station="clean" data-state="working" aria-pressed="false">
+            <span class="s-dot" aria-hidden="true"></span>
+            <span class="s-name">Clean</span>
+            <span class="s-tech">Silver</span>
+            <span class="s-count" data-count>45</span>
+            <span class="s-label">accepted</span>
+            <span class="pill" data-tone="ok" data-word>Working</span>
+          </button>
+          <button class="station" type="button" data-station="analyse" data-state="working" aria-pressed="false">
+            <span class="s-dot" aria-hidden="true"></span>
+            <span class="s-name">Analyse</span>
+            <span class="s-tech">Gold windows</span>
+            <span class="s-count" data-count>30</span>
+            <span class="s-label">aggregated</span>
+            <span class="pill" data-tone="ok" data-word>Working</span>
+          </button>
+          <button class="station" type="button" data-station="deliver" data-state="working" aria-pressed="false">
+            <span class="s-dot" aria-hidden="true"></span>
+            <span class="s-name">Deliver</span>
+            <span class="s-tech">Read-only API</span>
+            <span class="s-count" data-count>12</span>
+            <span class="s-label">served</span>
+            <span class="pill" data-tone="ok" data-word>Working</span>
+          </button>
+        </div>
+      </div>
+      <div class="watershed-foot">
+        <p class="explain" id="station-explain"><b>Collect</b> pulls events from the source. Select a station to open its plain-language job and its technical name.</p>
+        <p class="caption mono" id="flow-step">Step 5 of 7 · 82 received · simulated</p>
+      </div>
+    </section>
+  </section>
+
+  <section class="band" id="how-it-flows" aria-labelledby="journey-title">
+    <div class="band-inner">
+      <div class="section-head">
+        <div>
+          <h2 id="journey-title">Five stages, one continuous trace</h2>
+          <p class="muted" style="font-size:13px;margin-top:6px;max-width:62ch">Each stage has a plain job description first. Open the detail only when you need the engineering term.</p>
+        </div>
+        <span class="pill" data-tone="neutral">Progressive disclosure</span>
+      </div>
+      <div class="steps-flow">
+        <article class="step-cell">
+          <h3>Collect</h3>
+          <p>Pull every event from a source, including the bad ones, and pass them on.</p>
+          <details><summary>Technical name</summary>Source adapters · push stream (SSE) or pull poll.</details>
+        </article>
+        <article class="step-cell">
+          <h3>Store</h3>
+          <p>Keep each raw payload unchanged before anything tries to clean it.</p>
+          <details><summary>Technical name</summary>Kafka topic and the Bronze raw tier.</details>
+        </article>
+        <article class="step-cell">
+          <h3>Clean</h3>
+          <p>Parse, validate and deduplicate. Reject bad rows with a reason, never drop them silently.</p>
+          <details><summary>Technical name</summary>Silver tier · deterministic event id · E_SCHEMA_* and E_DUPLICATE_EVENT_ID quarantine codes.</details>
+        </article>
+        <article class="step-cell">
+          <h3>Analyse</h3>
+          <p>Group accepted records into time windows and score them against a threshold.</p>
+          <details><summary>Technical name</summary>Gold event-time windows · uncalibrated anomaly score.</details>
+        </article>
+        <article class="step-cell">
+          <h3>Deliver</h3>
+          <p>Serve read-only results and the evidence behind each state.</p>
+          <details><summary>Technical name</summary>Read-only API projection and bounded explorer tiers.</details>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="failure-title">
+    <div class="band-inner split">
+      <div class="card fail-card">
+        <p class="kicker">The 30-second failure check</p>
+        <h3 id="failure-title">When one stage breaks, you see the consequence, not just a red light.</h3>
+        <p class="muted" style="font-size:13px">In the source-failure scenario, one poll times out. Collect fails directly. The four downstream stages turn amber because their input is stale — they are still functioning on what they already hold.</p>
+        <div class="fail-meter" aria-label="Failure impact">
+          <div><span class="caption">Direct failure</span><b>1</b></div>
+          <div><span class="caption">Affected</span><b>4</b></div>
+          <div><span class="caption">Records dropped</span><b>0</b></div>
+          <div><span class="caption">One action</span><b>Retry</b></div>
+        </div>
+        <a class="btn" href="./pipeline-lab.html?scenario=source-failure">Step through this failure</a>
+      </div>
+      <div class="card plain-card">
+        <h3>What stays true during an outage</h3>
+        <ul>
+          <li>Existing records stay stored and readable; no consumer offset is reset.</li>
+          <li>The last completed window keeps being served, labelled stale.</li>
+          <li>Nothing is silently dropped, and recovery is measured by data caught up.</li>
+        </ul>
+        <p class="mono caption">Scenario evidence: recorded USGS poll capture; timeout and retry timing are simulated.</p>
+        <div class="pill-row">
+          <a class="btn sm" href="./lens.html">Meet Rill, the Lens</a>
+          <a class="btn sm" href="./architecture.html">Architecture Studio treatment</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Tidal · concept, not product code</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/data.js"></script>
+<script>
+(function () {
+  const DATA = window.LL_DATA;
+  const stationInfo = {
+    collect: ['<b>Collect</b> pulls events from the source. <span class="muted">Technical: source adapters, push stream or poll.</span>', 'Collect', 'received'],
+    store: ['<b>Store</b> keeps every raw payload unchanged before validation. <span class="muted">Technical: Kafka topic and Bronze raw tier.</span>', 'Store', 'stored'],
+    clean: ['<b>Clean</b> parses, validates and deduplicates, sending rejected rows to quarantine with a reason code. <span class="muted">Technical: Silver tier, deterministic event id.</span>', 'Clean', 'accepted'],
+    analyse: ['<b>Analyse</b> groups accepted records into event-time windows and scores them. <span class="muted">Technical: Gold windows, uncalibrated score.</span>', 'Analyse', 'aggregated'],
+    deliver: ['<b>Deliver</b> serves read-only aggregates and their evidence. <span class="muted">Technical: read-only API projection.</span>', 'Deliver', 'served']
+  };
+  const watershed = document.getElementById('watershed');
+  const stateBadge = document.getElementById('flow-state');
+  const sub = document.getElementById('flow-sub');
+  const stepLabel = document.getElementById('flow-step');
+  const traceBtn = document.getElementById('trace-failure');
+  let failing = false;
+  let openStation = 'collect';
+
+  function render() {
+    const scenario = DATA.scenarios[failing ? 'source-failure' : 'normal'];
+    const step = scenario.steps[failing ? 3 : 4];
+    watershed.dataset.flow = failing ? 'failed' : 'ok';
+    document.querySelectorAll('.station').forEach((el) => {
+      const id = el.dataset.station;
+      const st = step.stages.find((x) => x.id === id);
+      el.dataset.state = st.state;
+      el.querySelector('[data-count]').textContent = step.counts[id].toLocaleString('en-US');
+      const word = el.querySelector('[data-word]');
+      word.textContent = st.stateWord;
+      word.dataset.tone = st.state === 'failed' ? 'fail' : st.state === 'degraded' ? 'warn' : st.state === 'working' ? 'ok' : 'neutral';
+    });
+    stateBadge.dataset.tone = failing ? 'fail' : 'ok';
+    stateBadge.innerHTML = failing ? '<span aria-hidden="true">✕</span> Degraded — source failed' : '<span aria-hidden="true">●</span> Healthy';
+    sub.textContent = `${scenario.sourceName} · ${step.title} · example values`;
+    stepLabel.textContent = `Step ${step.index + 1} of ${scenario.steps.length} · ${step.counts.collect} received · ${failing ? 'simulated failure' : 'simulated'}`;
+    traceBtn.textContent = failing ? 'Return to the healthy run' : 'Trace a failing pipeline';
+    const info = stationInfo[openStation];
+    document.getElementById('station-explain').innerHTML = info[0];
+  }
+  document.querySelectorAll('.station').forEach((el) => {
+    el.addEventListener('click', () => {
+      openStation = el.dataset.station;
+      document.querySelectorAll('.station').forEach((s) => { s.classList.toggle('is-open', s === el); s.setAttribute('aria-pressed', String(s === el)); });
+      render();
+    });
+  });
+  traceBtn.addEventListener('click', () => {
+    failing = !failing;
+    if (failing) openStation = 'collect';
+    document.querySelectorAll('.station').forEach((s) => { s.classList.toggle('is-open', s.dataset.station === openStation); s.setAttribute('aria-pressed', String(s.dataset.station === openStation)); });
+    render();
+  });
+  const modeNotes = {
+    sim: 'Deterministic simulation from the scenario engine. No source is connected and every number is marked example.',
+    recorded: 'Recorded evidence replays a verified USGS capture from 2026-12-06 against its own clock. It is not live.',
+    local: 'Local runtime reads the Engineering Workspace running on this machine. The public site does not connect to it.'
+  };
+  document.querySelectorAll('.mode-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      document.getElementById('mode-note').textContent = modeNotes[tab.dataset.mode];
+    });
+  });
+  document.querySelector('.station[data-station="collect"]').classList.add('is-open');
+  document.querySelector('.station[data-station="collect"]').setAttribute('aria-pressed', 'true');
+  render();
+})();
+</script>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

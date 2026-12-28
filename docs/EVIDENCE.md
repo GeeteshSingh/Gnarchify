@@ -1124,3 +1124,15 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/v2_phase1_design_check_2026-12-28.txt` | `scripts/design_check.py` on the new `v2` token namespace (parity, contrast both appearances, CVD, scale checks) and `build_tokens.py --check`. | real |
 | `evidence/v2_phase1_concepts_2026-12-28.md` / `.json` | 28 concept screenshots (7 pages × light/dark × 1440/390): axe 0, overflow 0. | real |
 | `renders/v2-concepts/` | The seven rendered concept pages, shared CSS, fonts, capture script and `shots/`. | artefact |
+
+## V2 creative revision: Data in Motion directions (GNAR-81, 2026-12-28)
+
+| File | What it records | Status |
+|---|---|---|
+| `docs/V2_DIRECTION_DATA_IN_MOTION.md` | Three directions (Tidal, Prism, Transit) for Landing, Lens companion, Pipeline Laboratory and Architecture Studio treatment; rationale, trade-offs, recommendation, regression fixes, four-perspective review and measured feasibility. | docs |
+| `docs/V2_SKILLS.md` (section 2) | Specific design decisions influenced by `frontend-design`, `ui-ux-pro-max`, `impeccable` and `emil-design-eng`; availability of other skills recorded honestly. | docs |
+| `evidence/v2_directions_2026-12-28.md` | Commands, environment, 64 screenshot captures (16 pages × 2 themes × 2 viewports), axe 0 / overflow 0, 15/15 smoke checks and 2.5D companion spike measurements. | real (this device) |
+| `evidence/v2_directions_capture_2026-12-28.json` | Raw capture + axe result for every page/theme/viewport. | real |
+| `evidence/v2_directions_smoke_2026-12-28.json` | Raw functional smoke output (15 checks). | real |
+| `evidence/v2_directions_spike_2026-12-28.json` | Raw Canvas 2D / WebGL companion measurements and no-WebGL fallback timing. | real |
+| `renders/v2-directions/` | Self-contained direction pages, gallery, shared assets, spike and shots. | artefact |

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidal — LiveLens V2 direction brief</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Tidal direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Tidal direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html" aria-current="page">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-badge">Tidal · Direction brief</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap tight">
+  <section aria-labelledby="dir-title">
+    <p class="kicker">Direction 1 of 3 · concept brief</p>
+    <h1 class="title" id="dir-title">Tidal — data as a watershed.</h1>
+    <p class="lead" style="margin-top:10px">A spatial, fluid view of the pipeline as a river system. Stages are stations on one continuous current; records visibly pool at Collect, pass through Clean, split off to quarantine when rejected, and move on when accepted. Light is <strong>Paper Tide</strong>, a cool daylight surface; dark is <strong>Deep Current</strong>, a deep-water field — each independently tuned rather than inverted.</p>
+    <div class="thumb-grid">
+      <a class="thumb-link" href="./landing.html"><img src="./shots/tidal-landing-light-1440.png" alt="Tidal landing, light theme"><span>Landing · light</span></a>
+      <a class="thumb-link" href="./landing.html"><img src="./shots/tidal-landing-dark-1440.png" alt="Tidal landing, dark theme"><span>Landing · dark</span></a>
+      <a class="thumb-link" href="./pipeline-lab.html"><img src="./shots/tidal-pipeline-lab-light-1440.png" alt="Tidal Pipeline Laboratory"><span>Pipeline Laboratory</span></a>
+    </div>
+    <div class="component-row" style="margin-top:14px">
+      <a class="btn primary" href="./landing.html">Open Landing</a>
+      <a class="btn" href="./lens.html">Meet Rill (Lens)</a>
+      <a class="btn" href="./pipeline-lab.html">Open Pipeline Lab</a>
+      <a class="btn" href="./architecture.html">Architecture treatment</a>
+    </div>
+  </section>
+
+  <section class="band" style="padding-left:0;padding-right:0" aria-labelledby="found-title">
+    <h2 id="found-title">Tokens, type and geometry</h2>
+    <div class="token-grid">
+      <div class="swatch"><div class="chipc" style="background:var(--bg)"></div><div class="meta"><b>Canvas</b><code>light #EEF4F0 · dark #06161A</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--surface)"></div><div class="meta"><b>Surface</b><code>light #FCFEFC · dark #0D2428</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--ink)"></div><div class="meta"><b>Ink</b><code>light #0E1F1E · dark #E8F4F1</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--accent)"></div><div class="meta"><b>Current</b><code>light #0A6570 · dark #5FD8C5</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--mark)"></div><div class="meta"><b>Brass</b><code>light #9A4B12 · dark #F0B467</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--warn-bg)"></div><div class="meta"><b>Degraded fill</b><code>light #F8E7C8 · dark #32240C</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--bad-bg)"></div><div class="meta"><b>Failed fill</b><code>light #F9DDD8 · dark #381410</code></div></div>
+      <div class="swatch"><div class="chipc" style="background:var(--ok-bg)"></div><div class="meta"><b>Healthy fill</b><code>light #DDF1E6 · dark #0D2E22</code></div></div>
+    </div>
+    <div class="type-spec">
+      <div>
+        <p class="caption">Display · Charter / Bitstream Charter, Georgia fallback</p>
+        <p class="disp">Where data<br>pools.</p>
+        <p class="caption" style="margin-top:8px">Serif carries approachability; the editorial voice stays calm beside dense engineering detail.</p>
+      </div>
+      <div>
+        <p class="caption">Data · JetBrains Mono · tabular numerals</p>
+        <p class="dat">received 82 · accepted 45 · quarantined 6 · pending 0<br>ruleset v1 · ARCH-001 · E_SCHEMA_MISSING_TIME</p>
+        <p style="margin-top:10px;font-size:13px;color:var(--ink-2)">Interface sans: DejaVu Sans / Noto Sans. Geometry: radius 3 / 10 / 18 / 28 px. Spacing scale 4, 8, 12, 16, 20, 28, 40, 56. Stations are river markers, not a card wall.</p>
+      </div>
+    </div>
+    <div class="component-row">
+      <span class="pill" data-tone="ok">● Working</span>
+      <span class="pill" data-tone="warn">▲ Degraded</span>
+      <span class="pill" data-tone="fail">✕ Failed</span>
+      <span class="pill" data-tone="neutral">◌ Inactive</span>
+      <button class="btn sm" type="button">Step the flow</button>
+      <button class="btn sm primary" type="button">Trace the failure</button>
+    </div>
+  </section>
+
+  <section class="band" style="padding-left:0;padding-right:0" aria-labelledby="motion-title">
+    <h2 id="motion-title">Motion storyboard</h2>
+    <p class="muted" style="font-size:13px;margin-top:6px">One orchestrated move, only on a real state change. Playback never animates a record the engine has not advanced.</p>
+    <div class="motion-board">
+      <article class="motion-frame"><span class="t">0 ms</span><div class="bar"><i style="--w:12%"></i></div><h3>Arrive</h3><p>Selected state resolves; river sits still. Nothing loops as decoration.</p></article>
+      <article class="motion-frame"><span class="t">0–240 ms</span><div class="bar"><i style="--w:48%"></i></div><h3>Focus</h3><p>Station border and current highlight ease with cubic-bezier(0.23, 1, 0.32, 1).</p></article>
+      <article class="motion-frame"><span class="t">240–360 ms</span><div class="bar"><i style="--w:78%"></i></div><h3>Advance</h3><p>Flow dashes shift one notch when the engine step advances; counts update with the step.</p></article>
+      <article class="motion-frame"><span class="t">reduced motion</span><div class="bar"><i style="--w:100%"></i></div><h3>Settle</h3><p>Reduced motion collapses every duration to instant; the outcome text and state chip carry the meaning.</p></article>
+    </div>
+  </section>
+
+  <section class="band" style="padding-left:0;padding-right:0" aria-labelledby="feas-title">
+    <h2 id="feas-title">Performance feasibility</h2>
+    <div class="found-grid" style="margin-top:14px">
+      <div class="card plain-card">
+        <h3>Measured 2.5D spike (this device, Chromium 1255)</h3>
+        <ul>
+          <li>Hand-written Canvas 2D companion: <strong>3,021 B raw / 1,197 B gzip</strong>, first frame 0.8–7.0 ms in-page.</li>
+          <li>Minimal WebGL companion: <strong>2,363 B raw / 1,151 B gzip</strong>, first frame 0.2–1.7 ms with SwiftShader.</li>
+          <li>No-WebGL fallback: SVG companion rendered in 163 ms when WebGL is disabled; works with CSS and no JS dependency beyond the toggle.</li>
+          <li>Both scripts are lazy-loaded only by the spike page; the direction ships the SVG + CSS companion in the initial page at 0 kB of JS.</li>
+        </ul>
+      </div>
+      <div class="card plain-card">
+        <h3>Implementation trade-offs</h3>
+        <ul>
+          <li>No Three.js or R3F: keeps the initial bundle flat against the 152.71 kB gzip V1 baseline.</li>
+          <li>SVG paths and CSS custom properties keep the flow responsive and testable; a Canvas layer would need its own accessibility outline.</li>
+          <li>Font option: two self-hosted woff2 files are already in the Phase 1 budget; the display serif falls back to system Georgia on failure.</li>
+          <li>All copy and counters are DOM text, so axe, keyboard and screen-reader checks remain straightforward.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-left:0;padding-right:0" aria-labelledby="fix-title">
+    <h2 id="fix-title">Regression ledger fixed in this direction</h2>
+    <div class="card plain-card" style="margin-top:14px">
+      <ul>
+        <li><strong>ARCH-007 title:</strong> a passed finding is rendered from the shared outcome sentence (passed-shaped), never with its failure-shaped rule title.</li>
+        <li><strong>Workspace chart headline:</strong> chart figures in the direction brief use the same words and units as the headline; no illustrative number diverges from the label.</li>
+        <li><strong>Assistant overlays:</strong> Rill sits in normal flow beside content; the collapsed marker is a small corner button and never covers copy or tables.</li>
+        <li><strong>Recorded Runs previews:</strong> each recorded/not-live state is labelled with concrete words and a timestamp, never a vague failure-shaped preview.</li>
+        <li><strong>Status terminology:</strong> the six operational words (healthy, degraded, stale, replaying, failed, unknown) are the only status words used anywhere.</li>
+        <li><strong>Logo:</strong> the approved V1 rounded-square waveform mark is restored in every header; the optical reticle is not used as a logo.</li>
+        <li><strong>Empty space and geometry:</strong> sections use a compact type/spacing scale and one station geometry; no oversized empty canvas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" style="padding-left:0;padding-right:0" aria-labelledby="review-title">
+    <h2 id="review-title">Four-perspective review</h2>
+    <div class="found-grid" style="margin-top:14px">
+      <div class="card plain-card"><h3>Non-technical stakeholder</h3><p>“Watch where data flows and where it pools” lands in under five seconds; the failure button shows one red station and four amber impacts immediately.</p></div>
+      <div class="card plain-card"><h3>College student / beginner</h3><p>Each stage leads with a plain job (“parse, validate, deduplicate”), with technical names tucked into disclosure controls.</p></div>
+      <div class="card plain-card"><h3>Junior data engineer</h3><p>Counts reconcile at every step; a degraded stage says it is working on existing data, not failed; one recovery action is named.</p></div>
+      <div class="card plain-card"><h3>Senior / hiring manager</h3><p>The river is bound to deterministic scenario data, the rule engine and the same contracts as V1; the honesty model is visible, not decorative.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Tidal · concept brief</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/engine.js"></script>
+</body>
+</html>

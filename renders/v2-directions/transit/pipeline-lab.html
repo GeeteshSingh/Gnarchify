@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Laboratory — Transit — LiveLens V2</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Transit direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Transit direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html" aria-current="page">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="badge">Transit · Pipeline Laboratory</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap" data-lab data-scenario="quarantine">
+  <div class="rule" aria-hidden="true"></div>
+  <div class="section-head">
+    <div>
+      <p class="kicker">Station board · deterministic playback</p>
+      <h1 class="title" style="font-size:clamp(30px,3.4vw,44px)">Work the board: every record reaches a station or the quarantine branch.</h1>
+    </div>
+    <p class="caption" style="max-width:36ch">One engine step at a time. A record is shown only after <span class="mono">buildScenario()</span> returns it for that step.</p>
+  </div>
+
+  <div class="lab-bar">
+    <div class="scenario-row" role="group" aria-label="Scenario">
+      <button class="scenario-btn" type="button" data-scenario-btn="normal">Normal processing</button>
+      <button class="scenario-btn" type="button" data-scenario-btn="quarantine">Invalid &amp; duplicate rows</button>
+      <button class="scenario-btn" type="button" data-scenario-btn="source-failure">Source connection failure</button>
+      <button class="scenario-btn" type="button" data-scenario-btn="backlog">Backlog</button>
+    </div>
+    <div class="playback-row" role="group" aria-label="Playback controls">
+      <button class="btn sm" type="button" data-lab-reset>Reset</button>
+      <button class="btn sm" type="button" data-lab-prev>Previous</button>
+      <button class="btn sm primary" type="button" data-lab-play>Play</button>
+      <button class="btn sm" type="button" data-lab-next>Next step</button>
+      <span style="display:flex;gap:3px" role="group" aria-label="Playback speed">
+        <button class="speed-btn" type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+        <button class="speed-btn" type="button" data-speed="1" aria-pressed="true">1×</button>
+        <button class="speed-btn" type="button" data-speed="2" aria-pressed="false">2×</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="lab-layout">
+    <section class="card lab-main" aria-labelledby="board-title">
+      <div class="section-head" style="margin:0">
+        <div>
+          <h2 id="board-title" data-lab-title>Silver quarantines six rows</h2>
+          <p class="caption"><span data-lab-scenario-name>Invalid and duplicate records</span> · <span data-lab-source>CSV batch</span></p>
+        </div>
+        <p class="mono caption">step <span data-lab-step>2</span> / <span data-lab-total>6</span> · arriving <span data-lab-arriving>0</span></p>
+      </div>
+
+      <div class="stage-strip" role="group" aria-label="Stations and counts">
+        <article class="stage-card" data-stage="collect" data-state="working">
+          <span class="st-name">Collect <span class="st-word" data-stage-word>Working</span></span>
+          <span class="st-tech">Source adapters</span><span class="st-count" data-stage-count>20</span>
+          <span class="st-metric">records received</span><span class="st-dep" data-stage-dep></span>
+        </article>
+        <article class="stage-card" data-stage="store" data-state="working">
+          <span class="st-name">Store <span class="st-word" data-stage-word>Working</span></span>
+          <span class="st-tech">Kafka + Bronze</span><span class="st-count" data-stage-count>20</span>
+          <span class="st-metric">records stored</span><span class="st-dep" data-stage-dep></span>
+        </article>
+        <article class="stage-card" data-stage="clean" data-state="degraded">
+          <span class="st-name">Clean <span class="st-word" data-stage-word>Degraded</span></span>
+          <span class="st-tech">Silver</span><span class="st-count" data-stage-count>14</span>
+          <span class="st-metric">records accepted</span><span class="st-dep" data-stage-dep></span>
+        </article>
+        <article class="stage-card" data-stage="analyse" data-state="inactive">
+          <span class="st-name">Analyse <span class="st-word" data-stage-word>Inactive</span></span>
+          <span class="st-tech">Gold windows</span><span class="st-count" data-stage-count>0</span>
+          <span class="st-metric">records aggregated</span><span class="st-dep" data-stage-dep></span>
+        </article>
+        <article class="stage-card" data-stage="deliver" data-state="inactive">
+          <span class="st-name">Deliver <span class="st-word" data-stage-word>Inactive</span></span>
+          <span class="st-tech">Read-only API</span><span class="st-count" data-stage-count>0</span>
+          <span class="st-metric">records served</span><span class="st-dep" data-stage-dep></span>
+        </article>
+      </div>
+
+      <div class="records-grid">
+        <div>
+          <h3>Records in this engine step</h3>
+          <p class="caption">R = recorded fixture · S = synthetic malformed row.</p>
+          <ul class="rec-list" tabindex="0" data-records aria-label="Records in this step"></ul>
+          <p class="caption" data-accepted-records style="margin-top:6px"></p>
+        </div>
+        <div class="branch-box" aria-label="Quarantine branch">
+          <h3>Quarantine branch</h3>
+          <p class="caption">Rejected rows stay inspectable with a reason code.</p>
+          <ul tabindex="0" data-quarantine-records></ul>
+        </div>
+      </div>
+    </section>
+
+    <aside class="lab-side" aria-label="Reconciliation and notes">
+      <section class="card recon-card">
+        <h3>Clean reconciliation</h3>
+        <p class="recon-eq" data-lab-equation>N reached Clean = accepted + quarantined + pending</p>
+        <div class="recon-grid">
+          <div><b data-recon="received">20</b><span>N reached Clean</span></div>
+          <div><b data-recon="accepted">14</b><span>accepted</span></div>
+          <div><b data-recon="quarantined">6</b><span>quarantined</span></div>
+          <div><b data-recon="pending">0</b><span>pending</span></div>
+        </div>
+        <p class="caption">Validated so far: <span class="mono" data-recon="validated">20</span> records · no record unaccounted for.</p>
+      </section>
+      <section class="card notes-card">
+        <h3>Station notes</h3>
+        <p><b>What happened.</b> <span data-lab-what></span></p>
+        <p><b>Why.</b> <span data-lab-why></span></p>
+        <p><b>Affected.</b> <span data-lab-affected></span></p>
+        <p><b>Recovery.</b> <span data-lab-recovery></span></p>
+        <p><b>Evidence.</b> <span data-lab-evidence></span></p>
+        <p class="provenance" data-lab-provenance></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="band" aria-label="Scenarios">
+    <div class="section-head">
+      <div><h2 style="font-size:20px">Four lines, one deterministic engine</h2>
+      <p class="muted" style="font-size:12px;margin-top:4px">Switching scenarios resets to step one and never touches a real source.</p></div>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <span class="pill" data-tone="neutral">normal · 7 steps</span>
+      <span class="pill" data-tone="neutral">quarantine · 6 steps</span>
+      <span class="pill" data-tone="neutral">source-failure · 8 steps</span>
+      <span class="pill" data-tone="neutral">backlog · 8 steps</span>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Transit · Pipeline Laboratory prototype</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

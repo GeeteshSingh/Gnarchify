@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Studio treatment — Prism — LiveLens V2</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Prism direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Prism direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html" aria-current="page">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="badge">Prism · Architecture Studio treatment</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap" data-arch>
+  <div class="section-head">
+    <div>
+      <p class="kicker">Brief treatment · fixed topology · frozen ruleset v1</p>
+      <h1 class="title" style="font-size:clamp(28px,3vw,38px)">A connected instrument board for architecture findings.</h1>
+    </div>
+    <span class="pill" data-tone="neutral">No arbitrary graph execution</span>
+  </div>
+
+  <div class="arch-layout">
+    <section class="card arch-board" aria-labelledby="board-title">
+      <div>
+        <h2 id="board-title" style="font-size:20px">Polling API with a Python consumer</h2>
+        <p class="caption">Select a component to configure its existing Design fields. Findings highlight the node they affect.</p>
+      </div>
+      <p class="sr">Layered left-to-right topology: Source polling API, Buffer file, Processor python_consumer with checkpointing off, Event time with no late-event policy, Store SQLite at-least-once.</p>
+      <div class="arch-nodes" role="group" aria-label="Architecture components">
+        <button class="node is-selected" type="button" data-node="source" aria-pressed="true">
+          <span class="n-key">sourceType</span><b>Source</b><span class="n-val">polling_api</span>
+          <span class="pill" data-tone="neutral">No rule</span>
+        </button>
+        <button class="node" type="button" data-node="buffer" aria-pressed="false">
+          <span class="n-key">buffering</span><b>Buffer</b><span class="n-val">file</span>
+          <span class="pill" data-tone="neutral">No rule</span>
+        </button>
+        <button class="node" type="button" data-node="processor" aria-pressed="false">
+          <span class="n-key">engine · checkpointing</span><b>Processor</b><span class="n-val">python_consumer · off</span>
+          <span class="pill" data-tone="fail">ARCH-001</span>
+        </button>
+        <button class="node" type="button" data-node="time" aria-pressed="false">
+          <span class="n-key">timeSemantics</span><b>Event time</b><span class="n-val">event_time · none</span>
+          <span class="pill" data-tone="warn">ARCH-002</span>
+        </button>
+        <button class="node" type="button" data-node="storage" aria-pressed="false">
+          <span class="n-key">storage · delivery</span><b>Store</b><span class="n-val">sqlite · at_least_once</span>
+          <span class="pill" data-tone="ok">ARCH-007 passed</span>
+        </button>
+      </div>
+      <div class="mini">
+        <svg class="companion" data-companion data-state="explaining" viewBox="0 0 260 280" aria-hidden="true">
+          <path class="arm" d="M58 158 C 28 150, 26 122, 50 112"/><circle class="tip" cx="46" cy="108" r="8"/>
+          <path class="arm" d="M202 158 C 232 150, 234 122, 210 112"/><circle class="tip" cx="214" cy="108" r="8"/>
+          <polygon class="facet" points="130,42 202,84 202,182 130,226 58,182 58,84"/>
+          <polygon class="shell" points="130,64 180,93 180,168 130,198 80,168 80,93"/>
+          <circle class="lens-outer" cx="130" cy="131" r="48"/><circle class="iris" cx="130" cy="131" r="25"/>
+          <circle class="glint" cx="121" cy="121" r="6"/><path class="mark" d="M84 92 L 106 100 M176 92 L 154 100"/>
+        </svg>
+        <div>
+          <span class="pill" data-arch-chip data-tone="focus">Explaining</span>
+          <b data-arch-title style="margin-top:4px">Source is a polling API</b>
+          <p data-arch-body>One upstream request per interval. It is treated as an HTTP polling adapter, not a stream.</p>
+        </div>
+      </div>
+      <p class="caption">Only existing operations are represented: edit Design fields, evaluate with unchanged <span class="mono">evaluate()</span>, select nodes and findings.</p>
+    </section>
+
+    <aside class="arch-side" aria-label="Contextual configuration and findings">
+      <section class="card inspector">
+        <div class="section-head" style="margin:0">
+          <h2 style="font-size:19px" data-arch-name>Source</h2>
+          <span class="pill" data-tone="neutral" data-arch-key>sourceType = polling_api</span>
+        </div>
+        <div class="field"><label for="f-source">Source type</label><select id="f-source"><option selected>polling_api</option><option>push_stream</option><option>static_file</option><option>database_cdc</option></select></div>
+        <div class="field"><label for="f-workload">Workload</label><select id="f-workload"><option selected>micro_batch</option><option>streaming</option><option>bounded_batch</option></select></div>
+        <div class="field-row">
+          <div class="field"><label for="f-rate">Event rate (events/s)</label><input id="f-rate" class="mono" value="300" inputmode="numeric"></div>
+          <div class="field"><label for="f-bytes">Average event size (bytes)</label><input id="f-bytes" class="mono" value="3000" inputmode="numeric"></div>
+        </div>
+        <div class="field"><label for="f-engine">Processing engine</label><select id="f-engine"><option selected>python_consumer</option><option>spark</option><option>none</option></select></div>
+        <div class="field"><label for="f-checkpoint">Checkpointing</label><select id="f-checkpoint"><option selected>no</option><option>yes</option></select></div>
+        <p class="caption">Blank required fields keep dependent rules waiting; invalid numbers are reported inline and never clamped.</p>
+        <button class="btn sm primary" type="button">Validate design</button>
+      </section>
+      <section aria-labelledby="findings-title">
+        <h2 id="findings-title" style="font-size:19px;margin-bottom:8px">Findings linked to components</h2>
+        <div style="display:grid;gap:7px">
+          <article class="finding" data-kind="error" data-finding="ARCH-001">
+            <h3>ARCH-001 · Continuous processing without a progress or recovery strategy</h3>
+            <p>A continuously running stateful job has checkpointing switched off. Enable checkpointing, or commit consumer offsets only after the sink write succeeds.</p>
+            <p class="meta">ruleset v1 · used: workload=micro_batch, engine=python_consumer, checkpointing=no</p>
+          </article>
+          <article class="finding" data-kind="warning" data-finding="ARCH-002">
+            <h3>ARCH-002 · Event-time analytics without a late-event policy</h3>
+            <p>Windows are computed on event time but no late-event policy is defined. Define an allowed lateness window plus a drop-with-count, reprocess, or side-output action.</p>
+            <p class="meta">ruleset v1 · used: timeSemantics=event_time, lateEventPolicy=none</p>
+          </article>
+          <article class="finding" data-kind="passed" data-finding="ARCH-007">
+            <h3>ARCH-007 passed · Bounded batch does not require a broker</h3>
+            <p>Deduplication is on and a deterministic identity is recorded. A passed finding reads as passed — never with the failure-shaped rule title.</p>
+            <p class="meta">ARCH-007 PASSED on ruleset v1 · used: deliveryGuarantee=at_least_once, deduplication=yes, identityStrategy=none</p>
+          </article>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Prism · Architecture Studio brief treatment</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

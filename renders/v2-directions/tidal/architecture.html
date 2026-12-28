@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Studio treatment — Tidal — LiveLens V2</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Tidal direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Tidal direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html" aria-current="page">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-badge">Tidal · Architecture Studio treatment</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap tight" data-arch>
+  <div class="section-head">
+    <div>
+      <p class="kicker">Brief treatment · ruleset v1 · fixed topology over the frozen Design contract</p>
+      <h1 class="title" style="font-size:clamp(28px,3.2vw,40px)">Connected components, configured in context, findings linked to the node they affect.</h1>
+    </div>
+    <a class="btn primary" href="#findings">Review findings</a>
+  </div>
+
+  <div class="arch-grid">
+    <section class="card arch-canvas" aria-labelledby="canvas-title">
+      <div>
+        <h2 id="canvas-title" style="font-size:21px">Polling API with a Python consumer</h2>
+        <p class="caption">Select a node to configure it. Each node is a view over existing Design fields, not a new execution graph.</p>
+      </div>
+      <p class="sr">Layered left-to-right topology: Source (polling API) to Buffer (file) to Processor (python_consumer, checkpointing off) to Event time (event_time, no late-event policy) to Store (sqlite, at least once).</p>
+      <div class="arch-row" role="group" aria-label="Architecture topology">
+        <button class="arch-node is-selected" type="button" data-node="source" aria-pressed="true">
+          <span class="an-key">sourceType</span><b>Source</b><span class="an-val">polling_api</span>
+          <span class="pill" data-tone="neutral">No rule</span>
+        </button>
+        <button class="arch-node" type="button" data-node="buffer" aria-pressed="false">
+          <span class="an-key">buffering</span><b>Buffer</b><span class="an-val">file</span>
+          <span class="pill" data-tone="neutral">No rule</span>
+        </button>
+        <button class="arch-node" type="button" data-node="processor" aria-pressed="false">
+          <span class="an-key">engine · checkpointing</span><b>Processor</b><span class="an-val">python_consumer · off</span>
+          <span class="pill" data-tone="warn">▲ ARCH-001</span>
+        </button>
+        <button class="arch-node" type="button" data-node="time" aria-pressed="false">
+          <span class="an-key">timeSemantics</span><b>Event time</b><span class="an-val">event_time · none</span>
+          <span class="pill" data-tone="warn">▲ ARCH-002</span>
+        </button>
+        <button class="arch-node" type="button" data-node="storage" aria-pressed="false">
+          <span class="an-key">storage · delivery</span><b>Store</b><span class="an-val">sqlite · at_least_once</span>
+          <span class="pill" data-tone="ok">● ARCH-007 passed</span>
+        </button>
+      </div>
+      <div class="mini-companion">
+        <svg class="companion" data-companion data-state="explaining" viewBox="0 0 240 272" aria-hidden="true">
+          <path class="flowtail" d="M98 236 C 104 252, 126 254, 140 238"/>
+          <path class="body" d="M120 38 C 168 38 199 84 199 137 C 199 188 165 222 120 222 C 75 222 41 188 41 137 C 41 84 72 38 120 38 Z"/>
+          <path class="valve" d="M104 27 h32 a10 10 0 0 1 10 10 v4 h-52 v-4 a10 10 0 0 1 10 -10 z"/>
+          <circle class="bezel" cx="120" cy="128" r="56" fill="none" stroke-dasharray="76 12"/>
+          <circle class="iris-ring" cx="120" cy="128" r="45"/>
+          <circle class="iris" cx="120" cy="128" r="24"/>
+          <circle class="glint" cx="112" cy="119" r="6"/>
+          <path class="brow" d="M73 92 C 88 80, 102 78, 116 84"/>
+          <path class="brow" d="M167 92 C 152 80, 138 78, 124 84"/>
+          <path class="mouth" d="M105 176 C 114 184, 128 184, 136 176"/>
+        </svg>
+        <div>
+          <span class="pill" data-arch-chip data-tone="focus">Explaining</span>
+          <b data-arch-title style="margin-top:5px">Source is a polling API</b>
+          <p data-arch-body>One upstream request per interval. It is treated as an HTTP polling adapter, not a stream.</p>
+        </div>
+      </div>
+      <p class="caption">Supported operations only: edit existing Design fields, run the unchanged <span class="mono">evaluate()</span>, and select findings. There is no arbitrary graph execution.</p>
+    </section>
+
+    <aside class="arch-side" aria-label="Node inspector and findings">
+      <section class="card inspector">
+        <div class="section-head" style="margin:0">
+          <h2 style="font-size:20px" data-arch-name>Source</h2>
+          <span class="pill" data-tone="neutral" data-arch-key>sourceType = polling_api</span>
+        </div>
+        <div class="field">
+          <label for="f-source">Source type</label>
+          <select id="f-source"><option selected>polling_api</option><option>push_stream</option><option>static_file</option><option>database_cdc</option></select>
+        </div>
+        <div class="field">
+          <label for="f-workload">Workload</label>
+          <select id="f-workload"><option selected>micro_batch</option><option>streaming</option><option>bounded_batch</option></select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="f-rate">Event rate (events/s)</label><input id="f-rate" class="mono" value="300" inputmode="numeric"></div>
+          <div class="field"><label for="f-bytes">Average event size (bytes)</label><input id="f-bytes" class="mono" value="3000" inputmode="numeric"></div>
+        </div>
+        <div class="field">
+          <label for="f-engine">Processing engine</label>
+          <select id="f-engine"><option selected>python_consumer</option><option>spark</option><option>none</option></select>
+        </div>
+        <div class="field">
+          <label for="f-checkpoint">Checkpointing</label>
+          <select id="f-checkpoint"><option selected>no</option><option>yes</option></select>
+        </div>
+        <p class="caption">Invalid numbers are reported inline, never clamped. Blank fields leave dependent rules waiting.</p>
+        <button class="btn sm primary" type="button">Validate design</button>
+      </section>
+
+      <section id="findings" aria-labelledby="findings-title">
+        <h2 id="findings-title" style="font-size:20px;margin-bottom:9px">Findings linked to nodes</h2>
+        <div style="display:grid;gap:8px">
+          <article class="finding" data-kind="error" data-finding="ARCH-001">
+            <h3>ARCH-001 · Continuous processing without a progress or recovery strategy</h3>
+            <p>A continuously running stateful job has checkpointing switched off. Enable checkpointing, or commit consumer offsets only after the sink write succeeds.</p>
+            <p class="meta">ruleset v1 · used: workload=micro_batch, engine=python_consumer, checkpointing=no</p>
+          </article>
+          <article class="finding" data-kind="warning" data-finding="ARCH-002">
+            <h3>ARCH-002 · Event-time analytics without a late-event policy</h3>
+            <p>Windows are computed on event time but no late-event policy is defined. Define an allowed lateness window plus a drop-with-count, reprocess, or side-output action.</p>
+            <p class="meta">ruleset v1 · used: timeSemantics=event_time, lateEventPolicy=none</p>
+          </article>
+          <article class="finding" data-kind="passed" data-finding="ARCH-007">
+            <h3>ARCH-007 passed · Bounded batch does not require a broker</h3>
+            <p>Deduplication is on and a deterministic identity is recorded. On this ruleset v1 the bounded batch passes the Kafka-value check; the failure-shaped title is not shown on a passed finding.</p>
+            <p class="meta">ARCH-007 PASSED on ruleset v1 · used: deliveryGuarantee=at_least_once, deduplication=yes, identityStrategy=none</p>
+          </article>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Tidal · Architecture Studio brief treatment</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

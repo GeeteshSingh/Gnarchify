@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rill — Tidal Lens companion — LiveLens V2</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Tidal direction home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    LiveLens
+  </a>
+  <nav class="nav" aria-label="Tidal direction">
+    <a href="./landing.html">Landing</a>
+    <a href="./lens.html" aria-current="page">Lens</a>
+    <a href="./pipeline-lab.html">Pipeline Lab</a>
+    <a href="./architecture.html">Architecture</a>
+    <a href="./index.html">Direction brief</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-badge">Tidal · Rill</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false"><span data-theme-label>Dark theme</span></button>
+</header>
+
+<main class="wrap">
+  <div class="section-head">
+    <div>
+      <p class="kicker">Lens companion · Tidal direction</p>
+      <h1 class="title">Rill reads the current and points at the one thing worth understanding.</h1>
+    </div>
+    <span class="pill" data-tone="neutral">Deterministic · no model call</span>
+  </div>
+
+  <section class="lens-grid" data-lens-demo aria-labelledby="rill-stage-title">
+    <div class="lens-stage">
+      <h2 class="sr" id="rill-stage-title">Rill companion preview</h2>
+      <svg class="companion" data-companion data-state="explaining" viewBox="0 0 240 272" aria-hidden="true">
+        <path class="flowtail" d="M98 236 C 104 252, 126 254, 140 238"/>
+        <path class="body" d="M120 38 C 168 38 199 84 199 137 C 199 188 165 222 120 222 C 75 222 41 188 41 137 C 41 84 72 38 120 38 Z"/>
+        <path class="valve" d="M104 27 h32 a10 10 0 0 1 10 10 v4 h-52 v-4 a10 10 0 0 1 10 -10 z"/>
+        <path class="valve" d="M120 18 v13"/>
+        <circle class="valve" cx="120" cy="16" r="9"/>
+        <path class="valve" d="M35 128 C 16 130, 12 150, 26 160 C 36 166, 46 160, 48 150"/>
+        <path class="valve" d="M205 128 C 224 130, 228 150, 214 160 C 204 166, 194 160, 192 150"/>
+        <circle class="bezel" cx="120" cy="128" r="56" fill="none" stroke-dasharray="76 12"/>
+        <circle class="iris-ring" cx="120" cy="128" r="45"/>
+        <circle class="iris" cx="120" cy="128" r="24"/>
+        <circle class="glint" cx="112" cy="119" r="6"/>
+        <path class="brow" d="M73 92 C 88 80, 102 78, 116 84"/>
+        <path class="brow" d="M167 92 C 152 80, 138 78, 124 84"/>
+        <path class="mouth" d="M105 176 C 114 184, 128 184, 136 176"/>
+        <path class="focus-ray" d="M166 128 H 232"/>
+        <path class="crack" d="M104 86 L 116 104 L 108 115 L 122 132"/>
+        <path class="bracket" d="M60 96 V 72 H 84 M180 96 V 72 H 156 M60 160 V 184 H 84 M180 160 V 184 H 156"/>
+        <path class="ask" d="M108 170 C 108 158, 130 156, 130 170 C 130 178, 120 180, 120 186"/>
+      </svg>
+      <div class="stage-caption">
+        <span class="pill" data-lens-chip data-tone="focus">Explaining</span>
+        <span class="caption mono">Rill · Tidal companion</span>
+      </div>
+    </div>
+
+    <div class="lens-side">
+      <div class="state-grid" role="group" aria-label="Representative Lens states">
+        <button class="state-btn" type="button" data-lens-state="idle">Idle</button>
+        <button class="state-btn" type="button" data-lens-state="explaining">Explaining</button>
+        <button class="state-btn" type="button" data-lens-state="validating">Validating</button>
+        <button class="state-btn" type="button" data-lens-state="processing">Processing</button>
+        <button class="state-btn" type="button" data-lens-state="waiting">Waiting</button>
+        <button class="state-btn" type="button" data-lens-state="warning">Warning</button>
+        <button class="state-btn" type="button" data-lens-state="failure">Failure</button>
+        <button class="state-btn" type="button" data-lens-state="recovery">Recovery</button>
+      </div>
+      <section class="card lens-card" aria-label="Lens message">
+        <div class="head">
+          <span class="pill" data-lens-chip data-tone="focus">Explaining</span>
+          <span class="caption">State is a pure function of real application signals</span>
+        </div>
+        <h2 data-lens-title>Clean is degraded: 6 of 20 rows quarantined</h2>
+        <p class="body" data-lens-body>14 accepted, 6 quarantined, 0 pending from 20 received. The six rejected rows stay inspectable with reason codes.</p>
+        <p class="signal" data-lens-signal>Scenario "quarantine", step 2 · Clean state degraded · reconciliation from buildScenario().</p>
+        <p class="sr" role="status" aria-live="polite" data-lens-live>Explaining. Clean is degraded: 6 of 20 rows quarantined.</p>
+        <div>
+          <button class="btn sm primary" type="button" data-lens-action>Show the rejected rows</button>
+        </div>
+      </section>
+      <div class="card lens-card" data-quarantine-evidence>
+        <h3>Quarantine evidence from the same step</h3>
+        <p class="caption">Rows with E_SCHEMA_MISSING_TIME, E_SCHEMA_MISSING_ID, E_VALUE_NOT_NUMERIC, E_SCHEMA_BAD_TIME and two duplicates of an event id. Four malformed and two duplicate rows, labelled SYNTHETIC in the scenario.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lens-rules" aria-label="Companion contract">
+    <article>
+      <h3>Personality is presentation</h3>
+      <p>Rill's eye, valve and posture change with the eight states. Every sentence still comes from a scenario field, a rule outcome, or an API value.</p>
+    </article>
+    <article>
+      <h3>Never invents a result</h3>
+      <p>No free text, no model call, no thinking animation. If a value is missing, Rill says it is not measured and shows the next supported action.</p>
+    </article>
+    <article>
+      <h3>Never blocks the work</h3>
+      <p>The dock can collapse to a small Rill marker. A warning or failure remains visible as a word badge on the marker and in the page banner.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 direction · Tidal · Rill companion concept</span>
+  <span><a href="../index.html">Compare all three directions</a></span>
+</footer>
+
+<script src="../assets/engine.js"></script>
+</body>
+</html>
