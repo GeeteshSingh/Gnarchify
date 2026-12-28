@@ -70,3 +70,19 @@ installed licences, the official package documentation and our own spike measure
 - Do not install arbitrary scripts, grant permissions, or buy anything. `impeccable`'s compiled launcher and
   screenshot tooling stay unused unless the owner approves the download.
 - A skill never overrides security, accessibility, the master spec or the evidence rules.
+
+## 5. Vertical slice — Flume (GNAR-82, 2026-12-28)
+
+Skills actually read in this thread and what each changed:
+
+| Skill | Loaded | Specific decision it changed |
+|---|---|---|
+| `frontend-design` (org scope) | read in full | Its "generated default" list killed the centred hero + cards layout (the rejected Tidal/Prism shape) in favour of a left-aligned caption beside the full-bleed channel; removed the accent-coloured word in the headline (it was the "accent one word" tell); avoided tracked uppercase eyebrows, gradient washes and the rounded-card kit; "spend boldness in one place" kept the boldness in the channel and the orb and left the workspace quiet. |
+| `emil-design-eng` (org scope) | read (lines 1–380) | Buttons/pressables carry `:active { transform: scale(0.97) }` with 120–160 ms transform-only transitions; transitions name exact properties (no `all`); `ease-out` arrive curve `cubic-bezier(0.23, 1, 0.32, 1)`; hover styles only on hover-capable pointers; UI durations under 300 ms; keyboard-initiated state changes are instant (no animation). |
+| `ui-ux-pro-max` (repo) | read (lines 1–195) | Priority order used as the checklist: contrast on every token pair, 44 px touch targets below 768 px, visible focus rings, state conveyed by word + glyph + colour (never colour alone), no placeholder-only labels. Its search tool was not run in this thread. |
+| `impeccable` (repo) | read in full | Mode split: Persuade for the landing, Operate for workspace/onboarding, Experience for the Lens page. "Verify by looking at the rendered result": every surface was captured and inspected, which is what moved the Lens dock inline on dense pages (it obstructed the notes panel), rescaled the mobile channel and fixed the heading order. Its launcher/scripts were not invoked. |
+| `game-studio` → `game-ui-ux`, `shader-programming` (cached pack at `~/.capy/work/skills-review/awesome/skills/disciplines/`) | read the workflow + core sections | `game-ui-ux`: dock anchored to a corner with a HUD-area budget and driven by state events rather than polling. `shader-programming`: state as shader uniforms, `mix`/`smoothstep` over per-pixel branches in the orb shader, compile before looking. |
+| `build-web-data-visualization`, `chrome-devtools` | **not available on disk in this session** (searched; no `SKILL.md`) | Not claimed. The chart follows the repo's existing contract (claim title, horizontal gridlines only, direct labels, dashed/marker redundancy, data table in `<details>`), and diagnostics ran with the repo's CDP harness (`capture.mjs`, `measure.mjs`). |
+
+Ownership: this thread built the slice itself in one workspace (channel + orb + pages + harnesses)
+because the surfaces share one stylesheet and one coordinate system; no subagent wrote a file.

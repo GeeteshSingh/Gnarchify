@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveLens — Watch data move</title>
+<meta name="description" content="LiveLens V2 vertical slice — the pipeline as a live channel: queues, backpressure, quarantine, failure and recovery in one view.">
+<script>try{var q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=q||localStorage.getItem('ll-theme')||'light';}catch(e){}</script>
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/slice.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Flume slice home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    <span>LiveLens</span>
+  </a>
+  <nav class="nav" aria-label="Slice surfaces">
+    <a href="./landing.html" aria-current="page">Landing</a>
+    <a href="./pipeline.html">Pipeline lab</a>
+    <a href="./onboarding.html">Onboarding</a>
+    <a href="./workspace.html">Workspace</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./compare.html">Compare</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-tag">Flume · V2 slice</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+    <span data-theme-label>Nightwater</span>
+  </button>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-scene" id="heroScene">
+    <canvas class="hero-canvas" id="flume" aria-hidden="true"></canvas>
+    <div class="gate-tag" data-gate="0" data-state="working"><span class="gt-dot"></span>01 Collect <span class="gt-count">82</span></div>
+    <div class="gate-tag" data-gate="1" data-state="working"><span class="gt-dot"></span>02 Store <span class="gt-count">66</span></div>
+    <div class="gate-tag" data-gate="2" data-state="working"><span class="gt-dot"></span>03 Clean <span class="gt-count">45</span></div>
+    <div class="gate-tag" data-gate="3" data-state="working"><span class="gt-dot"></span>04 Analyse <span class="gt-count">30</span></div>
+    <div class="gate-tag" data-gate="4" data-state="working"><span class="gt-dot"></span>05 Deliver <span class="gt-count">12</span></div>
+    <div class="scene-fallback" style="position:absolute;inset:0;display:none;align-items:center;padding:92px var(--pad) 128px">
+      <div class="fallback-rail" id="fallbackRail"></div>
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <h1 id="hero-title">Watch data move.</h1>
+    <p class="lead">LiveLens turns a pipeline into a live instrument. Follow every record through five stages and see where it queued, where it stopped, and how it recovered.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./pipeline.html">Open the pipeline lab</a>
+      <button class="btn btn-ghost" id="runFailure" type="button">Run a failure</button>
+    </div>
+    <p class="hero-note"><span class="mono">Deterministic scenario engine</span> · example values, no source connected</p>
+  </div>
+
+  <div class="hero-ctl">
+    <div class="seg" role="group" aria-label="Scenario shown in the channel">
+      <button type="button" data-scenario="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-scenario="backlog" aria-pressed="false">Backpressure</button>
+      <button type="button" data-scenario="quarantine" aria-pressed="false">Quarantine</button>
+      <button type="button" data-scenario="source-failure" aria-pressed="false">Source failure</button>
+    </div>
+    <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the channel animation" aria-pressed="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/></svg>
+    </button>
+  </div>
+
+  <div class="hero-stations" role="group" aria-label="Pipeline stations in the current step">
+    <button class="station-btn" type="button" data-station="0" aria-pressed="false">
+      <span class="sn">01</span><span class="sname"><span class="dot" data-state="working"></span>Collect</span>
+      <span class="scount">82</span><span class="sstate">Working</span>
+    </button>
+    <button class="station-btn" type="button" data-station="1" aria-pressed="false">
+      <span class="sn">02</span><span class="sname"><span class="dot" data-state="working"></span>Store</span>
+      <span class="scount">66</span><span class="sstate">Working</span>
+    </button>
+    <button class="station-btn" type="button" data-station="2" aria-pressed="false">
+      <span class="sn">03</span><span class="sname"><span class="dot" data-state="working"></span>Clean</span>
+      <span class="scount">45</span><span class="sstate">Working</span>
+    </button>
+    <button class="station-btn" type="button" data-station="3" aria-pressed="false">
+      <span class="sn">04</span><span class="sname"><span class="dot" data-state="working"></span>Analyse</span>
+      <span class="scount">30</span><span class="sstate">Working</span>
+    </button>
+    <button class="station-btn" type="button" data-station="4" aria-pressed="false">
+      <span class="sn">05</span><span class="sname"><span class="dot" data-state="working"></span>Deliver</span>
+      <span class="scount">12</span><span class="sstate">Working</span>
+    </button>
+  </div>
+</section>
+
+<section class="page" aria-labelledby="strip-title">
+  <div class="band" style="margin-top:0">
+    <div class="band-head">
+      <h2 id="strip-title">One channel, four honest pictures</h2>
+      <p>Every state on this page comes from the deterministic scenario engine in <span class="mono">frontend/src/playground</span>. Nothing is invented and nothing is random.</p>
+    </div>
+    <div class="compare-pair" style="margin-top:22px">
+      <div>
+        <h3 class="section-label"><span class="idx">01</span> Queues have a shape</h3>
+        <p class="caption">Pick Backpressure. Two degraded gates slow the channel and the records visibly bunch up behind them in amber; the counts spread apart across stages. When the gate lifts, the queue drains and the counts close again.</p>
+      </div>
+      <div>
+        <h3 class="section-label"><span class="idx">02</span> Failure propagates once</h3>
+        <p class="caption">Pick Source failure. Collect is the only red gate; the four downstream stages turn amber because their input is stale, never red. Records stop at the closed gate and wait; nothing is lost.</p>
+      </div>
+      <div>
+        <h3 class="section-label"><span class="idx">03</span> Rejection leaves a receipt</h3>
+        <p class="caption">Pick Quarantine. A share of records takes the outfall at Clean and lands in the trap as counted dots. Fourteen accepted plus six quarantined equals twenty received — the ledger reconciles.</p>
+      </div>
+      <div>
+        <h3 class="section-label"><span class="idx">04</span> Recovery is a state</h3>
+        <p class="caption">Run a failure. When the source answers again the gate reopens, the queued records surge forward, the amber gates turn green one by one, and the Lens says so.</p>
+      </div>
+    </div>
+    <p class="caption" style="margin-top:18px"><a href="./pipeline.html">Step through every scenario in the pipeline lab</a> · <a href="./lens.html">Meet the Lens companion</a> · <a href="./compare.html">Compare against V1 and Prism</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 vertical slice · Flume direction · concept, not product code</span>
+  <span><a href="./index.html">Slice index</a></span>
+</footer>
+
+<script src="./assets/data.js"></script>
+<script src="./assets/ui.js"></script>
+<script src="./assets/flume.js"></script>
+<script src="./assets/lens-gl.js"></script>
+<script src="./assets/lens.js"></script>
+<script>
+(function () {
+  const DATA = window.LL_DATA;
+  const STAGES = ['collect', 'store', 'clean', 'analyse', 'deliver'];
+  const labels = [...document.querySelectorAll('.gate-tag')];
+  const scene = document.getElementById('heroScene');
+  const canvas = document.getElementById('flume');
+
+  // The channel is sized to its wrapper; the wrapper is the whole hero on desktop.
+  const flume = new Flume.Flume(canvas, { labels });
+  if (!flume.gl) {
+    document.documentElement.classList.add('no-webgl');
+    scene.classList.add('no-webgl');
+    const fb = scene.querySelector('.scene-fallback');
+    if (fb) fb.style.display = 'flex';
+    const rail = document.getElementById('fallbackRail');
+    rail.innerHTML = STAGES.map((id, i) => i ? '<span class="fb-link" aria-hidden="true"></span><span class="fb-stage" data-fb="' + i + '"></span>' : '<span class="fb-stage" data-fb="' + i + '"></span>').join('');
+  }
+
+  const state = { scenario: 'normal', step: 6, selected: -1, runTimer: null, paused: false };
+
+  const stationBtns = [...document.querySelectorAll('.station-btn')];
+  const scenarioBtns = [...document.querySelectorAll('[data-scenario]')];
+  const runBtn = document.getElementById('runFailure');
+  const pauseBtn = document.getElementById('pauseBtn');
+
+  function stepNow() { return DATA.scenarios[state.scenario].steps[state.step]; }
+
+  function lensIdle() {
+    LensDock.show({ state: 'idle', title: 'Nothing selected', text: 'Pick a station or run a scenario in the channel and the Lens will focus on it.' });
+  }
+
+  function lensForStep() {
+    const sc = DATA.scenarios[state.scenario];
+    const step = stepNow();
+    const notes = step.notes || {};
+    if (state.selected >= 0) {
+      const st = step.stages[state.selected];
+      const rec = step.reconciliation;
+      let text = notes.whatHappened || '';
+      if (st.id === 'clean' && rec && rec.received) {
+        text = `Clean is ${st.stateWord.toLowerCase()}: ${rec.accepted} accepted, ${rec.quarantined} quarantined, ${rec.pending} pending from ${rec.received} received.`;
+      }
+      LensDock.show({
+        state: st.state === 'failed' ? 'failure' : st.state === 'degraded' ? 'warning' : 'explaining',
+        title: `${st.name} · ${st.stateWord} · ${step.counts[st.id]} ${st.metricLabel}`,
+        text,
+      });
+      return;
+    }
+    if (state.scenario === 'source-failure') {
+      if (step.stages[0].state === 'failed') {
+        LensDock.show({ state: 'failure', title: `Collect failed · ${step.title}`, text: (notes.why || '') + ' ' + (notes.recovery || '') });
+      } else if (step.index === 5) {
+        LensDock.show({ state: 'recovery', title: 'The source answered again', text: notes.whatHappened + ' ' + (notes.recovery || '') });
+      } else {
+        LensDock.show({ state: 'explaining', title: step.title, text: notes.whatHappened || sc.summary });
+      }
+      return;
+    }
+    if (state.scenario === 'backlog') {
+      LensDock.show({ state: step.stages[1].state === 'degraded' ? 'warning' : 'explaining', title: step.title, text: notes.whatHappened || sc.summary });
+      return;
+    }
+    if (state.scenario === 'quarantine') {
+      const q = step.reconciliation.quarantined;
+      LensDock.show({ state: q > 0 ? 'warning' : 'explaining', title: step.title, text: notes.whatHappened || sc.summary });
+      return;
+    }
+    LensDock.show({ state: 'explaining', title: 'Normal processing', text: step.notes.whatHappened || sc.summary });
+  }
+
+  function apply() {
+    const step = stepNow();
+    const cfg = Flume.configFromStep(step);
+    flume.setState(cfg.states, cfg.throughput, cfg);
+    flume.setEmphasis(state.selected);
+
+    stationBtns.forEach((btn, i) => {
+      const st = step.stages[i];
+      btn.dataset.state = st.state;
+      btn.setAttribute('aria-pressed', String(state.selected === i));
+      btn.querySelector('.dot').dataset.state = st.state;
+      btn.querySelector('.scount').textContent = UI.fmt(step.counts[st.id]);
+      btn.querySelector('.sstate').textContent = st.stateWord;
+    });
+    labels.forEach((l, i) => {
+      const st = step.stages[i];
+      l.dataset.state = st.state;
+      l.querySelector('.gt-count').textContent = UI.fmt(step.counts[st.id]);
+    });
+    if (state.selected >= 0) flume.setEmphasis(state.selected);
+    if (!flume.running) flume.renderStatic();
+    lensForStep();
+  }
+
+  function setScenario(id, step) {
+    state.scenario = id;
+    state.step = step != null ? step : (id === 'normal' ? 6 : id === 'backlog' ? 3 : id === 'quarantine' ? 1 : 4);
+    scenarioBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === id)));
+    apply();
+  }
+
+  scenarioBtns.forEach((b) => b.addEventListener('click', () => { stopRun(); setScenario(b.dataset.scenario); }));
+  stationBtns.forEach((btn, i) => btn.addEventListener('click', () => {
+    state.selected = state.selected === i ? -1 : i;
+    apply();
+  }));
+
+  // "Run a failure" — the 30-second failure/recovery walkthrough, condensed in the channel.
+  const RUN = [
+    { step: 4, hold: 3200 },
+    { step: 5, hold: 3000 },
+    { step: 6, hold: 2600 },
+    { step: 7, hold: 2200 },
+  ];
+  let runIdx = 0;
+  function stopRun() {
+    if (state.runTimer) { clearTimeout(state.runTimer); state.runTimer = null; }
+    runIdx = 0;
+    runBtn.textContent = 'Run a failure';
+    runBtn.setAttribute('aria-pressed', 'false');
+  }
+  function tickRun() {
+    const r = RUN[runIdx];
+    setScenario('source-failure', r.step);
+    runIdx += 1;
+    if (runIdx < RUN.length) {
+      state.runTimer = setTimeout(tickRun, r.hold);
+    } else {
+      state.runTimer = setTimeout(() => { stopRun(); }, r.hold);
+    }
+  }
+  runBtn.setAttribute('aria-pressed', 'false');
+  runBtn.addEventListener('click', () => {
+    if (state.runTimer) { stopRun(); return; }
+    state.selected = -1;
+    runIdx = 0;
+    runBtn.textContent = 'Stop the run';
+    runBtn.setAttribute('aria-pressed', 'true');
+    tickRun();
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    state.paused = !state.paused;
+    if (state.paused) flume.stop(); else flume.start();
+    pauseBtn.setAttribute('aria-pressed', String(state.paused));
+    pauseBtn.setAttribute('aria-label', state.paused ? 'Resume the channel animation' : 'Pause the channel animation');
+    pauseBtn.innerHTML = state.paused
+      ? '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.6v10.8l9-5.4z" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/></svg>';
+  });
+
+  document.addEventListener('ll-theme', () => { flume.retheme(); });
+  window.addEventListener('resize', () => { flume.resize(); });
+
+  // query param shortcuts for capture: ?scenario=source-failure&step=4&select=2
+  const params = new URLSearchParams(location.search);
+  const qs = params.get('scenario');
+  if (qs && DATA.scenarios[qs]) {
+    const qstep = params.get('step');
+    state.scenario = qs;
+    state.step = qstep != null ? Math.min(DATA.scenarios[qs].steps.length - 1, Math.max(0, +qstep)) : (qs === 'normal' ? 6 : qs === 'backlog' ? 3 : qs === 'quarantine' ? 1 : 4);
+    scenarioBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === qs)));
+  }
+  if (params.get('select') != null) state.selected = +params.get('select');
+
+  apply();
+  flume.renderStatic();
+  flume.start();
+  if (params.get('lens') === 'collapsed') LensDock.collapse();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>spike — light WebGL orb</title>
+<style>body{margin:0;background:#e9ece6;display:grid;place-items:center;height:100vh}canvas{width:380px;height:380px;display:block}</style></head>
+<body><canvas id="orb" width="760" height="760"></canvas>
+<script src="../assets/lens-gl.js"></script>
+<script>
+const c = document.getElementById('orb');
+const orb = new LensGL.Orb(c, { size: 380 });
+window.__firstFrame = performance.now();
+let n = 0, t0 = 0, tStart = 0;
+function loop(t) {
+  if (!tStart) tStart = t;
+  orb.draw((t - tStart) / 1000);
+  n += 1;
+  if (n === 31) window.__frameMs = (t - tStart) / 30;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

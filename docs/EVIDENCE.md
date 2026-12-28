@@ -1124,3 +1124,13 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/v2_phase1_design_check_2026-12-28.txt` | `scripts/design_check.py` on the new `v2` token namespace (parity, contrast both appearances, CVD, scale checks) and `build_tokens.py --check`. | real |
 | `evidence/v2_phase1_concepts_2026-12-28.md` / `.json` | 28 concept screenshots (7 pages × light/dark × 1440/390): axe 0, overflow 0. | real |
 | `renders/v2-concepts/` | The seven rendered concept pages, shared CSS, fonts, capture script and `shots/`. | artefact |
+
+## V2 vertical slice: Flume (GNAR-82, 2026-12-28)
+
+| File | What it records | Status |
+|---|---|---|
+| `renders/v2-slice/` | Flume vertical slice: landing (pipeline is the viewport), pipeline lab + 30-second failure/recovery walkthrough, dimensional Lens companion, onboarding, representative workspace, V1/Prism comparison, capture and recording harnesses. No product route, token, engine or API contract changed. | artefact |
+| `evidence/v2_slice_capture_2026-12-28.md` / `.json` | `node renders/v2-slice/capture.mjs`: 36 captures (9 surfaces × light/dark × 1440×900 / 390×844), axe 0, overflow 0 px, console errors 0 on the final run. | real (this device) |
+| `evidence/v2_slice_feasibility_2026-12-28.md` / `.json` | `node renders/v2-slice/feasibility/measure.mjs`: Three.js + R3F 315.7 kB gzip, Three.js + GLTFLoader 160.1 kB gzip, light WebGL orb 4.3 kB gzip, light WebGL channel 6.6 kB gzip, Canvas 2D 0.7 kB, SVG/CSS 0.4 kB, with first-frame timings (SwiftShader). | real (this device) |
+| `evidence/v2_slice_recording_2026-12-28.md` | `node renders/v2-slice/record.mjs`: continuous CDP screencast of the tour encoded to `renders/v2-slice/walkthrough.mp4`. | real (this device) |
+| `docs/V2_SKILLS.md` §5 | Skills loaded in this thread and the decision each changed. | docs |
