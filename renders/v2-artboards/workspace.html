@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flume — workspace composition</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  .sheet { width: 1440px; height: 900px; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .topbar .left { display: flex; align-items: center; gap: 22px; }
+  .crumb { font-size: 12.5px; color: var(--ink-3); }
+  .crumb b { color: var(--ink); font-weight: 500; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface); }
+  .seg span { font-size: 12px; padding: 6px 11px; border-radius: 7px; color: var(--ink-2); }
+  .seg .on { background: var(--ink); color: var(--bg); font-weight: 500; }
+  .main { flex: 1; display: grid; grid-template-columns: 268px 1fr 306px; gap: 16px; padding: 18px 22px 12px; min-height: 0; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  .panel h3 { margin: 0; padding: 13px 16px 11px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-family: var(--font-data); color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+  .mech-list { padding: 8px 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .mrow { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 10px; border-radius: 10px; }
+  .mrow.on { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .mrow .idx { font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); }
+  .mrow .nm { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+  .mrow .sub { font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+  .mrow .val { text-align: right; font-family: var(--font-data); font-size: 12px; color: var(--ink-2); }
+  .mrow .val b { display: block; font-size: 13px; color: var(--ink); font-weight: 500; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 6px; }
+  .bars i { display: block; width: 4px; background: var(--aqua); border-radius: 1px; opacity: .85; }
+  .bars i.a { background: var(--amber); }
+  .bars i.o { background: var(--ink-3); opacity: .4; }
+  .centre { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .flow { flex: 1; min-height: 0; }
+  .flow .canvaswrap { position: relative; flex: 1; background: #0c1113; }
+  .flow .canvaswrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .chart { height: 232px; }
+  .chart svg { display: block; }
+  .legend { display: flex; gap: 14px; padding: 8px 16px 12px; font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--aqua); display: inline-block; }
+  .legend i.am { background: var(--amber); }
+  .lenspanel { gap: 0; }
+  .lensportrait { position: relative; height: 210px; background: #0c1113; }
+  .lensportrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .insight { padding: 16px 16px 12px; }
+  .insight h4 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.02em; font-weight: 600; }
+  .insight p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+  .actions { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .action { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); }
+  .action span { font-family: var(--font-data); font-size: 11px; color: var(--ink-3); }
+  .scope { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 16px; font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); line-height: 1.6; }
+  .scope b { color: var(--ink-2); font-weight: 500; }
+  .statusline { display: flex; justify-content: space-between; align-items: center; padding: 9px 28px 13px; border-top: 1px solid var(--line); font-family: var(--font-data); font-size: 11px; color: var(--ink-3); }
+  .statusline .grp { display: flex; gap: 20px; }
+  .statusline b { color: var(--ink); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <div class="topbar">
+    <div class="left">
+      <div class="brand"><span class="brand-mark"></span>LiveLens</div>
+      <span class="crumb">Workspace / <b>orders-events</b> / Normal</span>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="seg"><span class="on">Normal</span><span>Backlog</span><span>Quarantine</span><span>Source failure</span></div>
+      <span class="chip"><span class="dot"></span>Live · 412/min</span>
+      <span class="chip" id="themebtn">Dark</span>
+    </div>
+  </div>
+  <div class="main">
+    <div class="panel">
+      <h3><span>The line</span><span>5 mechanisms</span></h3>
+      <div class="mech-list" id="mechlist"></div>
+      <div class="scope" style="border-top:1px solid var(--line)">
+        <b>Reading order</b><br>Collect → Store → Clean → Analyse → Deliver
+      </div>
+    </div>
+    <div class="centre">
+      <div class="panel flow">
+        <h3><span>Flow · live</span><span>window · last 15 min</span></h3>
+        <div class="canvaswrap"><canvas id="line" width="1520" height="470"></canvas><canvas id="lineglow" width="380" height="118" style="filter:blur(20px) brightness(1.4) saturate(1.3);opacity:.4;mix-blend-mode:screen"></canvas></div>
+        <div class="legend"><span><i></i>flow</span><span><i class="am"></i>holding</span><span>strip = live state · objects never move</span></div>
+      </div>
+      <div class="panel chart">
+        <h3><span>Buffer & throughput</span><span>events / min</span></h3>
+        <svg viewBox="0 0 832 150" width="100%" height="150" preserveAspectRatio="none" id="chart"></svg>
+        <div class="legend"><span><i></i>throughput</span><span><i class="am"></i>Store fill</span><span>yesterday · 1.4× median</span></div>
+      </div>
+    </div>
+    <div class="panel lenspanel">
+      <h3><span>Lumen</span><span>watching</span></h3>
+      <div class="lensportrait"><canvas id="pet" width="306" height="210"></canvas></div>
+      <div class="insight">
+        <h4>Line is clear</h4>
+        <p>Store is at 34% and falling. Clean held 7 records in the last window — all resolved. Nothing has been dropped.</p>
+      </div>
+      <div class="actions">
+        <div class="action">Inspect Store buffer <span>→</span></div>
+        <div class="action">Open last incident <span>→</span></div>
+      </div>
+      <div class="scope"><b>Scope</b> · this source, 15 min · 7 events/s<br><b>Window</b> · 19:02 → 19:17 UTC<br><b>Dropped</b> · 0</div>
+    </div>
+  </div>
+  <div class="statusline">
+    <div class="grp"><span>Events <b>6,180</b></span><span>Throughput <b>412/min</b></span><span>Quarantined <b>7</b></span><span>Dropped <b>0</b></span><span>Latency p95 <b>48 ms</b></span></div>
+    <span>local · no telemetry · 4.2 MB</span>
+  </div>
+</div>
+<script src="gl/studio.js"></script>
+<script src="gl/mechanisms.js"></script>
+<script src="gl/lumen.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const dark = q.get('theme') !== 'light';
+document.getElementById('sheet').classList.toggle('theme-dark', dark);
+document.getElementById('themebtn').textContent = dark ? 'Dark' : 'Light';
+const MECH = [
+  { i: '01', n: 'Collect', s: '3 sources · 412/min', v: '112/min', bars: [6, 9, 8, 11, 9, 12, 10, 11, 9, 12, 10, 11], tone: '' },
+  { i: '02', n: 'Store', s: 'buffer 34% · 2.1 s', v: '412 held', bars: [4, 5, 6, 7, 6, 5, 6, 7, 6, 5, 6, 6], tone: 'a' },
+  { i: '03', n: 'Clean', s: '7 quarantined', v: '98.9% pass', bars: [9, 10, 11, 10, 9, 11, 10, 9, 10, 11, 10, 10], tone: '' },
+  { i: '04', n: 'Analyse', s: '3 readings live', v: '408/min', bars: [8, 9, 9, 10, 9, 10, 9, 9, 10, 9, 10, 9], tone: '' },
+  { i: '05', n: 'Deliver', s: '5 channels open', v: '405/min', bars: [7, 8, 9, 8, 9, 8, 9, 8, 8, 9, 8, 9], tone: '' }
+];
+const list = document.getElementById('mechlist');
+MECH.forEach((m, i) => {
+  const el = document.createElement('div');
+  el.className = 'mrow' + (i === 1 ? ' on' : '');
+  el.innerHTML = `<span class="idx">${m.i}</span>
+    <div><div class="nm">${m.n}</div><div class="sub">${m.s}</div>
+      <div class="bars">${m.bars.map((h) => `<i class="${m.tone}" style="height:${h}px"></i>`).join('')}</div></div>
+    <div class="val"><b>${m.v}</b>${i === 0 ? 'in' : i === 4 ? 'out' : 'ok'}</div>`;
+  list.appendChild(el);
+});
+
+// buffer + throughput chart
+const svg = document.getElementById('chart');
+const N = 48;
+const thr = [], fill = [];
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < N; i++) {
+  const base = 0.42 + 0.10 * Math.sin(i / 5) + 0.05 * rnd();
+  thr.push(Math.min(1, base));
+  fill.push(0.30 + 0.16 * Math.sin(i / 7 + 0.6) + 0.05 * rnd());
+}
+const X = (i) => (i / (N - 1)) * 820 + 6;
+const Y = (v) => 140 - v * 120;
+const line = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+const area = (arr) => `${line(arr)} L${X(N - 1).toFixed(1)},146 L${X(0).toFixed(1)},146 Z`;
+const css = dark ? { a: '#6fe7d0', b: '#ffb05c', grid: 'rgba(232,243,240,.10)', tx: 'rgba(232,243,240,.45)' } : { a: '#0d7b74', b: '#a85f0d', grid: 'rgba(11,20,22,.10)', tx: 'rgba(11,20,22,.45)' };
+svg.innerHTML = `
+  <defs>
+    <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css.a}" stop-opacity=".28"/><stop offset="1" stop-color="${css.a}" stop-opacity="0"/></linearGradient>
+  </defs>
+  ${[0.25, 0.5, 0.75].map((g) => `<line x1="6" x2="826" y1="${140 - g * 120}" y2="${140 - g * 120}" stroke="${css.grid}" stroke-width="1" stroke-dasharray="2 4"/>`).join('')}
+  <path d="${area(thr)}" fill="url(#ga)"/>
+  <path d="${line(thr)}" fill="none" stroke="${css.a}" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="${line(fill)}" fill="none" stroke="${css.b}" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="${X(31)}" x2="${X(31)}" y1="8" y2="146" stroke="${css.tx}" stroke-width="1" stroke-dasharray="2 3"/>
+  <text x="${X(31) + 6}" y="20" font-family="Geist Mono, monospace" font-size="9" fill="${css.tx}">now</text>
+  ${['0', '390', '780', '18:02', '18:32', '19:02'].map((t, i) => `<text x="${i === 0 ? 6 : 6 + i * 164}" y="148" font-family="Geist Mono, monospace" font-size="9" fill="${css.tx}">${t}</text>`).join('')}
+`;
+
+const U = { uRes: [1520, 470], uDark: dark ? 1 : 0, uTime: 1.0, uTarget: [-0.1, 0.30, 0], uDist: 4.2, uFov: 2.05, uS0: 0, uS1: 0, uS2: 0, uS3: 0, uS4: 0 };
+Studio.render(document.getElementById('line'), MECH_FRAG, U)
+  .then(() => Studio.render(document.getElementById('lineglow'), MECH_FRAG, Object.assign({}, U, { uRes: [380, 118] })))
+  .then(() => Studio.render(document.getElementById('pet'), LUMEN_FRAG, {
+    uRes: [306, 210], uDark: dark ? 1 : 0, uTime: 1.0, uChar: 1, uState: 2, uOpen: 0.9, uLook: 0.25,
+    uTarget: [0.06, 0.58, 0], uDist: 3.7, uFov: 2.0
+  }))
+  .then(() => { window.__done = true; });
+</script>
+</body>
+</html>

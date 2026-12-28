@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveLens · Flume — art direction targets</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  body { background: var(--bg); }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 44px 32px 80px; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 46px; letter-spacing: -0.04em; font-weight: 600; margin: 12px 0 10px; line-height: 1; }
+  header.top p { margin: 0; max-width: 640px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .meta { font-family: var(--font-data); font-size: 11px; color: var(--ink-3); line-height: 1.7; text-align: right; }
+  section { padding-top: 44px; }
+  section h2 { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 6px; }
+  section > p { margin: 0 0 20px; font-size: 14px; color: var(--ink-2); line-height: 1.5; max-width: 780px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  figure a { display: block; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 12px 16px 14px; }
+  figcaption b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 3px; }
+  figcaption span { font-size: 12.5px; color: var(--ink-2); line-height: 1.4; display: block; }
+  figcaption em { font-style: normal; font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); display: block; margin-top: 6px; }
+  .notes { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .notes div { border-top: 1px solid var(--line-strong); padding-top: 12px; }
+  .notes b { display: block; font-size: 14px; margin-bottom: 5px; }
+  .notes p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  footer { margin-top: 44px; display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 11px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (max-width: 900px) { .grid, .grid.three, .notes { grid-template-columns: 1fr; } header.top { flex-direction: column; align-items: flex-start; } .meta { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">LiveLens · V2 · Flume direction · art-direction review</div>
+      <h1>Flume — visual targets</h1>
+      <p>Nine artboards for the art-direction checkpoint. Every mechanism, character and studio frame on this page is rendered from a small purpose-built shader; the type and layout are real HTML. Nothing here is product code and nothing in the existing slice was touched.</p>
+    </div>
+    <div class="meta">click any board for the full-size PNG<br>png/ · shaders in gl/ · re-render with render.mjs<br>light + dark · 1440×900 · 390×844 · 2400 wide sheets</div>
+  </header>
+
+  <section>
+    <h2>01 · Landing composition</h2>
+    <p>The line is the hero: five mechanisms sit on one rail beneath the headline, the strip carries live state, and Lumen answers with one sentence and one action. Light mode is a daylight studio — same objects, re-lit.</p>
+    <div class="grid">
+      <figure><a href="png/01-landing-desktop-dark.png" target="_blank"><img src="png/01-landing-desktop-dark.png" alt="Landing, dark, 1440×900"></a>
+        <figcaption><b>Desktop · Nightwater</b><span>1440×900 · headline block top-left, instrument band across the lower third, state chips and Lumen at the base.</span><em>png/01-landing-desktop-dark.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-desktop-light.png" target="_blank"><img src="png/01-landing-desktop-light.png" alt="Landing, light, 1440×900"></a>
+        <figcaption><b>Desktop · Chalk</b><span>1440×900 · the same composition re-lit for daylight: warm paper backdrop, graphite ink, no bloom.</span><em>png/01-landing-desktop-light.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-mobile-dark.png" target="_blank"><img src="png/01-landing-mobile-dark.png" alt="Landing, dark, 390×844"></a>
+        <figcaption><b>Mobile · Nightwater</b><span>390×844 · type stacked first, the middle three mechanisms cropped large, chips and bubble at the base.</span><em>png/01-landing-mobile-dark.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-mobile-light.png" target="_blank"><img src="png/01-landing-mobile-light.png" alt="Landing, light, 390×844"></a>
+        <figcaption><b>Mobile · Chalk</b><span>390×844 · daylight variant of the same mobile composition.</span><em>png/01-landing-mobile-light.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 · Pipeline mechanisms</h2>
+    <p>All five mechanisms together on the shared rail. Each has its own geometry, material composition and silhouette; each is annotated with material, scale, function and state. The bottom band is the assembled line.</p>
+    <div class="grid">
+      <figure><a href="png/02-mechanisms.png" target="_blank"><img src="png/02-mechanisms.png" alt="Mechanism development sheet"></a>
+        <figcaption><b>Five mechanisms, one instrument</b><span>2400 wide · five portraits, specs each, assembled line below.</span><em>png/02-mechanisms.png</em></figcaption></figure>
+      <figure><a href="png/03-states.png" target="_blank"><img src="png/03-states.png" alt="Five states of the line"></a>
+        <figcaption><b>Five states, one read</b><span>2400 wide · normal, backpressure, quarantine, source failure, recovery — same geometry, emission only.</span><em>png/03-states.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 · Lumen — three bodies</h2>
+    <p>Three genuinely different characters, each shown full size, in four expressive states, and at 40 px. Aperture is an instrument on a stand, Pebble a ceramic pod, Vessel a slender flask on a tripod.</p>
+    <div class="grid three">
+      <figure><a href="png/04-lumen-aperture.png" target="_blank"><img src="png/04-lumen-aperture.png" alt="Lumen Aperture study"></a>
+        <figcaption><b>Aperture</b><span>iris size is attention; head tilt is gaze.</span><em>png/04-lumen-aperture.png</em></figcaption></figure>
+      <figure><a href="png/04-lumen-pebble.png" target="_blank"><img src="png/04-lumen-pebble.png" alt="Lumen Pebble study"></a>
+        <figcaption><b>Pebble</b><span>eye spacing is attention; the antenna bead is the state lamp.</span><em>png/04-lumen-pebble.png</em></figcaption></figure>
+      <figure><a href="png/04-lumen-vessel.png" target="_blank"><img src="png/04-lumen-vessel.png" alt="Lumen Vessel study"></a>
+        <figcaption><b>Vessel</b><span>fluid level is the context being held; the collar is gaze.</span><em>png/04-lumen-vessel.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>04 · Workspace</h2>
+    <p>The existing functional direction with the composition tightened: the line is the first thing you can read, the metric scope is stated in data, and Lumen's panel always names what it is looking at.</p>
+    <div class="grid">
+      <figure><a href="png/05-workspace-dark.png" target="_blank"><img src="png/05-workspace-dark.png" alt="Workspace, dark"></a>
+        <figcaption><b>Workspace · Nightwater</b><span>1440×900 · pipeline list, live flow render, buffer chart, Lumen panel with scope.</span><em>png/05-workspace-dark.png</em></figcaption></figure>
+      <figure><a href="png/05-workspace-light.png" target="_blank"><img src="png/05-workspace-light.png" alt="Workspace, light"></a>
+        <figcaption><b>Workspace · Chalk</b><span>1440×900 · daylight variant.</span><em>png/05-workspace-light.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 · Visual system</h2>
+    <p>The rules the artboards are drawn with: typography, two palettes, five materials, lighting rig, spacing, elevation, interaction states and motion.</p>
+    <div class="grid">
+      <figure><a href="png/06-visual-system.png" target="_blank"><img src="png/06-visual-system.png" alt="Visual system sheet"></a>
+        <figcaption><b>Visual system</b><span>1600 wide · type scale, colour (light + dark), materials, lighting, elevation, states, motion.</span><em>png/06-visual-system.png</em></figcaption></figure>
+      <div class="notecard" style="border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:22px 24px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;gap:14px">
+        <div><b style="display:block;font-size:15px;margin-bottom:4px">Weakest target</b><span style="font-size:13px;line-height:1.5;color:var(--ink-2)">The mechanism renders are a single-bounce procedural studio: they carry form, contact shadow, material response and glow, but not the real occlusion, refraction and sub-surface detail a production renderer would add. The landing composition is the strongest of the set.</span></div>
+        <div><b style="display:block;font-size:15px;margin-bottom:4px">Not in this package</b><span style="font-size:13px;line-height:1.5;color:var(--ink-2)">No product code and no implementation order. The accepted engineering checkpoint (fallback renderer, context-loss handling, scenario engine, state preservation, regression harness) is untouched.</span></div>
+        <div><b style="display:block;font-size:15px;margin-bottom:4px">Review notes</b><span style="font-size:13px;line-height:1.5;color:var(--ink-2)">Full direction notes, palette values, and the re-render command are in <span class="mono">docs/V2_ART_DIRECTION.md</span>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div><b>What this is</b><p>An art-direction review package: the visual target for the Flume direction, shown as rendered stills with the type and layout composed around them.</p></div>
+    <div><b>What it is not</b><p>Not implementation. No product code, no visual-code revisions, no change to the accepted engineering checkpoint, and no merge into v2.</p></div>
+    <div><b>How it was made</b><p>One fragment shader for the mechanisms, one for Lumen, both rendered as stills in headless Chrome; HTML for typography and layout. Zero paid assets.</p></div>
+  </div>
+
+  <footer><span>LiveLens · Flume direction · renders/v2-artboards</span><span>index.html · png/ · gl/ · render.mjs</span></footer>
+</div>
+</body>
+</html>

@@ -1135,3 +1135,11 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/v2_slice_recording_2026-12-28.md` | `node renders/v2-slice/record.mjs`: continuous CDP screencast of the tour encoded to `renders/v2-slice/walkthrough.mp4`. | real (this device) |
 | `docs/V2_SKILLS.md` §5 | Skills loaded in this thread and the decision each changed. | docs |
 | Re-run (revision 2, 2026-12-28) | The same harness after the founder review: **78 captures** (13 cases × light/dark × 1440/768/390, full-page) with pixel-coverage assertions, plus **14/14** robustness checks (playback changes pixels, 4× theme toggle, resize, real `WEBGL_lose_context` loss → Canvas 2D fallback with state preserved, client-side navigation). `renders/v2-slice/fallback.mp4` records the deliberate context loss. | real (this device) |
+
+## V2 art-direction targets: Flume (GNAR-82, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `renders/v2-artboards/` | Art-direction review package: `index.html` gallery, `png/` (12 rendered targets), `gl/` (mechanism and Lumen fragment shaders, shader runner), artboard pages (`landing`, `mechanisms`, `states`, `lumen`, `workspace`, `system`), `artboard.css`, `render.mjs`, self-hosted fonts. No product code or slice change. | artefact |
+| `evidence/v2_artboards_render_2026-12-29.md` | `node renders/v2-artboards/render.mjs` under headless Chrome + SwiftShader: all 12 targets captured, exit 0, 285.6 s; PIL size and colour-diversity check for every PNG. | real (this device) |
+| `docs/V2_ART_DIRECTION.md` | Direction statement, what each target decides, the five mechanisms, the three Lumen bodies, the visual system values, the weakest target, how to re-render. | docs |

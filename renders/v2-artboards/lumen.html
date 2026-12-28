@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flume — Lumen character studies</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  .sheet { width: 2400px; background: var(--bg); }
+  .body { display: grid; grid-template-columns: 880px 1fr; gap: 56px; padding: 40px 64px 30px; }
+  .hero { display: flex; flex-direction: column; gap: 16px; }
+  .frame { position: relative; border-radius: 20px; overflow: hidden; background: #0c1113; border: 1px solid rgba(232,243,240,.12); }
+  .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .frame.big { aspect-ratio: 880 / 1020; }
+  .frame .glow { filter: blur(22px) brightness(1.4) saturate(1.35); opacity: .42; mix-blend-mode: screen; }
+  .hero .cap { display: flex; justify-content: space-between; align-items: baseline; }
+  .side { display: flex; flex-direction: column; gap: 30px; }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .state .frame { aspect-ratio: 520 / 380; }
+  .state h4 { margin: 12px 0 2px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; gap: 8px; align-items: baseline; }
+  .state h4 span { font-family: var(--font-data); font-size: 10px; color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase; }
+  .state p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+  .small { display: flex; align-items: center; gap: 26px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  .small .tiny { display: flex; gap: 14px; align-items: flex-end; }
+  .small canvas { width: 40px; height: 40px; border-radius: 8px; display: block; }
+  .small .lab b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .small .lab span { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; }
+  .notes div { border-top: 1px solid var(--line); padding-top: 12px; }
+  .notes h5 { margin: 0 0 6px; font-family: var(--font-data); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .notes p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .notes p b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body class="theme-dark">
+<div class="sheet">
+  <div class="sheet-head" style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div class="eyebrow">Flume · art direction · sheet 04 · Lumen studies</div>
+      <h1 class="sheet-title" id="title" style="margin-top:10px">Lumen</h1>
+      <p class="sheet-sub" id="sub"></p>
+    </div>
+    <div class="caption" style="text-align:right">one character, four states · full size and 40 px<br>same studio light as the mechanisms</div>
+  </div>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="hero">
+      <div class="frame big"><canvas id="hero" width="880" height="1020"></canvas><canvas class="glow" id="herog" width="220" height="255"></canvas></div>
+      <div class="cap"><span class="caption" id="heroc"></span><span class="caption">working state · full size</span></div>
+    </div>
+    <div class="side">
+      <div class="states" id="states"></div>
+      <div class="small">
+        <div class="tiny" id="tiny"></div>
+        <div class="lab"><b>40 px</b><span>At 40 px the body must still be recognisable by silhouette alone: the ring on its pin, the visor band, the flask on three legs.</span></div>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
+  </div>
+  <div class="foot"><span class="caption">LiveLens · Flume direction · visual target — not implementation</span><span class="caption">three bodies · one light</span></div>
+</div>
+<script src="gl/studio.js"></script>
+<script src="gl/lumen.js"></script>
+<script>
+const CHARS = {
+  a: {
+    name: 'Lumen — Aperture',
+    sub: 'An optical instrument on a brass stand: the lens is the face, the iris is attention. Aperture is the Lumen that stands up and points at the thing you are asking about.',
+    heroCap: 'Aperture · coated lens, brass rim, live iris',
+    char: 0, target: [0, 1.08, 0], dist: 4.15, heroState: 2,
+    states: [
+      { n: 'Idle', s: 0, o: 0.0, l: 0.0, d: 'iris closed to a pin, head level' },
+      { n: 'Listening', s: 1, o: 0.5, l: 0.55, d: 'iris half open, head tilted toward the question' },
+      { n: 'Working', s: 2, o: 1.0, l: 0.2, d: 'iris wide, lens bright, crown rim lit' },
+      { n: 'Alert', s: 3, o: 1.0, l: -0.5, d: 'iris wide, amber, head turned away to the fault' }
+    ],
+    notes: [
+      ['Silhouette', 'A brass ring on a stem. The only Lumen that stands above the rail like an instrument; reads at 40 px as a ring on a pin.'],
+      ['Body', 'Anodised head, brass rim ring, coated glass element, ceramic side ears, brass crown, brass collar and stem, graphite foot.'],
+      ['Expression', '<b>Iris size is attention.</b> Head tilt is gaze; state colour is mood. No face, no eyebrows, no mouth.'],
+      ['Scale & use', '1.6 m in-world — desk-lamp height. Use when Lumen is explaining a specific mechanism or reading.']
+    ]
+  },
+  b: {
+    name: 'Lumen — Pebble',
+    sub: 'A satin ceramic pod with a visor band and two signal eyes. Pebble is the ambient companion: it sits beside a metric and reacts without interrupting the work.',
+    heroCap: 'Pebble · ceramic shell, graphite visor, signal eyes',
+    char: 1, target: [0, 0.64, 0], dist: 3.5, heroState: 2,
+    states: [
+      { n: 'Idle', s: 0, o: 0.0, l: 0.0, d: 'eyes as pinpoints, antenna off' },
+      { n: 'Listening', s: 1, o: 0.55, l: 0.5, d: 'eyes widen and drift toward the cursor' },
+      { n: 'Working', s: 2, o: 1.0, l: 0.15, d: 'eyes full, visor lit, antenna bead bright' },
+      { n: 'Alert', s: 3, o: 1.0, l: -0.45, d: 'eyes wide amber, looking at the failing mechanism' }
+    ],
+    notes: [
+      ['Silhouette', 'A squat ceramic pod with a visor band. Reads at 40 px as a rounded pod with two bright dots.'],
+      ['Body', 'Satin ceramic shell, anodised visor, two signal-glass eyes, brass side fins, graphite feet, brass antenna with an emissive bead.'],
+      ['Expression', '<b>Eye spacing and size are attention.</b> The antenna bead is the state lamp; the body never changes shape.'],
+      ['Scale & use', '0.9 m in-world — knee height. Ambient companion for metrics, never a modal or a blocker.']
+    ]
+  },
+  c: {
+    name: 'Lumen — Vessel',
+    sub: 'A slender borosilicate vessel on a brass tripod, holding a live fluid. Vessel is the Lumen that holds state: “I am still watching this.”',
+    heroCap: 'Vessel · borosilicate body, brass tripod, floating collar',
+    char: 2, target: [0, 0.96, 0], dist: 3.9, heroState: 2,
+    states: [
+      { n: 'Idle', s: 0, o: 0.0, l: 0.0, d: 'fluid low, collar level, body still' },
+      { n: 'Listening', s: 1, o: 0.55, l: 0.5, d: 'fluid rises a little, collar leans toward the speaker' },
+      { n: 'Working', s: 2, o: 1.0, l: 0.15, d: 'fluid high and bright, collar tilted' },
+      { n: 'Alert', s: 3, o: 1.0, l: -0.4, d: 'fluid amber at the brim, collar swung away' }
+    ],
+    notes: [
+      ['Silhouette', 'A slender flask on three brass legs with a collar ring. The narrowest body — reads at 40 px as a dropper.'],
+      ['Body', 'Borosilicate ellipsoid, brass tripod and neck, graphite collar ring, emissive fluid that changes level.'],
+      ['Expression', '<b>Fluid level is how much context Lumen is holding.</b> Collar tilt is gaze; the neck never moves.'],
+      ['Scale & use', '1.5 m tall, 0.7 wide. Use when Lumen is retaining state across a session or a replay.']
+    ]
+  }
+};
+const key = new URLSearchParams(location.search).get('c') || 'a';
+const C = CHARS[key] || CHARS.a;
+document.getElementById('title').textContent = C.name;
+document.getElementById('sub').textContent = C.sub;
+document.getElementById('heroc').textContent = C.heroCap;
+const stEl = document.getElementById('states');
+C.states.forEach((st, i) => {
+  const el = document.createElement('div');
+  el.className = 'state';
+  el.innerHTML = `<div class="frame"><canvas id="s${i}" width="520" height="380"></canvas><canvas class="glow" id="sg${i}" width="120" height="88"></canvas></div>
+    <h4>${st.n} <span>${st.d}</span></h4>`;
+  stEl.appendChild(el);
+});
+const tiny = document.getElementById('tiny');
+C.states.forEach((st, i) => {
+  const c = document.createElement('canvas');
+  c.id = 't' + i; c.width = 40; c.height = 40;
+  c.title = st.n;
+  tiny.appendChild(c);
+});
+document.getElementById('notes').innerHTML = C.notes.map(([h, p]) => `<div><h5>${h}</h5><p>${p}</p></div>`).join('');
+
+const base = (st, w, h) => ({ uRes: [w, h], uDark: 1, uTime: 1.0, uChar: C.char, uState: st.s, uOpen: st.o, uLook: st.l, uTarget: C.target, uDist: C.dist, uFov: 2.0 });
+const jobs = [];
+jobs.push(Studio.render(document.getElementById('hero'), LUMEN_FRAG, base({ s: C.heroState, o: 1.0, l: 0.2 }, 880, 1020))
+  .then(() => Studio.render(document.getElementById('herog'), LUMEN_FRAG, base({ s: C.heroState, o: 1.0, l: 0.2 }, 220, 255))));
+C.states.forEach((st, i) => {
+  jobs.push(Studio.render(document.getElementById('s' + i), LUMEN_FRAG, base(st, 520, 380))
+    .then(() => Studio.render(document.getElementById('sg' + i), LUMEN_FRAG, base(st, 120, 88))));
+  jobs.push(Studio.render(document.getElementById('t' + i), LUMEN_FRAG, base(st, 40, 40)));
+});
+Promise.all(jobs).then(() => { window.__done = true; });
+</script>
+</body>
+</html>
