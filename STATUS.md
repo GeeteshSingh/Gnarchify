@@ -101,6 +101,15 @@ integrity failure. Loading panels (projection, Home's workspace state, replay) r
 - Any threshold or estimator change needs a new hash, a new dev-run log entry, a regenerated held-out
   suite and its own evidence file. No tuning without a new freeze.
 
+## V2 Phase 1 (2026-12-28, not merged)
+
+V2 contracts are in `docs/V2_*.md`: inventory and preservation, Optical Bench creative direction,
+Lens assistant contract, 5-phase plan with file ownership, and the skill audit. The `v2` token
+namespace was added to `design-system/tokens.json` (V1 tokens unchanged, no route restyled). Seven
+concept surfaces render under `renders/v2-concepts/`. Feasibility: Three.js/R3F lazy chunk is
+254 kB gzip versus a 139 kB gzip V1 bundle, so V2 ships procedural 2.5D. `v1.0.0` and the production
+deployments are untouched.
+
 ## Open items
 
 Active development is paused pending real-user feedback. Outstanding work is recorded as V2 items in

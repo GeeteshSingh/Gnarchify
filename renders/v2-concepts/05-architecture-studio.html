@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Studio — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+<style>
+  .studio { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--v2-space-4); align-items: start; }
+  .canvas { position: relative; border-radius: var(--v2-radius-panel); background: var(--v2-color-panel); border: 1px solid var(--v2-color-rule-hairline); padding: 28px 20px 20px; min-height: 420px; perspective: 1200px; overflow: hidden; }
+  .canvas-grid { position: absolute; inset: 0; background-image: radial-gradient(var(--v2-color-rule-hairline) 1px, transparent 1px); background-size: 22px 22px; opacity: 0.6; pointer-events: none; }
+  .nodes { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; transform: rotateX(8deg); transform-origin: 50% 100%; }
+  .node { position: relative; z-index: 1; text-align: left; background: var(--v2-color-panel); border: 1px solid var(--v2-color-rule-hairline); border-radius: var(--v2-radius-control); padding: 12px; display: grid; gap: 6px; min-height: 108px; }
+  .node b { font-size: var(--v2-font-size-ui); font-weight: 600; }
+  .node .sub { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); color: var(--v2-color-ink-tertiary); }
+  .node.selected { border-color: var(--v2-color-accent-lens); box-shadow: 0 0 0 1px var(--v2-color-accent-lens); }
+  .node:not(:last-child)::after { content: ""; position: absolute; right: -12px; top: 50%; width: 8px; height: 1px; background: var(--v2-color-rule-strong); }
+  .node:not(:last-child)::before { content: ""; position: absolute; right: -12px; top: calc(50% - 3px); width: 6px; height: 6px; border-top: 1px solid var(--v2-color-rule-strong); border-right: 1px solid var(--v2-color-rule-strong); transform: rotate(45deg); }
+  @media (max-width: 1023px) { .node:not(:last-child)::after, .node:not(:last-child)::before { display: none; } }
+  .node.err { border-color: var(--v2-color-state-failed-border); }
+  .node.warn { border-color: var(--v2-color-state-degraded-border); }
+  .edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .edge-line { fill: none; stroke: var(--v2-color-rule-strong); stroke-width: 1.5; }
+  .edge-line.warn { stroke: var(--v2-color-state-degraded-fg); stroke-dasharray: 5 4; }
+  .edge-line.err { stroke: var(--v2-color-state-failed-fg); stroke-dasharray: 5 4; }
+  .finding { border: 1px solid var(--v2-color-rule-hairline); border-left-width: 3px; border-radius: var(--v2-radius-control); padding: 12px 14px; background: var(--v2-color-panel); }
+  .finding.error { border-left-color: var(--v2-color-state-failed-fg); }
+  .finding.warning { border-left-color: var(--v2-color-state-degraded-fg); }
+  .finding.passed { border-left-color: var(--v2-color-state-healthy-fg); }
+  .finding h3 { font-size: var(--v2-font-size-ui); }
+  .finding p { font-size: var(--v2-font-size-caption); color: var(--v2-color-ink-secondary); margin-top: 4px; }
+  .finding .meta { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); color: var(--v2-color-ink-tertiary); margin-top: 6px; }
+  .report-head { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--v2-color-rule-hairline); border: 1px solid var(--v2-color-rule-hairline); border-radius: var(--v2-radius-control); overflow: hidden; }
+  .report-head div { background: var(--v2-color-panel); padding: 10px 12px; }
+  .report-head .v { font-family: var(--v2-font-family-data); font-size: 22px; font-weight: 600; margin-top: 2px; }
+  @media (max-width: 1023px) { .studio { grid-template-columns: 1fr; } .nodes { transform: none; grid-template-columns: repeat(2, minmax(0, 1fr)); } .canvas { min-height: 0; } .report-head { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body data-surface="Architecture Studio">
+<header class="cbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Architecture Studio</span>
+  <span class="spacer"></span>
+  <span class="tagline">V2 concept 05</span>
+</header>
+
+<main class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px">
+    <div>
+      <p class="eyebrow">Ruleset v1 · 10 rules · evaluated from your design</p>
+      <h1 class="title" style="font-size:var(--v2-font-size-title);margin-top:4px">Polling API with a Python consumer</h1>
+      <p class="lead" style="margin-top:6px;font-size:var(--v2-font-size-body)">An editable topology backed by the real checker contract. Every finding names the rule id, the ruleset version and the values it used.</p>
+    </div>
+    <div class="row">
+      <button class="btn sm" type="button">Reset</button>
+      <button class="btn primary" type="button" id="validate">Validate design</button>
+    </div>
+  </div>
+
+  <div class="studio">
+    <section class="stack" style="gap:16px">
+      <div class="canvas" role="group" aria-label="Architecture topology" aria-describedby="topology-outline">
+        <p class="sr" id="topology-outline">Layered left-to-right topology: Source (polling_api) to Buffer (file) to Processor (python_consumer, checkpointing off) to Event time (event_time, no late-event policy) to Store (sqlite, at_least_once).</p>
+        <div class="canvas-grid"></div>
+        <div class="nodes" id="nodes">
+          <button class="node selected" type="button" data-node="source">
+            <span class="sub">sourceType</span><b>Source</b>
+            <span class="sub">polling_api</span>
+            <span class="chip neutral" style="align-self:start"><span class="glyph">◌</span>No rule</span>
+          </button>
+          <button class="node" type="button" data-node="buffer">
+            <span class="sub">buffering</span><b>Buffer</b>
+            <span class="sub">file</span>
+            <span class="chip neutral" style="align-self:start"><span class="glyph">◌</span>No rule</span>
+          </button>
+          <button class="node warn" type="button" data-node="processor">
+            <span class="sub">engine · checkpointing</span><b>Processor</b>
+            <span class="sub">python_consumer · off</span>
+            <span class="chip degraded" style="align-self:start"><span class="glyph">▲</span>ARCH-001</span>
+          </button>
+          <button class="node warn" type="button" data-node="time">
+            <span class="sub">timeSemantics</span><b>Event time</b>
+            <span class="sub">event_time · none</span>
+            <span class="chip degraded" style="align-self:start"><span class="glyph">▲</span>ARCH-002</span>
+          </button>
+          <button class="node" type="button" data-node="storage">
+            <span class="sub">storage · delivery</span><b>Store</b>
+            <span class="sub">sqlite · at_least_once</span>
+            <span class="chip neutral" style="align-self:start"><span class="glyph">◌</span>No rule</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h2>Report: one error and one warning block this design</h2>
+          <span class="mono muted" style="font-size:var(--v2-font-size-caption)">ruleset v1</span>
+        </div>
+        <div class="report-head" aria-label="Report counts">
+          <div><div class="k">Errors</div><div class="v" style="color:var(--v2-color-state-failed-fg)">1</div></div>
+          <div><div class="k">Warnings</div><div class="v" style="color:var(--v2-color-state-degraded-fg)">1</div></div>
+          <div><div class="k">Passed</div><div class="v">4</div></div>
+          <div><div class="k">Not enough info</div><div class="v" style="color:var(--v2-color-ink-tertiary)">4</div></div>
+        </div>
+        <div class="grid" style="margin-top:14px;gap:10px">
+          <article class="finding error">
+            <div class="row" style="justify-content:space-between"><h3>ARCH-001 · Continuous processing without a progress or recovery strategy</h3><span class="chip failed"><span class="glyph">✕</span>Error</span></div>
+            <p>A continuously running stateful job has checkpointing switched off. Enable checkpointing, or commit consumer offsets only after the sink write succeeds, so restart resumes from a known position.</p>
+            <div class="meta">ruleset v1 · used: workload=micro_batch, engine=python_consumer, checkpointing=no</div>
+          </article>
+          <article class="finding warning">
+            <div class="row" style="justify-content:space-between"><h3>ARCH-002 · Event-time analytics without a late-event policy</h3><span class="chip degraded"><span class="glyph">▲</span>Warning</span></div>
+            <p>Windows are computed on event time but no late-event policy is defined. Define an allowed lateness window plus a drop-with-count, reprocess, or side-output action.</p>
+            <div class="meta">ruleset v1 · used: timeSemantics=event_time, lateEventPolicy=none</div>
+          </article>
+          <article class="finding passed">
+            <div class="row" style="justify-content:space-between"><h3>ARCH-007 · Destination write is not idempotent for an at-least-once claim</h3><span class="chip healthy"><span class="glyph">●</span>Passed</span></div>
+            <p>Deduplication is on and a deterministic identity is recorded, so a redelivered event keeps the same key.</p>
+            <div class="meta">ruleset v1 · used: deliveryGuarantee=at_least_once, deduplication=yes, identityStrategy=none</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel stack" style="gap:14px" aria-label="Node inspector">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="inspector-title">Source</h2>
+        <span class="chip neutral" id="inspector-kind">sourceType</span>
+      </div>
+      <div class="field"><label for="f-source">Source type</label><select id="f-source"><option selected>polling_api</option><option>push_stream</option><option>static_file</option><option>database_cdc</option></select></div>
+      <div class="field"><label for="f-workload">Workload</label><select id="f-workload"><option selected>micro_batch</option><option>streaming</option><option>bounded_batch</option></select></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label for="f-rate">Event rate (events/s)</label><input id="f-rate" class="mono" value="300" inputmode="numeric"></div>
+        <div class="field"><label for="f-bytes">Average event size (bytes)</label><input id="f-bytes" class="mono" value="3000" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label for="f-engine">Processing engine</label><select id="f-engine"><option selected>python_consumer</option><option>spark</option><option>none</option></select></div>
+      <div class="field"><label for="f-checkpoint">Checkpointing</label><select id="f-checkpoint"><option selected>no</option><option>yes</option></select></div>
+      <p class="muted" style="font-size:var(--v2-font-size-caption)">Editing a field marks the report stale and re-enables Validate. Invalid numbers are reported inline, never clamped.</p>
+      <div class="divider"></div>
+      <div>
+        <p class="k">Fields not provided</p>
+        <p class="mono" style="font-size:var(--v2-font-size-caption);margin-top:6px">brokerRetentionGb · batchDurationSeconds · batchTotalEvents</p>
+        <p class="muted" style="font-size:var(--v2-font-size-caption);margin-top:6px">Volume and retention rules stay blocked until a rate, size or duration is supplied.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+      <span class="stateword">explaining</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h3 class="lens-title">One error, one warning, four passed.</h3>
+    <p class="lens-body">ARCH-001 is the error: checkpointing is off for a continuous consumer. ARCH-002 is the warning: event-time windows have no late-event policy. Select a node to focus.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: explaining. One error, one warning, four passed.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: explaining"><svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg></button>
+</aside>
+
+<footer class="concept-foot">
+  <span>LiveLens V2 concept · structured canvas over the existing Design contract</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+
+<script src="./assets/concept.js"></script>
+<script>
+(function () {
+  const info = {
+    source: ['Source', 'sourceType', 'polling_api', ['explaining', 'Source is a polling API.', 'One upstream request per interval. It is treated as an HTTP polling adapter, not a stream.']],
+    buffer: ['Buffer', 'buffering', 'file', ['explaining', 'Buffer is a file staging area.', 'No broker is configured, so throughput and retention rules that need a broker stay not applicable.']],
+    processor: ['Processor', 'engine', 'python_consumer', ['warning', 'ARCH-001: checkpointing is off.', 'A continuously running stateful job has checkpointing switched off. Enable checkpointing, or commit consumer offsets only after the sink write succeeds.']],
+    time: ['Event time', 'timeSemantics', 'event_time', ['warning', 'ARCH-002: no late-event policy.', 'Windows are computed on event time but no late-event policy is defined. Define an allowed lateness window plus a drop-with-count, reprocess, or side-output action.']],
+    storage: ['Store', 'storage', 'sqlite', ['explaining', 'Store is SQLite with at-least-once delivery.', 'Deduplication is on, so a redelivered event keeps the same deterministic identity.']]
+  };
+  document.querySelectorAll('.node').forEach((el) => el.addEventListener('click', () => {
+    document.querySelectorAll('.node').forEach(x => x.classList.remove('selected'));
+    el.classList.add('selected');
+    const d = info[el.dataset.node];
+    document.getElementById('inspector-title').textContent = d[0];
+    document.getElementById('inspector-kind').textContent = d[1] + ' · ' + d[2];
+    LiveLensConcept.setLens(d[3][0], d[3][1], d[3][2]);
+  }));
+  document.getElementById('validate').addEventListener('click', () => {
+    LiveLensConcept.setLens('validating', 'Evaluating 10 rules against the current design.', 'The report changes only when evaluate() returns; no finding is shown before the result exists.');
+    setTimeout(() => LiveLensConcept.setLens('explaining', 'One error, one warning, four passed.', 'ARCH-001 is the error: checkpointing is off. ARCH-002 is the warning: no late-event policy. Unchanged ruleset v1.'), 500);
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rail-mode');
+})();
+</script>
+</body>
+</html>

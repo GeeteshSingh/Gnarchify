@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorded Runs — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+<style>
+  .run-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .provenance { display: grid; gap: 10px; }
+  .hashrow { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--v2-color-rule-hairline); }
+  .hashrow:last-child { border-bottom: 0; }
+  .hashrow .h { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-caption); overflow-wrap: anywhere; }
+  .frame { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--v2-color-rule-hairline); border: 1px solid var(--v2-color-rule-hairline); border-radius: var(--v2-radius-panel); overflow: hidden; }
+  .frame > div { background: var(--v2-color-panel); padding: 16px 18px; }
+  .frame .val { font-family: var(--v2-font-family-data); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .scrub { display: grid; gap: 6px; margin-top: 12px; }
+  .scrub .bar { height: 6px; border-radius: 999px; background: var(--v2-color-raised); overflow: hidden; }
+  .scrub .fill { height: 100%; width: 38%; background: var(--v2-color-state-replaying-fg); }
+  .fail-list { display: grid; gap: 8px; margin-top: 8px; }
+  .fail-list button { text-align: left; display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--v2-radius-control); border: 1px solid var(--v2-color-rule-hairline); background: var(--v2-color-panel); color: inherit; }
+  .fail-list button[aria-pressed="true"] { border-color: var(--v2-color-accent-lens); }
+  @media (max-width: 1023px) { .run-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .frame { grid-template-columns: 1fr; } .hashrow { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body data-surface="Recorded Runs">
+<header class="cbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Recorded Runs</span>
+  <span class="spacer"></span>
+  <span class="chip replaying"><span class="glyph">↻</span>Recorded</span>
+  <span class="tagline">V2 concept 07</span>
+</header>
+
+<main class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px">
+    <div>
+      <p class="eyebrow">Verified artifacts · zero backend requests</p>
+      <h1 class="title" style="font-size:var(--v2-font-size-title);margin-top:4px">Recorded Run — USGS earthquakes</h1>
+      <p class="lead" style="margin-top:6px;font-size:var(--v2-font-size-body)">Replay of a real pipeline run recorded on 2026-12-06 — NOT LIVE. Freshness is computed against the recording clock.</p>
+    </div>
+    <div class="row">
+      <span class="chip healthy"><span class="glyph">●</span>Hashes valid</span>
+      <button class="btn sm" type="button">Reload artifacts</button>
+    </div>
+  </div>
+
+  <div class="notice replay" style="margin-bottom:16px">Schema <span class="mono">livelens.demo-manifest/1</span> · recorded <span class="mono">2026-12-06T01:59:53.065Z</span> · integrity: hashes confirm the files are unchanged; they do not authenticate source origin.</div>
+
+  <div class="run-grid">
+    <section class="stack" style="gap:16px">
+      <div class="frame" aria-label="Recorded run summary">
+        <div><div class="k">Events counted</div><div class="val">24</div><div class="muted" style="font-size:var(--v2-font-size-caption)">across 24 polled snapshots</div></div>
+        <div><div class="k">Windows scored</div><div class="val">0</div><div class="muted" style="font-size:var(--v2-font-size-caption)">insufficient baseline (60 needed)</div></div>
+        <div><div class="k">Anomaly flags</div><div class="val">—</div><div class="muted" style="font-size:var(--v2-font-size-caption)">not enough observation to claim</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <h2>No window scores yet — the 60-window baseline is not reached</h2>
+          <span class="mono muted" style="font-size:var(--v2-font-size-caption)">01:22 → 01:59 UTC</span>
+        </div>
+        <svg class="chart" viewBox="0 0 640 190" role="img" aria-label="Polled counts across the recorded USGS run; every window is insufficient baseline">
+          <line class="g" x1="40" y1="30" x2="620" y2="30"/><line class="g" x1="40" y1="72" x2="620" y2="72"/><line class="g" x1="40" y1="114" x2="620" y2="114"/><line class="g" x1="40" y1="156" x2="620" y2="156"/>
+          <text class="a" x="32" y="34" text-anchor="end">4</text><text class="a" x="32" y="76" text-anchor="end">3</text><text class="a" x="32" y="118" text-anchor="end">2</text><text class="a" x="32" y="160" text-anchor="end">1</text>
+          <polyline fill="none" stroke="var(--v2-color-chart-series-1)" stroke-width="2" points="56,160 86,160 116,160 146,160 176,160 206,160 236,160 266,160 296,160 326,160 356,160 386,160 416,160 446,160 476,160 506,160 536,160 566,160 596,160"/>
+          <circle cx="56" cy="160" r="3" fill="var(--v2-color-chart-series-1)"/><circle cx="596" cy="160" r="3" fill="var(--v2-color-chart-series-1)"/>
+          <text class="a" x="56" y="180" text-anchor="middle">01:22</text><text class="a" x="326" y="180" text-anchor="middle">01:40</text><text class="a" x="596" y="180" text-anchor="middle">01:59</text>
+        </svg>
+        <p class="muted" style="margin-top:8px;font-size:var(--v2-font-size-caption)">Every minute scores <span class="mono">insufficient_baseline</span>: the estimator needs 60 windows before it makes any claim. The score is uncalibrated and is not a probability.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Timeline</h2>
+        <div class="scrub">
+          <div class="row" style="justify-content:space-between">
+            <span class="mono" style="font-size:var(--v2-font-size-caption)">01:22:00Z</span>
+            <span class="mono muted" style="font-size:var(--v2-font-size-caption)">01:59:53Z</span>
+          </div>
+          <div class="bar"><div class="fill"></div></div>
+          <div class="row">
+            <button class="btn sm" type="button">Previous window</button>
+            <button class="btn sm" type="button">Next window</button>
+            <span class="muted mono" style="font-size:var(--v2-font-size-caption)">scrub is instant · no animation</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stack" style="gap:16px">
+      <section class="panel">
+        <h2>Provenance</h2>
+        <div class="provenance" style="margin-top:10px">
+          <div class="hashrow"><span class="k">Mode</span><span class="h">DEMO_REPLAY</span></div>
+          <div class="hashrow"><span class="k">demo_sha256</span><span class="h">b95bf0bb2b66e344504f7390f6a9766696d9db46a232a448cb19eeee7ac5a833</span></div>
+          <div class="hashrow"><span class="k">pipeline_run_sha256</span><span class="h">efb1faf33ebbb1255774af1ab4413bac32d203da49f5a7f4ba1ae6ca8e2f80f6</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Failure states are explicit</h2>
+        <p class="muted" style="font-size:var(--v2-font-size-caption);margin-top:4px">Select one to preview what the replay screen says.</p>
+        <div class="fail-list" role="group" aria-label="Replay failure classification">
+          <button type="button" data-fail="unavailable"><strong>Unavailable</strong><span class="muted" style="font-size:var(--v2-font-size-caption)">The artifact server is not answering.</span></button>
+          <button type="button" data-fail="unpublished"><strong>Unpublished</strong><span class="muted" style="font-size:var(--v2-font-size-caption)">The manifest lists no run yet.</span></button>
+          <button type="button" data-fail="integrity"><strong>Integrity failure</strong><span class="muted" style="font-size:var(--v2-font-size-caption)">A digest does not match the manifest.</span></button>
+          <button type="button" data-fail="timeout"><strong>Timeout</strong><span class="muted" style="font-size:var(--v2-font-size-caption)">The 10 s watchdog fired before an answer.</span></button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+      <span class="stateword">explaining</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h3 class="lens-title">Hashes match the manifest.</h3>
+    <p class="lens-body">The three artifacts are unchanged since the run was recorded. They show what the pipeline saw; they are not live measurements.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: explaining. Hashes match the manifest.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: explaining"><svg class="aperture" data-state="explaining" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg></button>
+</aside>
+
+<footer class="concept-foot">
+  <span>LiveLens V2 concept · replay reads three same-origin JSON artifacts and no /api path</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+
+<script src="./assets/concept.js"></script>
+<script>
+(function () {
+  const copy = {
+    unavailable: ['The artifact server is not answering.', 'Start the replay artifact server or retry when it is reachable. This is not an integrity failure.'],
+    unpublished: ['No run is published yet.', 'The manifest exists but lists no run. Record and verify a run first.'],
+    integrity: ['The artifacts failed their hash check.', 'A digest does not match the manifest. Reload from the recorded run; this is an integrity failure, not a timeout.'],
+    timeout: ['The replay request timed out.', 'The 10 s watchdog fired before an answer arrived. Retry; the artifacts are not reported as corrupt.']
+  };
+  document.querySelectorAll('[data-fail]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-fail]').forEach(x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    const c = copy[b.dataset.fail];
+    const state = b.dataset.fail === 'integrity' || b.dataset.fail === 'timeout' ? 'failure' : 'waiting';
+    LiveLensConcept.setLens(state, c[0], c[1]);
+  }));
+})();
+</script>
+</body>
+</html>

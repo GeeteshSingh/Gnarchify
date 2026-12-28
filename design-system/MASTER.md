@@ -944,3 +944,56 @@ This section describes what is implemented, not what is aspirational. The React 
 - One simulation/recorded disclosure per screen, with engineering evidence behind `<details>` progressive
   disclosure; never repeat the same warning in several places.
 - When a route disagrees with another, fix the shared primitive or token, not the page.
+
+---
+
+## 17. V2 "Optical Bench" contract (2026-12-28, Phase 1)
+
+V1 sections 1–16 remain the contract for the shipped V1 frontend. V2 adds a namespace (`v2.*` in
+`design-system/tokens.json`, emitted as `--v2-*` in `tokens.css`) so each route can migrate without restyling
+V1 in one step. The creative direction is `docs/V2_CREATIVE_DIRECTION.md`; the assistant contract is
+`docs/V2_ASSISTANT.md`; file ownership is `docs/V2_PLAN.md` §2.
+
+### 17.1 V2 tokens (light and dark designed independently)
+
+| Group | Tokens | Notes |
+|---|---|---|
+| Surfaces | `v2.color.canvas`, `v2.color.panel`, `v2.color.raised`, `v2.color.sunken`, `v2.color.overlay`, `v2.color.scrim` | Two separately designed appearances; never inverted. |
+| Ink | `v2.color.ink.primary`, `v2.color.ink.secondary`, `v2.color.ink.tertiary`, `v2.color.ink.disabled`, `v2.color.ink.inverse` | Text pairs measured in both appearances. |
+| Rules / focus | `v2.color.rule.hairline`, `v2.color.rule.strong`, `v2.color.rule.control`, `v2.color.focus.ring`, `v2.color.focus.offset` | 1px structure; 2px focus. |
+| Accents | `v2.color.accent.signal`, `v2.color.accent.lens`, `v2.color.accent.selection.bg` | `lens` is reserved for the Lens assistant and reticle. |
+| States | `v2.color.state.<state>.fg`, `v2.color.state.<state>.bg`, `v2.color.state.<state>.border` | Six states, word + glyph + colour. |
+| Charts | `v2.color.chart.grid`, `v2.color.chart.axis`, `v2.color.chart.series.1`…`v2.color.chart.series.6` | Validated CVD ramp reused. |
+| Type | `v2.font.family.display`, `v2.font.family.data`, `v2.font.size.display`, `v2.font.size.display-sm`, `v2.font.size.title`, `v2.font.size.title-sm`, `v2.font.size.heading`, `v2.font.size.body`, `v2.font.size.ui`, `v2.font.size.caption`, `v2.font.size.micro`, `v2.font.size.metric`, `v2.font.tracking.display`, `v2.font.tracking.heading`, `v2.font.tracking.data` | Space Grotesk + JetBrains Mono, self-hosted (OFL). |
+| Space | `v2.space.1` … `v2.space.9` (4 → 96 px in a 4px base rhythm) | See token file for exact steps. |
+| Radii | `v2.radius.chip`, `v2.radius.control`, `v2.radius.panel`, `v2.radius.surface`, `v2.radius.lens` | 4 / 8 / 16 / 22 / full. |
+| Sizes | `v2.size.button`, `v2.size.button-sm`, `v2.size.input`, `v2.size.icon-sm`, `v2.size.icon-md`, `v2.size.icon-lg`, `v2.size.icon-xl`, `v2.size.lens`, `v2.size.header`, `v2.size.rail`, `v2.size.gutter`, `v2.size.panel-pad`, `v2.size.node`, `v2.size.hit-touch` | Button heights 40 / 32 (44 on touch); icons 16 / 20 / 24 / 32. |
+| Motion | `v2.duration.press`, `v2.duration.enter`, `v2.duration.emphasis`, `v2.duration.scene`, `v2.duration.lens`, `v2.easing.crisp`, `v2.easing.arrive` | Press 120 ms, enter 180 ms, movement 240 ms, scene 360 ms; reduced-motion collapses all. |
+| Elevation | `v2.elevation.none`, `v2.elevation.raised`, `v2.elevation.overlay`, `v2.elevation.lens` | Raised is 1px; only overlays/Lens carry larger shadows. |
+
+### 17.2 Component contract
+
+Each phase renders from these primitives; new props are additive and need a test.
+
+| Component | Props | States | Lives in |
+|---|---|---|---|
+| `Beam` (pipeline visual) | `stages: {id,name,tech,state}[]`, `activeId`, `degradedId?`, `onSelect(id)`, `mode: '2.5d' \| 'rail'` | idle, active, degraded, failed, unknown, inactive | phase-owned, first built in `frontend/src/routes/Landing.tsx` / shared `frontend/src/lens/Beam.tsx` |
+| `StageStation` | `stage`, `index`, `state`, `onSelect`, `selected`, `showEvent` | the six states + selected | same as `Beam` |
+| `LensDock` | `state: LensState`, `title`, `body`, `action?: {label,onClick}`, `expanded`, `onCollapse`, `onDismiss` | idle, explaining, validating, processing, waiting, warning, failure, recovery | `frontend/src/lens/LensDock.tsx` (Phase 2) |
+| `LensAperture` | `state`, `size` | same eight states | `frontend/src/lens/LensAperture.tsx` (Phase 2) |
+| `Panel` (existing) | unchanged plus optional `variant?: 'bench' \| 'instrument'` | loading, empty, error, data | `frontend/src/components.tsx` (Phase 6 may add) |
+| `Button` (existing) | `variant: primary \| secondary \| ghost`, `size: default \| small` | rest, hover, focus, disabled, pending | `frontend/src/ui.tsx` (Phase 6 may add) |
+| `StateChip` | `state`, `label`, `large?` | six states | `frontend/src/components.tsx` (or lens-owned, Phase 6) |
+| `Metric` | `label`, `value`, `unit?`, `delta?`, `target?`, `stale?` | value, stale, missing (`—`) | phase-owned |
+| `Chart` (existing `ColumnChart`, `AnomalyChart`, `ChartTable`) | unchanged | loading, empty, stale, error, data | `frontend/src/components.tsx` |
+| `RuleFinding` | `hit: RuleHit`, `version`, `onOpen(id)` | passed, warning, error, recommendation, info, insufficient_information, not_applicable | `frontend/src/routes/ArchitectureChecker.tsx` (Phase 4) |
+| `DesignNode` | `id`, `label`, `state`, `fields: DesignField[]`, `onSelect` | ok, warning, error, unknown, selected | `frontend/src/routes/ArchitectureChecker.tsx` (Phase 4) |
+| `SourceForm` | `kind: 'wikimedia.recentchange' \| 'usgs.earthquakes' \| 'csv.batch'`, `value`, `onValidate`, `onPreview`, `onStart...` | idle, validating, error, preview, running, paused, failed | `frontend/src/routes/Sources.tsx` (Phase 5) |
+| `ReplayFrame` | `run: ReplayRun`, `failure: ReplayFailure \| null` | loading, data, unavailable, unpublished, integrity, timeout | `frontend/src/routes/Pipeline.tsx` (Phase 5) |
+
+### 17.3 Usage rules for V2
+
+- Only `v2.*` tokens in new pages; no raw hex, no magic spacing, no local font-size.
+- No tracked uppercase eyebrows; sentence-case headings. State labels are the only uppercase words.
+- The beam is the only glow; the Lens is the only user of `v2.color.accent.lens`.
+- Every component ships its loading, empty, error and reduced-motion states.

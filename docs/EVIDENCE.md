@@ -1115,3 +1115,12 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/scalability/device/diagnosis/api_probe_cost.json` | `/health/snapshot` per probe: three `AdminClient` metadata probes at ~55 ms each, 170.1 ms total, 6004.7 ms with the broker dead, 0.81 ms with no broker configured; SQLite probes 0.5 ms | met |
 | `evidence/scalability/device/diagnosis/read_contention.json` | Reader process vs writer process: rollback journal p95 1002 ms with 7 failed reads out of 101; WAL p95 0.87 ms with none | met |
 | `scripts/load/diagnose_cost.py` | Committed harness (`sqlite-commits`, `consumer`, `kafka`, `api`, `contention`, `flushes`), stdlib + `requirements.txt` only, no new dependency, no product change | met |
+## V2 Phase 1: audit, feasibility, design contract and concepts (GNAR-77, 2026-12-28)
+
+| File | What it records | Status |
+|---|---|---|
+| `docs/V2_INVENTORY.md`, `docs/V2_CREATIVE_DIRECTION.md`, `docs/V2_ASSISTANT.md`, `docs/V2_PLAN.md`, `docs/V2_SKILLS.md` | Phase 1 contracts: route/engine/API preservation, the Optical Bench direction, the Lens state machine, the phase plan and ownership map, the skill audit. | docs |
+| `evidence/v2_phase1_feasibility_2026-12-28.md` | V1 baseline bundle 475.19 kB JS / 138.98 kB gzip + 79.32 kB CSS / 13.04 kB; local Lighthouse mobile 70–76 perf, 100 a11y, CLS 0; Three.js/R3F spike lazy chunk 947.40 kB / 254.35 kB gzip; no-WebGL fallback verified; ruleset 10 rules v1. | real (this device) |
+| `evidence/v2_phase1_design_check_2026-12-28.txt` | `scripts/design_check.py` on the new `v2` token namespace (parity, contrast both appearances, CVD, scale checks) and `build_tokens.py --check`. | real |
+| `evidence/v2_phase1_concepts_2026-12-28.md` / `.json` | 28 concept screenshots (7 pages × light/dark × 1440/390): axe 0, overflow 0. | real |
+| `renders/v2-concepts/` | The seven rendered concept pages, shared CSS, fonts, capture script and `shots/`. | artefact |

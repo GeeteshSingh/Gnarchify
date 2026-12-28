@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Laboratory — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+<style>
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--v2-space-4); align-items: start; }
+  .scenarios { display: flex; gap: 8px; flex-wrap: wrap; }
+  .scenarios button { height: 32px; padding: 0 12px; border-radius: var(--v2-radius-chip); border: 1px solid var(--v2-color-rule-hairline); background: transparent; color: var(--v2-color-ink-secondary); font-size: var(--v2-font-size-caption); }
+  .scenarios button[aria-pressed="true"] { background: var(--v2-color-accent-selection-bg); color: var(--v2-color-accent-signal); border-color: var(--v2-color-accent-signal); font-weight: 600; }
+  .recon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--v2-color-rule-hairline); border: 1px solid var(--v2-color-rule-hairline); border-radius: var(--v2-radius-control); overflow: hidden; }
+  .recon .cell { background: var(--v2-color-panel); padding: 12px; }
+  .recon .v { font-family: var(--v2-font-family-data); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 4px; }
+  .note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--v2-space-3); }
+  .note-grid dt { font-size: var(--v2-font-size-caption); color: var(--v2-color-ink-tertiary); margin-bottom: 2px; }
+  .note-grid dd { margin: 0; font-size: var(--v2-font-size-ui); color: var(--v2-color-ink-secondary); }
+  .record { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--v2-color-rule-hairline); border-radius: var(--v2-radius-control); background: var(--v2-color-panel); }
+  .record .id { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-caption); }
+  .record .reason { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); color: var(--v2-color-state-failed-fg); }
+  @media (max-width: 1023px) { .lab-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .recon { grid-template-columns: repeat(2, 1fr); } .note-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-surface="Pipeline Laboratory">
+<header class="cbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Pipeline Laboratory</span>
+  <span class="spacer"></span>
+  <span class="chip neutral"><span class="glyph">◌</span>Simulated walkthrough</span>
+  <span class="tagline">V2 concept 04</span>
+</header>
+
+<main class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px">
+    <div>
+      <p class="eyebrow">Deterministic scenario · recorded captures</p>
+      <h1 class="title" style="font-size:var(--v2-font-size-title);margin-top:4px">Invalid and duplicate records</h1>
+      <p class="lead" style="margin-top:6px;font-size:var(--v2-font-size-body)">A CSV batch carries invalid and duplicate rows. Clean quarantines them with reason codes, never drops them silently.</p>
+    </div>
+    <div class="scenarios" role="group" aria-label="Scenario">
+      <button type="button" aria-pressed="false">Normal processing</button>
+      <button type="button" aria-pressed="false">Source connection failure</button>
+      <button type="button" aria-pressed="true">Invalid and duplicate records</button>
+      <button type="button" aria-pressed="false">Backlog</button>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="row">
+        <h2 id="step-title">Silver quarantines six rows</h2>
+        <span class="chip degraded"><span class="glyph">▲</span>Degraded</span>
+      </div>
+      <div class="steps" aria-label="Scenario steps">
+        <button class="stepdot" data-step="0" aria-label="Step 1"></button>
+        <button class="stepdot on" data-step="1" aria-label="Step 2"></button>
+        <button class="stepdot" data-step="2" aria-label="Step 3"></button>
+        <button class="stepdot" data-step="3" aria-label="Step 4"></button>
+      </div>
+    </div>
+    <div class="beam">
+      <div class="beam-plane" id="lab-beam" role="group" aria-label="Pipeline stations"></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="row" role="group" aria-label="Playback">
+        <button class="btn sm" id="prev">Previous</button>
+        <button class="btn sm primary" id="next">Next step</button>
+        <button class="btn sm" id="restart">Restart</button>
+      </div>
+      <span class="mono muted" style="font-size:var(--v2-font-size-caption)">step <span id="stepnum">2</span> / 4 · deterministic</span>
+    </div>
+  </section>
+
+  <div class="lab-grid">
+    <section class="stack" style="gap:16px">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2>Counters reconcile</h2>
+          <span class="chip neutral">20 received</span>
+        </div>
+        <div class="recon" aria-label="Reconciliation">
+          <div class="cell"><div class="k">Received</div><div class="v">20</div></div>
+          <div class="cell"><div class="k">Accepted</div><div class="v">14</div></div>
+          <div class="cell"><div class="k">Quarantined</div><div class="v" style="color:var(--v2-color-state-failed-fg)">6</div></div>
+          <div class="cell"><div class="k">Pending at Clean</div><div class="v">0</div></div>
+        </div>
+        <p class="muted mono" style="margin-top:10px;font-size:var(--v2-font-size-caption)">received 20 = accepted 14 + quarantined 6 + pending 0</p>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2>Quarantined rows <span class="mono muted" style="font-weight:400;font-size:var(--v2-font-size-caption)">6 of 20</span></h2>
+          <span class="chip neutral"><span class="glyph">◌</span>Read-only</span>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px" id="records">
+          <div class="record"><span class="id">csv-row-7</span><span class="muted" style="font-size:var(--v2-font-size-caption)">Row without an event time</span><span class="reason">E_SCHEMA_MISSING_TIME</span></div>
+          <div class="record"><span class="id">Row without an id</span><span class="muted" style="font-size:var(--v2-font-size-caption)">magnitude 2.1</span><span class="reason">E_SCHEMA_MISSING_ID</span></div>
+          <div class="record"><span class="id">csv-row-11</span><span class="muted" style="font-size:var(--v2-font-size-caption)">Magnitude is not numeric</span><span class="reason">E_VALUE_NOT_NUMERIC</span></div>
+          <div class="record"><span class="id">csv-row-14</span><span class="muted" style="font-size:var(--v2-font-size-caption)">Row with an unparseable timestamp</span><span class="reason">E_SCHEMA_BAD_TIME</span></div>
+          <div class="record"><span class="id">aka2026ycligg</span><span class="muted" style="font-size:var(--v2-font-size-caption)">Duplicate of aka2026ycligg</span><span class="reason">E_DUPLICATE_EVENT_ID</span></div>
+          <div class="record"><span class="id">ci41586112</span><span class="muted" style="font-size:var(--v2-font-size-caption)">Duplicate of ci41586112</span><span class="reason">E_DUPLICATE_EVENT_ID</span></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="stack" style="gap:16px">
+      <section class="panel">
+        <h2>What happened</h2>
+        <div class="note-grid" style="margin-top:12px">
+          <dl><dt>Why</dt><dd>Four rows fail schema checks and two duplicate an event id already seen.</dd></dl>
+          <dl><dt>Affected</dt><dd>Clean is degraded because it rejected records, not because it stopped working.</dd></dl>
+          <dl><dt>Others working</dt><dd>Collect and Store are green; Analyse has not received accepted rows yet.</dd></dl>
+          <dl><dt>Recovery</dt><dd>Inspect quarantined rows, fix the producer, then re-ingest only corrected rows.</dd></dl>
+        </div>
+      </section>
+      <section class="panel flat">
+        <p class="k">Provenance</p>
+        <p style="margin-top:6px;font-size:var(--v2-font-size-ui);color:var(--v2-color-ink-secondary)">Recorded CSV capture for the valid rows; malformed rows are labelled <span class="chip neutral" style="height:20px">SYNTHETIC</span>.</p>
+        <p class="mono muted" style="margin-top:8px;font-size:var(--v2-font-size-micro)">evidence/captures/usgs_csv_2026-12-06T040601Z.jsonl</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="warning" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+      <span class="stateword">warning</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h3 class="lens-title">Clean rejected six rows.</h3>
+    <p class="lens-body">14 accepted, 6 quarantined, 0 pending from 20 received. The rejected rows keep their reason codes and are never dropped.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: warning. Clean rejected six rows.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: warning"><svg class="aperture" data-state="warning" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg></button>
+</aside>
+
+<footer class="concept-foot">
+  <span>LiveLens V2 concept · reads the deterministic scenario engine, never Math.random</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+
+<script src="./assets/concept.js"></script>
+<script>
+(function () {
+  const stages = [
+    { id:'collect', name:'Collect', tech:'Source adapters' },
+    { id:'store', name:'Store', tech:'Kafka and Bronze' },
+    { id:'clean', name:'Clean', tech:'Silver' },
+    { id:'analyse', name:'Analyse', tech:'Gold' },
+    { id:'deliver', name:'Deliver', tech:'API and dashboard' }
+  ];
+  const steps = [
+    { title:'A batch of 20 rows lands', states:['working','inactive','inactive','inactive','inactive'], counts:[20,0,0,0,0], active:-1, lens:['explaining','Twenty rows are stored as raw payloads.','Validation comes after the raw copy is stored; no stage has processed the batch yet.'] },
+    { title:'Silver quarantines six rows', states:['working','working','degraded','inactive','inactive'], counts:[20,20,14,0,0], active:2, lens:['warning','Clean rejected six rows.','14 accepted, 6 quarantined, 0 pending from 20 received. The rejected rows keep their reason codes and are never dropped.'] },
+    { title:'A second batch arrives', states:['working','working','degraded','working','inactive'], counts:[38,38,14,14,0], active:3, lens:['warning','Clean is still degraded.','Eighteen more rows are pending behind the batch being reviewed. The producer is still emitting malformed rows.'] },
+    { title:'Quarantine reviewed and drained', states:['working','working','working','working','working'], counts:[38,38,32,32,0], active:4, lens:['recovery','The quarantine was reviewed and drained.','Clean is working again. Fix the producer at the source; do not relax validation to clear the amber state.'] }
+  ];
+  let i = 1;
+  const plane = document.getElementById('lab-beam');
+  const path = plane.querySelector('.beam-path');
+  stages.forEach((s, n) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'station'; b.dataset.id = s.id;
+    b.innerHTML = '<span class="idx mono">' + String(n + 1).padStart(2,'0') + '</span><span class="name">' + s.name + '</span><span class="tech">' + s.tech + '</span><span class="chip neutral" data-role="state"><span class="glyph">◌</span>Inactive</span>';
+    plane.appendChild(b);
+  });
+  const words = { working:['healthy','●','Working'], degraded:['degraded','▲','Degraded'], inactive:['neutral','◌','Inactive'] };
+  function paint() {
+    const st = steps[i];
+    document.getElementById('step-title').textContent = st.title;
+    document.getElementById('stepnum').textContent = String(i + 1);
+    document.querySelectorAll('.stepdot').forEach((d, n) => { d.classList.toggle('on', n === i); d.classList.toggle('bad', n < i && st.states[2] === 'degraded'); });
+    [...plane.querySelectorAll('.station')].forEach((el, n) => {
+      el.style.background = n === st.active ? 'var(--v2-color-panel)' : 'transparent';
+      el.style.borderRadius = 'var(--v2-radius-panel)';
+      el.style.padding = '12px'; el.style.minHeight = '132px'; el.style.textAlign = 'left';
+      el.style.border = n === st.active ? '1px solid var(--v2-color-accent-signal)' : '1px solid var(--v2-color-rule-hairline)';
+      const w = words[st.states[n]];
+      const chip = el.querySelector('[data-role=state]');
+      chip.className = 'chip ' + w[0];
+      chip.innerHTML = '<span class="glyph">' + w[1] + '</span>' + w[2] + ' · ' + st.counts[n];
+      el.setAttribute('aria-current', n === st.active ? 'step' : 'false');
+    });
+    const line = plane.querySelector('.beam-line');
+    line.classList.toggle('degraded', st.states[2] === 'degraded');
+    line.classList.toggle('failed', st.states[2] === 'failed');
+    const l = st.lens;
+    LiveLensConcept.setLens(l[0], l[1], l[2]);
+  }
+  document.getElementById('next').onclick = () => { i = Math.min(3, i + 1); paint(); };
+  document.getElementById('prev').onclick = () => { i = Math.max(0, i - 1); paint(); };
+  document.getElementById('restart').onclick = () => { i = 0; paint(); };
+  document.querySelectorAll('.stepdot').forEach(d => d.addEventListener('click', () => { i = Number(d.dataset.step); paint(); }));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rail-mode');
+  paint();
+})();
+</script>
+</body>
+</html>

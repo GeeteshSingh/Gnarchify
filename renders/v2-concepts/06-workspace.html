@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Workspace — LiveLens V2 concept</title>
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/concept.css">
+<style>
+  .ws-top { display: flex; align-items: center; gap: 12px; padding: 0 var(--v2-size-gutter); height: var(--v2-size-header); background: var(--v2-color-panel); border-bottom: 1px solid var(--v2-color-rule-hairline); position: sticky; top: 0; z-index: 20; }
+  .ws-main { padding: 28px var(--v2-size-gutter) 120px; max-width: 1320px; width: 100%; margin: 0 auto; }
+  .views { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--v2-color-rule-hairline); border: 1px solid var(--v2-color-rule-hairline); border-radius: var(--v2-radius-panel); overflow: hidden; }
+  .summary > div { background: var(--v2-color-panel); padding: 18px 20px; }
+  .summary .val { font-family: var(--v2-font-family-data); font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .task { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--v2-color-rule-hairline); }
+  .task:last-child { border-bottom: 0; }
+  .task .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; }
+  @media (max-width: 1023px) { .views { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .summary { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-surface="Engineering Workspace">
+<header class="ws-top">
+  <a class="brand" href="./index.html" aria-label="LiveLens concepts">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="14" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M14 3v7M24 18l-6-2M6 22l5-5" stroke="currentColor" stroke-width="1.2"/><circle cx="14" cy="14" r="1.6" fill="currentColor"/></svg>
+    LiveLens
+  </a>
+  <span class="ctx">Engineering Workspace</span>
+  <span class="spacer"></span>
+  <span class="chip healthy"><span class="glyph">●</span>Derived from sources</span>
+  <span class="tagline">V2 concept 06</span>
+</header>
+
+<div class="workspace-grid">
+  <nav class="rail-col rail" aria-label="Workspace">
+    <a href="#" aria-current="page">Overview</a>
+    <a href="#">Sources <span class="spacer"></span><span class="mono muted" style="font-size:var(--v2-font-size-micro)">3</span></a>
+    <a href="#">Data Journey</a>
+    <a href="#">Explore Data</a>
+    <a href="#">Alerts</a>
+    <a href="#">Recorded Runs</a>
+    <div class="grp">ADVANCED</div>
+    <a href="#">Quarantine</a>
+    <a href="#">Data quality</a>
+    <a href="#">Consumer &amp; recovery</a>
+    <div style="margin-top:auto"></div>
+    <a href="#" class="mono" style="font-size:var(--v2-font-size-caption)">build 6eae4d4</a>
+  </nav>
+
+  <main class="ws-main">
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:20px;gap:12px">
+      <div>
+        <p class="eyebrow">Now · 2026-12-06 04:12 UTC</p>
+        <h1 class="title" style="font-size:var(--v2-font-size-title);margin-top:4px">Overview</h1>
+        <p class="lead" style="margin-top:4px;font-size:var(--v2-font-size-body)">What is happening now, what needs attention, and the next useful action.</p>
+      </div>
+      <div class="row">
+        <span class="chip replaying"><span class="glyph">↻</span>Replaying</span>
+        <button class="btn sm">Refresh</button>
+      </div>
+    </div>
+
+    <div class="notice replay" style="margin-bottom:16px">Recorded run from 2026-12-06 · 18:04 UTC. Freshness is computed against the recording's clock, not the viewer's.</div>
+
+    <section class="summary" style="margin-bottom:16px" aria-label="Right now">
+      <div><div class="k">Events in the last 15 min</div><div class="val">33,922</div><div class="sub muted">4 windows · wikimedia.recentchange</div></div>
+      <div><div class="k">Sources reporting</div><div class="val">3 <span style="font-size:16px;color:var(--v2-color-ink-tertiary)">/ 3</span></div><div class="sub muted">all within freshness budget</div></div>
+      <div><div class="k">Quarantined rows</div><div class="val" style="color:var(--v2-color-state-failed-fg)">6</div><div class="sub muted">of 38 received · csv.batch</div></div>
+    </section>
+
+    <div class="views">
+      <section class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div>
+            <p class="eyebrow">Recorded activity</p>
+            <h2>Events per window held between 11 and 16</h2>
+          </div>
+          <span class="mono muted" style="font-size:var(--v2-font-size-caption)">usgs.earthquakes</span>
+        </div>
+        <svg class="chart" viewBox="0 0 640 200" role="img" aria-label="Events per window for usgs.earthquakes, recorded run of 2026-12-06">
+          <line class="g" x1="44" y1="30" x2="620" y2="30"/><line class="g" x1="44" y1="70" x2="620" y2="70"/><line class="g" x1="44" y1="110" x2="620" y2="110"/><line class="g" x1="44" y1="150" x2="620" y2="150"/>
+          <text class="a" x="36" y="34" text-anchor="end">40</text><text class="a" x="36" y="74" text-anchor="end">30</text><text class="a" x="36" y="114" text-anchor="end">20</text><text class="a" x="36" y="154" text-anchor="end">10</text>
+          <rect class="b" x="56" y="92" width="34" height="58" rx="3"/><rect class="b" x="112" y="70" width="34" height="80" rx="3"/><rect class="b" x="168" y="108" width="34" height="42" rx="3"/>
+          <rect class="b" x="224" y="60" width="34" height="90" rx="3"/><rect class="b" x="280" y="86" width="34" height="64" rx="3"/><rect class="b" x="336" y="116" width="34" height="34" rx="3"/>
+          <rect class="b" x="392" y="98" width="34" height="52" rx="3"/><rect class="b" x="448" y="74" width="34" height="76" rx="3"/><rect class="b" x="504" y="104" width="34" height="46" rx="3"/>
+          <rect class="b" x="560" y="88" width="34" height="62" rx="3"/>
+          <text class="a" x="73" y="172" text-anchor="middle">04:00</text><text class="a" x="241" y="172" text-anchor="middle">04:05</text><text class="a" x="409" y="172" text-anchor="middle">04:10</text><text class="a" x="577" y="172" text-anchor="middle">04:15</text>
+        </svg>
+        <details style="margin-top:8px"><summary class="muted" style="font-size:var(--v2-font-size-caption);cursor:pointer">Data table: events per window</summary>
+          <table class="data"><thead><tr><th>Window</th><th class="num">Events</th></tr></thead><tbody><tr><td class="mono">04:00</td><td class="num">11</td></tr><tr><td class="mono">04:05</td><td class="num">16</td></tr><tr><td class="mono">04:10</td><td class="num">13</td></tr><tr><td class="mono">04:15</td><td class="num">12</td></tr></tbody></table>
+        </details>
+      </section>
+
+      <section class="stack" style="gap:16px">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <h2>Needs attention</h2>
+            <span class="chip degraded"><span class="glyph">▲</span>1 degraded</span>
+          </div>
+          <div class="task">
+            <span class="dot" style="background:var(--v2-color-state-degraded-fg)"></span>
+            <div><div style="font-size:var(--v2-font-size-ui)"><strong>csv.batch · Clean</strong> quarantined 6 of 20 rows</div><div class="muted" style="font-size:var(--v2-font-size-caption)">Four schema failures, two duplicate event ids. Reason codes are recorded.</div></div>
+            <a href="#" style="font-size:var(--v2-font-size-caption)">Inspect</a>
+          </div>
+          <div class="task">
+            <span class="dot" style="background:var(--v2-color-state-healthy-fg)"></span>
+            <div><div style="font-size:var(--v2-font-size-ui)"><strong>Consumer &amp; recovery</strong> lag is not measured</div><div class="muted" style="font-size:var(--v2-font-size-caption)">No live broker lag query on the default path. Not shown as zero.</div></div>
+            <a href="#" style="font-size:var(--v2-font-size-caption)">Details</a>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Next useful action</h2>
+          <p class="muted" style="font-size:var(--v2-font-size-ui);margin-top:8px">Inspect the six quarantined rows, fix the CSV producer, then re-ingest only the corrected rows. Do not relax validation to clear the amber state.</p>
+          <div class="row" style="margin-top:12px"><a class="btn sm primary" href="#">Open Quarantine</a><a class="btn sm" href="#">Open Explore Data</a></div>
+        </div>
+        <div class="panel flat">
+          <p class="k">Local runtime</p>
+          <p class="muted" style="font-size:var(--v2-font-size-caption);margin-top:6px">GET /health/snapshot answers in 170 ms median; the workspace reads only the loopback control plane. On the public host it shows the local-setup screen instead of this view.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<aside class="lens-dock" aria-label="Lens assistant">
+  <div class="lens-card">
+    <div class="head">
+      <svg class="aperture" data-state="warning" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="16"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg>
+      <span class="stateword">warning</span>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" aria-label="Collapse Lens assistant">Collapse</button>
+    </div>
+    <h3 class="lens-title">One source needs attention.</h3>
+    <p class="lens-body">csv.batch had six rows rejected by Clean. The rejected rows are retained with reason codes; the other two sources are within their freshness budget.</p>
+    <p class="sr" role="status" aria-live="polite">Lens: warning. One source needs attention.</p>
+  </div>
+  <button class="lens-orbit" aria-label="Lens: warning"><svg class="aperture" data-state="warning" viewBox="0 0 48 48" aria-hidden="true"><circle class="ring" cx="24" cy="24" r="19"/><path class="blade" d="M24 7L31 20M41 24L28 31M24 41L17 28M7 24L20 17"/><circle class="core" cx="24" cy="24" r="2.5"/></svg></button>
+</aside>
+
+<footer class="concept-foot" style="padding-left:calc(var(--v2-size-rail) + var(--v2-size-gutter))">
+  <span>LiveLens V2 concept · same endpoints, same honesty rules as V1</span>
+  <span><a href="./index.html">All concepts</a></span>
+</footer>
+<script src="./assets/concept.js"></script>
+</body>
+</html>
