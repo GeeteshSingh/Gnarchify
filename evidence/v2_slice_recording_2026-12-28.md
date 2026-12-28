@@ -1,18 +1,21 @@
-# V2 vertical slice — continuous recording (GNAR-82, 2026-12-28)
+# V2 vertical slice — recordings (GNAR-82, 2026-12-28, revision 2)
 
-Command: `node renders/v2-slice/record.mjs` on `opstree-Latitude-3410`, headless Google Chrome with
-SwiftShader, 1440×900, CDP `Page.startScreencast` (JPEG q85, every frame), encoded with ffmpeg 7.0.2
-static (`libx264`, crf 24, yuv420p, 15 fps).
+## walkthrough.mp4
 
-Tour driven in the recording: landing (light, 7 s) → landing Backpressure (dark, 6 s) → pipeline lab
-walkthrough `?autoplay=1` (dark, 33 s: the 30-second failure and recovery) → Lens (light, 6 s) →
-workspace (light, 6 s) → onboarding validation step (dark, 5 s) → landing recovery step (dark, 5 s).
+Command: `node renders/v2-slice/record.mjs` — headless Chrome + SwiftShader 1440×900, CDP
+`Page.startScreencast` (JPEG q85), ffmpeg 7.0.2 static (`libx264`, crf 24, yuv420p, 15 fps).
+Tour: landing light → landing Backpressure dark → landing Quarantine light → pipeline lab `?autoplay=1`
+(dark: the 30-second failure, propagation and recovery) → Lens state sheet → workspace → onboarding →
+landing recovery state (dark).
+Output: `renders/v2-slice/walkthrough.mp4` (~67 s, 1440×900, h264).
 
-Output: `renders/v2-slice/walkthrough.mp4` — **68.1 s, 1440×900, h264, 15 fps, 1,136,881 bytes**,
-395 screencast frames (timestamps preserved through an ffmpeg concat list). Stills checked from the
-recording at 4, 20, 32, 40, 50 and 60 s; the 32 s still shows the catch-up step (Collect working,
-Store/Clean/Analyse/Deliver amber, 35 → 35 → 28 → 19 → 11).
+## fallback.mp4
 
-Limits: headless SwiftShader frame emission is sparser than a GPU browser under load (395 frames over
-68 s — the pipeline segment emits fewer frames than the others), so the motion in that segment is
-sampled rather than 15 real fps throughout.
+Command: `node renders/v2-slice/record-fallback.mjs` — the landing opened with `?demo=loss`
+(`source-failure`, step 4, light). At 4.2 s the page calls `WEBGL_lose_context.loseContext()`; the
+Canvas 2D renderer takes over from the same state.
+Output: `renders/v2-slice/fallback.mp4` (11.1 s, 1440×900, h264, 372,087 bytes). After the loss the
+script logs: `{"backend":"2d","reason":"lost-at-draw","cov":0.095}`.
+
+Limits: headless SwiftShader frame emission is sparser than a GPU browser under load; timestamps are
+preserved through the ffmpeg concat list, so motion is real-time but sampled.

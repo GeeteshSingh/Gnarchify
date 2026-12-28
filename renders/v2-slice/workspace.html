@@ -32,13 +32,7 @@
   </button>
 </header>
 
-<main class="page">
-  <div class="page-head">
-    <p class="kicker">The operating view</p>
-    <h1>Now, attention, next.</h1>
-    <p class="lead">A representative Engineering Workspace in the Flume identity. Every number on this page is read from the deterministic scenario engine's steady-state step; nothing here is a mocked dashboard.</p>
-  </div>
-
+<main class="ws-page">
   <div class="ws">
     <nav class="ws-rail" aria-label="Workspace sections">
       <span class="ws-group">Workspace</span>
@@ -55,10 +49,14 @@
     <div class="ws-main">
       <div class="ws-top">
         <div>
+          <p class="ws-crumb">Engineering Workspace <span>/</span> Overview</p>
           <h1>Pipeline overview</h1>
           <p class="ws-sub" id="wsSub">Wikimedia RecentChanges · steady state · step 7 of 7 · example dataset</p>
         </div>
-        <span class="pill" data-tone="healthy" id="wsPill"><span class="glyph">●</span> Healthy</span>
+        <div class="ws-top-side">
+          <span class="pill" data-tone="healthy" id="wsPill"><span class="glyph">●</span> Current state · step 7</span>
+          <span class="pill" data-tone="inactive">Simulated scenario data</span>
+        </div>
       </div>
 
       <div class="ws-metrics" id="wsMetrics"></div>
@@ -66,10 +64,10 @@
       <div class="ws-cols">
         <div class="ws-col">
           <section aria-labelledby="chart-title">
-            <h2 class="section-label" id="chart-title"><span class="idx">Throughput</span> Deliver serves 45 of the 115 records collected by step 7</h2>
+            <h2 class="section-label" id="chart-title"><span class="idx">Cumulative records</span> Deliver serves 45 of the 115 records collected by step 7</h2>
             <div class="chart-wrap">
               <svg class="chart-svg" id="chart" viewBox="0 0 680 260" role="img" aria-labelledby="chart-title chart-desc">
-                <desc id="chart-desc">Line chart of record counts per stage across seven deterministic steps. All four stages climb from zero; Collect reaches 115, Store 101, Clean 82 and Deliver 45 at step 7.</desc>
+                <desc id="chart-desc">Line chart of cumulative record counts per stage across seven deterministic steps (not a rate). All four stages climb from zero; Collect reaches 115, Store 101, Clean 82 and Deliver 45 at step 7.</desc>
               </svg>
             </div>
             <div class="chart-legend" id="legend"></div>
@@ -92,7 +90,8 @@
           </section>
 
           <section id="attention" aria-labelledby="attention-title">
-            <h2 class="section-label" id="attention-title"><span class="idx">Attention</span> What happened when the USGS poll timed out</h2>
+            <h2 class="section-label" id="attention-title"><span class="idx">Simulated incidents</span> What happened when the USGS poll timed out</h2>
+            <p class="caption" style="margin:-6px 0 6px">Recorded scenario runs from the deterministic engine — history, not the current state above.</p>
             <div id="wsAttention"></div>
           </section>
 
@@ -124,10 +123,10 @@
   document.getElementById('wsSub').textContent = `${N.sourceName} · ${final.title.toLowerCase()} · step ${final.index + 1} of ${N.steps.length} · example dataset`;
 
   document.getElementById('wsMetrics').innerHTML =
-    `<div class="ws-metric"><div class="m-label">received</div><div class="m-value">${UI.fmt(r.received)}</div><div class="m-foot">into Clean at step ${final.index + 1}</div></div>` +
-    `<div class="ws-metric"><div class="m-label">accepted</div><div class="m-value">${UI.fmt(r.accepted)}</div><div class="m-foot">validated into Silver</div></div>` +
-    `<div class="ws-metric"><div class="m-label">quarantined</div><div class="m-value">${UI.fmt(r.quarantined)}</div><div class="m-foot">${r.quarantined ? 'with reason codes' : 'none rejected in this run'}</div></div>` +
-    `<div class="ws-metric"><div class="m-label">pending</div><div class="m-value">${UI.fmt(r.pending)}</div><div class="m-foot">between stages</div></div>`;
+    `<div class="ws-metric"><div class="m-label">received</div><div class="m-value">${UI.fmt(r.received)}</div><div class="m-foot">cumulative · into Clean by step ${final.index + 1}</div></div>` +
+    `<div class="ws-metric"><div class="m-label">accepted</div><div class="m-value">${UI.fmt(r.accepted)}</div><div class="m-foot">cumulative · validated into Silver</div></div>` +
+    `<div class="ws-metric"><div class="m-label">quarantined</div><div class="m-value">${UI.fmt(r.quarantined)}</div><div class="m-foot">${r.quarantined ? 'cumulative · with reason codes' : 'cumulative · none rejected'}</div></div>` +
+    `<div class="ws-metric"><div class="m-label">pending</div><div class="m-value">${UI.fmt(r.pending)}</div><div class="m-foot">waiting between stages (not latency)</div></div>`;
 
   // ---- chart ----
   const SERIES = [

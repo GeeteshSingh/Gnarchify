@@ -86,3 +86,11 @@ Skills actually read in this thread and what each changed:
 
 Ownership: this thread built the slice itself in one workspace (channel + orb + pages + harnesses)
 because the surfaces share one stylesheet and one coordinate system; no subagent wrote a file.
+
+**Revision 2 (founder review 15:35 / 16:23 UTC).** The same skills drove the pass: `impeccable`'s "verify by
+looking at the rendered result" produced the P0 diagnosis (the WebGL channel had no context-loss handling and no
+runtime fallback, so a lost context left labels floating), the station redesign (five distinct mechanisms, not five
+arches), the landing recomposition (type integrated, scene as the viewport, controls anchored into it) and the
+Lumen redesign (two glass eyes, eyelids, gaze); `frontend-design` kept the light theme a designed palette rather
+than an inversion; `ui-ux-pro-max` drove the mobile checks (44 px controls, no clipped labels, one dock collapse
+on narrow screens); `shader-programming` shaped the two-eye SDF and the eyelid plane cut, with state as uniforms.

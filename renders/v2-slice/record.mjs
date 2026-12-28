@@ -17,13 +17,14 @@ await rm(framesDir, { recursive: true, force: true });
 await mkdir(framesDir, { recursive: true });
 
 const TOUR = [
-  { url: 'landing.html?theme=light&lens=expanded', hold: 7000 },
-  { url: 'landing.html?scenario=backlog&step=3&theme=dark&lens=expanded', hold: 6000 },
+  { url: 'landing.html?theme=light&lens=expanded', hold: 6000 },
+  { url: 'landing.html?scenario=backlog&step=3&theme=dark&lens=expanded', hold: 5000 },
+  { url: 'landing.html?scenario=quarantine&step=1&theme=light&lens=expanded', hold: 5000 },
   { url: 'pipeline.html?autoplay=1&theme=dark&lens=expanded', hold: 33000 },
-  { url: 'lens.html?state=explaining&theme=light&lens=collapsed', hold: 6000 },
-  { url: 'workspace.html?theme=light&lens=collapsed', hold: 6000 },
-  { url: 'onboarding.html?step=1&kind=csv.batch&validated=1&theme=dark&lens=collapsed', hold: 5000 },
-  { url: 'landing.html?theme=dark&scenario=source-failure&step=5&lens=expanded', hold: 5000 },
+  { url: 'lens-sheet.html?theme=light&lens=collapsed', hold: 5000 },
+  { url: 'workspace.html?theme=light&lens=collapsed', hold: 5000 },
+  { url: 'onboarding.html?step=1&kind=csv.batch&validated=1&theme=dark&lens=collapsed', hold: 4000 },
+  { url: 'landing.html?theme=dark&scenario=source-failure&step=5&lens=expanded', hold: 4000 },
 ];
 
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', here], { stdio: 'ignore' });

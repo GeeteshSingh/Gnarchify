@@ -81,7 +81,7 @@
     card.addEventListener('pointerleave', () => { if (orbBig) orbBig.setLook(0, 0); });
 
     render();
-    if (window.innerWidth < 720 && new URLSearchParams(location.search).get('lens') !== 'expanded') setOpen(false, false);
+    if (window.innerWidth < 720) setOpen(false, false);
     return refs;
   }
 

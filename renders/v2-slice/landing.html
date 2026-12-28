@@ -44,16 +44,16 @@
     <div class="scene-fallback" style="position:absolute;inset:0;display:none;align-items:center;padding:92px var(--pad) 128px">
       <div class="fallback-rail" id="fallbackRail"></div>
     </div>
+    <div class="fallback-notice" id="fallbackNotice" hidden role="status">3D view paused — drawing the channel in the lightweight renderer</div>
   </div>
 
   <div class="hero-copy">
     <h1 id="hero-title">Watch data move.</h1>
-    <p class="lead">LiveLens turns a pipeline into a live instrument. Follow every record through five stages and see where it queued, where it stopped, and how it recovered.</p>
+    <p class="lead">Five stages, one channel. See where records queue, where they stop, and how they recover.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="./pipeline.html">Open the pipeline lab</a>
       <button class="btn btn-ghost" id="runFailure" type="button">Run a failure</button>
     </div>
-    <p class="hero-note"><span class="mono">Deterministic scenario engine</span> · example values, no source connected</p>
   </div>
 
   <div class="hero-ctl">
@@ -66,6 +66,7 @@
     <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause the channel animation" aria-pressed="false">
       <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/><rect x="8.6" y="1.5" width="3.4" height="11" rx="1" fill="currentColor"/></svg>
     </button>
+    <span class="hero-src mono">example values · deterministic engine</span>
   </div>
 
   <div class="hero-stations" role="group" aria-label="Pipeline stations in the current step">
@@ -141,14 +142,8 @@
 
   // The channel is sized to its wrapper; the wrapper is the whole hero on desktop.
   const flume = new Flume.Flume(canvas, { labels });
-  if (!flume.gl) {
-    document.documentElement.classList.add('no-webgl');
-    scene.classList.add('no-webgl');
-    const fb = scene.querySelector('.scene-fallback');
-    if (fb) fb.style.display = 'flex';
-    const rail = document.getElementById('fallbackRail');
-    rail.innerHTML = STAGES.map((id, i) => i ? '<span class="fb-link" aria-hidden="true"></span><span class="fb-stage" data-fb="' + i + '"></span>' : '<span class="fb-stage" data-fb="' + i + '"></span>').join('');
-  }
+  window.__flume = flume;
+  if (flume.backend === 'none') document.documentElement.classList.add('no-webgl');
 
   const state = { scenario: 'normal', step: 6, selected: -1, runTimer: null, paused: false };
 
@@ -302,6 +297,20 @@
   flume.renderStatic();
   flume.start();
   if (params.get('lens') === 'collapsed') LensDock.collapse();
+
+  // recording demo: deliberate WebGL context loss after a few seconds, then the Canvas 2D fallback carries on
+  if (params.get('demo') === 'loss') {
+    setTimeout(() => {
+      try {
+        const gl = flume.gl;
+        if (!gl) return;
+        const ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) ext.loseContext();
+        const el = document.getElementById('fallbackNotice');
+        if (el) el.hidden = false;
+      } catch (e) { /* ignore */ }
+    }, 4200);
+  }
 })();
 </script>
 </body>

@@ -145,7 +145,8 @@
   const labels = [...document.querySelectorAll('.gate-tag')];
   const canvas = document.getElementById('flume');
   const flume = new Flume.Flume(canvas, { labels, cam: 'lab' });
-  if (!flume.gl) document.documentElement.classList.add('no-webgl');
+  window.__flume = flume;
+  if (flume.backend === 'none') document.documentElement.classList.add('no-webgl');
 
   const state = { scenario: 'normal', step: 4, selected: -1, playing: false, walkIdx: 0, walkStart: 0, walkRaf: 0 };
 
