@@ -70,12 +70,11 @@ Each phase has explicit acceptance gates in `docs/V2_PLAN.md`.
 
 ## Skills applied
 
-Read in full: `ui-ux-pro-max` (its design-system query returned a generic FAQ + dark-OLED + green CTA
+Read in full: `emil-design-eng` (added `:active` press feedback, hover gating, strong ease-out token `cubic-bezier(0.23,1,0.32,1)`), `build-web-data-visualization` (layered DAG topology, directional connectors, SR outline, claim chart headings), `game-studio` (`game-ui-frontend`, `react-three-fiber-game` HUD budget), `ui-ux-pro-max` (its design-system query returned a generic FAQ + dark-OLED + green CTA
 and Google Fonts CDN; rejected the landing/palette/CDN, adopted the mono data face), `impeccable` 4.13.1
 (modes and "verify by looking"; its binary launcher was not invoked), `frontend-design` org-scope
 (its generic-default list removed the cream/terracotta and near-black/neon ideas and the uppercase
-eyebrows). `emil-design-eng`, `build-web-data-visualization`, `webapp-testing`, `chrome-devtools`,
-`game-studio` remain **available, pending owner add**. No Three.js or Motion skill is installed.
+eyebrows). `chrome-devtools` MCP reported connected but its skills/tools did not surface in this session; the repo CDP harness was used instead. `webapp-testing` was not surfaced in this session. No standalone Three.js or Motion skill is installed.
 
 ## Concept renders and design-quality evaluation
 

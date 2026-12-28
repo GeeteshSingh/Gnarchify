@@ -130,6 +130,12 @@ scrubbers never animate.
 Forbidden: parallax on scroll, hover lift/scale on rows, animated gradients, marquees, typewriter text, confetti,
 spinners that outlive a pending call, any progress bar that is not tied to real progress.
 
+Interaction craft (emil-design-eng, applied 2026-12-28): pressable controls carry a 120–160 ms
+`scale(0.97)` `:active` feedback on transform only; hover styles sit behind
+`@media (hover: hover) and (pointer: fine)`; transitions name exact properties (never `all`);
+UI durations stay under 300 ms and use the strong ease-out arrive curve
+(`cubic-bezier(0.23, 1, 0.32, 1)`, `v2.easing.arrive`). Keyboard-initiated actions never animate.
+
 ## 7. Explicitly forbidden
 
 - Glassmorphism, `backdrop-filter`, translucent panels, frosted cards.

@@ -1,5 +1,5 @@
 /* LiveLens design tokens — GENERATED FILE, do not edit.
- * Source: design-system/tokens.json (sha256 9466b5172778bc2b52b1f2bc09e13f59d3eaa7c011a9101af6e50bcf54eda615)
+ * Source: design-system/tokens.json (sha256 f04bfe9a02015db8191e0e126942ad2ba972b1ca949dbf55e565439cedf2e621)
  * Rebuild: python3 scripts/build_tokens.py
  * Identity: porcelain/graphite. Two appearances from one semantic palette.
  * :root carries the light appearance; dark is applied by the OS preference or [data-theme]. */
@@ -280,7 +280,7 @@
   --v2-duration-scene: 360ms;
   --v2-duration-lens: 2400ms;
   --v2-easing-crisp: cubic-bezier(0.2, 0, 0, 1);
-  --v2-easing-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --v2-easing-arrive: cubic-bezier(0.23, 1, 0.32, 1);
   --v2-elevation-none: none;
   --v2-elevation-raised: 0 1px 2px rgba(8, 16, 32, 0.08);
   --v2-elevation-overlay: 0 18px 48px rgba(8, 16, 32, 0.28);

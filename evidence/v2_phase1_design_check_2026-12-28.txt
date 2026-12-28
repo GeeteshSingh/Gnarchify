@@ -286,4 +286,3 @@ condition under which that redundancy is mandatory, not optional.
 PASS: tokens are in parity, every asserted pair meets its WCAG 2.2 AA threshold,
 the categorical ramp keeps a DE00 floor of 8 under protan/deutan/tritanopia, and the
 scales are monotone.
-tokens.css and style-tile.html match tokens.json (9466b5172778)

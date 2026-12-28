@@ -47,7 +47,10 @@ button { cursor: pointer; }
   font-size: var(--v2-font-size-ui); font-weight: 500; text-decoration: none;
   transition: background-color var(--v2-duration-press) var(--v2-easing-crisp), border-color var(--v2-duration-press) var(--v2-easing-crisp);
 }
-.btn:hover { background: var(--v2-color-raised); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: var(--v2-color-raised); } }
+.btn:active { transform: scale(0.97); }
+.btn { transition: background-color var(--v2-duration-press) var(--v2-easing-crisp), border-color var(--v2-duration-press) var(--v2-easing-crisp), transform var(--v2-duration-press) var(--v2-easing-arrive); }
+.station:active, .kind:active, .lens-orbit:active { transform: scale(0.985); }
 .btn.primary { background: var(--v2-color-accent-signal); border-color: var(--v2-color-accent-signal); color: var(--v2-color-ink-inverse); }
 .btn.ghost { border-color: transparent; color: var(--v2-color-ink-secondary); }
 .btn.sm { height: var(--v2-size-button-sm); padding: 0 var(--v2-space-3); font-size: var(--v2-font-size-caption); }
@@ -101,7 +104,7 @@ h3 { font-size: var(--v2-font-size-heading); font-weight: 600; }
   min-height: 132px; color: inherit;
   transition: transform var(--v2-duration-emphasis) var(--v2-easing-crisp), border-color var(--v2-duration-press) var(--v2-easing-crisp);
 }
-.station:hover { border-color: var(--v2-color-rule-strong); }
+@media (hover: hover) and (pointer: fine) { .station:hover { border-color: var(--v2-color-rule-strong); } }
 .station[aria-current="step"] { border-color: var(--v2-color-accent-signal); box-shadow: 0 0 0 1px var(--v2-color-accent-signal); }
 .station.selected { border-color: var(--v2-color-accent-lens); box-shadow: 0 0 0 1px var(--v2-color-accent-lens); }
 .station .idx { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); color: var(--v2-color-ink-tertiary); }
@@ -125,7 +128,7 @@ h3 { font-size: var(--v2-font-size-heading); font-weight: 600; }
 .lens-card .aperture { width: 36px; height: 36px; flex: none; }
 .lens-card .stateword { font-family: var(--v2-font-family-data); font-size: var(--v2-font-size-micro); letter-spacing: 0.05em; text-transform: uppercase; color: var(--v2-color-accent-lens); }
 .lens-card p { color: var(--v2-color-ink-secondary); font-size: var(--v2-font-size-ui); line-height: 1.45; }
-.lens-orbit { display: grid; place-items: center; width: var(--v2-size-lens); height: var(--v2-size-lens); border-radius: var(--v2-radius-lens); background: var(--v2-color-panel); border: 1px solid var(--v2-color-rule-strong); box-shadow: var(--v2-elevation-lens); }
+.lens-orbit { display: grid; place-items: center; width: var(--v2-size-lens); height: var(--v2-size-lens); border-radius: var(--v2-radius-lens); background: var(--v2-color-panel); border: 1px solid var(--v2-color-rule-strong); box-shadow: var(--v2-elevation-lens); transition: transform var(--v2-duration-press) var(--v2-easing-arrive); }
 .lens-orbit svg { width: 44px; height: 44px; }
 .aperture .ring { fill: none; stroke: var(--v2-color-accent-lens); stroke-width: 1.6; }
 .aperture .blade { fill: none; stroke: var(--v2-color-accent-lens); stroke-width: 1; opacity: 0.55; }
