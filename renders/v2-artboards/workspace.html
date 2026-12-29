@@ -3,56 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flume — workspace composition</title>
+<title>Flume — engineering workspace</title>
 <link rel="stylesheet" href="artboard.css">
 <style>
   .sheet { width: 1440px; height: 900px; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 60%, transparent); }
-  .topbar .left { display: flex; align-items: center; gap: 22px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 0; height: 46px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 62%, transparent); }
+  .topbar .left { display: flex; align-items: center; gap: 16px; }
+  .topbar .brand { padding-left: 18px; }
   .crumb { font-size: 12.5px; color: var(--ink-3); }
   .crumb b { color: var(--ink); font-weight: 500; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--surface); }
-  .seg span { font-size: 12px; padding: 6px 11px; border-radius: 7px; color: var(--ink-2); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 2px; background: var(--surface); }
+  .seg span { font-size: 11.5px; padding: 5px 9px; border-radius: 6px; color: var(--ink-2); }
   .seg .on { background: var(--ink); color: var(--bg); font-weight: 500; }
-  .main { flex: 1; display: grid; grid-template-columns: 268px 1fr 306px; gap: 16px; padding: 18px 22px 12px; min-height: 0; }
-  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
-  .panel h3 { margin: 0; padding: 13px 16px 11px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-family: var(--font-data); color: var(--ink-3); font-weight: 500; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
-  .mech-list { padding: 8px 8px 10px; display: flex; flex-direction: column; gap: 2px; }
-  .mrow { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 10px; border-radius: 10px; }
-  .mrow.on { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
-  .mrow .idx { font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); }
-  .mrow .nm { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
-  .mrow .sub { font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
-  .mrow .val { text-align: right; font-family: var(--font-data); font-size: 12px; color: var(--ink-2); }
-  .mrow .val b { display: block; font-size: 13px; color: var(--ink); font-weight: 500; }
-  .bars { display: flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 6px; }
-  .bars i { display: block; width: 4px; background: var(--aqua); border-radius: 1px; opacity: .85; }
-  .bars i.a { background: var(--amber); }
-  .bars i.o { background: var(--ink-3); opacity: .4; }
-  .centre { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-  .flow { flex: 1; min-height: 0; }
-  .flow .canvaswrap { position: relative; flex: 1; background: #0c1113; }
-  .flow .canvaswrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .chart { height: 232px; }
-  .chart svg { display: block; }
-  .legend { display: flex; gap: 14px; padding: 8px 16px 12px; font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--aqua); display: inline-block; }
-  .legend i.am { background: var(--amber); }
-  .lenspanel { gap: 0; }
-  .lensportrait { position: relative; height: 210px; background: #0c1113; }
-  .lensportrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .insight { padding: 16px 16px 12px; }
-  .insight h4 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.02em; font-weight: 600; }
-  .insight p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
-  .actions { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .action { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--ink); }
-  .action span { font-family: var(--font-data); font-size: 11px; color: var(--ink-3); }
-  .scope { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 16px; font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); line-height: 1.6; }
-  .scope b { color: var(--ink-2); font-weight: 500; }
-  .statusline { display: flex; justify-content: space-between; align-items: center; padding: 9px 28px 13px; border-top: 1px solid var(--line); font-family: var(--font-data); font-size: 11px; color: var(--ink-3); }
-  .statusline .grp { display: flex; gap: 20px; }
-  .statusline b { color: var(--ink); font-weight: 500; }
+  .body { flex: 1; display: grid; grid-template-columns: 186px 1fr; min-height: 0; }
+  .rail { border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--surface) 28%, transparent); }
+  .rail .h { font-family: var(--font-data); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding: 8px 10px 6px; }
+  .rail a { display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: var(--ink-2); font-size: 13px; padding: 7px 10px; border-radius: 8px; }
+  .rail a.on { background: var(--surface-2); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+  .rail a span { font-family: var(--font-data); font-size: 10px; color: var(--ink-3); }
+  .rail .foot { margin-top: auto; padding: 10px; font-family: var(--font-data); font-size: 9.5px; line-height: 1.6; color: var(--ink-3); }
+  .main { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px 10px; }
+  .kpi .k { font-family: var(--font-data); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); display: flex; justify-content: space-between; }
+  .kpi .k em { font-style: normal; color: var(--amber); }
+  .kpi .v { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-size: 11.5px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; margin-left: 4px; }
+  .kpi .s { font-family: var(--font-data); font-size: 10px; color: var(--ink-3); margin-top: 3px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  .phead { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .phead h3 { margin: 0; font-family: var(--font-data); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .phead .scope { font-family: var(--font-data); font-size: 9.5px; color: var(--ink-3); display: flex; gap: 10px; align-items: center; }
+  .toggle { border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; font-size: 11px; color: var(--ink-2); background: var(--surface-2); }
+  .viz .shot { position: relative; aspect-ratio: 1080 / 676; max-height: 216px; overflow: hidden; background: #0c1113; }
+  .viz .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+  .viz .tagrow { display: flex; justify-content: space-around; padding: 6px 0 7px; font-family: var(--font-data); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); border-top: 1px solid var(--line); }
+  .viz.collapsed .tagrow { display: none; }
+  .layout-light .viz .tagrow { color: rgba(11,20,22,.55); }
+  .viz .lumen { position: absolute; right: 12px; top: 10px; display: flex; gap: 9px; align-items: flex-end; background: rgba(10,16,18,.72); border: 1px solid rgba(232,243,240,.16); border-radius: 11px; padding: 8px 10px; max-width: 372px; }
+  .viz .lumen img { flex: none; position: static; }
+  .layout-light .viz .lumen { background: rgba(251,251,249,.92); border-color: var(--line); }
+  .viz .lumen img { width: 38px; height: 46px; border-radius: 8px; display: block; object-fit: cover; }
+  .viz .lumen p { margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--ink-2); }
+  .viz .lumen b { color: var(--ink); font-weight: 600; }
+  .viz.collapsed .shot { display: none; }
+  .vizcol { display: flex; align-items: center; gap: 8px; padding: 10px 14px; }
+  .vizcol .st { flex: 1; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; font-size: 12px; color: var(--ink-2); background: var(--surface-2); }
+  .vizcol .st b { color: var(--ink); font-weight: 600; }
+  .vizcol .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); display: inline-block; }
+  .vizcol .st i.am { background: var(--amber); }
+  .vizcol .st small { margin-left: auto; font-family: var(--font-data); font-size: 10px; color: var(--ink-3); }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chart svg { display: block; width: 100%; height: 132px; }
+  .chart .axis { display: flex; justify-content: space-between; padding: 0 12px 8px; font-family: var(--font-data); font-size: 9.5px; color: var(--ink-3); }
+  .bottom { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; min-height: 0; }
+  table.health { width: 100%; border-collapse: collapse; }
+  table.health th { font-family: var(--font-data); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; text-align: right; padding: 7px 12px 6px; border-bottom: 1px solid var(--line); }
+  table.health th:first-child, table.health td:first-child { text-align: left; }
+  table.health td { font-size: 12.5px; padding: 7px 12px; border-bottom: 1px solid var(--line); color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+  table.health td b { color: var(--ink); font-weight: 500; }
+  table.health tr:last-child td { border-bottom: none; }
+  table.health .sdot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); margin-right: 7px; }
+  table.health .sdot.am { background: var(--amber); }
+  .list { padding: 4px 0 2px; }
+  .li { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .li:last-child { border-bottom: none; }
+  .li b { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  .li span { display: block; font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .li em { font-style: normal; font-family: var(--font-data); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
+  .li em.a { color: var(--aqua); }
+  .statusline { display: flex; justify-content: space-between; align-items: center; padding: 7px 20px 9px 200px; border-top: 1px solid var(--line); font-family: var(--font-data); font-size: 10px; color: var(--ink-3); }
+  .statusline b { color: var(--ink-2); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -60,115 +81,143 @@
   <div class="topbar">
     <div class="left">
       <div class="brand"><span class="brand-mark"></span>LiveLens</div>
-      <span class="crumb">Workspace / <b>orders-events</b> / Normal</span>
+      <span class="crumb">Workspace / <b>orders-events</b> / <b>Simulated scenario</b></span>
     </div>
-    <div style="display:flex;gap:14px;align-items:center">
-      <div class="seg"><span class="on">Normal</span><span>Backlog</span><span>Quarantine</span><span>Source failure</span></div>
-      <span class="chip"><span class="dot"></span>Live · 412/min</span>
-      <span class="chip" id="themebtn">Dark</span>
+    <div class="left" style="gap:12px">
+      <div class="seg"><span>Normal</span><span class="on">Backlog</span><span>Quarantine</span><span>Source failure</span></div>
+      <span class="chip"><span class="dot amber"></span>Simulated · not live data</span>
+      <span class="chip">Window · 15 min</span>
     </div>
   </div>
-  <div class="main">
-    <div class="panel">
-      <h3><span>The line</span><span>5 mechanisms</span></h3>
-      <div class="mech-list" id="mechlist"></div>
-      <div class="scope" style="border-top:1px solid var(--line)">
-        <b>Reading order</b><br>Collect → Store → Clean → Analyse → Deliver
+  <div class="body">
+    <nav class="rail">
+      <span class="h">Operate</span>
+      <a href="#">Overview</a>
+      <a href="#">Sources <span>3</span></a>
+      <a class="on" href="#">Workspace <span>15m</span></a>
+      <a href="#">Pipeline health <span>5</span></a>
+      <a href="#">Quarantine <span>7</span></a>
+      <a href="#">Incidents <span>2</span></a>
+      <span class="h" style="margin-top:8px">Investigate</span>
+      <a href="#">Records &amp; fields</a>
+      <a href="#">Reconciliation</a>
+      <a href="#">Run history</a>
+      <div class="foot">All numbers on this screen come from a simulated scenario. Runtime data is marked live only when a source is connected.</div>
+    </nav>
+    <div class="main">
+      <div class="kpis">
+        <div class="kpi"><div class="k"><span>Records in window</span><em>simulated</em></div><div class="v">6,180<small>events</small></div><div class="s">last 15 min · all 3 sources</div></div>
+        <div class="kpi"><div class="k"><span>Reconciled</span><em>simulated</em></div><div class="v">6,180<small>= 6,104 + 7 + 69</small></div><div class="s">analysed + quarantined + held in Store</div></div>
+        <div class="kpi"><div class="k"><span>Throughput</span><em>simulated</em></div><div class="v">412<small>events/min</small></div><div class="s">window mean · Deliver stage</div></div>
+        <div class="kpi"><div class="k"><span>Processing time p95</span><em>simulated</em></div><div class="v">48<small>ms</small></div><div class="s">Collect entry → Deliver</div></div>
       </div>
-    </div>
-    <div class="centre">
-      <div class="panel flow">
-        <h3><span>Flow · live</span><span>window · last 15 min</span></h3>
-        <div class="canvaswrap"><canvas id="line" width="1520" height="470"></canvas><canvas id="lineglow" width="380" height="118" style="filter:blur(20px) brightness(1.4) saturate(1.3);opacity:.4;mix-blend-mode:screen"></canvas></div>
-        <div class="legend"><span><i></i>flow</span><span><i class="am"></i>holding</span><span>strip = live state · objects never move</span></div>
+
+      <div class="panel viz" id="viz">
+        <div class="phead">
+          <h3>Pipeline visualisation · five mechanisms</h3>
+          <div class="scope"><span>simulated scenario: backlog</span><span class="toggle" id="toggle">Collapse</span></div>
+        </div>
+        <div class="shot" id="shot">
+          <img src="src/scene-desktop-dark.png" id="vizimg" alt="Simulated pipeline scene">
+          <div class="lumen"><img src="src/pebble-bubble-dark.png" id="vizpeb" alt="Lumen"><p><b>Store is holding.</b> Simulated fill is 61% and rising; Collect is being slowed to protect the buffer.</p></div>
+        </div>
+        <div class="tagrow"><span>Collect</span><span>Store · 61%</span><span>Clean</span><span>Analyse</span><span>Deliver</span></div>
+        <div class="vizcol" id="vizcol" style="display:none">
+          <div class="st"><i></i><b>Collect</b><small>412/min</small></div>
+          <div class="st"><i class="am"></i><b>Store</b><small>61% held</small></div>
+          <div class="st"><i></i><b>Clean</b><small>7 held</small></div>
+          <div class="st"><i></i><b>Analyse</b><small>408/min</small></div>
+          <div class="st"><i></i><b>Deliver</b><small>405/min</small></div>
+        </div>
       </div>
-      <div class="panel chart">
-        <h3><span>Buffer & throughput</span><span>events / min</span></h3>
-        <svg viewBox="0 0 832 150" width="100%" height="150" preserveAspectRatio="none" id="chart"></svg>
-        <div class="legend"><span><i></i>throughput</span><span><i class="am"></i>Store fill</span><span>yesterday · 1.4× median</span></div>
+
+      <div class="charts">
+        <div class="panel chart">
+          <div class="phead"><h3>Buffer occupancy · % of capacity</h3><div class="scope"><span>Store only · 15 min</span></div></div>
+          <svg viewBox="0 0 520 132" preserveAspectRatio="none" id="chartA"></svg>
+          <div class="axis"><span>18:02</span><span>18:17</span><span>18:32</span><span>18:32 → 18:47</span></div>
+        </div>
+        <div class="panel chart">
+          <div class="phead"><h3>Throughput · events per minute</h3><div class="scope"><span>Deliver stage · 15 min</span></div></div>
+          <svg viewBox="0 0 520 132" preserveAspectRatio="none" id="chartB"></svg>
+          <div class="axis"><span>18:02</span><span>18:17</span><span>18:32</span><span>18:32 → 18:47</span></div>
+        </div>
       </div>
-    </div>
-    <div class="panel lenspanel">
-      <h3><span>Lumen</span><span>watching</span></h3>
-      <div class="lensportrait"><canvas id="pet" width="306" height="210"></canvas></div>
-      <div class="insight">
-        <h4>Line is clear</h4>
-        <p>Store is at 34% and falling. Clean held 7 records in the last window — all resolved. Nothing has been dropped.</p>
+
+      <div class="bottom">
+        <div class="panel">
+          <div class="phead"><h3>Pipeline health · by stage</h3><div class="scope"><span>window 15 min · simulated</span></div></div>
+          <table class="health">
+            <tr><th>Stage</th><th>State</th><th>In</th><th>Out</th><th>Held</th></tr>
+            <tr><td><b>Collect</b></td><td><span class="sdot"></span>working</td><td>412 / min</td><td>412 / min</td><td>0</td></tr>
+            <tr><td><b>Store</b></td><td><span class="sdot am"></span>holding</td><td>412 / min</td><td>411 / min</td><td>69</td></tr>
+            <tr><td><b>Clean</b></td><td><span class="sdot"></span>working</td><td>411 / min</td><td>408 / min</td><td>7</td></tr>
+            <tr><td><b>Analyse</b></td><td><span class="sdot"></span>working</td><td>408 / min</td><td>408 / min</td><td>0</td></tr>
+            <tr><td><b>Deliver</b></td><td><span class="sdot"></span>working</td><td>408 / min</td><td>405 / min</td><td>3</td></tr>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="phead"><h3>Quarantine &amp; alerts</h3><div class="scope"><span>7 held · 2 open</span></div></div>
+          <div class="list">
+            <div class="li"><div><b>7 records held by Clean</b><span>missing field <span class="mono">customer_id</span> · last 15 min</span></div><em>quarantine</em></div>
+            <div class="li"><div><b>Store fill above 60%</b><span>simulated backlog scenario · started 18:31</span></div><em>alert</em></div>
+            <div class="li"><div><b>Source “warehouse-cdc” slow</b><span>lag 4.2 s · resolved 18:26</span></div><em class="a">resolved</em></div>
+            <div class="li"><div><b>Reconcile window</b><span>in = out + held · 6,180 = 6,104 + 76</span></div><em class="a">matches</em></div>
+          </div>
+        </div>
       </div>
-      <div class="actions">
-        <div class="action">Inspect Store buffer <span>→</span></div>
-        <div class="action">Open last incident <span>→</span></div>
-      </div>
-      <div class="scope"><b>Scope</b> · this source, 15 min · 7 events/s<br><b>Window</b> · 19:02 → 19:17 UTC<br><b>Dropped</b> · 0</div>
     </div>
   </div>
   <div class="statusline">
-    <div class="grp"><span>Events <b>6,180</b></span><span>Throughput <b>412/min</b></span><span>Quarantined <b>7</b></span><span>Dropped <b>0</b></span><span>Latency p95 <b>48 ms</b></span></div>
-    <span>local · no telemetry · 4.2 MB</span>
+    <div style="display:flex;gap:18px"><span>Mode <b>Simulated scenario</b></span><span>Source <b>orders-events</b></span><span>Window <b>15 min</b></span><span>Records <b>6,180</b></span><span>Dropped <b>0</b></span></div>
+    <span>local app · no telemetry</span>
   </div>
 </div>
-<script src="gl/studio.js"></script>
-<script src="gl/mechanisms.js"></script>
-<script src="gl/lumen.js"></script>
 <script>
 const q = new URLSearchParams(location.search);
 const dark = q.get('theme') !== 'light';
-document.getElementById('sheet').classList.toggle('theme-dark', dark);
-document.getElementById('themebtn').textContent = dark ? 'Dark' : 'Light';
-const MECH = [
-  { i: '01', n: 'Collect', s: '3 sources · 412/min', v: '112/min', bars: [6, 9, 8, 11, 9, 12, 10, 11, 9, 12, 10, 11], tone: '' },
-  { i: '02', n: 'Store', s: 'buffer 34% · 2.1 s', v: '412 held', bars: [4, 5, 6, 7, 6, 5, 6, 7, 6, 5, 6, 6], tone: 'a' },
-  { i: '03', n: 'Clean', s: '7 quarantined', v: '98.9% pass', bars: [9, 10, 11, 10, 9, 11, 10, 9, 10, 11, 10, 10], tone: '' },
-  { i: '04', n: 'Analyse', s: '3 readings live', v: '408/min', bars: [8, 9, 9, 10, 9, 10, 9, 9, 10, 9, 10, 9], tone: '' },
-  { i: '05', n: 'Deliver', s: '5 channels open', v: '405/min', bars: [7, 8, 9, 8, 9, 8, 9, 8, 8, 9, 8, 9], tone: '' }
-];
-const list = document.getElementById('mechlist');
-MECH.forEach((m, i) => {
-  const el = document.createElement('div');
-  el.className = 'mrow' + (i === 1 ? ' on' : '');
-  el.innerHTML = `<span class="idx">${m.i}</span>
-    <div><div class="nm">${m.n}</div><div class="sub">${m.s}</div>
-      <div class="bars">${m.bars.map((h) => `<i class="${m.tone}" style="height:${h}px"></i>`).join('')}</div></div>
-    <div class="val"><b>${m.v}</b>${i === 0 ? 'in' : i === 4 ? 'out' : 'ok'}</div>`;
-  list.appendChild(el);
-});
+const collapsed = q.get('viz') === 'collapsed';
+const sheet = document.getElementById('sheet');
+sheet.classList.toggle('theme-dark', dark);
+sheet.classList.toggle('layout-light', !dark);
+sheet.classList.toggle('theme-light', !dark);
 
-// buffer + throughput chart
-const svg = document.getElementById('chart');
-const N = 48;
-const thr = [], fill = [];
-let seed = 7;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < N; i++) {
-  const base = 0.42 + 0.10 * Math.sin(i / 5) + 0.05 * rnd();
-  thr.push(Math.min(1, base));
-  fill.push(0.30 + 0.16 * Math.sin(i / 7 + 0.6) + 0.05 * rnd());
+if (collapsed) {
+  document.getElementById('viz').classList.add('collapsed');
+  document.getElementById('vizcol').style.display = 'flex';
+  document.getElementById('toggle').textContent = 'Expand';
+} else {
+  document.getElementById('toggle').textContent = 'Collapse';
 }
-const X = (i) => (i / (N - 1)) * 820 + 6;
-const Y = (v) => 140 - v * 120;
-const line = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-const area = (arr) => `${line(arr)} L${X(N - 1).toFixed(1)},146 L${X(0).toFixed(1)},146 Z`;
-const css = dark ? { a: '#6fe7d0', b: '#ffb05c', grid: 'rgba(232,243,240,.10)', tx: 'rgba(232,243,240,.45)' } : { a: '#0d7b74', b: '#a85f0d', grid: 'rgba(11,20,22,.10)', tx: 'rgba(11,20,22,.45)' };
-svg.innerHTML = `
-  <defs>
-    <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${css.a}" stop-opacity=".28"/><stop offset="1" stop-color="${css.a}" stop-opacity="0"/></linearGradient>
-  </defs>
-  ${[0.25, 0.5, 0.75].map((g) => `<line x1="6" x2="826" y1="${140 - g * 120}" y2="${140 - g * 120}" stroke="${css.grid}" stroke-width="1" stroke-dasharray="2 4"/>`).join('')}
-  <path d="${area(thr)}" fill="url(#ga)"/>
-  <path d="${line(thr)}" fill="none" stroke="${css.a}" stroke-width="1.8" stroke-linejoin="round"/>
-  <path d="${line(fill)}" fill="none" stroke="${css.b}" stroke-width="1.4" stroke-dasharray="4 3"/>
-  <line x1="${X(31)}" x2="${X(31)}" y1="8" y2="146" stroke="${css.tx}" stroke-width="1" stroke-dasharray="2 3"/>
-  <text x="${X(31) + 6}" y="20" font-family="Geist Mono, monospace" font-size="9" fill="${css.tx}">now</text>
-  ${['0', '390', '780', '18:02', '18:32', '19:02'].map((t, i) => `<text x="${i === 0 ? 6 : 6 + i * 164}" y="148" font-family="Geist Mono, monospace" font-size="9" fill="${css.tx}">${t}</text>`).join('')}
-`;
+if (!dark) {
+  document.getElementById('vizimg').src = 'src/scene-desktop-light.png';
+  document.getElementById('vizpeb').src = 'src/pebble-bubble-light.png';
+}
 
-const U = { uRes: [1520, 470], uDark: dark ? 1 : 0, uTime: 1.0, uTarget: [-0.1, 0.30, 0], uDist: 4.2, uFov: 2.05, uS0: 0, uS1: 0, uS2: 0, uS3: 0, uS4: 0 };
-Studio.render(document.getElementById('line'), MECH_FRAG, U)
-  .then(() => Studio.render(document.getElementById('lineglow'), MECH_FRAG, Object.assign({}, U, { uRes: [380, 118] })))
-  .then(() => Studio.render(document.getElementById('pet'), LUMEN_FRAG, {
-    uRes: [306, 210], uDark: dark ? 1 : 0, uTime: 1.0, uChar: 1, uState: 2, uOpen: 0.9, uLook: 0.25,
-    uTarget: [0.06, 0.58, 0], uDist: 3.7, uFov: 2.0
-  }))
+const css = dark
+  ? { a: '#6fe7d0', b: '#ffb05c', grid: 'rgba(232,243,240,.10)', tx: 'rgba(232,243,240,.45)' }
+  : { a: '#0d7b74', b: '#a85f0d', grid: 'rgba(11,20,22,.10)', tx: 'rgba(11,20,22,.45)' };
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function drawChart(id, data, color, fill, vmin, vmax, opts = {}) {
+  const W = 520, H = 132, pad = 8;
+  const X = (i) => pad + (i / (data.length - 1)) * (W - pad * 2);
+  const Y = (v) => H - pad - ((v - vmin) / (vmax - vmin)) * (H - pad * 2 - 8);
+  const line = data.map((v, i) => `${i === 0 ? 'M' : 'L'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const area = `${line} L${X(data.length - 1).toFixed(1)},${H - pad} L${X(0).toFixed(1)},${H - pad} Z`;
+  const grid = [0.25, 0.5, 0.75].map((g) => `<line x1="${pad}" x2="${W - pad}" y1="${(H - pad) - g * (H - pad * 2 - 8)}" y2="${(H - pad) - g * (H - pad * 2 - 8)}" stroke="${css.grid}" stroke-width="1"/>`).join('');
+  const thr = opts.threshold !== undefined ? `<line x1="${pad}" x2="${W - pad}" y1="${Y(opts.threshold)}" y2="${Y(opts.threshold)}" stroke="${css.b}" stroke-width="1" stroke-dasharray="4 3"/>` : '';
+  document.getElementById(id).innerHTML = `<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${grid}${thr}<path d="${area}" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>`;
+}
+const buf = [], thr = [];
+for (let i = 0; i < 44; i++) {
+  buf.push(Math.min(100, 34 + 24 * Math.sin(i / 8 + 0.4) + 10 * (i > 26 ? 1 : 0) + 4 * rnd()));
+  thr.push(396 + 14 * Math.sin(i / 5) + 6 * rnd());
+}
+drawChart('chartA', buf, css.b, true, 0, 100, { threshold: 60 });
+drawChart('chartB', thr, css.a, true, 380, 430);
+Promise.all([...document.images].map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })))
+  .then(() => document.fonts.ready)
   .then(() => { window.__done = true; });
 </script>
 </body>

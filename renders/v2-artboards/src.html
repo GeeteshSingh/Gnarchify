@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Flume source renderer</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="gl/studio.js"></script>
+<script src="gl/mechanisms.js"></script>
+<script src="gl/lumen.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const kind = q.get('kind') || 'line';
+  const dark = q.get('theme') !== 'light';
+  const W = +(q.get('w') || 1000), H = +(q.get('h') || 600);
+  const num = (k, d) => (q.get(k) === null ? d : +q.get(k));
+  const c = document.getElementById('c');
+  c.width = W; c.height = H;
+
+  const STATES = {
+    normal: [0, 0, 0, 0, 0],
+    backpressure: [0, 1, 0, 0, 0],
+    quarantine: [0, 0, 1, 0, 0],
+    failure: [2, 3, 3, 0, 0],
+    recovery: [0, 0, 0, 0, 0]
+  };
+  const MX = [-4.6, -2.3, 0.0, 2.3, 4.6];
+
+  let frag, U;
+  if (kind === 'pebble') {
+    frag = window.LUMEN_FRAG;
+    U = {
+      uRes: [W, H], uDark: dark ? 1 : 0, uTime: 1.0,
+      uState: num('state', 0), uEye: num('eye', 0.05), uAspect: num('aspect', 1.0),
+      uLook: num('look', 0), uLean: num('lean', 0), uLift: num('lift', 0),
+      uTarget: [num('tx', 0.0), num('ty', 0.52), 0], uDist: num('dist', 3.3), uFov: num('fov', 2.0)
+    };
+  } else {
+    frag = window.MECH_FRAG;
+    const st = STATES[q.get('s') || 'normal'] || STATES.normal;
+    let tx = num('tx', -0.2), ty = num('ty', 0.42), dist = num('dist', 3.5), fov = num('fov', 2.05);
+    if (kind === 'mech') {
+      const i = Math.max(0, Math.min(4, num('i', 0)));
+      tx = MX[i]; ty = num('ty', 0.40); dist = num('dist', 3.5);
+    }
+    U = {
+      uRes: [W, H], uDark: dark ? 1 : 0, uTime: num('t', 1.0),
+      uTarget: [tx, ty, 0], uDist: dist, uFov: fov,
+      uS0: st[0], uS1: st[1], uS2: st[2], uS3: st[3], uS4: st[4]
+    };
+  }
+  window.__t0 = performance.now();
+  Studio.render(c, frag, U).then((ok) => {
+    window.__png = ok ? c.toDataURL('image/png') : null;
+    window.__ms = Math.round(performance.now() - window.__t0);
+    window.__done = true;
+  });
+})();
+</script>
+</body></html>

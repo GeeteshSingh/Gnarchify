@@ -1,97 +1,116 @@
-# Flume — art direction targets
+# Flume — refined art-direction targets
 
-Art-direction review package for the V2 **Flume** direction. It is a set of rendered visual
-targets, not product code: nothing in `renders/v2-slice/` was changed and nothing was merged.
+Final art-direction refinement checkpoint for the V2 **Flume** direction. Rendered visual
+targets only: no product code, no slice change, nothing merged.
 
-Open `renders/v2-artboards/index.html` for the browsable gallery (thumbnails link to the
-full-size PNGs in `renders/v2-artboards/png/`).
+Gallery: `renders/v2-artboards/index.html` (thumbnails link to the full-size PNGs in
+`renders/v2-artboards/png/`). Previous pass kept in `renders/v2-artboards/archive/`; the
+side-by-side comparison is `png/07-compare.png`. Feasibility numbers:
+`docs/V2_ARTBOARD_FEASIBILITY.md`.
 
-## The direction in one paragraph
+## Settled direction
 
-The pipeline is an **engineered instrument in a studio**, not a diagram in a card. Five
-machined mechanisms sit on one rail, each with its own silhouette and material logic, and the
-system is read left to right in one pass: intake, hold, sift, read, send. Light carries state —
-the objects never move or change shape. Lumen is a physical companion with a body, not an
-avatar with a face: three original characters are proposed, each with a distinct silhouette and
-its own expression channel.
+Flume is an **engineered instrument in a studio**. Five mechanisms on one machined rail, read
+left to right in one pass (intake, hold, sift, read, send); emission carries state and the
+objects never move. Lumen is **Pebble** — a satin ceramic pod with a bolted optical visor —
+and it always points at a mechanism and explains that mechanism's state. Headline unchanged:
+“See the line before it breaks.”
 
-## What each target decides
+Nothing here is a new identity: the five-stage architecture, the shared rail, the material
+system and the palette are the same as the first pass.
 
-| Target | File | What it settles |
-| --- | --- | --- |
-| Landing, desktop, dark / light | `png/01-landing-desktop-{dark,light}.png` (1440×900) | Hero composition: type block top-left, the line as the hero band across the lower third, state chips, Lumen bubble and a 40 px companion. Light mode is a daylight studio, not a dimmed copy. |
-| Landing, mobile, dark / light | `png/01-landing-mobile-{dark,light}.png` (390×844) | Type stacked first, the middle three mechanisms cropped large, chips and bubble at the base. |
-| Mechanism development sheet | `png/02-mechanisms.png` (2400×1712) | All five mechanisms: geometry, material composition, function, scale, state, plus the assembled line. |
-| State matrix | `png/03-states.png` (2400×2599) | Normal, backpressure, quarantine, source failure, recovery — same geometry, emission only. |
-| Lumen studies | `png/04-lumen-{aperture,pebble,vessel}.png` (2400×1648) | Three original bodies; each full size, in four expressive states, and at 40 px. |
-| Workspace | `png/05-workspace-{dark,light}.png` (1440×900) | The existing functional direction with composition tightened: pipeline list, live flow render, buffer chart, Lumen panel with an explicit metric scope. |
-| Visual system | `png/06-visual-system.png` (1600×2085) | Type, two palettes, five materials, lighting rig, spacing, elevation, interaction states, motion. |
-| Gallery | `renders/v2-artboards/index.html` | Browsable thumbnails of every target with captions. |
+## What the package contains
 
-## The five mechanisms
-
-1. **Collect** — three intake horns converging on one manifold. Signal glass + brass collars + graphite manifold.
-2. **Store** — a buffer drum with two brass hour grooves and a signal-glass fill band around its middle.
-3. **Clean** — a sieve ring with five brass bars each way, plus a reject chute with a brass lip and reject beads.
-4. **Analyse** — an octahedral brass cage around a live signal-glass core, with a tilted graphite gyro ring.
-5. **Deliver** — a fan of five ceramic vanes, a brass index ring, a graphite hub, and emissive tips.
-
-All five mount to one anodised rail whose inner strip is the only continuous emissive line in the
-scene; the strip carries the state colour of the mechanism above it.
-
-## Lumen
-
-| Body | Silhouette | Expression channel | Use |
+| # | Target | File | What it settles |
 | --- | --- | --- | --- |
-| **Aperture** | brass ring on a stem — an optical instrument on a stand | iris size = attention, head tilt = gaze | explaining a specific mechanism or reading |
-| **Pebble** | squat ceramic pod with a visor band | eye spacing/size = attention, antenna bead = state lamp | ambient companion beside a metric |
-| **Vessel** | slender glass flask on a brass tripod with a floating collar | fluid level = context held, collar tilt = gaze | holding state across a session or replay |
+| 1 | Landing, desktop | `png/01-landing-desktop-{dark,light}.png` (1440×900) | Hero type, the line as the hero band, stage labels tied to the five mechanisms, Lumen reading Store, simulated-scenario marking. Light mode is a daylight studio. |
+| 1 | Landing, tablet | `png/01-landing-tablet-{dark,light}.png` (834×1112) | Type block, full-width line band with tied labels, five-stage journey list. |
+| 1 | Landing, mobile | `png/01-landing-mobile-{dark,light}.png` (390×844) | Own composition: stage pager (tap/swipe between stages), five touch stages, Lumen line, journey list — not a crop of desktop. |
+| 2 | Mechanisms | `png/02-mechanisms.png` (2400×1864) | Five refined objects with material, geometry, function and state specs; labels tied by a leader; assembled line with aligned stage labels. |
+| 2 | States | `png/03-states.png` (2400×2839) | Normal, backpressure, quarantine, source failure, recovery — same objects, emission only. |
+| 3 | Lumen / Pebble | `png/04-lumen-pebble.png` (2400×1615) | Eight signal states, full size and 40 px, plus proportion, material and signal-language notes. |
+| 4 | Workspace | `png/05-workspace-{dark,light}-{expanded,collapsed}.png` (1440×900) | Operational workspace; visualisation collapsible; separate occupancy and throughput charts; explicit scope, units, window and reconciliation; simulated marking. |
+| 5 | Comparison | `png/07-compare.png` (2400×2610) | First pass vs refined targets, with the specific changes listed per row. |
+| — | Visual system | `png/06-visual-system.png` (1600×2085) | Type, palettes, materials, lighting, spacing, elevation, states, motion. |
 
-Each is shown in four states (idle, listening, working, alert), full size and at 40 px.
+## Mechanisms (refined)
 
-## Visual system
+- **Collect** — three tapered glass intake horns (cone SDFs, shell thickness 0.02) with brass
+  lip and throat rings, on a graphite manifold with a live throat. Flow beads sit inside the horns.
+- **Store** — graphite drum with brass hour grooves and a glass window section: brass plates, a
+  fill column tied to state, ceramic cap and lamp.
+- **Clean** — sieve ring with brass trim, ten brass bars, a glass filter membrane, a graphite
+  reject chute with brass lip and three reject beads.
+- **Analyse** — brass edge cage with ceramic vertex caps, glazed core (shell) around a filament
+  and three satellites, a graphite gyro ring and a brass outer ring.
+- **Deliver** — emitter wheel: five tapered ceramic vanes, brass rim and index ring, glass tip
+  beads with emissive cores, graphite hub.
 
-- **Type** — Bricolage Grotesque for display and UI (display 62–84 / 0.95 / −0.045em),
-  Geist Mono for every number, label and state token (tabular, 10.5–13 px).
-- **Colour** — light “Chalk”: bg `#f1f2ee`, surface `#fbfbf9`, ink `#0b1416`, aqua `#0d7b74`,
-  brass `#9c661b`, amber `#a85f0d`, red `#a92e25`. Dark “Nightwater”: bg `#0a1113`, surface
-  `#121d1f`, ink `#e8f3f0`, aqua `#6fe7d0`, brass `#e7b36a`, amber `#ffb05c`, red `#ff8b7d`,
-  inactive `#425c5c`.
-- **Materials** — anodised graphite, satin ceramic, brushed brass, signal glass, emissive. No
-  other materials; emissive parts are the only saturated colour in a scene.
-- **Light** — one rig everywhere: key back-left at ~62° (casts shadows forward-right), fill
-  front-right at 40% (no shadow), high-right warm rim, plus a dark-studio or daylight ambient.
-- **State** — emission colour, flow-strip pulse and Lumen's iris/eyes/fluid. Nothing changes shape.
-- **Motion** — state change 160 ms ease-out, flow pulse 2.4 s linear, panel entry 220 ms with a
-  4 px rise, Lumen reaction 320 ms, reduced motion holds the pulse and switches fit state.
+Glass is rendered as a shell with a transmission pass (up to four glass hits per ray), so the
+interior parts are seen through the glass rather than painted on. Lighting: back-left key at
+~62°, front-right fill, warm rim; 4-tap AO, 20-step soft shadow from a cheaper occluder SDF;
+fog cut to a far-horizon fade only (no haze in the mid-ground).
+
+## Light mode is its own rig
+
+Daylight: front-left key (0.62, 0.72, 0.50), weak fill, bright ground (`#f2f2ee`-ish), linear
+tone curve instead of the dark theme's Reinhard compression, reflection weight 0.24 vs 1.0, no
+vignette, no bloom. Materials were re-checked under it: graphite stays dark, ceramic reads
+white, brass reads brass, signal glass stays saturated.
+
+## Pebble — eight signal states
+
+| State | Eyes | Gaze / posture | Trigger |
+| --- | --- | --- | --- |
+| Idle | round, small | level, dim bead | nothing to report |
+| Explaining | full, near eye slightly larger | visor lifted, body leans in | Lumen is describing a stage |
+| Validating | narrowed to slits | level | checking a record against the rule set |
+| Processing | wide | gaze swept left | reading across the window |
+| Waiting | half-lidded | visor dropped, body leans back | holding a record for a person |
+| Warning | wide, amber | gaze to the stage | backpressure or a held queue |
+| Failure | nearly closed, red | body drooped forward | the source stopped answering |
+| Recovery | bright, open | body lifted | the line is coming back |
+
+No mouth, no eyebrows, no hands; three motions only (visor lift, eye reshape, small lean).
+Signal-driven and deterministic: the same state always produces the same pose.
+
+## Workspace
+
+Operations before visualisation. Left rail keeps V1's capability set (Overview, Sources,
+Workspace, Pipeline health, Quarantine, Incidents, Records & fields, Reconciliation, Run
+history). The visualisation collapses to one row of stage pills with per-stage numbers, freeing
+the height for charts, the health table and the quarantine/alert list. Buffer occupancy (% of
+capacity, Store only) and throughput (events/min, Deliver stage) are two charts with separate
+axes and windows. Reconciliation is stated in the scope card: 6,180 = 6,104 + 7 + 69.
+
+## Honest labelling
+
+No “live” claims on illustrative data. The landing shows “Simulated scenario” in the chip, the
+note under the CTA and the Lumen bubble; the workspace marks every KPI card, both chart headers
+and the scenario selector as simulated, and the status line reads “Mode: Simulated scenario”.
 
 ## Weakest target
 
-The **mechanism renders** (`02`, `03`). They are a single-bounce procedural studio — SDF
-ray-march, soft SDF shadows, 4-tap AO, analytic environment reflections and an additive bloom
-layer composed in CSS. They carry form, grounding, material response and glow, and they read as
-real shaded objects, but they do not have true occlusion, refraction through the glass, or
-sub-surface detail; the brass and graphite read slightly flatter than a production render would.
-The **landing composition** (`01`) is the strongest of the set because the type and layout carry
-the same direction independently of renderer fidelity.
+**Mechanism portraits (02).** The renders are still a single-bounce procedural studio: no true
+occlusion between parts, no refraction through the glass (only a tinted transmission pass), and
+the shadows come from a simplified occluder rather than the detailed SDF. Brass and graphite are
+close to a production read; the glass horns in particular would gain most from a path-traced
+pass. The **landing compositions (01)** remain the strongest of the set.
 
-## How it was made
+## How it was made, and how to re-render
 
-- `gl/mechanisms.js` — fragment shader for the five mechanisms (SDF scene, materials, state
-  uniforms `uS0..uS4`, studio rig, floor, soft shadows, AO, bloom source).
-- `gl/lumen.js` — fragment shader for the three Lumen bodies (`uChar`, `uState`, `uOpen`, `uLook`).
-- `gl/studio.js` — a ~60-line fullscreen shader runner.
-- `landing.html`, `mechanisms.html`, `states.html`, `lumen.html`, `workspace.html`, `system.html`
-  — the artboard pages; type and layout in HTML/CSS, render in canvas.
-- `render.mjs` — drives headless Chrome to capture every target to `png/` (SwiftShader WebGL;
-  no GPU, no network, no paid assets). `node render.mjs` with a static server on
-  `http://127.0.0.1:8421` re-creates all twelve PNGs in ~5 minutes.
+- `gl/mechanisms.js` — five mechanisms; glass shells + transmission; two lighting rigs.
+- `gl/lumen.js` — Pebble, eight states driven by `uState`, `uEye`, `uAspect`, `uLook`, `uLean`, `uLift`.
+- `gl/studio.js` — fullscreen shader runner (WebGL, SwiftShader in headless Chrome).
+- `src.html` + `render-src.mjs` — renders the stills in `src/` (one Chrome per frame, pool of 3).
+- Artboard pages (`landing.html`, `mechanisms.html`, `states.html`, `lumen.html`,
+  `workspace.html`, `compare.html`, `system.html`) compose those stills in HTML/CSS;
+  `render.mjs` captures them into `png/`.
 
-No external fonts, images or CDNs: the two woff2 files are the same self-hosted faces the slice uses.
+```
+python3 -m http.server 8421   # in renders/v2-artboards (loopback)
+node render-src.mjs           # ~10 min on this device under SwiftShader
+node render.mjs               # ~50 s
+```
 
-## Out of scope
-
-No product code, no visual-code revisions, no implementation plan, no Phase 2 work, no change to
-V1 production or to the accepted engineering checkpoint (fallback renderer, context-loss
-handling, deterministic scenario engine, state preservation, regression harness, workspace
-terminology).
+Zero paid assets, no external fonts, no CDN; the two woff2 files are the slice's own faces.

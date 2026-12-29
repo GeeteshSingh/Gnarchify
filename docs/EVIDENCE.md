@@ -1143,3 +1143,12 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-artboards/` | Art-direction review package: `index.html` gallery, `png/` (12 rendered targets), `gl/` (mechanism and Lumen fragment shaders, shader runner), artboard pages (`landing`, `mechanisms`, `states`, `lumen`, `workspace`, `system`), `artboard.css`, `render.mjs`, self-hosted fonts. No product code or slice change. | artefact |
 | `evidence/v2_artboards_render_2026-12-29.md` | `node renders/v2-artboards/render.mjs` under headless Chrome + SwiftShader: all 12 targets captured, exit 0, 285.6 s; PIL size and colour-diversity check for every PNG. | real (this device) |
 | `docs/V2_ART_DIRECTION.md` | Direction statement, what each target decides, the five mechanisms, the three Lumen bodies, the visual system values, the weakest target, how to re-render. | docs |
+
+## V2 art-direction refinement: Flume final targets (GNAR-82, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `renders/v2-artboards/` | Refined package: desktop/tablet/mobile landings × light+dark, mechanism sheet, five-state matrix, Pebble eight-state sheet, workspace expanded+collapsed × light+dark, before/after comparison, visual system; source stills in `src/`, previous pass in `archive/`, shaders + render scripts. | artefact |
+| `evidence/v2_artboards_refinement_2026-12-29.md` | `node render-src.mjs` (34 + follow-up frames, exit 0) and `node render.mjs` (15 artboards); PIL size/colour check; feasibility numbers (shader bytes, asset bytes, Blender Cycles baseline). | real (this device) |
+| `docs/V2_ART_DIRECTION.md` | Direction, deliverable table, mechanism and Pebble state notes, daylight rig, workspace behaviour, weakest target, re-render commands. | docs |
+| `docs/V2_ARTBOARD_FEASIBILITY.md` | Asset pipeline, measured costs (shader bytes, CPU render times, asset sizes, Blender baseline), options and an engineer-day estimate. | measurement + estimate |

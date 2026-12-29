@@ -13,18 +13,21 @@ const CHROME = process.env.CHROME || 'google-chrome';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SHOTS = [
-  { file: '01-landing-desktop-dark.png', url: '/landing.html?theme=dark', w: 1440, h: 900 },
-  { file: '01-landing-desktop-light.png', url: '/landing.html?theme=light', w: 1440, h: 900 },
-  { file: '01-landing-mobile-dark.png', url: '/landing.html?theme=dark', w: 390, h: 844 },
-  { file: '01-landing-mobile-light.png', url: '/landing.html?theme=light', w: 390, h: 844 },
+  { file: '01-landing-desktop-dark.png', url: '/landing.html?layout=desktop&theme=dark', w: 1440, h: 900 },
+  { file: '01-landing-desktop-light.png', url: '/landing.html?layout=desktop&theme=light', w: 1440, h: 900 },
+  { file: '01-landing-tablet-dark.png', url: '/landing.html?layout=tablet&theme=dark', w: 834, h: 1112 },
+  { file: '01-landing-tablet-light.png', url: '/landing.html?layout=tablet&theme=light', w: 834, h: 1112 },
+  { file: '01-landing-mobile-dark.png', url: '/landing.html?layout=mobile&theme=dark', w: 390, h: 844 },
+  { file: '01-landing-mobile-light.png', url: '/landing.html?layout=mobile&theme=light', w: 390, h: 844 },
   { file: '02-mechanisms.png', url: '/mechanisms.html', w: 2400, h: 1500, full: true },
   { file: '03-states.png', url: '/states.html', w: 2400, h: 1500, full: true },
-  { file: '04-lumen-aperture.png', url: '/lumen.html?c=a', w: 2400, h: 1500, full: true },
-  { file: '04-lumen-pebble.png', url: '/lumen.html?c=b', w: 2400, h: 1500, full: true },
-  { file: '04-lumen-vessel.png', url: '/lumen.html?c=c', w: 2400, h: 1500, full: true },
-  { file: '05-workspace-dark.png', url: '/workspace.html?theme=dark', w: 1440, h: 900 },
-  { file: '05-workspace-light.png', url: '/workspace.html?theme=light', w: 1440, h: 900 },
-  { file: '06-visual-system.png', url: '/system.html', w: 1600, h: 1200, full: true, wait: 'document.fonts.status==="loaded"' }
+  { file: '04-lumen-pebble.png', url: '/lumen.html', w: 2400, h: 1500, full: true },
+  { file: '05-workspace-dark-expanded.png', url: '/workspace.html?theme=dark&viz=expanded', w: 1440, h: 900 },
+  { file: '05-workspace-dark-collapsed.png', url: '/workspace.html?theme=dark&viz=collapsed', w: 1440, h: 900 },
+  { file: '05-workspace-light-expanded.png', url: '/workspace.html?theme=light&viz=expanded', w: 1440, h: 900 },
+  { file: '05-workspace-light-collapsed.png', url: '/workspace.html?theme=light&viz=collapsed', w: 1440, h: 900 },
+  { file: '06-visual-system.png', url: '/system.html', w: 1600, h: 1200, full: true, wait: 'document.fonts.status==="loaded"' },
+  { file: '07-compare.png', url: '/compare.html', w: 2400, h: 1500, full: true }
 ];
 
 const only = (process.argv.find((a) => a.startsWith('only=')) || '').slice(5);
