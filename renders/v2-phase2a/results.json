@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T11:13:08.672Z",
+  "startedAt": "2026-12-29T11:54:55.410Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -71,7 +71,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1956,
+        "coverage": 0.1955,
         "width": 688,
         "height": 380
       }
@@ -165,7 +165,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1143,
+        "coverage": 0.1144,
         "width": 1139,
         "height": 720
       }
@@ -292,7 +292,7 @@
       "name": "painted contrast landing-desktop-light",
       "ok": true,
       "detail": {
-        "measured": 77
+        "measured": 78
       }
     },
     {
@@ -309,7 +309,7 @@
       "name": "painted contrast landing-desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 77
+        "measured": 78
       }
     },
     {
@@ -326,7 +326,7 @@
       "name": "painted contrast landing-mobile-light",
       "ok": true,
       "detail": {
-        "measured": 72
+        "measured": 73
       }
     },
     {
@@ -343,7 +343,7 @@
       "name": "painted contrast onboarding-desktop-light",
       "ok": true,
       "detail": {
-        "measured": 61
+        "measured": 62
       }
     },
     {
@@ -360,7 +360,7 @@
       "name": "painted contrast onboarding-mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 60
+        "measured": 61
       }
     },
     {
@@ -567,7 +567,7 @@
         },
         "noglCov": {
           "backend": "canvas2d",
-          "coverage": 0.1143,
+          "coverage": 0.1144,
           "width": 1139,
           "height": 720
         }
@@ -768,8 +768,8 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 1.2,
-    "ready_landing-desktop_light_ms": 2642,
+    "paint_landing-desktop": 0.7,
+    "ready_landing-desktop_light_ms": 5276,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -800,55 +800,63 @@
     },
     "assets": [
       {
-        "file": "Alerts-DRSeXnZz.js",
+        "file": "Alerts-CHGHtZ28.js",
         "bytes": 5452
       },
       {
-        "file": "Consumer-BFTGpLOK.js",
+        "file": "Consumer-DCcSOh4q.js",
         "bytes": 4427
       },
       {
-        "file": "Explore-DuI8tqb-.js",
+        "file": "Explore-BqSsouGq.js",
         "bytes": 13838
       },
       {
-        "file": "Home-Cu74Cas8.js",
+        "file": "Home-BofjXe-e.js",
         "bytes": 12238
       },
       {
-        "file": "MechanismStage-CRu-49XR.js",
+        "file": "Lab-B_VlF5Zu.js",
+        "bytes": 17501
+      },
+      {
+        "file": "Lab-DLV2YoQC.css",
+        "bytes": 9068
+      },
+      {
+        "file": "MechanismStage-jts7DyCu.js",
         "bytes": 16015
       },
       {
-        "file": "Onboarding-CrWjJg4a.js",
+        "file": "Onboarding-C9wDvvwB.js",
         "bytes": 15111
       },
       {
-        "file": "Overview-BVf2b1qv.js",
+        "file": "Overview-CL_1G67i.js",
         "bytes": 15505
       },
       {
-        "file": "Pipeline-DrHyba84.js",
+        "file": "Pipeline-D10AeYq2.js",
         "bytes": 25597
       },
       {
-        "file": "Playground-BQxnCOUY.js",
+        "file": "Playground-DziM7-aK.js",
         "bytes": 60270
       },
       {
-        "file": "Quality-EIJb-TDQ.js",
+        "file": "Quality-DQA8OUgv.js",
         "bytes": 3981
       },
       {
-        "file": "Quarantine-BvJU82WK.js",
+        "file": "Quarantine-BiVorAKM.js",
         "bytes": 3857
       },
       {
-        "file": "SourceDetail-DNVbIV8w.js",
+        "file": "SourceDetail-sD6sZdzM.js",
         "bytes": 18007
       },
       {
-        "file": "Sources-BQmnfyGe.js",
+        "file": "Sources-3a7hjsSe.js",
         "bytes": 16669
       },
       {
@@ -860,16 +868,16 @@
         "bytes": 12808
       },
       {
-        "file": "health-D8HDk272.js",
+        "file": "health-C3hOn-v3.js",
         "bytes": 3014
-      },
-      {
-        "file": "index-BuRMWg1n.js",
-        "bytes": 293519
       },
       {
         "file": "index-C2SdeWFB.css",
         "bytes": 47324
+      },
+      {
+        "file": "index-CQSzSIoT.js",
+        "bytes": 293934
       },
       {
         "file": "sources-CQLMbCoq.js",
@@ -880,22 +888,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-CmCoWUvt.js",
+        "file": "ui-wUGd-zMD.js",
         "bytes": 1596
       },
       {
-        "file": "workspace-TVeiZ_ZI.js",
+        "file": "workspace-Lm3MH_oa.js",
         "bytes": 4663
       },
       {
-        "file": "workspace-app-CzE-dDHl.js",
+        "file": "workspace-app-D3fn04hp.js",
         "bytes": 40076
       }
     ],
-    "assetsTotalBytes": 742663,
+    "assetsTotalBytes": 769647,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-29T11:14:45.544Z",
+  "finishedAt": "2026-12-29T11:56:27.683Z",
   "failures": 0
 }

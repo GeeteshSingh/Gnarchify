@@ -1163,3 +1163,14 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-phase2a/interaction.mp4` | 45 s interaction recording: scenarios, recovery, theme switch, stage selection, mobile pager keyboard/tabs, onboarding flow. | artefact |
 | `frontend/scripts/phase2a-harness.mjs` | Re-runnable harness (build first). | script |
 | `evidence/v2_phase2a_perf_2026-12-29.md` | Lighthouse mobile performance after the code-split, font subset and landing first-paint shell: 98 / 100 / 98 on `/`, plus the CSS reset specificity fix found while verifying. | real (this device) |
+
+## V2 Phase 2B — interactive pipeline (GNAR-83, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2b_2026-12-29.md` | Phase 2B scope, commands, harness 86/86 and unit-test results, bundle impact, limitations. | real (this device) |
+| `renders/v2-phase2b/results.json` | Raw output of `node frontend/scripts/phase2b-harness.mjs` (86 checks, metrics). | real (this device) |
+| `renders/v2-phase2b/shots/` | 11 screenshots of the pipeline laboratory: three layouts × both themes, record explanation, source failure and recovery, normal steady state, mobile dark. | artefact |
+| `renders/v2-phase2b/interaction.mp4` | 45 s recording of the lab: scenarios, stepping, stage inspection, record explanation, recovery, playback, theme switch, mobile. | artefact |
+| `frontend/scripts/phase2b-harness.mjs`, `phase2b-record.mjs` | Re-runnable harness and recording (build first). | script |
+| `evidence/v2_phase2b_perf_2026-12-29.md` | Landing Lighthouse mobile on the final Phase 2B dist: 98 / 98 / 98, with the host-contention runs recorded alongside. | real (this device) |

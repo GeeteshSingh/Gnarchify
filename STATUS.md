@@ -124,6 +124,25 @@ deployments are untouched.
   CTAs rendered as plain text; resets now use `:where()`.
 - `npm test` 202/202, `phase2a-harness.mjs` 81/81, V1 route smoke clean.
 
+## V2 Phase 2B — interactive pipeline (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
+
+- New Flume surface `#lab` (pipeline laboratory): `frontend/src/routes/Lab.tsx`,
+  `frontend/src/lens/lab-model.ts`, `frontend/src/style-lab.css`, linked from the Flume header.
+- Interactive pipeline driven by the unchanged deterministic engine: normal, backpressure,
+  quarantine, source failure and recovery; step playback with a step rail, keyboard arrows and
+  play/pause; stage inspection; record-level explanations with engine reasons and honest
+  five-stage paths; reconciliation identity with pending note only when pending > 0; metric
+  semantics (label, value, unit, window, source, scope) on every reading.
+- Pebble and Lumen read the engine signals: processing, failure, warning, recovery, explaining,
+  idle.
+- Tests: `npm test` 218/218 (15 new lab-model tests + lab route test). Harnesses:
+  `phase2b-harness.mjs` 86/86 (both themes × three layouts, axe 0, painted contrast 0, no
+  overflow, 29-step reconciliation sweep, determinism, reduced motion, `?nogl=1`, touch targets);
+  `phase2a-harness.mjs` still 81/81.
+- Bundle: lab is a lazy route (5.24 kB gzip JS + 1.97 kB gzip CSS); the landing's Lighthouse
+  mobile result is unchanged (98 / 100 / 98, `evidence/v2_phase2a_perf_2026-12-29.md`).
+- Evidence: `evidence/v2_phase2b_2026-12-29.md`, `renders/v2-phase2b/`.
+
 ## V2 Phase 2A — Flume foundation (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
 
 Branch `GNAR-83-v2-phase2a` from the frozen art-direction baseline `191b43c`; PR targets `v2`.

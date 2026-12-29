@@ -24,6 +24,14 @@ test('onboarding resolves with and without a query', () => {
   assert.equal(documentTitle('onboarding', '#onboarding'), 'Onboarding — LiveLens');
 });
 
+test('the pipeline laboratory resolves at #lab', () => {
+  assert.equal(screenFromHash('#lab'), 'lab');
+  assert.equal(screenFromHash('#/lab'), 'lab');
+  assert.equal(hashForScreen('lab'), 'lab');
+  assert.equal(documentTitle('lab', '#lab'), 'Pipeline laboratory — LiveLens');
+  assert.equal(routeIdentity('lab', '#lab'), 'lab');
+});
+
 test('every workspace deep link keeps resolving', () => {
   for (const route of WORKSPACE_ROUTES) {
     assert.equal(screenFromHash(`#${route}`), route, route);

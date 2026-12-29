@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Landing } from './routes/Landing';
 const Onboarding = lazy(() => import('./routes/Onboarding').then(m => ({ default: m.Onboarding })));
+const Lab = lazy(() => import('./routes/Lab').then(m => ({ default: m.Lab })));
 const Playground = lazy(() => import('./routes/Playground').then(m => ({ default: m.Playground })));
 const Workspace = lazy(() => import('./workspace-app').then(m => ({ default: m.Workspace })));
 import { RouteEntrance } from './motion-ui';
@@ -68,18 +69,18 @@ function App() {
     setScreen(next);
     setRouteKey(routeIdentity(next, hash));
   };
-  const needsV1Css = screen !== 'landing' && screen !== 'onboarding';
+  const needsV1Css = screen !== 'landing' && screen !== 'onboarding' && screen !== 'lab';
   const [v1CssReady, setV1CssReady] = useState(!needsV1Css);
   useEffect(() => {
     if (needsV1Css && !v1CssReady) loadV1Css().then(() => setV1CssReady(true)).catch(() => setV1CssReady(true));
   }, [needsV1Css, v1CssReady]);
-  if (screen === 'landing' || screen === 'onboarding') {
+  if (screen === 'landing' || screen === 'onboarding' || screen === 'lab') {
     // Flume surfaces bring their own header and footer; the playground keeps the V1 public
     // shell until Phase 2B rebuilds it in place.
     return (
       <RouteEntrance routeKey={routeKey}>
         <Suspense fallback={<RouteLoading label="Loading…" />}>
-          {screen === 'landing' ? <Landing go={go} /> : <Onboarding go={go} />}
+          {screen === 'landing' ? <Landing go={go} /> : screen === 'lab' ? <Lab go={go} /> : <Onboarding go={go} />}
         </Suspense>
       </RouteEntrance>
     );

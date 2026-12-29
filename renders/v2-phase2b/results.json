@@ -1,0 +1,730 @@
+{
+  "startedAt": "2026-12-29T11:45:25.166Z",
+  "checks": [
+    {
+      "name": "lab-desktop-light identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "theme": "light",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "lab-desktop-light canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1874,
+        "width": 994,
+        "height": 548
+      }
+    },
+    {
+      "name": "lab-desktop-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bodyScrollWidth": 1424
+      }
+    },
+    {
+      "name": "lab-desktop-light identity holds on first paint",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "lab-desktop-light no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab-desktop-light scope says simulated and not live",
+      "ok": true,
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+    },
+    {
+      "name": "lab-tablet-light identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "theme": "light",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "lab-tablet-light canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1946,
+        "width": 701,
+        "height": 386
+      }
+    },
+    {
+      "name": "lab-tablet-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "bodyScrollWidth": 752
+      }
+    },
+    {
+      "name": "lab-tablet-light identity holds on first paint",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "lab-tablet-light no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab-tablet-light scope says simulated and not live",
+      "ok": true,
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+    },
+    {
+      "name": "lab-mobile-light identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "theme": "light",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "lab-mobile-light canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1882,
+        "width": 340,
+        "height": 225
+      }
+    },
+    {
+      "name": "lab-mobile-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyScrollWidth": 374
+      }
+    },
+    {
+      "name": "lab-mobile-light identity holds on first paint",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "lab-mobile-light no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab-mobile-light scope says simulated and not live",
+      "ok": true,
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+    },
+    {
+      "name": "lab-desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "theme": "dark",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "lab-desktop-dark canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1247,
+        "width": 994,
+        "height": 548
+      }
+    },
+    {
+      "name": "lab-desktop-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bodyScrollWidth": 1424
+      }
+    },
+    {
+      "name": "lab-desktop-dark identity holds on first paint",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "lab-desktop-dark no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab-desktop-dark scope says simulated and not live",
+      "ok": true,
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+    },
+    {
+      "name": "lab-tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "theme": "dark",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "lab-tablet-dark canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1242,
+        "width": 701,
+        "height": 386
+      }
+    },
+    {
+      "name": "lab-tablet-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "bodyScrollWidth": 752
+      }
+    },
+    {
+      "name": "lab-tablet-dark identity holds on first paint",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "lab-tablet-dark no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab-tablet-dark scope says simulated and not live",
+      "ok": true,
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+    },
+    {
+      "name": "lab-mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "theme": "dark",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "lab-mobile-dark canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.11,
+        "width": 340,
+        "height": 225
+      }
+    },
+    {
+      "name": "lab-mobile-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyScrollWidth": 374
+      }
+    },
+    {
+      "name": "lab-mobile-dark identity holds on first paint",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "lab-mobile-dark no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab-mobile-dark scope says simulated and not live",
+      "ok": true,
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+    },
+    {
+      "name": "axe desktop-light has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast desktop-light",
+      "ok": true,
+      "detail": {
+        "measured": 215
+      }
+    },
+    {
+      "name": "axe mobile-light has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast mobile-light",
+      "ok": true,
+      "detail": {
+        "measured": 204
+      }
+    },
+    {
+      "name": "axe desktop-dark has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast desktop-dark",
+      "ok": true,
+      "detail": {
+        "measured": 215
+      }
+    },
+    {
+      "name": "axe mobile-dark has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast mobile-dark",
+      "ok": true,
+      "detail": {
+        "measured": 204
+      }
+    },
+    {
+      "name": "lab opens on backpressure at Store (degraded)",
+      "ok": true,
+      "detail": {
+        "scenario": "backlog",
+        "step": 2,
+        "stage": 1,
+        "pebble": "warning"
+      }
+    },
+    {
+      "name": "stage inspection names the stage and its state",
+      "ok": true,
+      "detail": {
+        "stageName": "Store",
+        "stageState": "DEGRADED"
+      }
+    },
+    {
+      "name": "metric carries label, value, unit, window, source and scope",
+      "ok": true,
+      "detail": {
+        "label": "Records stored",
+        "value": "6 records",
+        "unit": "records (count)",
+        "window": "cumulative through step 2 of 8",
+        "source": "Wikimedia RecentChanges · SSE push — deterministic playground engine"
+      }
+    },
+    {
+      "name": "metric unit and window are explicit",
+      "ok": true,
+      "detail": {
+        "unit": "records (count)",
+        "window": "cumulative through step 2 of 8"
+      }
+    },
+    {
+      "name": "metric scope says simulated scenario and names the source",
+      "ok": true,
+      "detail": {
+        "scope": "simulated scenario · Processing backlog",
+        "source": "Wikimedia RecentChanges · SSE push — deterministic playground engine"
+      }
+    },
+    {
+      "name": "reconciliation identity is exact on the first screen",
+      "ok": true,
+      "detail": {
+        "received": 6,
+        "accepted": 0,
+        "quarantined": 0,
+        "pending": 6,
+        "holds": true
+      }
+    },
+    {
+      "name": "reconciliation table lists all five stages with readings",
+      "ok": true,
+      "detail": [
+        "Collect Collected · 46 records WORKING",
+        "Store Stored raw · 6 records DEGRADED",
+        "Clean Accepted · 0 records DEGRADED",
+        "Analyse Aggregated · 0 records INACTIVE",
+        "Deliver Served · 0 records INACTIVE"
+      ]
+    },
+    {
+      "name": "clicking a mechanism inspects that stage",
+      "ok": true,
+      "detail": {
+        "stage": 2,
+        "stageName": "Clean",
+        "metricLabel": "Records accepted"
+      }
+    },
+    {
+      "name": "selecting a degraded stage keeps Pebble on warning (the reading follows the stage)",
+      "ok": true,
+      "detail": {
+        "pebble": "warning",
+        "lumen": "Clean is degraded. Records accepted: 0 records (cumulative through step 2 of 8). Affected "
+      }
+    },
+    {
+      "name": "stage selection updates the metric value and window",
+      "ok": true,
+      "detail": {
+        "value": "0 records",
+        "window": "cumulative through step 2 of 8"
+      }
+    },
+    {
+      "name": "next step advances the run and its title",
+      "ok": true,
+      "detail": {
+        "step": 3,
+        "title": "STEP 3 OF 8\nBacklog grows"
+      }
+    },
+    {
+      "name": "stepping keeps the stage selection",
+      "ok": true,
+      "detail": {
+        "stage": 2
+      }
+    },
+    {
+      "name": "identity still holds after stepping",
+      "ok": true,
+      "detail": {
+        "received": 46,
+        "accepted": 6,
+        "quarantined": 0,
+        "pending": 40,
+        "holds": true
+      }
+    },
+    {
+      "name": "previous step returns to the earlier step",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the step rail jumps straight to a step",
+      "ok": true,
+      "detail": {
+        "step": 1,
+        "title": "STEP 1 OF 8\nA quiet start"
+      }
+    },
+    {
+      "name": "reset returns to the first step",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "play advances the run on its own and pause stops it",
+      "ok": true,
+      "detail": {
+        "playing": {
+          "step": 5,
+          "flag": "true",
+          "pebble": "processing"
+        },
+        "paused": {
+          "step": 5,
+          "flag": "false"
+        }
+      }
+    },
+    {
+      "name": "quarantine scenario lands on its own step with quarantined rows listed",
+      "ok": true,
+      "detail": {
+        "step": 3,
+        "records": 18
+      }
+    },
+    {
+      "name": "a quarantined record is explained with its engine reason",
+      "ok": true,
+      "detail": {
+        "key": "2-synthetic-0",
+        "sentence": "Stopped at Clean. E_SCHEMA_MISSING_MAGNITUDE — the row is kept in quarantine with its reason and excluded from accepted counts."
+      }
+    },
+    {
+      "name": "the record path stops at Clean and never claims Analyse",
+      "ok": true,
+      "detail": [
+        "Collect:passed",
+        "Store:passed",
+        "Clean:stopped",
+        "Analyse:stopped",
+        "Deliver:stopped"
+      ]
+    },
+    {
+      "name": "record explanation shows its fields and moves Pebble to explaining",
+      "ok": true,
+      "detail": {
+        "fields": 2,
+        "pebble": "explaining",
+        "lumen": "Quarantined record. Stopped at Clean. E_SCHEMA_MISSING_MAGNITUDE — the row is kept in quarantine with its reason and excluded from accepted counts."
+      }
+    },
+    {
+      "name": "an accepted record is explained without inventing per-record tracing downstream",
+      "ok": true,
+      "detail": {
+        "outcome": "accepted",
+        "path": [
+          "Collect:passed",
+          "Store:passed",
+          "Clean:passed",
+          "Analyse:aggregate",
+          "Deliver:aggregate"
+        ],
+        "sentence": "Accepted at Clean. This row is counted in Records accepted and feeds the aggregation; the engine does not trace individual records past Clean."
+      }
+    },
+    {
+      "name": "selecting the same record again collapses the explanation",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "received = accepted + quarantined + pending at every step of every scenario",
+      "ok": true,
+      "detail": {
+        "stepsChecked": 29
+      }
+    },
+    {
+      "name": "the source-failure run ends recovered with status and few pending",
+      "ok": true,
+      "detail": {
+        "scenario": "source-failure",
+        "pebble": "recovery",
+        "step": 8
+      }
+    },
+    {
+      "name": "source failure step shows a failed stage and Pebble failure",
+      "ok": true,
+      "detail": {
+        "stageName": "Collect",
+        "stageState": "FAILED",
+        "pebble": "failure"
+      }
+    },
+    {
+      "name": "source failure keeps the reconciliation identity exact (0 received)",
+      "ok": true,
+      "detail": "24 received = 17 accepted + 0 quarantined + 7 pending"
+    },
+    {
+      "name": "normal scenario at steady state is working",
+      "ok": true,
+      "detail": {
+        "state": "WORKING",
+        "rows": [
+          "Collect Collected · 101 records WORKING",
+          "Store Stored raw · 82 records WORKING",
+          "Clean Accepted · 66 records WORKING",
+          "Analyse Aggregated · 45 records WORKING",
+          "Deliver Served · 30 records WORKING"
+        ]
+      }
+    },
+    {
+      "name": "Pebble reads idle on a healthy step with no selection",
+      "ok": true,
+      "detail": {
+        "pebble": "idle",
+        "lumen": "Collect is working. Records received: 101 records (cumulative through step 6 of "
+      }
+    },
+    {
+      "name": "arrow keys step the run from the stage region",
+      "ok": true,
+      "detail": {
+        "startStep": 2,
+        "afterRight": 3,
+        "afterLeft": 2
+      }
+    },
+    {
+      "name": "every lab control is focusable and named",
+      "ok": true,
+      "detail": {
+        "count": 63,
+        "named": 63
+      }
+    },
+    {
+      "name": "scenario chips take keyboard focus",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reloading the lab restores the same deterministic first screen",
+      "ok": true,
+      "detail": {
+        "identity": "6 received = 0 accepted + 0 quarantined + 6 pending",
+        "step": 2
+      }
+    },
+    {
+      "name": "the same scenario and step sequence produce the same readings twice",
+      "ok": true,
+      "detail": {
+        "a": "46 received = 6 accepted + 0 quarantined + 40 pending",
+        "b": "46 received = 6 accepted + 0 quarantined + 40 pending"
+      }
+    },
+    {
+      "name": "reduced motion still renders the stage",
+      "ok": true,
+      "detail": {
+        "first": 264750,
+        "second": 264750
+      }
+    },
+    {
+      "name": "?nogl=1 forces the Canvas 2D fallback on the lab",
+      "ok": true,
+      "detail": {
+        "nogl": {
+          "backend": "canvas2d",
+          "reason": "no-webgl",
+          "ready": "true"
+        },
+        "coverage": 0.1873
+      }
+    },
+    {
+      "name": "the fallback stays interactive",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "mobile touch targets >= 44 px",
+      "ok": true,
+      "detail": {
+        "count": 57
+      }
+    },
+    {
+      "name": "mobile record selection opens the explanation",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mobile explanation adds no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyScrollWidth": 374
+      }
+    },
+    {
+      "name": "theme toggle switches the lab to dark and keeps the run",
+      "ok": true,
+      "detail": {
+        "theme": "dark",
+        "scenario": "quarantine"
+      }
+    },
+    {
+      "name": "no console errors during the run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "lab-desktop-light.png",
+    "lab-tablet-light.png",
+    "lab-mobile-light.png",
+    "lab-desktop-dark.png",
+    "lab-tablet-dark.png",
+    "lab-mobile-dark.png",
+    "lab-record-quarantined.png",
+    "lab-source-failure-recovered.png",
+    "lab-source-failure.png",
+    "lab-normal-steady.png",
+    "lab-mobile-record.png",
+    "lab-mobile-dark.png"
+  ],
+  "metrics": {
+    "ready_desktop_light_ms": 1907,
+    "stepsChecked": 29
+  },
+  "errors": [],
+  "failures": 0,
+  "finishedAt": "2026-12-29T11:46:36.312Z"
+}

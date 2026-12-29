@@ -9,7 +9,7 @@ founder approves the final integration.
 | Milestone | Scope | Estimate (engineer-days) | Status |
 | --- | --- | --- | --- |
 | **2A — Foundation and landing** | production Flume tokens + responsive layout system; Landing desktop/tablet/mobile in both themes; five refined mechanisms (WebGL + Canvas 2D fallback); Pebble eight states, docked/expanded, 40 px legibility; renderer abstraction, fallback and state continuity; navigation, loading, transitions, reduced motion; onboarding route; tests + harness | **4.5 – 6** | in review (GNAR-83) |
-| **2B — Interactive pipeline** | normal / backpressure / quarantine / source failure / recovery scenarios; stage inspection; record-level explanations; deterministic reconciliation and metric semantics | 3 – 4 | pending |
+| **2B — Interactive pipeline** | normal / backpressure / quarantine / source failure / recovery scenarios; stage inspection; record-level explanations; deterministic reconciliation and metric semantics | 3 – 4 | done (in review) |
 | **2C — Engineering workspace** | integrate V1 runtime capabilities: source management, pipeline health, Data Explorer, Bronze/Silver/Gold, quarantine + alerts, historical replay, buffer occupancy, throughput, freshness, latency; contextual Lumen explanations | 6 – 8 | pending |
 | **2D — Integration and release readiness** | end-to-end verification, V1 ↔ V2 feature parity matrix, visual regression, responsive + accessibility verification, performance profiling, failure and recovery testing, deployment and rollback readiness | 3.5 – 5 | pending |
 | **Total** | | **17 – 23** | |
@@ -34,3 +34,18 @@ founder approves the final integration.
 
 - Software WebGL (SwiftShader/llvmpipe) is detected before the first full-size frame; the renderer goes straight to Canvas 2D and reports `data-backend-reason="software-rendering"`. Forced WebGL (`?flumeForceGl=1`) is kept for evidence, and a slow first frame (> 900 ms) falls back automatically (`slow-fallback`).
 - Phase 2A does not touch V1 route code except the router table (new `onboarding` screen), the landing route (replaced), and `main.tsx` mounting. V1 landing harness (`landing-harness.mjs`) asserts the old landing DOM and is superseded; it is migrated in Phase 2D.
+
+## Phase 2B — GNAR-83 (pipeline laboratory)
+
+- [x] `#lab` route in the Flume identity (`routes/Lab.tsx`, `lens/lab-model.ts`, `style-lab.css`), linked from the Flume header
+- [x] Five conditions from the deterministic engine: normal, backpressure, quarantine, source failure, recovery
+- [x] Step playback (back / play-pause / step / reset, step rail, arrow keys, 1.8 s cadence)
+- [x] Stage inspection: state, purpose, metric, dependency, evidence summary and path, step notes
+- [x] Record-level explanations: label, outcome, fields, engine reason, five-stage path with honest aggregate verdicts
+- [x] Deterministic reconciliation: received = accepted + quarantined + pending, pending note only when pending > 0, unit and window
+- [x] Metric semantics: label, value, unit, window, source, scope on every reading
+- [x] Pebble / Lumen readings driven by the same engine signals
+- [x] Unit tests `lab-state.test.mjs` (15) + lab route test (`npm test` 218/218)
+- [x] Browser harness `phase2b-harness.mjs` 86/86; Phase 2A harness still 81/81
+- [x] Recording `renders/v2-phase2b/interaction.mp4`, screenshots, `renders/v2-phase2b/results.json`
+- [ ] Phase 2B review by Captain / founder
