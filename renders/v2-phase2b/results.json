@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T11:45:25.166Z",
+  "startedAt": "2026-12-29T12:48:46.198Z",
   "checks": [
     {
       "name": "lab-desktop-light identity",
@@ -310,7 +310,7 @@
       "name": "painted contrast desktop-light",
       "ok": true,
       "detail": {
-        "measured": 215
+        "measured": 236
       }
     },
     {
@@ -322,7 +322,7 @@
       "name": "painted contrast mobile-light",
       "ok": true,
       "detail": {
-        "measured": 204
+        "measured": 225
       }
     },
     {
@@ -334,7 +334,7 @@
       "name": "painted contrast desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 215
+        "measured": 236
       }
     },
     {
@@ -346,7 +346,7 @@
       "name": "painted contrast mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 204
+        "measured": 225
       }
     },
     {
@@ -430,7 +430,7 @@
       "ok": true,
       "detail": {
         "pebble": "warning",
-        "lumen": "Clean is degraded. Records accepted: 0 records (cumulative through step 2 of 8). Affected "
+        "lumen": "Clean is degraded. Clean is degraded at step 2 of 8 (arrival rate doubles). Records accept"
       }
     },
     {
@@ -533,11 +533,11 @@
       "detail": {
         "fields": 2,
         "pebble": "explaining",
-        "lumen": "Quarantined record. Stopped at Clean. E_SCHEMA_MISSING_MAGNITUDE — the row is kept in quarantine with its reason and excluded from accepted counts."
+        "lumen": "Quarantined record. Stopped at Clean. E_SCHEMA_MISSING_MAGNITUDE — the row is kept in quarantine with its reason and exc"
       }
     },
     {
-      "name": "an accepted record is explained without inventing per-record tracing downstream",
+      "name": "an accepted record marks downstream stages untracked instead of inventing a trace",
       "ok": true,
       "detail": {
         "outcome": "accepted",
@@ -545,10 +545,10 @@
           "Collect:passed",
           "Store:passed",
           "Clean:passed",
-          "Analyse:aggregate",
-          "Deliver:aggregate"
+          "Analyse:untracked",
+          "Deliver:untracked"
         ],
-        "sentence": "Accepted at Clean. This row is counted in Records accepted and feeds the aggregation; the engine does not trace individual records past Clean."
+        "sentence": "Accepted at Clean. This row is counted in Records accepted and feeds the aggregation; the engine keeps only aggregate counts past Clean, so Analyse and Deliver are shown as untracked rather than traced."
       }
     },
     {
@@ -605,7 +605,7 @@
       "ok": true,
       "detail": {
         "pebble": "idle",
-        "lumen": "Collect is working. Records received: 101 records (cumulative through step 6 of "
+        "lumen": "Collect is working. Collect is working at step 6 of 7 (steady state). Records re"
       }
     },
     {
@@ -621,8 +621,8 @@
       "name": "every lab control is focusable and named",
       "ok": true,
       "detail": {
-        "count": 63,
-        "named": 63
+        "count": 77,
+        "named": 77
       }
     },
     {
@@ -663,13 +663,241 @@
           "reason": "no-webgl",
           "ready": "true"
         },
-        "coverage": 0.1873
+        "coverage": 0.1874
       }
     },
     {
       "name": "the fallback stays interactive",
       "ok": true,
       "detail": 3
+    },
+    {
+      "name": "clicking a mechanism itself (not just its label) selects that stage",
+      "ok": true,
+      "detail": {
+        "stage": 3,
+        "stageName": "Analyse",
+        "metricLabel": "Records aggregated"
+      }
+    },
+    {
+      "name": "all five stages have a selectable control",
+      "ok": true,
+      "detail": [
+        {
+          "name": "01 Collect",
+          "pressed": "false"
+        },
+        {
+          "name": "02 Store",
+          "pressed": "false"
+        },
+        {
+          "name": "03 Clean",
+          "pressed": "false"
+        },
+        {
+          "name": "04 Analyse",
+          "pressed": "true"
+        },
+        {
+          "name": "05 Deliver",
+          "pressed": "false"
+        }
+      ]
+    },
+    {
+      "name": "the timeline slider scrubs straight to a step",
+      "ok": true,
+      "detail": {
+        "step": 6,
+        "title": "STEP 6 OF 8\nStore catches up",
+        "scrub": {
+          "has": true,
+          "label": "Scrub through the run, step 6 of 8",
+          "min": "1",
+          "max": "8"
+        }
+      }
+    },
+    {
+      "name": "speed control changes the playback rate (2x advances sooner)",
+      "ok": true,
+      "detail": {
+        "speedSet": "2",
+        "before": 6,
+        "after": 7
+      }
+    },
+    {
+      "name": "speed control offers 0.5x and remembers it",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Lumen answers what happened, why, what is affected and what to do next",
+      "ok": true,
+      "detail": {
+        "len": {
+          "happened": 134,
+          "why": 74,
+          "affected": 182,
+          "next": 83
+        },
+        "title": "Analyse is working."
+      }
+    },
+    {
+      "name": "Lumen is context-aware: moving stage changes the reading",
+      "ok": true,
+      "detail": {
+        "title": "Collect is working."
+      }
+    },
+    {
+      "name": "Lumen navigation opens the rejected record",
+      "ok": true,
+      "detail": {
+        "navTargets": [
+          "record",
+          "reconciliation"
+        ],
+        "navRecord": {
+          "explained": true,
+          "outcome": "quarantined",
+          "focused": "records"
+        }
+      }
+    },
+    {
+      "name": "Lumen navigation moves focus to the reconciliation panel",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Lumen navigation jumps to the recovered step",
+      "ok": true,
+      "detail": {
+        "step": 8,
+        "pebble": "recovery"
+      }
+    },
+    {
+      "name": "canvas-2d on the lab compiles and paints",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "ready": "true",
+        "reason": "no-webgl"
+      }
+    },
+    {
+      "name": "canvas-2d · normal reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "66 received = 45 accepted + 0 quarantined + 21 pending",
+        "record": "accepted",
+        "explained": true
+      }
+    },
+    {
+      "name": "canvas-2d · backlog reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "6 received = 0 accepted + 0 quarantined + 6 pending",
+        "record": "accepted",
+        "explained": true
+      }
+    },
+    {
+      "name": "canvas-2d · quarantine reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "38 received = 14 accepted + 6 quarantined + 18 pending",
+        "record": "quarantined",
+        "explained": true
+      }
+    },
+    {
+      "name": "canvas-2d · source-failure reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "24 received = 17 accepted + 0 quarantined + 7 pending",
+        "record": "none",
+        "explained": false
+      }
+    },
+    {
+      "name": "webgl-forced on the lab compiles and paints",
+      "ok": true,
+      "detail": {
+        "backend": "webgl",
+        "ready": "true",
+        "reason": "forced-webgl"
+      }
+    },
+    {
+      "name": "webgl-forced · normal reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "66 received = 45 accepted + 0 quarantined + 21 pending",
+        "record": "accepted",
+        "explained": true
+      }
+    },
+    {
+      "name": "webgl-forced · backlog reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "6 received = 0 accepted + 0 quarantined + 6 pending",
+        "record": "accepted",
+        "explained": true
+      }
+    },
+    {
+      "name": "webgl-forced · quarantine reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "38 received = 14 accepted + 6 quarantined + 18 pending",
+        "record": "quarantined",
+        "explained": true
+      }
+    },
+    {
+      "name": "webgl-forced · source-failure reconciles and explains records",
+      "ok": true,
+      "detail": {
+        "identity": "24 received = 17 accepted + 0 quarantined + 7 pending",
+        "record": "none",
+        "explained": false
+      }
+    },
+    {
+      "name": "WebGL context loss switches the lab to Canvas 2D without losing the run",
+      "ok": true,
+      "detail": {
+        "beforeLoss": {
+          "scenario": "quarantine",
+          "step": "3",
+          "stage": "2",
+          "pebble": "warning",
+          "backend": "webgl"
+        },
+        "afterLoss": {
+          "scenario": "quarantine",
+          "step": "3",
+          "stage": "2",
+          "pebble": "warning",
+          "backend": "canvas2d",
+          "reason": "context-lost"
+        },
+        "coverage": 0.1943
+      }
+    },
+    {
+      "name": "the lab stays interactive after the renderer fails",
+      "ok": true,
+      "detail": 4
     },
     {
       "name": "mobile touch targets >= 44 px",
@@ -690,6 +918,21 @@
         "scrollWidth": 390,
         "innerWidth": 390,
         "bodyScrollWidth": 374
+      }
+    },
+    {
+      "name": "a swipe on the mobile stage steps the run",
+      "ok": true,
+      "detail": {
+        "from": 3,
+        "to": 4
+      }
+    },
+    {
+      "name": "a swipe back returns to the previous step",
+      "ok": true,
+      "detail": {
+        "step": 3
       }
     },
     {
@@ -717,14 +960,18 @@
     "lab-source-failure-recovered.png",
     "lab-source-failure.png",
     "lab-normal-steady.png",
+    "lab-lumen-answers.png",
+    "lab-canvas-2d-normal.png",
+    "lab-canvas-2d-source-failure.png",
+    "lab-after-context-loss.png",
     "lab-mobile-record.png",
     "lab-mobile-dark.png"
   ],
   "metrics": {
-    "ready_desktop_light_ms": 1907,
+    "ready_desktop_light_ms": 835,
     "stepsChecked": 29
   },
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-29T11:46:36.312Z"
+  "finishedAt": "2026-12-29T12:51:00.862Z"
 }

@@ -11,6 +11,7 @@ import {
   labReducer,
   labStageRows,
   labStep,
+  labLumenAnswers,
   labStartStep,
   labStepCount,
   labSteps,
@@ -160,8 +161,9 @@ test('every record in every step has an honest explanation', () => {
           assert.equal(byStage.collect, 'passed');
           assert.equal(byStage.store, 'passed');
           assert.equal(byStage.clean, 'passed');
-          assert.equal(byStage.analyse, 'aggregate');
-          assert.equal(byStage.deliver, 'aggregate');
+          assert.equal(byStage.analyse, 'untracked');
+          assert.equal(byStage.deliver, 'untracked');
+          assert.match(explanation.path[3].detail, /does not track individual records/i);
         } else {
           assert.equal(byStage.collect, 'passed');
           assert.equal(byStage.store, 'passed');
@@ -219,4 +221,57 @@ test('the quarantine scenario really quarantines and the source-failure scenario
   const failureSteps = labSteps('source-failure');
   assert.ok(failureSteps.some(step => step.stages.some(stage => stage.state === 'failed')));
   assert.ok(failureSteps[failureSteps.length - 1].stages.every(stage => stage.state !== 'failed'), 'the last step recovers');
+});
+
+test('playback speed is part of the state and survives a scenario change', () => {
+  let state = initialLabState();
+  assert.equal(state.speed, 1);
+  state = labReducer(state, { type: 'SET_SPEED', speed: 2 });
+  assert.equal(state.speed, 2);
+  state = labReducer(state, { type: 'SELECT_SCENARIO', scenario: 'normal' });
+  assert.equal(state.speed, 2);
+  state = labReducer(state, { type: 'SET_SPEED', speed: 0.5 });
+  assert.equal(state.speed, 0.5);
+  assert.equal(labReducer(state, { type: 'SET_SPEED', speed: 0.5 }), state, 'same speed is a no-op');
+});
+
+test('scrubbing jumps to any step without ending playback', () => {
+  let state = { ...initialLabState(), scenario: 'normal', step: 0, playing: true, record: null };
+  state = labReducer(state, { type: 'GO_STEP', step: 4 });
+  assert.equal(state.step, 4);
+  assert.equal(state.playing, true);
+  assert.equal(state.record, null);
+});
+
+test('Lumen answers all four questions from the engine for every stage of every step', () => {
+  for (const scenario of scenarios) {
+    for (let i = 0; i < labStepCount(scenario); i += 1) {
+      const step = labStep(scenario, i);
+      const state = { scenario, step: i, stage: null, record: null, playing: false, speed: 1 };
+      step.stages.forEach((stage, index) => {
+        const answers = labLumenAnswers(state, step, index);
+        for (const field of [answers.happened, answers.why, answers.affected, answers.next, answers.title]) {
+          assert.ok(typeof field === 'string' && field.trim().length > 10, `${scenario} ${i + 1} ${stage.id}`);
+        }
+        assert.ok(answers.happened.includes(stage.name), 'names the stage');
+        assert.ok(answers.happened.includes(`step ${i + 1} of ${step.total}`), 'names the step window');
+        assert.equal(answers.why, step.notes.why, 'why is the engine note verbatim');
+        assert.equal(answers.next, step.notes.recovery, 'next step is the engine note verbatim');
+        assert.ok(answers.affected.includes(step.notes.affected), 'affected names the engine stage');
+        assert.ok(Array.isArray(answers.nav) && answers.nav.length >= 1, 'offers at least one related target');
+        assert.ok(answers.nav.every(item => item.id !== 'record' || step.records.some(record => record.outcome !== 'accepted')), 'record link only when a rejected record exists');
+        assert.ok(answers.nav.every(item => item.id !== 'recovery' || (scenario === 'source-failure' && i < step.total - 1)), 'recovery link only on a failed source-failure step');
+      });
+    }
+  }
+});
+
+test('Lumen offers the record, reconciliation and recovery targets where they exist', () => {
+  const step = labStep('source-failure', 3);
+  const answers = labLumenAnswers({ scenario: 'source-failure', step: 3, stage: null, record: null, playing: false, speed: 1 }, step, 0);
+  assert.deepEqual(answers.nav.map(item => item.id).sort(), ['reconciliation', 'recovery']);
+  assert.equal(answers.state, 'failure');
+  const qStep = labStep('quarantine', 2);
+  const qAnswers = labLumenAnswers({ scenario: 'quarantine', step: 2, stage: 2, record: null, playing: false, speed: 1 }, qStep, 2);
+  assert.deepEqual(qAnswers.nav.map(item => item.id).sort(), ['record', 'reconciliation'].sort());
 });

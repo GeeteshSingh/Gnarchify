@@ -160,6 +160,7 @@ const CONTRAST_PROBE = `(() => {
 })()`;
 const contrast = () => ev(CONTRAST_PROBE);
 
+const themeGuard = (renderer, scenario) => renderer === 'canvas-2d' && (scenario === 'normal' || scenario === 'source-failure');
 const lab = () => ev(`(() => {
   const main = document.querySelector('main[data-route="lab"]');
   const text = sel => document.querySelector(sel)?.innerText?.trim() ?? null;
@@ -321,7 +322,7 @@ const qExplain = await ev(`({
 })`);
 check('a quarantined record is explained with its engine reason', !!qKey && qExplain.outcome === 'quarantined' && /E_SCHEMA|E_DUPLICATE|Stopped at Clean/.test(qExplain.sentence ?? '') && /not dropped|kept in quarantine/.test(qExplain.sentence ?? ''), { key: qKey, sentence: qExplain.sentence });
 check('the record path stops at Clean and never claims Analyse', qExplain.path.length === 5 && qExplain.path[2].verdict === 'stopped' && qExplain.path[3].verdict === 'stopped' && qExplain.path[4].verdict === 'stopped' && qExplain.path[0].verdict === 'passed' && qExplain.path[1].verdict === 'passed', qExplain.path.map(p => `${p.stage}:${p.verdict}`));
-check('record explanation shows its fields and moves Pebble to explaining', qExplain.fields > 0 && qExplain.pebble === 'explaining' && /Quarantined record/.test(qExplain.lumen ?? ''), { fields: qExplain.fields, pebble: qExplain.pebble, lumen: qExplain.lumen });
+check('record explanation shows its fields and moves Pebble to explaining', qExplain.fields > 0 && qExplain.pebble === 'explaining' && /Quarantined record/.test(qExplain.lumen ?? '') && /only aggregate counts past Clean|not dropped|kept in quarantine/i.test(qExplain.lumen ?? ''), { fields: qExplain.fields, pebble: qExplain.pebble, lumen: qExplain.lumen?.slice(0, 120) });
 await shot('lab-record-quarantined', true);
 await ev(`document.querySelector('.fl-lab__record[data-outcome="accepted"]').click()`);
 await sleep(300);
@@ -330,7 +331,7 @@ const aExplain = await ev(`({
   outcome: document.querySelector('[data-testid="record-explain"]')?.dataset.outcome,
   path: Array.from(document.querySelectorAll('.fl-lab__pathstep')).map(el => ({ stage: el.querySelector('b').innerText, verdict: el.dataset.verdict })),
 })`);
-check('an accepted record is explained without inventing per-record tracing downstream', aExplain.outcome === 'accepted' && aExplain.path[2].verdict === 'passed' && aExplain.path[3].verdict === 'aggregate' && /not trace individual records|does not trace|Per-record tracing downstream is not simulated/.test(aExplain.sentence ?? ''), { outcome: aExplain.outcome, path: aExplain.path.map(p => `${p.stage}:${p.verdict}`), sentence: aExplain.sentence });
+check('an accepted record marks downstream stages untracked instead of inventing a trace', aExplain.outcome === 'accepted' && aExplain.path[2].verdict === 'passed' && aExplain.path[3].verdict === 'untracked' && aExplain.path[4].verdict === 'untracked' && /only aggregate counts past Clean/.test(aExplain.sentence ?? ''), { outcome: aExplain.outcome, path: aExplain.path.map(p => `${p.stage}:${p.verdict}`), sentence: aExplain.sentence });
 await ev(`document.querySelector('.fl-lab__record[aria-pressed="true"]').click()`);
 await sleep(250);
 check('selecting the same record again collapses the explanation', (await ev(`!!document.querySelector('[data-testid="record-explain"]')`)) === false);
@@ -436,6 +437,102 @@ await clickNext();
 await sleep(300);
 check('the fallback stays interactive', (await lab()).step === 3, (await lab()).step);
 
+// ---------------------------------------------------------------- J. mechanism hit areas, scrubbing, speed, Lumen
+await goto('lab', '', { theme: 'light', width: 1440, height: 900 });
+await ev(`document.querySelector('.fl-hit[data-stage-index="3"]').click()`);
+await sleep(300);
+const hit = await lab();
+check('clicking a mechanism itself (not just its label) selects that stage', hit.stage === 3 && hit.stageName === 'Analyse' && hit.metricLabel === 'Records aggregated', { stage: hit.stage, stageName: hit.stageName, metricLabel: hit.metricLabel });
+const stageButtons = await ev(`Array.from(document.querySelectorAll('.fl-lab__stageselbtn')).map(b => ({ name: b.innerText.trim(), pressed: b.getAttribute('aria-pressed') }))`);
+check('all five stages have a selectable control', stageButtons.length === 5 && stageButtons[3].pressed === 'true', stageButtons);
+
+const scrub = await ev(`(()=>{ const el = document.querySelector('[data-testid="scrub"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, '6'); el.dispatchEvent(new Event('input', { bubbles: true })); return { has: !!el, label: el.getAttribute('aria-label'), min: el.min, max: el.max }; })()`);
+await sleep(350);
+const scrubbed = await lab();
+check('the timeline slider scrubs straight to a step', scrubbed.step === 6 && /6 of 8/i.test(scrubbed.stepTitle ?? '') && scrub.has && /Scrub through the run/.test(scrub.label ?? ''), { step: scrubbed.step, title: scrubbed.stepTitle, scrub });
+
+await ev(`document.querySelector('.fl-lab__speedbtn[data-speed="2"]').click()`);
+await sleep(200);
+const speedSet = await ev(`document.querySelector('main[data-route="lab"]')?.dataset.speed`);
+const stepAtSpeed = (await lab()).step;
+await ev(`document.querySelector('[data-testid="play"]').click()`);
+await sleep(1250);
+await ev(`document.querySelector('[data-testid="play"]').click()`);
+await sleep(250);
+const played = (await lab()).step;
+check('speed control changes the playback rate (2x advances sooner)', speedSet === '2' && played > stepAtSpeed, { speedSet, before: stepAtSpeed, after: played });
+await ev(`document.querySelector('.fl-lab__speedbtn[data-speed="0.5"]').click()`);
+await sleep(200);
+check('speed control offers 0.5x and remembers it', (await ev(`document.querySelector('main[data-route="lab"]')?.dataset.speed`)) === '0.5');
+
+const lumenFields = await ev(`({
+  happened: document.querySelector('[data-testid="lumen-happened"]')?.innerText ?? '',
+  why: document.querySelector('[data-testid="lumen-why"]')?.innerText ?? '',
+  affected: document.querySelector('[data-testid="lumen-affected"]')?.innerText ?? '',
+  next: document.querySelector('[data-testid="lumen-next"]')?.innerText ?? '',
+  nav: Array.from(document.querySelectorAll('.fl-lab__nav [data-nav]')).map(b => b.dataset.nav),
+  title: document.querySelector('[data-testid="lab-lumen"] b')?.innerText ?? '',
+})`);
+check('Lumen answers what happened, why, what is affected and what to do next', ['happened', 'why', 'affected', 'next'].every(k => lumenFields[k].length > 20), { len: Object.fromEntries(['happened', 'why', 'affected', 'next'].map(k => [k, lumenFields[k].length])), title: lumenFields.title });
+await ev(`document.querySelector('.fl-lab__stageselbtn[data-stage-index="0"]').click()`);
+await sleep(300);
+const lumenOther = await ev(`({ happened: document.querySelector('[data-testid="lumen-happened"]')?.innerText ?? '', title: document.querySelector('[data-testid="lab-lumen"] b')?.innerText ?? '' })`);
+check('Lumen is context-aware: moving stage changes the reading', lumenOther.happened !== lumenFields.happened && /Collect/.test(lumenOther.title), { title: lumenOther.title });
+
+// contextual navigation: record, reconciliation, recovery
+await pickScenario('quarantine');
+await sleep(400);
+const navTargets = await ev(`Array.from(document.querySelectorAll('.fl-lab__nav [data-nav]')).map(b => b.dataset.nav)`);
+await ev(`document.querySelector('.fl-lab__nav [data-nav="record"]').click()`);
+await sleep(450);
+const navRecord = await ev(`({ explained: !!document.querySelector('[data-testid="record-explain"]'), outcome: document.querySelector('[data-testid="record-explain"]')?.dataset.outcome, focused: document.activeElement?.dataset?.testid ?? document.activeElement?.tagName })`);
+check('Lumen navigation opens the rejected record', navTargets.includes('record') && navRecord.explained && navRecord.outcome !== 'accepted', { navTargets, navRecord });
+await ev(`document.querySelector('.fl-lab__nav [data-nav="reconciliation"]').click()`);
+await sleep(350);
+check('Lumen navigation moves focus to the reconciliation panel', (await ev(`document.activeElement?.dataset?.testid`)) === 'reconciliation');
+await shot('lab-lumen-answers', true);
+await pickScenario('source-failure');
+await sleep(400);
+await ev(`document.querySelector('.fl-lab__nav [data-nav="recovery"]').click()`);
+await sleep(400);
+const jumped = await lab();
+check('Lumen navigation jumps to the recovered step', jumped.scenario === 'source-failure' && jumped.step === 8 && jumped.pebble === 'recovery', { step: jumped.step, pebble: jumped.pebble });
+
+// ---------------------------------------------------------------- K. every scenario in both renderers
+for (const renderer of [{ name: 'canvas-2d', query: '?nogl=1' }, { name: 'webgl-forced', query: '?flumeForceGl=1&flumePixels=14000&flumeStatic=1' }]) {
+  await goto('lab', renderer.query, { theme: 'light', width: 1440, height: 900, timeoutMs: 180000 });
+  const backend = await ev(`({ backend: document.querySelector('.fl-stage')?.dataset.backend, ready: document.querySelector('.fl-stage')?.dataset.ready, reason: document.querySelector('.fl-stage')?.dataset.backendReason })`);
+  check(`${renderer.name} on the lab compiles and paints`, backend.ready === 'true' && (renderer.name === 'canvas-2d' ? backend.backend === 'canvas2d' : backend.backend === 'webgl'), backend);
+  for (const scenario of ['normal', 'backlog', 'quarantine', 'source-failure']) {
+    await pickScenario(scenario);
+    await sleep(400);
+    const s = await lab();
+    const parsed = parseIdentity(s.identity);
+    const canOpenRecord = await ev(`(()=>{ const b = document.querySelector('.fl-lab__record'); if (!b) return 'none'; b.click(); return b.dataset.outcome; })()`);
+    await sleep(250);
+    const explained = await ev(`!!document.querySelector('[data-testid="record-explain"]')`);
+    const ok = parsed?.holds === true && s.holds === 'true' && s.scenario === scenario && (canOpenRecord === 'none' || explained === true);
+    check(`${renderer.name} · ${scenario} reconciles and explains records`, ok, { identity: s.identity, record: canOpenRecord, explained });
+    if (themeGuard(renderer.name, scenario)) await shot(`lab-${renderer.name}-${scenario}`, true);
+  }
+}
+
+// ---------------------------------------------------------------- L. renderer failure keeps the run
+await pickScenario('quarantine');
+await sleep(350);
+await ev(`document.querySelector('.fl-hit[data-stage-index="2"]').click()`);
+await sleep(250);
+const beforeLoss = await ev(`(() => { const m = document.querySelector('main[data-route="lab"]'); return { scenario: m.dataset.scenario, step: m.dataset.step, stage: m.dataset.selectedStage, pebble: document.querySelector('.fl-pebble')?.dataset.pebble, backend: document.querySelector('.fl-stage')?.dataset.backend }; })()`);
+await ev(`(() => { const c = document.querySelector('.fl-stage canvas'); const gl = c.getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); return !!ext; })()`);
+await sleep(900);
+const afterLoss = await ev(`(() => { const m = document.querySelector('main[data-route="lab"]'); return { scenario: m.dataset.scenario, step: m.dataset.step, stage: m.dataset.selectedStage, pebble: document.querySelector('.fl-pebble')?.dataset.pebble, backend: document.querySelector('.fl-stage')?.dataset.backend, reason: document.querySelector('.fl-stage')?.dataset.backendReason }; })()`);
+const lostCov = await coverage();
+check('WebGL context loss switches the lab to Canvas 2D without losing the run', afterLoss.backend === 'canvas2d' && afterLoss.reason === 'context-lost' && afterLoss.scenario === beforeLoss.scenario && afterLoss.step === beforeLoss.step && afterLoss.stage === beforeLoss.stage && afterLoss.pebble === beforeLoss.pebble && lostCov.coverage > 0.02, { beforeLoss, afterLoss, coverage: lostCov.coverage });
+await clickNext();
+await sleep(300);
+check('the lab stays interactive after the renderer fails', (await lab()).step === Number(beforeLoss.step) + 1, (await lab()).step);
+await shot('lab-after-context-loss', true);
+
 // ---------------------------------------------------------------- I. mobile touch targets + pager
 await goto('lab', '', { theme: 'light', width: 390, height: 844 });
 const targets = await ev(`Array.from(document.querySelectorAll('.fl-lab__scenarios .fl-scenario, .fl-lab__transport .fl-btn, .fl-lab__dot, .fl-lab__record, .fl-theme')).map(el => { const r = el.getBoundingClientRect(); return { label: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 18), w: Math.round(r.width), h: Math.round(r.height) }; })`);
@@ -448,6 +545,14 @@ await sleep(300);
 check('mobile record selection opens the explanation', mRecords === true && (await ev(`!!document.querySelector('[data-testid="record-explain"]')`)) === true);
 const ovMobile = await overflow();
 check('mobile explanation adds no horizontal overflow', ovMobile.scrollWidth <= ovMobile.innerWidth + 1, ovMobile);
+const swipeFrom = (await lab()).step;
+await ev(`(() => { const el = document.querySelector('.fl-lab__stage'); const fire = (type, x) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: 200, pointerId: 1 })); fire('pointerdown', 320); fire('pointerup', 120); return true; })()`);
+await sleep(350);
+const swipeTo = (await lab()).step;
+check('a swipe on the mobile stage steps the run', swipeTo === swipeFrom + 1, { from: swipeFrom, to: swipeTo });
+await ev(`(() => { const el = document.querySelector('.fl-lab__stage'); const fire = (type, x) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: 200, pointerId: 2 })); fire('pointerdown', 120); fire('pointerup', 320); return true; })()`);
+await sleep(350);
+check('a swipe back returns to the previous step', (await lab()).step === swipeFrom, { step: (await lab()).step });
 await shot('lab-mobile-record', true);
 
 // theme switch on the lab

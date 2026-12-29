@@ -48,4 +48,7 @@ founder approves the final integration.
 - [x] Unit tests `lab-state.test.mjs` (15) + lab route test (`npm test` 218/218)
 - [x] Browser harness `phase2b-harness.mjs` 86/86; Phase 2A harness still 81/81
 - [x] Recording `renders/v2-phase2b/interaction.mp4`, screenshots, `renders/v2-phase2b/results.json`
+- [x] Founder-review follow-up: mechanism hit areas, stage selector row, honest `untracked` record path, timeline scrubbing + 0.5x/1x/2x speed, count bars, Lumen's four answers with contextual navigation, mobile swipe, renderer-failure continuity
+- [x] Both-renderer verification for every scenario (Canvas 2D and forced WebGL), harness 110/110, tests 222/222
+- [x] Performance gate closed with a before/after table (score, LCP, TBT, CLS, bytes, memory)
 - [ ] Phase 2B review by Captain / founder

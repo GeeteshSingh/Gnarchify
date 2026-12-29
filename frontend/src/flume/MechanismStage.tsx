@@ -130,6 +130,23 @@ export function MechanismStage({ states, selected, onSelect, layout, focus = nul
           <span className="fl-sr-only">Preparing the mechanism line…</span>
         </div>
       )}
+      {interactive && onSelect && labels && layout !== 'mobile' && positions.length === 5 && (
+        <div className="fl-stage__hits">
+          {labels.map((label, i) => (
+            <button
+              key={`hit-${label.name}`}
+              type="button"
+              className="fl-hit"
+              data-stage-index={i}
+              data-selected={selected === i ? 'true' : 'false'}
+              aria-label={`Inspect ${label.name}`}
+              aria-pressed={selected === i}
+              style={{ left: `${(positions[i].x * 100).toFixed(2)}%` }}
+              onClick={() => onSelect(i)}
+            />
+          ))}
+        </div>
+      )}
       {labels && layout !== 'mobile' && positions.length === 5 && (
         <div className="fl-stage__labels">
           {labels.map((label, i) => {

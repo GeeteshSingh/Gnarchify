@@ -141,7 +141,19 @@ deployments are untouched.
   `phase2a-harness.mjs` still 81/81.
 - Bundle: lab is a lazy route (5.24 kB gzip JS + 1.97 kB gzip CSS); the landing's Lighthouse
   mobile result is unchanged (98 / 100 / 98, `evidence/v2_phase2a_perf_2026-12-29.md`).
-- Evidence: `evidence/v2_phase2b_2026-12-29.md`, `renders/v2-phase2b/`.
+- Founder-review follow-up (same branch): mechanisms are selectable themselves (hit areas over
+  the canvas + a five-button stage selector for mobile), the record path says `untracked` past
+  Clean instead of inventing a trace, the timeline scrubs with a keyboard-operable slider, speed
+  is 0.5x / 1x / 2x, stage count bars show accumulation and drain, Lumen answers what happened /
+  why / what is affected / what to do next at every stage with contextual navigation to the
+  record, the reconciliation or the recovered step, and a swipe on the mobile stage steps the run.
+  Harness `phase2b-harness.mjs` is now 110/110 (adds every scenario in both renderers and context
+  loss on the lab); `npm test` 222/222; `phase2a-harness.mjs` 81/81; landing Lighthouse 99.
+- Performance gate closed: `evidence/v2_phase2_perf_before_after_2026-12-29.md` (before 61/44/56,
+  LCP 5.6 s, TBT 410 ms, 762 KiB; after 100/94/99, LCP 1.7 s, TBT 80 ms, 420 KiB; JS heap
+  2.1 -> 2.2 MB).
+- Evidence: `evidence/v2_phase2b_2026-12-29.md`, `evidence/v2_phase2b_followup_2026-12-29.md`,
+  `renders/v2-phase2b/`.
 
 ## V2 Phase 2A — Flume foundation (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
 

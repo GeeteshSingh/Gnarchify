@@ -125,7 +125,12 @@ html[data-route='onboarding'] body {
 .fl-stage__loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .fl-skeleton { display: block; width: 48%; max-width: 420px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--flume-color-rule-strong) 70%, transparent); animation: fl-pulse 1.6s ease-in-out infinite; }
 @keyframes fl-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
-.fl-stage__labels { position: absolute; inset: 0; pointer-events: none; }
+.fl-stage__hits { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.fl-hit { position: absolute; top: 8%; bottom: 24%; width: 16%; transform: translateX(-50%); pointer-events: auto; background: none; border: 0; border-radius: 18px; cursor: pointer; transition: box-shadow var(--flume-duration-micro) ease, background var(--flume-duration-micro) ease; }
+.fl-hit:hover { background: color-mix(in srgb, var(--flume-color-ink) 5%, transparent); }
+.fl-hit:focus-visible { outline: 2px solid var(--flume-color-focus); outline-offset: -2px; }
+.fl-hit[data-selected='true'] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flume-color-ink-tertiary) 42%, transparent); }
+.fl-stage__labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .fl-label { position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 8px 4px; border-radius: 8px; font-family: var(--flume-font-family-data); font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--flume-color-ink-secondary); pointer-events: auto; white-space: nowrap; background: transparent; }
 .fl-label::before { content: ''; width: 1px; height: 13px; background: linear-gradient(180deg, transparent, var(--flume-color-rule-strong)); margin-bottom: 3px; }
 .fl-label__name { font-weight: 500; color: var(--flume-color-ink); }

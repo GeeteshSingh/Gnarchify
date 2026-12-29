@@ -1174,3 +1174,5 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-phase2b/interaction.mp4` | 45 s recording of the lab: scenarios, stepping, stage inspection, record explanation, recovery, playback, theme switch, mobile. | artefact |
 | `frontend/scripts/phase2b-harness.mjs`, `phase2b-record.mjs` | Re-runnable harness and recording (build first). | script |
 | `evidence/v2_phase2b_perf_2026-12-29.md` | Landing Lighthouse mobile on the final Phase 2B dist: 98 / 98 / 98, with the host-contention runs recorded alongside. | real (this device) |
+| `evidence/v2_phase2_perf_before_after_2026-12-29.md` | Before/after performance gate: Lighthouse (score, LCP, TBT, CLS, FCP, bytes), bundle sizes and memory for the pre-split build (`cf10bab`) and the current build. | real (this device) |
+| `evidence/v2_phase2b_followup_2026-12-29.md` | Founder-review follow-up: mechanism hit areas, honest untracked record path, timeline scrubbing and speed, Lumen's four answers with contextual navigation, both-renderer sweep, context-loss continuity, swipe; harness 110/110, tests 222/222. | real (this device) |

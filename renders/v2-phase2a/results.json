@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T11:54:55.410Z",
+  "startedAt": "2026-12-29T13:07:25.245Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -165,7 +165,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1144,
+        "coverage": 0.1143,
         "width": 1139,
         "height": 720
       }
@@ -567,7 +567,7 @@
         },
         "noglCov": {
           "backend": "canvas2d",
-          "coverage": 0.1144,
+          "coverage": 0.1143,
           "width": 1139,
           "height": 720
         }
@@ -768,8 +768,8 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 0.7,
-    "ready_landing-desktop_light_ms": 5276,
+    "paint_landing-desktop": 0.8,
+    "ready_landing-desktop_light_ms": 2953,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -800,63 +800,63 @@
     },
     "assets": [
       {
-        "file": "Alerts-CHGHtZ28.js",
+        "file": "Alerts-Dd1QKldQ.js",
         "bytes": 5452
       },
       {
-        "file": "Consumer-DCcSOh4q.js",
+        "file": "Consumer-6p3Di--0.js",
         "bytes": 4427
       },
       {
-        "file": "Explore-BqSsouGq.js",
+        "file": "Explore-CqhbGVXo.js",
         "bytes": 13838
       },
       {
-        "file": "Home-BofjXe-e.js",
+        "file": "Home-Oab83lCf.js",
         "bytes": 12238
       },
       {
-        "file": "Lab-B_VlF5Zu.js",
-        "bytes": 17501
+        "file": "Lab-BbETvVTi.js",
+        "bytes": 22432
       },
       {
-        "file": "Lab-DLV2YoQC.css",
-        "bytes": 9068
+        "file": "Lab-ByI58R1Q.css",
+        "bytes": 12187
       },
       {
-        "file": "MechanismStage-jts7DyCu.js",
-        "bytes": 16015
+        "file": "MechanismStage-F-TVmmG-.js",
+        "bytes": 16356
       },
       {
-        "file": "Onboarding-C9wDvvwB.js",
+        "file": "Onboarding-DxD4I0rz.js",
         "bytes": 15111
       },
       {
-        "file": "Overview-CL_1G67i.js",
+        "file": "Overview-CQJ_qGPu.js",
         "bytes": 15505
       },
       {
-        "file": "Pipeline-D10AeYq2.js",
+        "file": "Pipeline-D51mlxc6.js",
         "bytes": 25597
       },
       {
-        "file": "Playground-DziM7-aK.js",
+        "file": "Playground-CI8aqhEc.js",
         "bytes": 60270
       },
       {
-        "file": "Quality-DQA8OUgv.js",
+        "file": "Quality-3UTW2N5q.js",
         "bytes": 3981
       },
       {
-        "file": "Quarantine-BiVorAKM.js",
+        "file": "Quarantine-W5bY_Sqa.js",
         "bytes": 3857
       },
       {
-        "file": "SourceDetail-sD6sZdzM.js",
+        "file": "SourceDetail-CxXQ7cxA.js",
         "bytes": 18007
       },
       {
-        "file": "Sources-3a7hjsSe.js",
+        "file": "Sources-BQDSuZrk.js",
         "bytes": 16669
       },
       {
@@ -868,15 +868,15 @@
         "bytes": 12808
       },
       {
-        "file": "health-C3hOn-v3.js",
+        "file": "health-DG3svrZn.js",
         "bytes": 3014
       },
       {
-        "file": "index-C2SdeWFB.css",
-        "bytes": 47324
+        "file": "index-C2c1DhhW.css",
+        "bytes": 47953
       },
       {
-        "file": "index-CQSzSIoT.js",
+        "file": "index-iHrYuqiF.js",
         "bytes": 293934
       },
       {
@@ -888,22 +888,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-wUGd-zMD.js",
+        "file": "ui-BS_w8m9i.js",
         "bytes": 1596
       },
       {
-        "file": "workspace-Lm3MH_oa.js",
+        "file": "workspace-DMItfacY.js",
         "bytes": 4663
       },
       {
-        "file": "workspace-app-D3fn04hp.js",
+        "file": "workspace-app-CNyYc-sc.js",
         "bytes": 40076
       }
     ],
-    "assetsTotalBytes": 769647,
+    "assetsTotalBytes": 778667,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-29T11:56:27.683Z",
+  "finishedAt": "2026-12-29T13:08:40.745Z",
   "failures": 0
 }
