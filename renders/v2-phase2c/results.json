@@ -1,0 +1,378 @@
+{
+  "startedAt": "2026-12-29T16:17:19.390Z",
+  "checks": [
+    {
+      "name": "static host shows the local-setup screen, not a dashboard",
+      "ok": true,
+      "detail": {
+        "setup": true,
+        "kpis": 0,
+        "chips": 1,
+        "diagnostic": "GET /api/ingest/state — Projection request failed (404)",
+        "route": "ws",
+        "h1": 1
+      }
+    },
+    {
+      "name": "static host invents no metric cards",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "static host keeps the failed probe message in diagnostics",
+      "ok": true,
+      "detail": "GET /api/ingest/state — Projection request failed (404)"
+    },
+    {
+      "name": "static host shows the same setup screen on every runtime view",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the recorded run renders without a runtime",
+      "ok": true,
+      "detail": "RECORDED · NOT LIVE. This run was recorded and is replayed from three static artifacts; nothing here reads a runtime."
+    },
+    {
+      "name": "the recorded run makes zero /api calls",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "runtime host renders the workspace overview",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "view": "overview",
+        "stage": "true"
+      }
+    },
+    {
+      "name": "four readings, each with unit, window, source and scope",
+      "ok": true,
+      "detail": [
+        {
+          "id": "records",
+          "measured": "true",
+          "value": "60",
+          "unit": "events",
+          "window": "last 15 min · 08:02–08:00 UTC",
+          "source": "GET /api/metrics/windows · wikimedia.recentchange",
+          "scope": "RUNTIME DATA · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+        },
+        {
+          "id": "stored",
+          "measured": "true",
+          "value": "3",
+          "unit": "events",
+          "window": "as of the last projection read",
+          "source": "GET /api/health · components.projection.event_count",
+          "scope": "RUNTIME DATA · SILVER PROJECTION · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+        },
+        {
+          "id": "throughput",
+          "measured": "true",
+          "value": "20.0",
+          "unit": "events per minute",
+          "window": "last 15 min · 08:02–08:00 UTC",
+          "source": "GET /api/metrics/windows · wikimedia.recentchange",
+          "scope": "RUNTIME DATA · MEAN OVER RECORDED MINUTES"
+        },
+        {
+          "id": "freshness",
+          "measured": "true",
+          "value": "15.3",
+          "unit": "days since the last ingest",
+          "window": "at 16:17:30 UTC · latest ingest 2026-12-14T08:02:05.000Z",
+          "source": "GET /api/health · components.projection.latest_ingest_time",
+          "scope": "RUNTIME DATA · SILVER PROJECTION · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+        }
+      ]
+    },
+    {
+      "name": "records in window comes from the real projection (60 events in the seeded seed)",
+      "ok": true,
+      "detail": {
+        "id": "records",
+        "measured": "true",
+        "value": "60",
+        "unit": "events",
+        "window": "last 15 min · 08:02–08:00 UTC",
+        "source": "GET /api/metrics/windows · wikimedia.recentchange",
+        "scope": "RUNTIME DATA · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+      }
+    },
+    {
+      "name": "the reading names its source endpoint and its window",
+      "ok": true,
+      "detail": {
+        "source": "GET /api/metrics/windows · wikimedia.recentchange",
+        "window": "last 15 min · 08:02–08:00 UTC"
+      }
+    },
+    {
+      "name": "the scope names the operator-configured mode, not a claim of verified live data",
+      "ok": true,
+      "detail": "RUNTIME DATA · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+    },
+    {
+      "name": "pipeline health lists all five stages from the snapshot",
+      "ok": true,
+      "detail": [
+        "collect:grey",
+        "store:grey",
+        "clean:green",
+        "analyse:grey",
+        "deliver:green"
+      ]
+    },
+    {
+      "name": "buffer occupancy and processing time say not measured instead of zero",
+      "ok": true,
+      "detail": [
+        {
+          "id": "series-throughput",
+          "empty": false
+        },
+        {
+          "id": "series-freshness-gap",
+          "empty": false
+        },
+        {
+          "id": "series-buffer-occupancy",
+          "empty": true
+        },
+        {
+          "id": "series-processing-time",
+          "empty": true
+        }
+      ]
+    },
+    {
+      "name": "throughput and freshness draw separate charts from their own series",
+      "ok": true,
+      "detail": [
+        {
+          "id": "series-throughput",
+          "points": 1
+        },
+        {
+          "id": "series-freshness-gap",
+          "points": 3
+        },
+        {
+          "id": "series-buffer-occupancy",
+          "points": 0
+        },
+        {
+          "id": "series-processing-time",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "name": "Lumen answers four questions with navigation",
+      "ok": true,
+      "detail": {
+        "title": "The runtime reports degraded health.",
+        "nav": [
+          "#ws?view=sources",
+          "#ws?view=explore"
+        ]
+      }
+    },
+    {
+      "name": "the window control re-reads the same series over a different range",
+      "ok": true,
+      "detail": {
+        "window": "last 60 min · 08:02–08:00 UTC",
+        "pressed": "60 min"
+      }
+    },
+    {
+      "name": "sources view renders from the local API",
+      "ok": true,
+      "detail": {
+        "view": "sources",
+        "rows": 1,
+        "empty": 0,
+        "total": null
+      }
+    },
+    {
+      "name": "quarantine view renders from the local API",
+      "ok": true,
+      "detail": {
+        "view": "quarantine",
+        "rows": 2,
+        "empty": 0,
+        "total": "2 held · 2 listed"
+      }
+    },
+    {
+      "name": "explore offers Bronze, Silver and Gold and reports the API answer honestly",
+      "ok": true,
+      "detail": {
+        "tabs": [
+          "bronze",
+          "silver",
+          "gold"
+        ],
+        "selected": "silver",
+        "total": null,
+        "empty": "The explore read failed: Request failed: 503."
+      }
+    },
+    {
+      "name": "alerts view carries the uncalibrated-score wording",
+      "ok": true,
+      "detail": "Anomaly evidence\nGET /api/metrics/anomalies · wikimedia.recentchange\n\nScores are uncalibrated heuristics, not probabilit"
+    },
+    {
+      "name": "workspace desktop-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "axe workspace desktop-light has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast workspace desktop-light",
+      "ok": true,
+      "detail": {
+        "measured": 145
+      }
+    },
+    {
+      "name": "workspace tablet-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      }
+    },
+    {
+      "name": "workspace mobile-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "axe workspace mobile-light has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast workspace mobile-light",
+      "ok": true,
+      "detail": {
+        "measured": 144
+      }
+    },
+    {
+      "name": "workspace desktop-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "axe workspace desktop-dark has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast workspace desktop-dark",
+      "ok": true,
+      "detail": {
+        "measured": 145
+      }
+    },
+    {
+      "name": "workspace tablet-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768
+      }
+    },
+    {
+      "name": "workspace mobile-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "axe workspace mobile-dark has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast workspace mobile-dark",
+      "ok": true,
+      "detail": {
+        "measured": 144
+      }
+    },
+    {
+      "name": "axe static local-setup (dark) has 0 violations",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast static local-setup (dark)",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "rail and window controls are keyboard reachable",
+      "ok": true,
+      "detail": {
+        "rail": 8,
+        "windows": 3,
+        "focusable": 11
+      }
+    },
+    {
+      "name": "rail navigation moves between views without a reload",
+      "ok": true,
+      "detail": "#ws?view=sources&window=15"
+    },
+    {
+      "name": "no console errors during the run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "static-local-setup.png",
+    "static-recorded-run.png",
+    "runtime-overview-light.png",
+    "runtime-sources-light.png",
+    "runtime-quarantine-light.png",
+    "runtime-explore-light.png",
+    "runtime-alerts-light.png",
+    "runtime-ws-desktop-light.png",
+    "runtime-ws-tablet-light.png",
+    "runtime-ws-mobile-light.png",
+    "runtime-ws-desktop-dark.png",
+    "runtime-ws-tablet-dark.png",
+    "runtime-ws-mobile-dark.png",
+    "static-local-setup-dark.png",
+    "runtime-navigated-sources.png"
+  ],
+  "metrics": {},
+  "errors": [],
+  "failures": 0,
+  "finishedAt": "2026-12-29T16:18:25.531Z"
+}

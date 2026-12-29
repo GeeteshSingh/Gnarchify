@@ -124,6 +124,25 @@ deployments are untouched.
   CTAs rendered as plain text; resets now use `:where()`.
 - `npm test` 202/202, `phase2a-harness.mjs` 81/81, V1 route smoke clean.
 
+## V2 Phase 2C — Engineering Workspace (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
+
+- New Flume surface `#ws` (rail: Overview, Sources, Records & fields, Quarantine, Alerts;
+  Investigate: Recorded runs, Pipeline laboratory, V1 playground) over the unchanged V1 runtime
+  contracts: `loadProjection`, `loadSnapshot`, `loadWorkspaceState`, `loadDeadLetters`,
+  `loadConsumerLag`, `loadTiers`/`loadPage`/`loadSchema`, `loadAnomalies`, `loadReplay`,
+  `createSourcesApi`.
+- Overview reads the real API: four cards with unit/window/source/scope, stage states mapped from
+  the health snapshot, four separate charts (throughput, freshness gap, buffer occupancy,
+  processing time — the last two honestly "not measured" when the runtime exposes no series),
+  five-stage health table, quarantine & alerts summary, Lumen's four answers with navigation.
+- Static host: local-setup screen with the failed probe message, no metric cards; the recorded
+  run renders with zero `/api` calls.
+- Tests: `npm test` 222/222, `phase2c-harness.mjs` 39/39 (static host + the real local API, both
+  themes, three layouts, axe 0, painted contrast 0), V1 `run-workspace-harness.sh` pass,
+  `phase2a-harness.mjs` 81/81, landing Lighthouse 99 / 99.
+- Bundle: workspace is lazy (8.75 kB gzip JS + 1.88 kB gzip CSS); landing unchanged.
+- Evidence: `evidence/v2_phase2c_2026-12-29.md`, `renders/v2-phase2c/`.
+
 ## V2 Phase 2B — interactive pipeline (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
 
 - New Flume surface `#lab` (pipeline laboratory): `frontend/src/routes/Lab.tsx`,

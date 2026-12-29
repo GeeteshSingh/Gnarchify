@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T13:50:41.959Z",
+  "startedAt": "2026-12-29T16:41:16.167Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -165,7 +165,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1143,
+        "coverage": 0.1144,
         "width": 1139,
         "height": 720
       }
@@ -567,7 +567,7 @@
         },
         "noglCov": {
           "backend": "canvas2d",
-          "coverage": 0.1144,
+          "coverage": 0.1143,
           "width": 1139,
           "height": 720
         }
@@ -768,8 +768,8 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 0.6,
-    "ready_landing-desktop_light_ms": 5805,
+    "paint_landing-desktop": 0.9,
+    "ready_landing-desktop_light_ms": 3612,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -800,84 +800,100 @@
     },
     "assets": [
       {
-        "file": "Alerts-Cu-Xja37.js",
-        "bytes": 5452
+        "file": "Alerts-BPCqoqvY.js",
+        "bytes": 5491
       },
       {
-        "file": "Consumer-B_5qd-rD.js",
-        "bytes": 4427
+        "file": "Consumer-qRn_cuaE.js",
+        "bytes": 4466
       },
       {
-        "file": "Explore-BuwQRbHm.js",
-        "bytes": 13838
+        "file": "Explore-BW_B2ttz.js",
+        "bytes": 9514
       },
       {
-        "file": "Home-B44jYcR8.js",
-        "bytes": 12238
+        "file": "Home-Cpu1-6jF.js",
+        "bytes": 12277
       },
       {
         "file": "Lab-ByI58R1Q.css",
         "bytes": 12187
       },
       {
-        "file": "Lab-esRqz5v2.js",
+        "file": "Lab-DRZLPJfj.js",
         "bytes": 22432
       },
       {
-        "file": "MechanismStage-C1ykcNEA.js",
+        "file": "MechanismStage-CUsZGbUM.js",
         "bytes": 16356
       },
       {
-        "file": "Onboarding-CTt8xgCZ.js",
+        "file": "Onboarding-DWb0jd6P.js",
         "bytes": 15111
       },
       {
-        "file": "Overview-BqYKTOL8.js",
-        "bytes": 15505
+        "file": "Overview-CeATe-Zt.js",
+        "bytes": 15544
       },
       {
-        "file": "Pipeline-IzFXUjDI.js",
-        "bytes": 25597
+        "file": "Pipeline-DGN9eJ-k.js",
+        "bytes": 25636
       },
       {
-        "file": "Playground-BVwJZt5G.js",
+        "file": "Playground-DgYdkM04.js",
         "bytes": 60270
       },
       {
-        "file": "Quality-BU6YAMui.js",
-        "bytes": 3981
+        "file": "Quality-BPB6sxiF.js",
+        "bytes": 4020
       },
       {
-        "file": "Quarantine-DaOgUBV1.js",
-        "bytes": 3857
+        "file": "Quarantine-CMQxzq8D.js",
+        "bytes": 3896
       },
       {
-        "file": "SourceDetail-BWfQK-YJ.js",
-        "bytes": 18007
+        "file": "SourceDetail-CUYjoseN.js",
+        "bytes": 18046
       },
       {
-        "file": "Sources-BX962zQ9.js",
-        "bytes": 16669
+        "file": "Sources-X-KiJu8L.js",
+        "bytes": 16703
+      },
+      {
+        "file": "Workspace-DExRjs8z.css",
+        "bytes": 9838
+      },
+      {
+        "file": "Workspace-dIiuPFRh.js",
+        "bytes": 31837
       },
       {
         "file": "bricolage-grotesque-latin-Ba5C8y9Q.woff2",
         "bytes": 48812
       },
       {
+        "file": "explore-Cc57mHev.js",
+        "bytes": 4474
+      },
+      {
         "file": "geist-mono-latin-BXecPbtd.woff2",
         "bytes": 12808
       },
       {
-        "file": "health-Do2lxqKO.js",
-        "bytes": 3014
+        "file": "health-D6ZnMLkc.js",
+        "bytes": 3012
       },
       {
         "file": "index-BFFBXkMF.css",
         "bytes": 47927
       },
       {
-        "file": "index-D4zUJsnf.js",
-        "bytes": 293934
+        "file": "index-CPTpr2NB.js",
+        "bytes": 294412
+      },
+      {
+        "file": "ingestState-ce43MDuo.js",
+        "bytes": 14149
       },
       {
         "file": "sources-CQLMbCoq.js",
@@ -888,22 +904,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-BxH05f8h.js",
+        "file": "ui-BHnrJmV_.js",
         "bytes": 1596
       },
       {
-        "file": "workspace-app-BIzjBLu-.js",
-        "bytes": 40076
+        "file": "workspace-D0YnpB8c.js",
+        "bytes": 4661
       },
       {
-        "file": "workspace-xtTatEzA.js",
-        "bytes": 4663
+        "file": "workspace-app-Bqe3zNT9.js",
+        "bytes": 26209
       }
     ],
-    "assetsTotalBytes": 778641,
+    "assetsTotalBytes": 821568,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-29T13:52:07.491Z",
+  "finishedAt": "2026-12-29T16:42:30.193Z",
   "failures": 0
 }

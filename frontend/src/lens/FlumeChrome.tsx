@@ -8,7 +8,7 @@ const THEME_KEY = 'livelens.theme';
 
 /** Flume header: brand, primary navigation (Playground, Architecture, Onboarding, Workspace),
  * a context chip and the light / dark switch. */
-export function FlumeHeader({ go, current, chip, overlay = false }: { go: (screen: Screen) => void; current: 'landing' | 'onboarding' | 'lab'; chip?: ReactNode; overlay?: boolean }) {
+export function FlumeHeader({ go, current, chip, overlay = false }: { go: (screen: Screen) => void; current: 'landing' | 'onboarding' | 'lab' | 'ws'; chip?: ReactNode; overlay?: boolean }) {
   const link = (target: Screen) => (event: React.MouseEvent) => {
     event.preventDefault();
     go(target);
@@ -24,7 +24,7 @@ export function FlumeHeader({ go, current, chip, overlay = false }: { go: (scree
         <a href="#playground/architecture" onClick={event => { event.preventDefault(); location.hash = 'playground/architecture'; }}>Architecture</a>
         <a href="#lab" aria-current={current === 'lab' ? 'page' : undefined} onClick={link('lab')}>Lab</a>
         <a href="#onboarding" aria-current={current === 'onboarding' ? 'page' : undefined} onClick={link('onboarding')}>Onboarding</a>
-        <a href="#home" onClick={link('home')}>Workspace</a>
+        <a href="#ws" aria-current={current === 'ws' ? 'page' : undefined}>Workspace</a>
       </nav>
       <span className="fl-top__spacer" />
       {chip}

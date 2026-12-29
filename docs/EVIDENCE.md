@@ -1176,3 +1176,13 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/v2_phase2b_perf_2026-12-29.md` | Landing Lighthouse mobile on the final Phase 2B dist: 98 / 98 / 98, with the host-contention runs recorded alongside. | real (this device) |
 | `evidence/v2_phase2_perf_before_after_2026-12-29.md` | Before/after performance gate: Lighthouse (score, LCP, TBT, CLS, FCP, bytes), bundle sizes and memory for the pre-split build (`cf10bab`) and the current build. | real (this device) |
 | `evidence/v2_phase2b_followup_2026-12-29.md` | Founder-review follow-up: mechanism hit areas, honest untracked record path, timeline scrubbing and speed, Lumen's four answers with contextual navigation, both-renderer sweep, context-loss continuity, swipe; harness 110/110, tests 222/222. | real (this device) |
+
+## V2 Phase 2C — Engineering Workspace (GNAR-83, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2c_2026-12-29.md` | Phase 2C scope, commands, harness 39/39 on two hosts, V1 harness pass, comparison with the approved workspace artboard, limits. | real (this device) |
+| `renders/v2-phase2c/results.json` | Raw output of `node frontend/scripts/phase2c-harness.mjs`. | real (this device) |
+| `renders/v2-phase2c/shots/` | 15 screenshots: workspace desktop/tablet/mobile × both themes, static local-setup × both themes, recorded run, each rail view. | artefact |
+| `renders/v2-phase2c/interaction.mp4` | 36 s recording: overview, window switch, sources, quarantine, alerts, recorded run, theme switch, mobile. | artefact |
+| `frontend/scripts/phase2c-harness.mjs`, `phase2c-record.mjs` | Re-runnable harness (starts the local API itself) and recording. | script |

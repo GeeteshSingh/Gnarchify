@@ -10,7 +10,7 @@ founder approves the final integration.
 | --- | --- | --- | --- |
 | **2A — Foundation and landing** | production Flume tokens + responsive layout system; Landing desktop/tablet/mobile in both themes; five refined mechanisms (WebGL + Canvas 2D fallback); Pebble eight states, docked/expanded, 40 px legibility; renderer abstraction, fallback and state continuity; navigation, loading, transitions, reduced motion; onboarding route; tests + harness | **4.5 – 6** | in review (GNAR-83) |
 | **2B — Interactive pipeline** | normal / backpressure / quarantine / source failure / recovery scenarios; stage inspection; record-level explanations; deterministic reconciliation and metric semantics | 3 – 4 | done (in review) |
-| **2C — Engineering workspace** | integrate V1 runtime capabilities: source management, pipeline health, Data Explorer, Bronze/Silver/Gold, quarantine + alerts, historical replay, buffer occupancy, throughput, freshness, latency; contextual Lumen explanations | 6 – 8 | pending |
+| **2C — Engineering workspace** | integrate V1 runtime capabilities: source management, pipeline health, Data Explorer, Bronze/Silver/Gold, quarantine + alerts, historical replay, buffer occupancy, throughput, freshness, latency; contextual Lumen explanations | 6 – 8 | done (in review) |
 | **2D — Integration and release readiness** | end-to-end verification, V1 ↔ V2 feature parity matrix, visual regression, responsive + accessibility verification, performance profiling, failure and recovery testing, deployment and rollback readiness | 3.5 – 5 | pending |
 | **Total** | | **17 – 23** | |
 
@@ -52,3 +52,16 @@ founder approves the final integration.
 - [x] Both-renderer verification for every scenario (Canvas 2D and forced WebGL), harness 110/110, tests 222/222
 - [x] Performance gate closed with a before/after table (score, LCP, TBT, CLS, bytes, memory)
 - [ ] Phase 2B review by Captain / founder
+
+## Phase 2C — GNAR-83 (engineering workspace)
+
+- [x] `#ws` route in the Flume identity (`routes/Workspace.tsx`, `lens/ws-model.ts`, `style-ws.css`) over the unchanged V1 API contracts
+- [x] Overview: four readings with unit/window/source/scope, five-mechanism stage from the health snapshot, Lumen's four answers with navigation
+- [x] Separate charts: throughput, freshness gap, buffer occupancy (only with lag evidence), processing time (not measured) — each with source, scope, unit, window and a data table
+- [x] Pipeline health by stage from `GET /api/health/snapshot`, quarantine & alerts summary
+- [x] Sources (lifecycle controls), Records & fields (Bronze/Silver/Gold), Quarantine, Alerts, Recorded runs (zero `/api` calls)
+- [x] Static-host honesty: local-setup screen with the failed probe's own message; no invented numbers
+- [x] Browser harness `phase2c-harness.mjs` 39/39 (static host + real local API, both themes, three layouts, axe 0, painted contrast 0)
+- [x] V1 harnesses stay green: `npm test` 222/222, `run-workspace-harness.sh` pass
+- [x] Recording `renders/v2-phase2c/interaction.mp4`, 15 screenshots
+- [ ] Phase 2C review by Captain / founder
