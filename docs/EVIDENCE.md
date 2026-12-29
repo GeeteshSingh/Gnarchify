@@ -1162,3 +1162,4 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-phase2a/shots/` | 17 screenshots: landing desktop/tablet/mobile × light/dark, failure, recovery, `?nogl=1`, forced WebGL, after context loss, Pebble 40 px sheet, onboarding × themes. | artefact |
 | `renders/v2-phase2a/interaction.mp4` | 45 s interaction recording: scenarios, recovery, theme switch, stage selection, mobile pager keyboard/tabs, onboarding flow. | artefact |
 | `frontend/scripts/phase2a-harness.mjs` | Re-runnable harness (build first). | script |
+| `evidence/v2_phase2a_perf_2026-12-29.md` | Lighthouse mobile performance after the code-split, font subset and landing first-paint shell: 98 / 100 / 98 on `/`, plus the CSS reset specificity fix found while verifying. | real (this device) |

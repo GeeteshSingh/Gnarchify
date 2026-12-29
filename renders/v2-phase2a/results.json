@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T10:29:52.846Z",
+  "startedAt": "2026-12-29T11:13:08.672Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -24,9 +24,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1691,
-        "width": 1145,
-        "height": 716
+        "coverage": 0.1735,
+        "width": 1139,
+        "height": 720
       }
     },
     {
@@ -35,7 +35,7 @@
       "detail": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
-        "bodyScrollWidth": 1440
+        "bodyScrollWidth": 1424
       }
     },
     {
@@ -71,9 +71,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1955,
-        "width": 704,
-        "height": 389
+        "coverage": 0.1956,
+        "width": 688,
+        "height": 380
       }
     },
     {
@@ -82,7 +82,7 @@
       "detail": {
         "scrollWidth": 768,
         "innerWidth": 768,
-        "bodyScrollWidth": 768
+        "bodyScrollWidth": 752
       }
     },
     {
@@ -118,9 +118,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.193,
-        "width": 364,
-        "height": 240
+        "coverage": 0.1889,
+        "width": 348,
+        "height": 230
       }
     },
     {
@@ -129,7 +129,7 @@
       "detail": {
         "scrollWidth": 390,
         "innerWidth": 390,
-        "bodyScrollWidth": 390
+        "bodyScrollWidth": 374
       }
     },
     {
@@ -165,9 +165,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1132,
-        "width": 1145,
-        "height": 716
+        "coverage": 0.1143,
+        "width": 1139,
+        "height": 720
       }
     },
     {
@@ -176,7 +176,7 @@
       "detail": {
         "scrollWidth": 1440,
         "innerWidth": 1440,
-        "bodyScrollWidth": 1440
+        "bodyScrollWidth": 1424
       }
     },
     {
@@ -212,9 +212,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1329,
-        "width": 704,
-        "height": 389
+        "coverage": 0.1282,
+        "width": 688,
+        "height": 380
       }
     },
     {
@@ -223,7 +223,7 @@
       "detail": {
         "scrollWidth": 768,
         "innerWidth": 768,
-        "bodyScrollWidth": 768
+        "bodyScrollWidth": 752
       }
     },
     {
@@ -259,9 +259,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1114,
-        "width": 364,
-        "height": 240
+        "coverage": 0.1112,
+        "width": 348,
+        "height": 230
       }
     },
     {
@@ -270,7 +270,7 @@
       "detail": {
         "scrollWidth": 390,
         "innerWidth": 390,
-        "bodyScrollWidth": 390
+        "bodyScrollWidth": 374
       }
     },
     {
@@ -374,7 +374,7 @@
       "detail": {
         "scrollWidth": 1363,
         "innerWidth": 1363,
-        "bodyScrollWidth": 1363
+        "bodyScrollWidth": 1347
       }
     },
     {
@@ -383,7 +383,7 @@
       "detail": {
         "scrollWidth": 1363,
         "innerWidth": 1363,
-        "bodyScrollWidth": 1363
+        "bodyScrollWidth": 1347
       }
     },
     {
@@ -392,7 +392,7 @@
       "detail": {
         "scrollWidth": 1363,
         "innerWidth": 1363,
-        "bodyScrollWidth": 1363
+        "bodyScrollWidth": 1347
       }
     },
     {
@@ -401,7 +401,7 @@
       "detail": {
         "scrollWidth": 1363,
         "innerWidth": 1363,
-        "bodyScrollWidth": 1363
+        "bodyScrollWidth": 1347
       }
     },
     {
@@ -416,9 +416,9 @@
         },
         "r1cov": {
           "backend": "canvas2d",
-          "coverage": 0.1954,
-          "width": 936,
-          "height": 517
+          "coverage": 0.195,
+          "width": 920,
+          "height": 508
         },
         "r2": {
           "cls": "fl-hero fl-hero--desktop",
@@ -567,9 +567,9 @@
         },
         "noglCov": {
           "backend": "canvas2d",
-          "coverage": 0.1133,
-          "width": 1145,
-          "height": 716
+          "coverage": 0.1143,
+          "width": 1139,
+          "height": 720
         }
       }
     },
@@ -605,7 +605,7 @@
       "name": "forced WebGL canvas painted pixels",
       "ok": true,
       "detail": {
-        "coverage": 0.8711,
+        "coverage": 0.9446,
         "samples": 42840,
         "region": [
           0,
@@ -635,8 +635,8 @@
         },
         "lostCov": {
           "backend": "canvas2d",
-          "coverage": 0.0987,
-          "width": 150,
+          "coverage": 0.1031,
+          "width": 149,
           "height": 94
         }
       }
@@ -739,7 +739,7 @@
       "detail": {
         "scrollWidth": 390,
         "innerWidth": 390,
-        "bodyScrollWidth": 390
+        "bodyScrollWidth": 374
       }
     },
     {
@@ -768,8 +768,8 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 1,
-    "ready_landing-desktop_light_ms": 5438,
+    "paint_landing-desktop": 1.2,
+    "ready_landing-desktop_light_ms": 2642,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -777,7 +777,7 @@
     "cls_onboarding-mobile-dark": 0,
     "reducedMotionStatic": true,
     "softwareWebGlFirstFrameMs": 0,
-    "webglCoverage": 0.8711,
+    "webglCoverage": 0.9446,
     "pebble40": {
       "count": 8,
       "states": [
@@ -800,30 +800,102 @@
     },
     "assets": [
       {
-        "file": "MechanismStage-CB5YvXsp.js",
+        "file": "Alerts-DRSeXnZz.js",
+        "bytes": 5452
+      },
+      {
+        "file": "Consumer-BFTGpLOK.js",
+        "bytes": 4427
+      },
+      {
+        "file": "Explore-DuI8tqb-.js",
+        "bytes": 13838
+      },
+      {
+        "file": "Home-Cu74Cas8.js",
+        "bytes": 12238
+      },
+      {
+        "file": "MechanismStage-CRu-49XR.js",
         "bytes": 16015
       },
       {
-        "file": "bricolage-grotesque-latin-X4zQ_P2z.woff2",
-        "bytes": 77836
+        "file": "Onboarding-CrWjJg4a.js",
+        "bytes": 15111
       },
       {
-        "file": "geist-mono-latin-XN7g48iV.woff2",
-        "bytes": 23128
+        "file": "Overview-BVf2b1qv.js",
+        "bytes": 15505
       },
       {
-        "file": "index-B_nnmXs6.css",
-        "bytes": 116729
+        "file": "Pipeline-DrHyba84.js",
+        "bytes": 25597
       },
       {
-        "file": "index-CRvqa93F.js",
-        "bytes": 542688
+        "file": "Playground-BQxnCOUY.js",
+        "bytes": 60270
+      },
+      {
+        "file": "Quality-EIJb-TDQ.js",
+        "bytes": 3981
+      },
+      {
+        "file": "Quarantine-BvJU82WK.js",
+        "bytes": 3857
+      },
+      {
+        "file": "SourceDetail-DNVbIV8w.js",
+        "bytes": 18007
+      },
+      {
+        "file": "Sources-BQmnfyGe.js",
+        "bytes": 16669
+      },
+      {
+        "file": "bricolage-grotesque-latin-Ba5C8y9Q.woff2",
+        "bytes": 48812
+      },
+      {
+        "file": "geist-mono-latin-BXecPbtd.woff2",
+        "bytes": 12808
+      },
+      {
+        "file": "health-D8HDk272.js",
+        "bytes": 3014
+      },
+      {
+        "file": "index-BuRMWg1n.js",
+        "bytes": 293519
+      },
+      {
+        "file": "index-C2SdeWFB.css",
+        "bytes": 47324
+      },
+      {
+        "file": "sources-CQLMbCoq.js",
+        "bytes": 10462
+      },
+      {
+        "file": "style-Cc_ifElR.css",
+        "bytes": 69422
+      },
+      {
+        "file": "ui-CmCoWUvt.js",
+        "bytes": 1596
+      },
+      {
+        "file": "workspace-TVeiZ_ZI.js",
+        "bytes": 4663
+      },
+      {
+        "file": "workspace-app-CzE-dDHl.js",
+        "bytes": 40076
       }
     ],
-    "assetsTotalBytes": 776396,
+    "assetsTotalBytes": 742663,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-29T10:31:36.381Z",
+  "finishedAt": "2026-12-29T11:14:45.544Z",
   "failures": 0
 }

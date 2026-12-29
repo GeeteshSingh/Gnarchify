@@ -110,6 +110,20 @@ concept surfaces render under `renders/v2-concepts/`. Feasibility: Three.js/R3F 
 254 kB gzip versus a 139 kB gzip V1 bundle, so V2 ships procedural 2.5D. `v1.0.0` and the production
 deployments are untouched.
 
+## V2 Phase 2A — performance gate (GNAR-83, 2026-12-29)
+
+- The single V1+2A bundle was split: non-landing routes and the V1 workspace shell
+  (`frontend/src/workspace-app.tsx`) are lazy chunks, V1 `style.css` loads on demand for V1 routes.
+  Initial JS is 293.5 kB raw / 89.4 kB gzip; the stage renderer is a 16 kB lazy chunk.
+- Fonts subset (fontTools) to the 121 characters the Flume surfaces use; `index.html` carries the
+  landing hero markup so the copy paints at HTML+CSS arrival (removed on mount, dropped on any
+  non-landing hash).
+- Lighthouse mobile on `/`: **98 / 100 / 98** (FCP/LCP 1.5–1.7 s, TBT 47–122 ms, CLS 0.0006),
+  a11y/best-practices/SEO 100 each. Evidence: `evidence/v2_phase2a_perf_2026-12-29.md`.
+- Fixed while verifying: `.fl-page button`/`.fl-page a` resets outranked `.fl-btn`, so the landing
+  CTAs rendered as plain text; resets now use `:where()`.
+- `npm test` 202/202, `phase2a-harness.mjs` 81/81, V1 route smoke clean.
+
 ## V2 Phase 2A — Flume foundation (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
 
 Branch `GNAR-83-v2-phase2a` from the frozen art-direction baseline `191b43c`; PR targets `v2`.

@@ -24,7 +24,109 @@
     <meta name="twitter:image" content="https://livelens.pages.dev/og-image.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <style>
+      #fl-cover .fl-cover { display: none; }
+      @media (max-width: 639.98px) { #fl-cover .fl-cover--mobile { display: block; } }
+      @media (min-width: 640px) and (max-width: 1099.98px) { #fl-cover .fl-cover--tablet { display: block; } }
+      @media (min-width: 1100px) { #fl-cover .fl-cover--desktop { display: block; } }
+    </style>
+    <div id="root"><div id="fl-cover">
+      <div class="fl-cover fl-cover--desktop">
+        <div class="fl-page" data-route="landing" data-flume="" data-layout="desktop">
+          <section class="fl-hero fl-hero--desktop" aria-labelledby="fl-title-d">
+            <div class="fl-hero__stage"><div class="fl-stage" data-backend="pending" data-ready="false"><div class="fl-stage__loading"><span class="fl-skeleton"></span></div></div></div>
+            <div class="fl-hero__veil" aria-hidden="true"></div>
+            <header class="fl-top fl-top--overlay">
+          <a class="fl-brand" href="#" aria-label="LiveLens home"><span class="fl-brand__mark" aria-hidden="true"></span><span>LiveLens</span></a>
+          <nav class="fl-nav" aria-label="Primary">
+            <a href="#playground">Playground</a>
+            <a href="#playground/architecture">Architecture</a>
+            <a href="#onboarding">Onboarding</a>
+            <a href="#home">Workspace</a>
+          </nav>
+          <span class="fl-top__spacer"></span>
+          <span class="fl-chip fl-chip--sim" data-testid="simulated-chip"><span class="fl-dot fl-dot--amber" aria-hidden="true"></span>Simulated scenario</span>
+        </header>
+            <div class="fl-hero__copy">
+          <p class="fl-eyebrow"><span>Flume</span><span aria-hidden="true">·</span><span>data in motion</span></p>
+          <h1 id="fl-title-d">See the line<br><em>before</em> it breaks.</h1>
+          <p class="fl-lead">Five mechanisms, one rail, one read. LiveLens shows an event pipeline as a system you can follow — and Lumen points at the stage that matters and says why.</p>
+          <div class="fl-cta">
+            <a class="fl-btn fl-btn--primary" href="#home">Open the workspace</a>
+            <a class="fl-btn fl-btn--ghost" href="#playground">Walk the pipeline</a>
+          </div>
+          <p class="fl-simnote" data-testid="example-note">Example shown: simulated backlog scenario — values are illustrative, not live runtime data.</p>
+        </div>
+          </section>
+        </div>
+      </div>
+      <div class="fl-cover fl-cover--tablet">
+        <div class="fl-page" data-route="landing" data-flume="" data-layout="tablet">
+          <section class="fl-hero fl-hero--tablet" aria-labelledby="fl-title-t">
+            <div class="fl-hero__stage"><div class="fl-stage" data-backend="pending" data-ready="false"><div class="fl-stage__loading"><span class="fl-skeleton"></span></div></div></div>
+            <div class="fl-hero__veil" aria-hidden="true"></div>
+            <header class="fl-top fl-top--overlay">
+          <a class="fl-brand" href="#" aria-label="LiveLens home"><span class="fl-brand__mark" aria-hidden="true"></span><span>LiveLens</span></a>
+          <nav class="fl-nav" aria-label="Primary">
+            <a href="#playground">Playground</a>
+            <a href="#playground/architecture">Architecture</a>
+            <a href="#onboarding">Onboarding</a>
+            <a href="#home">Workspace</a>
+          </nav>
+          <span class="fl-top__spacer"></span>
+          <span class="fl-chip fl-chip--sim" data-testid="simulated-chip"><span class="fl-dot fl-dot--amber" aria-hidden="true"></span>Simulated scenario</span>
+        </header>
+            <div class="fl-hero__copy">
+          <p class="fl-eyebrow"><span>Flume</span><span aria-hidden="true">·</span><span>data in motion</span></p>
+          <h1 id="fl-title-t">See the line<br><em>before</em> it breaks.</h1>
+          <p class="fl-lead">Five mechanisms, one rail, one read. LiveLens shows an event pipeline as a system you can follow — and Lumen points at the stage that matters and says why.</p>
+          <div class="fl-cta">
+            <a class="fl-btn fl-btn--primary" href="#home">Open the workspace</a>
+            <a class="fl-btn fl-btn--ghost" href="#playground">Walk the pipeline</a>
+          </div>
+          <p class="fl-simnote" data-testid="example-note">Example shown: simulated backlog scenario — values are illustrative, not live runtime data.</p>
+        </div>
+          </section>
+        </div>
+      </div>
+      <div class="fl-cover fl-cover--mobile">
+        <div class="fl-page" data-route="landing" data-flume="" data-layout="mobile">
+          <section class="fl-hero fl-hero--mobile" aria-labelledby="fl-title-m">
+            <div class="fl-hero__top">
+            <header class="fl-top fl-top--overlay">
+          <a class="fl-brand" href="#" aria-label="LiveLens home"><span class="fl-brand__mark" aria-hidden="true"></span><span>LiveLens</span></a>
+          <nav class="fl-nav" aria-label="Primary">
+            <a href="#playground">Playground</a>
+            <a href="#playground/architecture">Architecture</a>
+            <a href="#onboarding">Onboarding</a>
+            <a href="#home">Workspace</a>
+          </nav>
+          <span class="fl-top__spacer"></span>
+          <span class="fl-chip fl-chip--sim" data-testid="simulated-chip"><span class="fl-dot fl-dot--amber" aria-hidden="true"></span>Simulated</span>
+        </header>
+            <div class="fl-hero__copy">
+          <p class="fl-eyebrow"><span>Flume</span><span aria-hidden="true">·</span><span>data in motion</span></p>
+          <h1 id="fl-title-m">See the line<br><em>before</em> it breaks.</h1>
+          <p class="fl-lead">Five mechanisms, one rail. Tap a stage to see what it does and what Lumen reads there.</p>
+          <div class="fl-cta">
+            <a class="fl-btn fl-btn--primary" href="#home">Open the workspace</a>
+            <a class="fl-btn fl-btn--ghost" href="#playground">Walk the pipeline</a>
+          </div>
+        </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('livelens.theme');
+          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+          if (location.hash && location.hash.length > 1) document.getElementById('fl-cover').remove();
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
