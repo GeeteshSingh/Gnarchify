@@ -110,6 +110,37 @@ concept surfaces render under `renders/v2-concepts/`. Feasibility: Three.js/R3F 
 254 kB gzip versus a 139 kB gzip V1 bundle, so V2 ships procedural 2.5D. `v1.0.0` and the production
 deployments are untouched.
 
+## V2 Phase 2A — Flume foundation (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
+
+Branch `GNAR-83-v2-phase2a` from the frozen art-direction baseline `191b43c`; PR targets `v2`.
+Milestone-level estimates from the 17–23 engineer-day total are tracked in [`TASKS.md`](TASKS.md)
+(2A 4.5–6 · 2B 3–4 · 2C 6–8 · 2D 3.5–5).
+
+- **Tokens and layout**: new `flume.*` production token namespace in `design-system/tokens.json`
+  (Daylight / Nightwater palettes, self-hosted OFL faces, radii, motion) with `tokens.css` and the
+  style tile regenerated; `build_tokens.py --check` and `design_check.py` pass.
+- **Mechanism renderer** (`frontend/src/flume/**`): the frozen art-direction WebGL shader (glass
+  shell transmission, Nightwater and Chalk daylight rigs) with a functional Canvas 2D fallback,
+  automatic fallback on no WebGL, software GL, shader failure, context loss and slow first frame;
+  the framebuffer state lives in React so scenario, selection and clock survive the switch.
+  The mechanism shader is lazy-loaded (16 KB raw / 5.9 KB gzip).
+- **Pebble** (`frontend/src/lens/**`): eight deterministic states shared by shader and 2D fallback,
+  reachable only from real landing/onboarding signals (unit-tested), 40 px tile sheet
+  (`?pebbleSheet=1`), docked bubble, aria-live.
+- **Landing**: desktop, tablet and independent mobile pager compositions in both themes, headline
+  “See the line before it breaks.”, simulated scenario selector driven by the existing deterministic
+  engine (`buildScenario`), failure → recovery, stage selection, mobile pager with keyboard,
+  touch swipe and stage tabs. Onboarding at `#onboarding` (Source → Validate → Review → Start)
+  previews the three supported kinds, opens no connection and opens no `/api` request.
+- **Verification**: `npm test` 202/202; `npm run build`; `frontend/scripts/phase2a-harness.mjs`
+  81/81 checks (both themes × three layouts, axe 0, contrast 0, CLS 0, overflow 390/768/1363/1440,
+  resize, navigation, reduced motion, `?nogl=1`, forced WebGL + real context loss, 40 px Pebble,
+  onboarding); recording `renders/v2-phase2a/interaction.mp4`; evidence
+  [`evidence/v2_phase2a_2026-12-29.md`](evidence/v2_phase2a_2026-12-29.md).
+- **Measured gap**: Lighthouse mobile local shows accessibility/best-practices/SEO 100 and CLS 0,
+  but performance 50 under local 4× throttling + SwiftShader (V1 baseline 70–76 on the same host)
+  because the V1 app shell still ships in one initial chunk; carried to Phase 2D.
+
 ## Open items
 
 Active development is paused pending real-user feedback. Outstanding work is recorded as V2 items in

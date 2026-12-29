@@ -1152,3 +1152,13 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/v2_artboards_refinement_2026-12-29.md` | `node render-src.mjs` (34 + follow-up frames, exit 0) and `node render.mjs` (15 artboards); PIL size/colour check; feasibility numbers (shader bytes, asset bytes, Blender Cycles baseline). | real (this device) |
 | `docs/V2_ART_DIRECTION.md` | Direction, deliverable table, mechanism and Pebble state notes, daylight rig, workspace behaviour, weakest target, re-render commands. | docs |
 | `docs/V2_ARTBOARD_FEASIBILITY.md` | Asset pipeline, measured costs (shader bytes, CPU render times, asset sizes, Blender baseline), options and an engineer-day estimate. | measurement + estimate |
+
+## V2 Phase 2A — Flume foundation (GNAR-83, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2a_2026-12-29.md` | Phase 2A commands and results: token build/check, `npm test`, `npm run build` sizes, harness 81/81, Lighthouse mobile, bundle delta, what the founder fixes change. | real (this device) |
+| `renders/v2-phase2a/results.json` | Raw output of `node frontend/scripts/phase2a-harness.mjs` (checks, metrics, shot list). | real (this device) |
+| `renders/v2-phase2a/shots/` | 17 screenshots: landing desktop/tablet/mobile × light/dark, failure, recovery, `?nogl=1`, forced WebGL, after context loss, Pebble 40 px sheet, onboarding × themes. | artefact |
+| `renders/v2-phase2a/interaction.mp4` | 45 s interaction recording: scenarios, recovery, theme switch, stage selection, mobile pager keyboard/tabs, onboarding flow. | artefact |
+| `frontend/scripts/phase2a-harness.mjs` | Re-runnable harness (build first). | script |

@@ -3,7 +3,7 @@
  * than to a workspace screen, so `/` is always a valid, backend-free entry. */
 
 export type WorkspaceRoute = 'home' | 'overview' | 'pipeline' | 'explore' | 'sources' | 'quarantine' | 'quality' | 'consumers' | 'alerts' | 'replay' | 'source';
-export type Screen = 'landing' | 'playground' | WorkspaceRoute;
+export type Screen = 'landing' | 'playground' | 'onboarding' | WorkspaceRoute;
 
 /** Sub-views inside the playground: the five-stage walkthrough and the architecture checker. */
 export type PlaygroundView = 'walkthrough' | 'architecture';
@@ -50,6 +50,7 @@ export function screenFromHash(hash: string): Screen {
   const h = readHash(hash);
   if (h === '' || h === 'landing' || h === 'top') return 'landing';
   if (h === 'playground' || h.startsWith('playground/') || h.startsWith('playground?')) return 'playground';
+  if (h === 'onboarding' || h.startsWith('onboarding?') || h.startsWith('onboarding/')) return 'onboarding';
   const screen = h.split('?')[0];
   if ((WORKSPACE_ROUTES as string[]).includes(screen)) return screen as WorkspaceRoute;
   return 'landing';
@@ -91,6 +92,7 @@ export function documentTitle(screen: Screen, hash: string): string {
     landing: 'LiveLens — pipeline observability walkthrough',
     playground: 'Playground — LiveLens',
     'playground/architecture': 'Architecture checker — LiveLens',
+    onboarding: 'Onboarding — LiveLens',
   };
   if (names[identity]) return names[identity];
   const labels: Partial<Record<WorkspaceRoute, string>> = {

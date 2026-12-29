@@ -16,6 +16,7 @@ import { Quality } from './routes/Quality';
 import { Consumer } from './routes/Consumer';
 import { SourceDetail } from './routes/SourceDetail';
 import { Landing } from './routes/Landing';
+import { Onboarding } from './routes/Onboarding';
 import { Playground } from './routes/Playground';
 import { Brand, ThemeToggle } from './ThemeToggle';
 import { PublicShell } from './PublicShell';
@@ -37,6 +38,7 @@ import { screenFromHash, hashForScreen, readHash, hashQuery, routeIdentity, docu
 import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style.css';
+import './style-flume.css';
 
 const ICONS: Record<WorkspaceRoute, React.ReactNode> = {
   home: <><rect x="3" y="3" width="6" height="6" rx="1.5" /><rect x="11" y="3" width="6" height="6" rx="1.5" /><rect x="3" y="11" width="6" height="6" rx="1.5" /><rect x="11" y="11" width="6" height="6" rx="1.5" /></>,
@@ -362,13 +364,20 @@ function App() {
     setScreen(next);
     setRouteKey(routeIdentity(next, hash));
   };
-  if (screen === 'landing' || screen === 'playground') {
-    // One PublicShell instance spans both backend-free routes so the public header DOM
-    // node survives a landing <-> playground switch instead of being recreated.
+  if (screen === 'landing' || screen === 'onboarding') {
+    // Flume surfaces bring their own header and footer; the playground keeps the V1 public
+    // shell until Phase 2B rebuilds it in place.
+    return (
+      <RouteEntrance routeKey={routeKey}>
+        {screen === 'landing' ? <Landing go={go} /> : <Onboarding go={go} />}
+      </RouteEntrance>
+    );
+  }
+  if (screen === 'playground') {
     return (
       <PublicShell screen={screen} go={go}>
         <RouteEntrance routeKey={routeKey}>
-          {screen === 'landing' ? <Landing go={go} /> : <Playground go={go} />}
+          <Playground go={go} />
         </RouteEntrance>
       </PublicShell>
     );

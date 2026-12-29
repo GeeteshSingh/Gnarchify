@@ -1,0 +1,829 @@
+{
+  "startedAt": "2026-12-29T10:29:52.846Z",
+  "checks": [
+    {
+      "name": "landing-desktop-light identity",
+      "ok": true,
+      "detail": {
+        "h1": 1,
+        "h1Text": "See the line\nbefore it breaks.",
+        "route": "landing",
+        "layout": "fl-hero fl-hero--desktop",
+        "theme": "light",
+        "scenario": "backlog",
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true",
+        "simChip": true,
+        "labels": 5,
+        "tabs": 0
+      }
+    },
+    {
+      "name": "landing-desktop-light canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1691,
+        "width": 1145,
+        "height": 716
+      }
+    },
+    {
+      "name": "landing-desktop-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bodyScrollWidth": 1440
+      }
+    },
+    {
+      "name": "landing-desktop-light no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing-desktop-light five tied stage labels",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "landing-tablet-light identity",
+      "ok": true,
+      "detail": {
+        "h1": 1,
+        "h1Text": "See the line\nbefore it breaks.",
+        "route": "landing",
+        "layout": "fl-hero fl-hero--tablet",
+        "theme": "light",
+        "scenario": "backlog",
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true",
+        "simChip": true,
+        "labels": 5,
+        "tabs": 0
+      }
+    },
+    {
+      "name": "landing-tablet-light canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1955,
+        "width": 704,
+        "height": 389
+      }
+    },
+    {
+      "name": "landing-tablet-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "bodyScrollWidth": 768
+      }
+    },
+    {
+      "name": "landing-tablet-light no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing-tablet-light five tied stage labels",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "landing-mobile-light identity",
+      "ok": true,
+      "detail": {
+        "h1": 1,
+        "h1Text": "See the line\nbefore it breaks.",
+        "route": "landing",
+        "layout": "fl-hero fl-hero--mobile",
+        "theme": "light",
+        "scenario": "backlog",
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true",
+        "simChip": true,
+        "labels": 0,
+        "tabs": 5
+      }
+    },
+    {
+      "name": "landing-mobile-light canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.193,
+        "width": 364,
+        "height": 240
+      }
+    },
+    {
+      "name": "landing-mobile-light no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyScrollWidth": 390
+      }
+    },
+    {
+      "name": "landing-mobile-light no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing-mobile-light mobile pager has five stage tabs",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "landing-desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "h1": 1,
+        "h1Text": "See the line\nbefore it breaks.",
+        "route": "landing",
+        "layout": "fl-hero fl-hero--desktop",
+        "theme": "dark",
+        "scenario": "backlog",
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true",
+        "simChip": true,
+        "labels": 5,
+        "tabs": 0
+      }
+    },
+    {
+      "name": "landing-desktop-dark canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1132,
+        "width": 1145,
+        "height": 716
+      }
+    },
+    {
+      "name": "landing-desktop-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "bodyScrollWidth": 1440
+      }
+    },
+    {
+      "name": "landing-desktop-dark no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing-desktop-dark five tied stage labels",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "landing-tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "h1": 1,
+        "h1Text": "See the line\nbefore it breaks.",
+        "route": "landing",
+        "layout": "fl-hero fl-hero--tablet",
+        "theme": "dark",
+        "scenario": "backlog",
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true",
+        "simChip": true,
+        "labels": 5,
+        "tabs": 0
+      }
+    },
+    {
+      "name": "landing-tablet-dark canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1329,
+        "width": 704,
+        "height": 389
+      }
+    },
+    {
+      "name": "landing-tablet-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "bodyScrollWidth": 768
+      }
+    },
+    {
+      "name": "landing-tablet-dark no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing-tablet-dark five tied stage labels",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "landing-mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "h1": 1,
+        "h1Text": "See the line\nbefore it breaks.",
+        "route": "landing",
+        "layout": "fl-hero fl-hero--mobile",
+        "theme": "dark",
+        "scenario": "backlog",
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true",
+        "simChip": true,
+        "labels": 0,
+        "tabs": 5
+      }
+    },
+    {
+      "name": "landing-mobile-dark canvas painted",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "coverage": 0.1114,
+        "width": 364,
+        "height": 240
+      }
+    },
+    {
+      "name": "landing-mobile-dark no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyScrollWidth": 390
+      }
+    },
+    {
+      "name": "landing-mobile-dark no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing-mobile-dark mobile pager has five stage tabs",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "axe landing-desktop-light",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast landing-desktop-light",
+      "ok": true,
+      "detail": {
+        "measured": 77
+      }
+    },
+    {
+      "name": "CLS landing-desktop-light <= 0.02",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe landing-desktop-dark",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast landing-desktop-dark",
+      "ok": true,
+      "detail": {
+        "measured": 77
+      }
+    },
+    {
+      "name": "CLS landing-desktop-dark <= 0.02",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe landing-mobile-light",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast landing-mobile-light",
+      "ok": true,
+      "detail": {
+        "measured": 72
+      }
+    },
+    {
+      "name": "CLS landing-mobile-light <= 0.02",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe onboarding-desktop-light",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast onboarding-desktop-light",
+      "ok": true,
+      "detail": {
+        "measured": 61
+      }
+    },
+    {
+      "name": "CLS onboarding-desktop-light <= 0.02",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "axe onboarding-mobile-dark",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "painted contrast onboarding-mobile-dark",
+      "ok": true,
+      "detail": {
+        "measured": 60
+      }
+    },
+    {
+      "name": "CLS onboarding-mobile-dark <= 0.02",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "overflow 1363 landing light",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1363,
+        "innerWidth": 1363,
+        "bodyScrollWidth": 1363
+      }
+    },
+    {
+      "name": "overflow 1363 onboarding light",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1363,
+        "innerWidth": 1363,
+        "bodyScrollWidth": 1363
+      }
+    },
+    {
+      "name": "overflow 1363 landing dark",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1363,
+        "innerWidth": 1363,
+        "bodyScrollWidth": 1363
+      }
+    },
+    {
+      "name": "overflow 1363 onboarding dark",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1363,
+        "innerWidth": 1363,
+        "bodyScrollWidth": 1363
+      }
+    },
+    {
+      "name": "resize 1440 -> 1000 -> 1440 switches layout and keeps painting",
+      "ok": true,
+      "detail": {
+        "r0": true,
+        "r1": {
+          "cls": "fl-hero fl-hero--tablet",
+          "ready": "true",
+          "backend": "canvas2d"
+        },
+        "r1cov": {
+          "backend": "canvas2d",
+          "coverage": 0.1954,
+          "width": 936,
+          "height": 517
+        },
+        "r2": {
+          "cls": "fl-hero fl-hero--desktop",
+          "ready": "true"
+        }
+      }
+    },
+    {
+      "name": "navigation landing -> playground -> back preserves both routes",
+      "ok": true,
+      "detail": {
+        "nav1": {
+          "hash": "#playground",
+          "route": "playground"
+        },
+        "nav2": {
+          "hash": "",
+          "route": "landing",
+          "h1": "See the line\nbefore it breaks."
+        }
+      }
+    },
+    {
+      "name": "mobile touch targets >= 44 px",
+      "ok": true,
+      "detail": {
+        "count": 12
+      }
+    },
+    {
+      "name": "initial landing reads backlog at Store (warning)",
+      "ok": true,
+      "detail": {
+        "scenario": "backlog",
+        "selected": "1",
+        "pebble": "warning",
+        "bubble": "Store is degraded. Records stored: 101 records · simulated. Affected through its input; still functioning on existing records. (Broker queue is deep — simulated scenario.)",
+        "chips": [
+          "SIMULATED · 149 EVENTS COLLECTED AT STEP 4 OF 8",
+          "STORE · 101 RECORDS (SIMULATED)"
+        ]
+      }
+    },
+    {
+      "name": "scenario switch drives Pebble failure + engine stage states",
+      "ok": true,
+      "detail": {
+        "scenario": "source-failure",
+        "pebble": "failure",
+        "bubble": "Collect has failed. Records received: 24 records · simulated. Direct failure here; stages downstream are affected, not failed. (The poll times out — simulated scenario.)",
+        "states": [
+          "failed",
+          "degraded",
+          "degraded",
+          "degraded",
+          "degraded"
+        ]
+      }
+    },
+    {
+      "name": "recovery signal shows Pebble recovery and settles",
+      "ok": true,
+      "detail": {
+        "scenario": "normal",
+        "pebble": "recovery",
+        "bubble": "The line is coming back. Steady state continues: Store is working — records stored 101 records · simulated."
+      }
+    },
+    {
+      "name": "recovery settles to idle after the hold (normal scenario, nothing selected)",
+      "ok": true,
+      "detail": "idle"
+    },
+    {
+      "name": "stage selection updates the reading",
+      "ok": true,
+      "detail": {
+        "selected": "2",
+        "bubble": "Clean is working. Records accepted: 82 records · simulated. Path clear; no downstream impact in this step.",
+        "pressed": "true"
+      }
+    },
+    {
+      "name": "quarantine scenario shows Pebble waiting",
+      "ok": true,
+      "detail": {
+        "pebble": "waiting",
+        "bubble": "Clean is degraded. Records accepted: 14 records · simulated. Affected through its input; still functioning on existing records. 6 of 20 received records were quarantined, not dropped. (Silver quarantines six rows — simulated scenario.)"
+      }
+    },
+    {
+      "name": "mobile pager keyboard ArrowRight advances the stage",
+      "ok": true,
+      "detail": {
+        "before": {
+          "selected": "1",
+          "tab": "fl-tab-1",
+          "journey": "Stage 2 of 5 · after Collect · before Clean · records stored 101 records · simulated",
+          "pebbleSize": 40
+        },
+        "afterKey": {
+          "selected": "2",
+          "tab": "fl-tab-2",
+          "journey": "Stage 3 of 5 · after Store · before Analyse · records accepted 46 records · simulated"
+        }
+      }
+    },
+    {
+      "name": "mobile pager stage tab selects that stage",
+      "ok": true,
+      "detail": {
+        "selected": "4",
+        "tab": "fl-tab-4"
+      }
+    },
+    {
+      "name": "mobile pager touch swipe moves back a stage",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "mobile pager shows 40 px Pebble + journey context",
+      "ok": true,
+      "detail": {
+        "selected": "1",
+        "tab": "fl-tab-1",
+        "journey": "Stage 2 of 5 · after Collect · before Clean · records stored 101 records · simulated",
+        "pebbleSize": 40
+      }
+    },
+    {
+      "name": "reduced motion holds the scene on a static frame",
+      "ok": true,
+      "detail": {
+        "same": true
+      }
+    },
+    {
+      "name": "?nogl=1 explicitly uses the Canvas 2D fallback and paints",
+      "ok": true,
+      "detail": {
+        "nogl": {
+          "backend": "canvas2d",
+          "reason": "no-webgl",
+          "ready": "true"
+        },
+        "noglCov": {
+          "backend": "canvas2d",
+          "coverage": 0.1133,
+          "width": 1145,
+          "height": 716
+        }
+      }
+    },
+    {
+      "name": "fallback stays interactive (scenario change works)",
+      "ok": true,
+      "detail": {
+        "scenario": "quarantine",
+        "pebble": "waiting"
+      }
+    },
+    {
+      "name": "theme toggle switches light -> dark and repaints the scene",
+      "ok": true,
+      "detail": {
+        "theme": "dark",
+        "stored": "dark",
+        "backend": "canvas2d",
+        "reason": "software-rendering"
+      }
+    },
+    {
+      "name": "forced WebGL path compiles and renders the shader (software GL, reduced pixel budget)",
+      "ok": true,
+      "detail": {
+        "backend": "webgl",
+        "reason": "forced-webgl",
+        "ready": "true",
+        "firstMs": 0
+      }
+    },
+    {
+      "name": "forced WebGL canvas painted pixels",
+      "ok": true,
+      "detail": {
+        "coverage": 0.8711,
+        "samples": 42840,
+        "region": [
+          0,
+          340,
+          1425,
+          480
+        ]
+      }
+    },
+    {
+      "name": "WebGL context loss switches to Canvas 2D without losing state",
+      "ok": true,
+      "detail": {
+        "beforeLoss": {
+          "scenario": "source-failure",
+          "selected": "0",
+          "pebble": "failure",
+          "backend": "webgl"
+        },
+        "lost": {
+          "backend": "canvas2d",
+          "reason": "context-lost",
+          "ready": "true",
+          "scenario": "source-failure",
+          "selected": "0",
+          "pebble": "failure"
+        },
+        "lostCov": {
+          "backend": "canvas2d",
+          "coverage": 0.0987,
+          "width": 150,
+          "height": 94
+        }
+      }
+    },
+    {
+      "name": "fallback after context loss stays interactive",
+      "ok": true,
+      "detail": {
+        "scenario": "normal",
+        "pebble": "recovery",
+        "backend": "canvas2d"
+      }
+    },
+    {
+      "name": "Pebble eight states at 40 px are pairwise distinct",
+      "ok": true,
+      "detail": {
+        "count": 8,
+        "states": [
+          "idle",
+          "explaining",
+          "validating",
+          "processing",
+          "waiting",
+          "warning",
+          "failure",
+          "recovery"
+        ],
+        "unique": 8,
+        "minDelta": 6.74,
+        "minPair": [
+          "validating",
+          "processing"
+        ],
+        "size": 40
+      }
+    },
+    {
+      "name": "onboarding starts idle with Continue disabled",
+      "ok": true,
+      "detail": {
+        "step": "0",
+        "pebble": "idle",
+        "nextDisabled": true
+      }
+    },
+    {
+      "name": "choosing a kind switches Pebble to explaining and enables Continue",
+      "ok": true,
+      "detail": {
+        "pebble": "explaining",
+        "nextDisabled": false
+      }
+    },
+    {
+      "name": "validate step waits with Pebble waiting",
+      "ok": true,
+      "detail": {
+        "step": "1",
+        "pebble": "waiting",
+        "nextDisabled": true
+      }
+    },
+    {
+      "name": "validating shows Pebble processing",
+      "ok": true,
+      "detail": "processing"
+    },
+    {
+      "name": "validation completes with five checks and Pebble explaining",
+      "ok": true,
+      "detail": {
+        "checks": 5,
+        "pebble": "explaining",
+        "nextDisabled": false
+      }
+    },
+    {
+      "name": "review step shows Pebble validating",
+      "ok": true,
+      "detail": "validating"
+    },
+    {
+      "name": "start step completes without opening a connection",
+      "ok": true,
+      "detail": {
+        "step": "3",
+        "started": true,
+        "pebble": "explaining"
+      }
+    },
+    {
+      "name": "onboarding opened no /api request",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "onboarding mobile no horizontal overflow",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "bodyScrollWidth": 390
+      }
+    },
+    {
+      "name": "no console errors during the run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "landing-desktop-light.png",
+    "landing-tablet-light.png",
+    "landing-mobile-light.png",
+    "landing-desktop-dark.png",
+    "landing-tablet-dark.png",
+    "landing-mobile-dark.png",
+    "landing-desktop-light-failure.png",
+    "landing-desktop-light-recovery.png",
+    "landing-desktop-dark-nogl.png",
+    "landing-desktop-dark-webgl-forced.png",
+    "landing-desktop-dark-after-context-loss.png",
+    "pebble-states-sheet-dark.png",
+    "onboarding-desktop-light.png",
+    "onboarding-desktop-light-started.png",
+    "onboarding-desktop-dark.png",
+    "onboarding-mobile-dark.png",
+    "onboarding-mobile-light.png"
+  ],
+  "metrics": {
+    "paint_landing-desktop": 1,
+    "ready_landing-desktop_light_ms": 5438,
+    "cls_landing-desktop-light": 0,
+    "cls_landing-desktop-dark": 0,
+    "cls_landing-mobile-light": 0,
+    "cls_onboarding-desktop-light": 0,
+    "cls_onboarding-mobile-dark": 0,
+    "reducedMotionStatic": true,
+    "softwareWebGlFirstFrameMs": 0,
+    "webglCoverage": 0.8711,
+    "pebble40": {
+      "count": 8,
+      "states": [
+        "idle",
+        "explaining",
+        "validating",
+        "processing",
+        "waiting",
+        "warning",
+        "failure",
+        "recovery"
+      ],
+      "unique": 8,
+      "minDelta": 6.74,
+      "minPair": [
+        "validating",
+        "processing"
+      ],
+      "size": 40
+    },
+    "assets": [
+      {
+        "file": "MechanismStage-CB5YvXsp.js",
+        "bytes": 16015
+      },
+      {
+        "file": "bricolage-grotesque-latin-X4zQ_P2z.woff2",
+        "bytes": 77836
+      },
+      {
+        "file": "geist-mono-latin-XN7g48iV.woff2",
+        "bytes": 23128
+      },
+      {
+        "file": "index-B_nnmXs6.css",
+        "bytes": 116729
+      },
+      {
+        "file": "index-CRvqa93F.js",
+        "bytes": 542688
+      }
+    ],
+    "assetsTotalBytes": 776396,
+    "consoleErrors": []
+  },
+  "errors": [],
+  "finishedAt": "2026-12-29T10:31:36.381Z",
+  "failures": 0
+}

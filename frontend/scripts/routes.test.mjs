@@ -15,6 +15,15 @@ test('playground resolves with and without a leading slash', () => {
   assert.equal(playgroundViewFromHash('#playground?scenario=source-failure'), 'walkthrough');
 });
 
+test('onboarding resolves with and without a query', () => {
+  assert.equal(screenFromHash('#onboarding'), 'onboarding');
+  assert.equal(screenFromHash('#/onboarding'), 'onboarding');
+  assert.equal(screenFromHash('#onboarding?step=2&kind=csv.batch'), 'onboarding');
+  assert.equal(hashForScreen('onboarding'), 'onboarding');
+  assert.equal(hashQuery('#onboarding?step=2', 'step'), '2');
+  assert.equal(documentTitle('onboarding', '#onboarding'), 'Onboarding — LiveLens');
+});
+
 test('every workspace deep link keeps resolving', () => {
   for (const route of WORKSPACE_ROUTES) {
     assert.equal(screenFromHash(`#${route}`), route, route);
