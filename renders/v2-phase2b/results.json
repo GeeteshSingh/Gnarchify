@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T12:48:46.198Z",
+  "startedAt": "2026-12-29T13:31:23.743Z",
   "checks": [
     {
       "name": "lab-desktop-light identity",
@@ -16,7 +16,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1874,
+        "coverage": 0.1873,
         "width": 994,
         "height": 548
       }
@@ -66,7 +66,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1946,
+        "coverage": 0.1947,
         "width": 701,
         "height": 386
       }
@@ -663,7 +663,7 @@
           "reason": "no-webgl",
           "ready": "true"
         },
-        "coverage": 0.1874
+        "coverage": 0.1873
       }
     },
     {
@@ -968,10 +968,10 @@
     "lab-mobile-dark.png"
   ],
   "metrics": {
-    "ready_desktop_light_ms": 835,
+    "ready_desktop_light_ms": 806,
     "stepsChecked": 29
   },
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-29T12:51:00.862Z"
+  "finishedAt": "2026-12-29T13:32:48.462Z"
 }
