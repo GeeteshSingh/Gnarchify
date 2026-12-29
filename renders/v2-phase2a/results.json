@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T13:07:25.245Z",
+  "startedAt": "2026-12-29T13:50:41.959Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -567,7 +567,7 @@
         },
         "noglCov": {
           "backend": "canvas2d",
-          "coverage": 0.1143,
+          "coverage": 0.1144,
           "width": 1139,
           "height": 720
         }
@@ -605,7 +605,7 @@
       "name": "forced WebGL canvas painted pixels",
       "ok": true,
       "detail": {
-        "coverage": 0.9446,
+        "coverage": 0.9521,
         "samples": 42840,
         "region": [
           0,
@@ -768,8 +768,8 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 0.8,
-    "ready_landing-desktop_light_ms": 2953,
+    "paint_landing-desktop": 0.6,
+    "ready_landing-desktop_light_ms": 5805,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -777,7 +777,7 @@
     "cls_onboarding-mobile-dark": 0,
     "reducedMotionStatic": true,
     "softwareWebGlFirstFrameMs": 0,
-    "webglCoverage": 0.9446,
+    "webglCoverage": 0.9521,
     "pebble40": {
       "count": 8,
       "states": [
@@ -800,63 +800,63 @@
     },
     "assets": [
       {
-        "file": "Alerts-Dd1QKldQ.js",
+        "file": "Alerts-Cu-Xja37.js",
         "bytes": 5452
       },
       {
-        "file": "Consumer-6p3Di--0.js",
+        "file": "Consumer-B_5qd-rD.js",
         "bytes": 4427
       },
       {
-        "file": "Explore-CqhbGVXo.js",
+        "file": "Explore-BuwQRbHm.js",
         "bytes": 13838
       },
       {
-        "file": "Home-Oab83lCf.js",
+        "file": "Home-B44jYcR8.js",
         "bytes": 12238
-      },
-      {
-        "file": "Lab-BbETvVTi.js",
-        "bytes": 22432
       },
       {
         "file": "Lab-ByI58R1Q.css",
         "bytes": 12187
       },
       {
-        "file": "MechanismStage-F-TVmmG-.js",
+        "file": "Lab-esRqz5v2.js",
+        "bytes": 22432
+      },
+      {
+        "file": "MechanismStage-C1ykcNEA.js",
         "bytes": 16356
       },
       {
-        "file": "Onboarding-DxD4I0rz.js",
+        "file": "Onboarding-CTt8xgCZ.js",
         "bytes": 15111
       },
       {
-        "file": "Overview-CQJ_qGPu.js",
+        "file": "Overview-BqYKTOL8.js",
         "bytes": 15505
       },
       {
-        "file": "Pipeline-D51mlxc6.js",
+        "file": "Pipeline-IzFXUjDI.js",
         "bytes": 25597
       },
       {
-        "file": "Playground-CI8aqhEc.js",
+        "file": "Playground-BVwJZt5G.js",
         "bytes": 60270
       },
       {
-        "file": "Quality-3UTW2N5q.js",
+        "file": "Quality-BU6YAMui.js",
         "bytes": 3981
       },
       {
-        "file": "Quarantine-W5bY_Sqa.js",
+        "file": "Quarantine-DaOgUBV1.js",
         "bytes": 3857
       },
       {
-        "file": "SourceDetail-CxXQ7cxA.js",
+        "file": "SourceDetail-BWfQK-YJ.js",
         "bytes": 18007
       },
       {
-        "file": "Sources-BQDSuZrk.js",
+        "file": "Sources-BX962zQ9.js",
         "bytes": 16669
       },
       {
@@ -868,15 +868,15 @@
         "bytes": 12808
       },
       {
-        "file": "health-DG3svrZn.js",
+        "file": "health-Do2lxqKO.js",
         "bytes": 3014
       },
       {
-        "file": "index-C2c1DhhW.css",
-        "bytes": 47953
+        "file": "index-BFFBXkMF.css",
+        "bytes": 47927
       },
       {
-        "file": "index-iHrYuqiF.js",
+        "file": "index-D4zUJsnf.js",
         "bytes": 293934
       },
       {
@@ -888,22 +888,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-BS_w8m9i.js",
+        "file": "ui-BxH05f8h.js",
         "bytes": 1596
       },
       {
-        "file": "workspace-DMItfacY.js",
-        "bytes": 4663
+        "file": "workspace-app-BIzjBLu-.js",
+        "bytes": 40076
       },
       {
-        "file": "workspace-app-CNyYc-sc.js",
-        "bytes": 40076
+        "file": "workspace-xtTatEzA.js",
+        "bytes": 4663
       }
     ],
-    "assetsTotalBytes": 778667,
+    "assetsTotalBytes": 778641,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-29T13:08:40.745Z",
+  "finishedAt": "2026-12-29T13:52:07.491Z",
   "failures": 0
 }
