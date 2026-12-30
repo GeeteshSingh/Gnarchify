@@ -15,8 +15,8 @@ resolves to the V2 surface.
 | Recorded run (hash chain, NOT LIVE) | `#replay` | `#ws?view=runs` summary + `#replay` detail, linked from the workspace rail | **V2 summary + kept detail** |
 | Guided source onboarding | — (V2) | `#onboarding` | **V2** (Phase 2A) |
 | Workspace overview / home | `#home`, `#overview` | `#ws` overview | **V2**, both hashes **folded** |
-| Source management (list, start/pause/resume/disconnect) | `#sources` | `#ws?view=sources` | **V2**, `#sources` **folded** |
-| Source creation / validate / preview form | `#sources` | onboarding (`#onboarding`) for creation; validate/preview remain in V1 | **gap** — see below |
+| Source management (list, start/pause/resume/disconnect) | `#sources` | `#ws?view=sources` (V2) and the V1 `#sources` screen, kept reachable | **both**; `#sources` is **not folded** |
+| Source creation / validate / preview form | `#sources` | V1 `#sources` screen (add, validate, preview, lifecycle) | **kept V1**, reachable at `#sources` |
 | Source detail + classification override | `#source?id=` | unchanged V1 screen, linked from the workspace rail | **kept** |
 | Data Explorer — Bronze / Silver / Gold | `#explore` | `#ws?view=explore` | **V2**; `#explore` is **not folded** — the V1 screen stays reachable |
 | Record detail + CSV export | `#explore` (record/export) | not rebuilt in V2 | **gap** — `#explore` stays V1 so the record detail and export remain reachable there |
@@ -32,8 +32,8 @@ resolves to the V2 surface.
 ## Named gaps
 
 1. **Source creation, validate and preview forms** — V2 has the sources list with lifecycle
-   controls and the onboarding flow for adding a source; V1's validate/preview panels are not yet
-   rebuilt and `#sources` folds to `#ws?view=sources`. Onboarding validation covers the add path.
+   controls and the onboarding flow; the add / validate / preview form is the V1 `#sources` screen,
+   deliberately not folded so the full path stays reachable.
 2. **Explore record detail and CSV export** — the V2 explore view lists Bronze/Silver/Gold rows
    and the schema; the record detail panel and export link are V1-only and `#explore` folds.
 3. **Data journey component graph** (`#pipeline`) — V2 shows the five-stage health table; the

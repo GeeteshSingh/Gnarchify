@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T20:22:02.841Z",
+  "startedAt": "2026-12-30T06:19:10.745Z",
   "checks": [
     {
       "name": "landing desktop-light identity",
@@ -556,15 +556,6 @@
       }
     },
     {
-      "name": "folded #sources lands on the V2 workspace (sources)",
-      "ok": true,
-      "detail": {
-        "route": "ws",
-        "view": "sources",
-        "hash": "#ws?view=sources"
-      }
-    },
-    {
       "name": "folded #quarantine lands on the V2 workspace (quarantine)",
       "ok": true,
       "detail": {
@@ -641,7 +632,7 @@
           "records=60",
           "stored=3",
           "throughput=20.0",
-          "freshness=15.5"
+          "freshness=15.9"
         ],
         "rows": 5
       }
@@ -732,5 +723,5 @@
   ],
   "metrics": {},
   "failures": 0,
-  "finishedAt": "2026-12-29T20:24:25.089Z"
+  "finishedAt": "2026-12-30T06:21:27.407Z"
 }

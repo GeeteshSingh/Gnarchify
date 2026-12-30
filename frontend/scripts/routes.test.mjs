@@ -140,14 +140,13 @@ test('every route has a distinct, non-empty document title', () => {
 test('the V1 duplicate workspace hashes fold onto the V2 workspace', () => {
   assert.equal(foldedHash('#home'), 'ws');
   assert.equal(foldedHash('#overview'), 'ws');
-  assert.equal(foldedHash('#sources'), 'ws?view=sources');
   assert.equal(foldedHash('#quarantine'), 'ws?view=quarantine');
   assert.equal(foldedHash('#alerts'), 'ws?view=alerts');
-  assert.equal(Object.keys(FOLDED_HASHES).length, 5);
+  assert.equal(Object.keys(FOLDED_HASHES).length, 4);
 });
 
 test('hashes with no V2 replacement are not folded', () => {
-  for (const hash of ['#playground', '#playground/architecture', '#replay', '#source?id=x', '#pipeline', '#quality', '#consumers', '#explore', '#lab', '#ws', '#onboarding', '']) {
+  for (const hash of ['#playground', '#playground/architecture', '#replay', '#source?id=x', '#pipeline', '#quality', '#consumers', '#explore', '#sources', '#lab', '#ws', '#onboarding', '']) {
     assert.equal(foldedHash(hash), null, hash);
   }
 });

@@ -110,12 +110,11 @@ export function documentTitle(screen: Screen, hash: string): string {
 /** V1 workspace hashes that the V2 workspace (`#ws`) fully replaces. The app rewrites these
  * hashes to their V2 target on load and on navigation, so one product has one destination per
  * capability. Hashes with no V2 equivalent yet (`pipeline`, `quality`, `consumers`, `source`,
- * `replay`, `playground`, `explore` — whose V2 view lacks the record detail and CSV export) are
- * left alone. */
+ * `replay`, `playground`, `explore`, `sources` — whose V2 view lacks the add/validate/preview
+ * flow or the record detail and CSV export) are left alone. */
 export const FOLDED_HASHES: Record<string, string> = {
   home: 'ws',
   overview: 'ws',
-  sources: 'ws?view=sources',
   quarantine: 'ws?view=quarantine',
   alerts: 'ws?view=alerts',
 };

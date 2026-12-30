@@ -127,9 +127,10 @@ deployments are untouched.
 ## V2 Phase 2D — integration and release readiness (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
 
 - One navigation: the Flume header carries Architecture, Lab, Onboarding and Workspace; V1 hashes
-  `#home`, `#overview`, `#sources`, `#quarantine`, `#alerts` are rewritten to `#ws` views in
-  `settleHash()`; `#pipeline`, `#quality`, `#consumers`, `#replay`, `#source`, `#explore`,
-  `#playground`, `#playground/architecture` stay V1 and are linked from the workspace rail.
+  `#home`, `#overview`, `#quarantine`, `#alerts` are rewritten to `#ws` views in `settleHash()`;
+  `#sources`, `#pipeline`, `#quality`, `#consumers`, `#replay`, `#source`, `#explore`,
+  `#playground`, `#playground/architecture` stay V1 and are linked from the workspace rail. `#sources`
+  stays V1 because it carries the add / validate / preview flow and `#explore` the record detail.
 - `docs/V2_PARITY_MATRIX.md` maps every V1 capability to its V2 location and names the gaps;
   `docs/V2_DEPLOY_READINESS.md` documents the deploy path and rollback anchors and is **not
   executed**; `docs/KNOWN_LIMITATIONS.md` §15–17 record the fold, the gaps and the harness

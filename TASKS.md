@@ -68,7 +68,7 @@ founder approves the final integration.
 
 ## Phase 2D — GNAR-83 (integration and release readiness)
 
-- [x] One V1→V2 hash fold (`home`, `overview`, `sources`, `quarantine`, `alerts` → `#ws` views) via `history.replaceState` in `settleHash()`; `#explore`, `#pipeline`, `#quality`, `#consumers`, `#replay`, `#source`, `#playground`, `#playground/architecture` stay V1
+- [x] One V1→V2 hash fold (`home`, `overview`, `quarantine`, `alerts` → `#ws` views) via `history.replaceState` in `settleHash()`; `#sources`, `#explore`, `#pipeline`, `#quality`, `#consumers`, `#replay`, `#source`, `#playground`, `#playground/architecture` stay V1
 - [x] Flume header nav: Architecture, Lab, Onboarding, Workspace (the V1 `Playground` link removed); workspace rail links the V1 screens that remain
 - [x] `docs/V2_PARITY_MATRIX.md` — every V1 capability mapped to its V2 location and the named gaps
 - [x] `docs/V2_DEPLOY_READINESS.md` — deploy path, exit criteria and rollback anchors, documented and **not executed**

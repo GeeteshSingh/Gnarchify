@@ -173,7 +173,6 @@ for (const theme of ['light', 'dark']) {
 const FOLDED = [
   { hash: '#home', route: 'ws', view: 'overview' },
   { hash: '#overview', route: 'ws', view: 'overview' },
-  { hash: '#sources', route: 'ws', view: 'sources' },
   { hash: '#quarantine', route: 'ws', view: 'quarantine' },
   { hash: '#alerts', route: 'ws', view: 'alerts' },
 ];

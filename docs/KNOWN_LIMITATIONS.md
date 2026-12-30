@@ -173,10 +173,11 @@ keep their V1 markup and are reachable. The parity matrix is `docs/V2_PARITY_MAT
 
 ### 15. V1 hashes that now open the V2 workspace
 
-`#home`, `#overview`, `#sources`, `#quarantine` and `#alerts` are rewritten client-side to `#ws`
-(and its views) before route resolution. `#pipeline`, `#quality`, `#consumers`, `#replay`,
+`#home`, `#overview`, `#quarantine` and `#alerts` are rewritten client-side to `#ws` (and its
+views) before route resolution. `#sources`, `#pipeline`, `#quality`, `#consumers`, `#replay`,
 `#source?id=`, `#explore`, `#playground` and `#playground/architecture` are not folded and still
-render their V1 screens.
+render their V1 screens — `#sources` carries the add / validate / preview form and `#explore` the
+record detail and CSV export.
 
 **Do not assume** every V1 bookmark renders the same V1 screen as before. The V2 views carry the
 same API contracts but not every V1 control: see the named gaps below.
@@ -184,8 +185,8 @@ same API contracts but not every V1 control: see the named gaps below.
 ### 16. V2 gaps against V1
 
 - **Source creation, validate and preview** — the V2 sources view has the lifecycle controls
-  (start, pause, resume, disconnect); adding a source goes through `#onboarding`; the V1 validate
-  and preview panels are not rebuilt and `#sources` folds to `#ws?view=sources`.
+  (start, pause, resume, disconnect); the add / validate / preview form is the V1 `#sources` screen,
+  kept reachable at that hash.
 - **Explore record detail and CSV export** — the V2 explore view lists records and the schema;
   the V1 record detail panel and export link are not rebuilt. `#explore` is therefore **not**
   folded: the V1 screen stays reachable for that path.
