@@ -243,3 +243,12 @@ themes × two viewports.
 - **Simulated, recorded and live data remain separated** by labels: the laboratory and landing say
   SIMULATED, the recorded run says RECORDED · NOT LIVE and makes no `/api` call, and the workspace
   readings carry "operator configured; not verified from records".
+
+### 19. A full Silver store blocks the local run
+
+At the 100,000-record Silver capacity the consumer exits (`Silver capacity reached; offset not
+committed`) and `scripts/local_up.py` stops the API with it, so the workspace is unreachable until
+the store is cleared (`local_up.py --down --remove-volumes` or a new `LIVELENS_LOCAL_ROOT`). This
+is the documented retention behaviour ("no automatic expiry; consumption stops at capacity") and the
+supervisor's rule for any dead child, not a V2 change. Observed during the release-candidate
+acceptance (`evidence/v2_rc_acceptance_2026-12-30.md`, finding F2).

@@ -1197,3 +1197,13 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-phase2d/lighthouse/*.json` | Full Lighthouse mobile JSON for `/`, `#lab`, `#onboarding`, `#ws`. | real (this device) |
 | `frontend/scripts/phase2d-harness.mjs` | Re-runnable integration harness (build first). | script |
 | `docs/V2_PARITY_MATRIX.md`, `docs/V2_DEPLOY_READINESS.md` | V1→V2 capability map with named gaps; the deploy path and rollback anchors, documented and not executed. | docs |
+
+## V2 release candidate — acceptance, soak, reliability (GNAR-83, 2026-12-30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_rc_acceptance_2026-12-30.md` | Clean install → live Wikimedia ingestion → API → V2 workspace; USGS source added, validated, previewed, started, paused, resumed, disconnected through the UI; restart persistence; the 90-minute soak (60,011 → 99,043 events, 37–39 MB API RSS); broker outage, API offline, refresh, context loss, malformed records; Lighthouse on the candidate build; V1 contrast provenance; findings F1 (fixed) and F2 (open). | real (this device) |
+| `renders/v2-phase2d/interaction.mp4`, `interaction-marks.json` | End-to-end 63 s tour recorded by `frontend/scripts/phase2d-record.mjs` against the live runtime. | artefact |
+| `renders/v2-phase2d/artboard-comparison.html` / `.png` | Integrated build against the approved artboards. | artefact |
+| `renders/v2-phase2d/lighthouse/rc-*.json`, `ws-sustained-ingestion.json` | Lighthouse mobile for `/`, `#lab`, `#onboarding`, `#ws` on the candidate build with live ingestion (100 / 98 / 98 / 95 perf; `#ws` CLS 0.0085). | real (this device) |
+| `docs/V2_RELEASE_CANDIDATE.md`, `docs/V2_FOUNDER_CHECKLIST.md` | Handover: preview, route map, parity, acceptance pointers, deploy/rollback, founder click-through list. | docs |
