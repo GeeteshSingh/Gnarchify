@@ -1,6 +1,6 @@
 # V2 Parity Matrix — V1 capability → where it lives in V2 (Phase 2D, 2026-12-29)
 
-Branch `GNAR-83-v2-phase2a` (head `4e9e409`), PR #68 targets `v2`. V1 production (`main`,
+Branch `GNAR-83-v2-phase2a` (Phase 2D commit `c780f3d`), PR #68 targets `v2`. V1 production (`main`,
 `v1.0.0`) is untouched.
 
 Legend: **V2** = rebuilt in the Flume identity (landing, lab, onboarding, workspace at `#ws`);
