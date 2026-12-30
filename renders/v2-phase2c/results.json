@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T16:17:19.390Z",
+  "startedAt": "2026-12-30T11:02:30.801Z",
   "checks": [
     {
       "name": "static host shows the local-setup screen, not a dashboard",
@@ -56,9 +56,9 @@
           "measured": "true",
           "value": "60",
           "unit": "events",
-          "window": "last 15 min · 08:02–08:00 UTC",
+          "window": "last 15 min · 08:00–08:02 UTC",
           "source": "GET /api/metrics/windows · wikimedia.recentchange",
-          "scope": "RUNTIME DATA · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+          "scope": "Runtime data · operator configured; not verified from records"
         },
         {
           "id": "stored",
@@ -67,25 +67,25 @@
           "unit": "events",
           "window": "as of the last projection read",
           "source": "GET /api/health · components.projection.event_count",
-          "scope": "RUNTIME DATA · SILVER PROJECTION · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+          "scope": "Runtime data · Silver projection · operator configured; not verified from records"
         },
         {
           "id": "throughput",
           "measured": "true",
           "value": "20.0",
           "unit": "events per minute",
-          "window": "last 15 min · 08:02–08:00 UTC",
+          "window": "last 15 min · 08:00–08:02 UTC",
           "source": "GET /api/metrics/windows · wikimedia.recentchange",
-          "scope": "RUNTIME DATA · MEAN OVER RECORDED MINUTES"
+          "scope": "Runtime data · mean over recorded minutes"
         },
         {
           "id": "freshness",
           "measured": "true",
-          "value": "15.3",
+          "value": "16.1",
           "unit": "days since the last ingest",
-          "window": "at 16:17:30 UTC · latest ingest 2026-12-14T08:02:05.000Z",
+          "window": "at 11:02:41 UTC · latest ingest 2026-12-14T08:02:05.000Z",
           "source": "GET /api/health · components.projection.latest_ingest_time",
-          "scope": "RUNTIME DATA · SILVER PROJECTION · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+          "scope": "Runtime data · Silver projection · operator configured; not verified from records"
         }
       ]
     },
@@ -97,9 +97,9 @@
         "measured": "true",
         "value": "60",
         "unit": "events",
-        "window": "last 15 min · 08:02–08:00 UTC",
+        "window": "last 15 min · 08:00–08:02 UTC",
         "source": "GET /api/metrics/windows · wikimedia.recentchange",
-        "scope": "RUNTIME DATA · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+        "scope": "Runtime data · operator configured; not verified from records"
       }
     },
     {
@@ -107,13 +107,13 @@
       "ok": true,
       "detail": {
         "source": "GET /api/metrics/windows · wikimedia.recentchange",
-        "window": "last 15 min · 08:02–08:00 UTC"
+        "window": "last 15 min · 08:00–08:02 UTC"
       }
     },
     {
       "name": "the scope names the operator-configured mode, not a claim of verified live data",
       "ok": true,
-      "detail": "RUNTIME DATA · OPERATOR CONFIGURED; NOT VERIFIED FROM RECORDS"
+      "detail": "Runtime data · operator configured; not verified from records"
     },
     {
       "name": "pipeline health lists all five stages from the snapshot",
@@ -174,7 +174,7 @@
       "name": "Lumen answers four questions with navigation",
       "ok": true,
       "detail": {
-        "title": "The runtime reports degraded health.",
+        "title": "Some stages are not measured.",
         "nav": [
           "#ws?view=sources",
           "#ws?view=explore"
@@ -185,7 +185,7 @@
       "name": "the window control re-reads the same series over a different range",
       "ok": true,
       "detail": {
-        "window": "last 60 min · 08:02–08:00 UTC",
+        "window": "last 60 min · 08:00–08:02 UTC",
         "pressed": "60 min"
       }
     },
@@ -245,7 +245,7 @@
       "name": "painted contrast workspace desktop-light",
       "ok": true,
       "detail": {
-        "measured": 145
+        "measured": 147
       }
     },
     {
@@ -273,7 +273,7 @@
       "name": "painted contrast workspace mobile-light",
       "ok": true,
       "detail": {
-        "measured": 144
+        "measured": 143
       }
     },
     {
@@ -293,7 +293,7 @@
       "name": "painted contrast workspace desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 145
+        "measured": 147
       }
     },
     {
@@ -321,7 +321,7 @@
       "name": "painted contrast workspace mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 144
+        "measured": 143
       }
     },
     {
@@ -338,9 +338,9 @@
       "name": "rail and window controls are keyboard reachable",
       "ok": true,
       "detail": {
-        "rail": 8,
+        "rail": 11,
         "windows": 3,
-        "focusable": 11
+        "focusable": 14
       }
     },
     {
@@ -374,5 +374,5 @@
   "metrics": {},
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-29T16:18:25.531Z"
+  "finishedAt": "2026-12-30T11:03:39.977Z"
 }

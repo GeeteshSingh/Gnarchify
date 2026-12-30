@@ -141,11 +141,17 @@ def probe_silver(env):
     if not path or not os.path.isfile(path):
         return _check("unknown", "projection database not configured or missing (LIVELENS_DB)")
     try:
-        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=1.0) as db:
+        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0) as db:
             events = db.execute("SELECT count(*) FROM events").fetchone()[0]
             quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
             consumer = db.execute("""SELECT consecutive_retriable, total_retriable FROM consumer_health
                 WHERE id=1""").fetchone()
+    except sqlite3.OperationalError as exc:
+        text = str(exc).lower()
+        if "locked" in text or "busy" in text:
+            return _check("unknown", "projection database busy: the writer held the lock past the probe's read timeout",
+                          evidence_ref="probe:sqlite:LIVELENS_DB")
+        return _check("fail", "projection database unreadable", evidence_ref="probe:sqlite:LIVELENS_DB")
     except sqlite3.Error:
         return _check("fail", "projection database unreadable", evidence_ref="probe:sqlite:LIVELENS_DB")
     metrics = {"event_count": events, "quarantine_count": quarantined}
@@ -168,7 +174,7 @@ def probe_gold(env):
     if not path or not os.path.isfile(path):
         return _check("unknown", "projection database not configured or missing (LIVELENS_DB)")
     try:
-        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=1.0) as db:
+        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0) as db:
             rows, latest = db.execute("SELECT count(*), max(minute) FROM minute_counts").fetchone()
             sources = db.execute("SELECT count(DISTINCT source) FROM source_counts").fetchone()[0]
     except sqlite3.Error:

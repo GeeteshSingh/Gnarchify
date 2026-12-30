@@ -215,7 +215,17 @@ def consume_one(client, store, timeout=1.0):
     try:
         value = message.value()
         record = json.loads(value)
-        inserted = store.apply(record)
+        inserted = None
+        for attempt in range(6):
+            try:
+                inserted = store.apply(record)
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc).lower() and "busy" not in str(exc).lower():
+                    raise
+                if attempt == 5:
+                    raise RuntimeError("projection database locked; offset not committed") from None
+                time.sleep(0.05 * (attempt + 1))
     except (ValueError, TypeError, KeyError, UnicodeDecodeError) as exc:
         reason = str(exc)
         valid_codes = set(contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"])

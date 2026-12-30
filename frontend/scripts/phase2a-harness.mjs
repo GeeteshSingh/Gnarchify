@@ -251,7 +251,7 @@ const nav1 = await ev(`({ hash: location.hash, route: document.querySelector('ma
 await c('Runtime.evaluate', { expression: 'history.back()' });
 await sleep(900);
 const nav2 = await ev(`({ hash: location.hash, route: document.querySelector('main[data-route]')?.getAttribute('data-route'), h1: document.querySelector('h1')?.innerText })`);
-check('navigation landing -> playground -> back preserves both routes', nav1.hash === '#playground' && nav1.route === 'playground' && nav2.route === 'landing' && /See the line/.test(nav2.h1), { nav1, nav2 });
+check('navigation landing -> lab -> back preserves both routes', nav1.hash === '#lab' && nav1.route === 'lab' && nav2.route === 'landing' && /See the line/.test(nav2.h1), { nav1, nav2 });
 
 // touch targets at 390 on the landing
 await goto('', '', { theme: 'light', width: 390, height: 844 });

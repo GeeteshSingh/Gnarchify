@@ -48,11 +48,11 @@ function ReadingCard({ reading }: { reading: Reading }) {
     <article className="fl-ws__kpi" data-measured={reading.measured ? 'true' : 'false'} data-reading={reading.id}>
       <header>
         <h3>{reading.label}</h3>
-        <span className="fl-ws__kpitag">{reading.scope}</span>
       </header>
       <p className="fl-ws__kpivalue"><b>{reading.value}</b> <span>{reading.unit}</span></p>
       <p className="fl-ws__kpiwindow">{reading.window}</p>
       <p className="fl-ws__kpisource">{reading.source}</p>
+      <p className="fl-ws__kpitag">{reading.scope}</p>
       <p className="fl-ws__kpinote">{reading.note ?? ''}</p>
     </article>
   );
@@ -138,14 +138,22 @@ function LumenPanel({ title, lumen }: { title: string; lumen: ReturnType<typeof 
 }
 
 function LocalSetup({ detail, recheck }: { detail: string | null; recheck: () => void }) {
+  const refused = Boolean(detail && (/\b429\b|budget|rate limit|too many/i.test(detail)));
   return (
     <section className="fl-ws__setup" data-testid="ws-local-setup">
       <h2 className="fl-section-title">This workspace runs against a local runtime</h2>
-      <p className="fl-lead">
-        The Engineering Workspace reads a LiveLens runtime running on your own machine. This page is the public
-        static site and has no API behind it, so nothing here is measured. These are not zero readings — the
-        runtime was never reached.
-      </p>
+      {refused ? (
+        <p className="fl-lead">
+          The runtime answered this page but refused the request (the request budget was exhausted — HTTP 429). The
+          workspace shows no readings until the budget allows another request; these are not zero readings.
+        </p>
+      ) : (
+        <p className="fl-lead">
+          The Engineering Workspace reads a LiveLens runtime running on your own machine. This page is the public
+          static site and has no API behind it, so nothing here is measured. These are not zero readings — the
+          runtime was never reached.
+        </p>
+      )}
       <pre className="fl-ws__cmd" tabIndex={0} role="region" aria-label="Local runtime start commands"><code>{RUNTIME_START_COMMANDS.join('\n')}</code></pre>
       <div className="fl-ws__setuprow">
         <button type="button" className="fl-btn fl-btn--primary" onClick={recheck}>Recheck the runtime</button>
@@ -160,7 +168,7 @@ function LocalSetup({ detail, recheck }: { detail: string | null; recheck: () =>
 
 function Rail({ view, windowMinutes }: { view: WsView; windowMinutes: number }) {
   return (
-    <nav className="fl-ws__rail" aria-label="Workspace">
+    <nav className="fl-ws__rail" aria-label="Workspace" tabIndex={0}>
       <p className="fl-ws__railgroup">Operate</p>
       <ul>
         {(['overview', 'sources', 'explore', 'quarantine', 'alerts'] as WsView[]).map(id => (
@@ -174,9 +182,9 @@ function Rail({ view, windowMinutes }: { view: WsView; windowMinutes: number }) 
         <li><a href={`#ws?view=runs&window=${windowMinutes}`} aria-current={view === 'runs' ? 'page' : undefined} data-view="runs">Recorded runs</a></li>
         <li><a href="#lab" data-nav-lab>Pipeline laboratory</a></li>
         <li><a href="#playground/architecture">Architecture checker</a></li>
-        <li><a href="#quality">Data quality (V1 screen)</a></li>
-        <li><a href="#consumers">Consumer &amp; recovery (V1 screen)</a></li>
-        <li><a href="#source?id=wikimedia-harness">Source detail (V1 screen)</a></li>
+        <li><a href="#quality">Data quality</a></li>
+        <li><a href="#consumers">Consumer &amp; recovery</a></li>
+        <li><a href="#sources">All sources</a></li>
       </ul>
       <p className="fl-caption fl-ws__railnote">Numbers come from the local runtime. When no runtime answers, this workspace shows the setup screen instead of a dashboard.</p>
     </nav>
@@ -213,11 +221,12 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
 
   // The readings start with the probe rather than after it: a static host answers the probe with a
   // failure, these reads fail alongside it, and the setup screen replaces them either way.
-  const projection = useObservation('ws-projection', loadProjection, needsRuntime);
-  const snapshot = useObservation('ws-snapshot', loadSnapshot, needsRuntime);
-  const lag = useObservation('ws-lag', loadConsumerLag, needsRuntime && view === 'overview');
-  const dead = useObservation('ws-dead', loadDeadLetters, needsRuntime && (view === 'quarantine' || view === 'overview'));
-  const sourcesState = useObservation('ws-sources', loadWorkspaceState, needsRuntime && !blocked && view === 'sources');
+  const REFRESH_MS = 15000;
+  const projection = useObservation('ws-projection', loadProjection, needsRuntime, REFRESH_MS);
+  const snapshot = useObservation('ws-snapshot', loadSnapshot, needsRuntime, REFRESH_MS);
+  const lag = useObservation('ws-lag', loadConsumerLag, needsRuntime && view === 'overview', REFRESH_MS);
+  const dead = useObservation('ws-dead', loadDeadLetters, needsRuntime && (view === 'quarantine' || view === 'overview'), REFRESH_MS);
+  const sourcesState = useObservation('ws-sources', loadWorkspaceState, needsRuntime && !blocked && view === 'sources', REFRESH_MS);
   const tiers = useObservation('ws-tiers', loadTiers, needsRuntime && !blocked && view === 'explore');
   const anomalies = useObservation('ws-anomalies', signal => loadAnomalies(SOURCE, signal), needsRuntime && !blocked && view === 'alerts');
   const replay = useObservation('ws-replay', loadReplay, view === 'runs');
@@ -283,6 +292,13 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
           </header>
 
           {blocked && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} />}
+
+          {!blocked && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
+            <p className="fl-ws__notice" role="status" data-testid="ws-stale">
+              The last refresh failed{projection.result.status === 'error' ? `: ${String((projection.result.error as Error)?.message ?? 'no answer')}` : ''}.
+              Readings shown are from the previous successful read and will update as soon as the runtime answers again.
+            </p>
+          )}
 
           {!blocked && view === 'overview' && (
             <>
@@ -398,7 +414,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
           )}
 
           {!blocked && view === 'sources' && (
-            <SourcesPanel state={sourcesState.result} />
+            <SourcesPanel state={sourcesState.result} envIngesting={data !== null && (data.eventCount ?? 0) > 0} />
           )}
 
           {!blocked && view === 'explore' && (
@@ -422,6 +438,10 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
               {page.result.status === 'ready' ? (
                 <>
                   <p className="fl-caption" data-testid="explore-total">{page.result.data.total.toLocaleString('en-US')} rows · {page.result.data.label} · {page.result.data.semantics} · {page.result.data.columns.length} fields</p>
+                  <p className="fl-caption" data-testid="explore-page-note">
+                    Showing the first {Math.min(12, page.result.data.rows.length)} of {page.result.data.total.toLocaleString('en-US')} rows — this view is a bounded sample.{' '}
+                    <a href="#explore" onClick={event => { event.preventDefault(); location.hash = 'explore'; }}>Open the Data Explorer</a> to page through every row and export.
+                  </p>
                   <div className="fl-ws__tablewrap" tabIndex={0} role="region" aria-label="Explore rows table">
                     <table className="fl-ws__table">
                       <thead><tr>{page.result.data.columns.map((column: string) => <th key={column} scope="col">{column}</th>)}</tr></thead>
@@ -541,7 +561,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   );
 }
 
-function SourcesPanel({ state }: { state: Loaded<Awaited<ReturnType<typeof loadWorkspaceState>>> }) {
+function SourcesPanel({ state, envIngesting }: { state: Loaded<Awaited<ReturnType<typeof loadWorkspaceState>>>; envIngesting: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const api = useMemo(() => createSourcesApi(), []);
@@ -566,10 +586,15 @@ function SourcesPanel({ state }: { state: Loaded<Awaited<ReturnType<typeof loadW
       <header className="fl-ws__panelhead">
         <h2 id="ws-sources-heading">Sources</h2>
         <span className="fl-caption">GET /api/sources · {sources.length} configured</span>
+        <a className="fl-btn fl-btn--primary fl-btn--sm" data-testid="ws-add-source" href="#sources" onClick={event => { event.preventDefault(); location.hash = 'sources'; }}>Add a source</a>
       </header>
       {message && <p className="fl-ws__notice" role="status">{message}</p>}
       {sources.length === 0 ? (
-        <p className="fl-ws__empty">No source is configured yet. Add one from the onboarding flow or the V1 Sources screen.</p>
+        <p className="fl-ws__empty">
+          No source is configured in this list.{' '}
+          <a href="#sources" onClick={event => { event.preventDefault(); location.hash = 'sources'; }}>Open the Sources screen</a> to add one — Wikimedia SSE, USGS polling or a CSV upload, validate, preview and start it there.
+          {envIngesting && ' The projection already holds records: the runtime is ingesting from a source it was started with (LIVELENS_SOURCE), which is not managed here.'}
+        </p>
       ) : (
         <ul className="fl-ws__sources">
           {sources.map(source => (

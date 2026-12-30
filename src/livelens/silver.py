@@ -13,7 +13,8 @@ class Silver:
         if max_events < 1:
             raise ValueError("max_events must be positive")
         self.max_events = max_events
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, timeout=15)
+        self.db.execute("PRAGMA busy_timeout=15000")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS events (

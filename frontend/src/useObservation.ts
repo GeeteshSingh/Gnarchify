@@ -3,7 +3,7 @@ import { retryDelayMs } from './freshness';
 
 export type Loaded<T> = { status: 'loading' } | { status: 'error'; error: unknown } | { status: 'ready'; data: T };
 
-export function useObservation<T>(key: string, load: (signal: AbortSignal) => Promise<T>, active = true): { result: Loaded<T>; retry: () => void; busy: boolean } {
+export function useObservation<T>(key: string, load: (signal: AbortSignal) => Promise<T>, active = true, refreshMs = 0): { result: Loaded<T>; retry: () => void; busy: boolean } {
   const [result, setResult] = useState<Loaded<T>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -20,14 +20,17 @@ export function useObservation<T>(key: string, load: (signal: AbortSignal) => Pr
     const timeout = setTimeout(() => controller.abort(), 10000);
     let live = true;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
     // Keep a failed result on screen while a background re-attempt runs; never flash "loading".
-    setResult(current => (current.status === 'error' ? current : { status: 'loading' }));
+    // A periodic refresh keeps the previous reading on screen instead of blanking it every tick.
+    setResult(current => (current.status === 'error' || current.status === 'ready' ? current : { status: 'loading' }));
     inFlight.current = true; setBusy(true);
     load(controller.signal)
       .then(data => {
         if (!live) return;
         failures.current = 0;
         setResult({ status: 'ready', data });
+        if (refreshMs > 0) refreshTimer = setTimeout(() => setAttempt(n => n + 1), refreshMs);
       })
       .catch(error => {
         if (!live) return;
@@ -37,7 +40,7 @@ export function useObservation<T>(key: string, load: (signal: AbortSignal) => Pr
         retryTimer = setTimeout(() => setAttempt(n => n + 1), delay);
       })
       .finally(() => { inFlight.current = false; retryQueued.current = false; setBusy(false); clearTimeout(timeout); });
-    return () => { live = false; inFlight.current = false; retryQueued.current = false; setBusy(false); clearTimeout(timeout); if (retryTimer) clearTimeout(retryTimer); controller.abort(); };
-  }, [key, attempt, active]);
+    return () => { live = false; inFlight.current = false; retryQueued.current = false; setBusy(false); clearTimeout(timeout); if (retryTimer) clearTimeout(retryTimer); if (refreshTimer) clearTimeout(refreshTimer); controller.abort(); };
+  }, [key, attempt, active, refreshMs]);
   return { result, busy, retry: () => { if (inFlight.current || retryQueued.current) return; retryQueued.current = true; failures.current = 0; setAttempt(n => n + 1); } };
 }

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T13:31:23.743Z",
+  "startedAt": "2026-12-30T11:09:39.943Z",
   "checks": [
     {
       "name": "lab-desktop-light identity",
@@ -16,7 +16,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1873,
+        "coverage": 0.1874,
         "width": 994,
         "height": 548
       }
@@ -66,7 +66,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1947,
+        "coverage": 0.1946,
         "width": 701,
         "height": 386
       }
@@ -310,7 +310,7 @@
       "name": "painted contrast desktop-light",
       "ok": true,
       "detail": {
-        "measured": 236
+        "measured": 235
       }
     },
     {
@@ -322,7 +322,7 @@
       "name": "painted contrast mobile-light",
       "ok": true,
       "detail": {
-        "measured": 225
+        "measured": 224
       }
     },
     {
@@ -334,7 +334,7 @@
       "name": "painted contrast desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 236
+        "measured": 235
       }
     },
     {
@@ -346,7 +346,7 @@
       "name": "painted contrast mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 225
+        "measured": 224
       }
     },
     {
@@ -968,10 +968,10 @@
     "lab-mobile-dark.png"
   ],
   "metrics": {
-    "ready_desktop_light_ms": 806,
+    "ready_desktop_light_ms": 1569,
     "stepsChecked": 29
   },
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-29T13:32:48.462Z"
+  "finishedAt": "2026-12-30T11:11:04.915Z"
 }

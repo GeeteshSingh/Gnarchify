@@ -168,7 +168,7 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
 
         <div className="fl-lab__playback">
           <div className="fl-lab__transport" role="group" aria-label="Step playback">
-            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'PREV' })} disabled={atStart} aria-label="Previous step">Back</button>
+            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'PREV' })} disabled={atStart} aria-label="Back a step">Back</button>
             <button type="button" className="fl-btn fl-btn--primary fl-btn--sm" onClick={() => dispatch({ type: 'TOGGLE_PLAY' })} aria-pressed={state.playing} data-testid="play">
               {state.playing ? 'Pause' : 'Play'}
             </button>

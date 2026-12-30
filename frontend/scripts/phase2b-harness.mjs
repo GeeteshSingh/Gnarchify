@@ -201,7 +201,7 @@ const parseIdentity = text => {
   return { received, accepted, quarantined, pending, holds: received === accepted + quarantined + pending };
 };
 const clickNext = () => ev(`document.querySelector('.fl-lab__transport button[aria-label="Next step"]').click()`);
-const clickPrev = () => ev(`document.querySelector('.fl-lab__transport button[aria-label="Previous step"]').click()`);
+const clickPrev = () => ev(`document.querySelector('.fl-lab__transport button[aria-label="Back a step"]').click()`);
 const clickReset = () => ev(`document.querySelector('.fl-lab__transport button[aria-label="Reset to the first step"]').click()`);
 const pickScenario = id => ev(`document.querySelector('.fl-lab__scenarios [data-scenario="${id}"]').click()`);
 const atEnd = () => ev(`document.querySelector('.fl-lab__transport button[aria-label="Next step"]').disabled`);

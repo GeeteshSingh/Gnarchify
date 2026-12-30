@@ -177,15 +177,26 @@ export function Onboarding({ go }: { go: (screen: Screen) => void }) {
           <div className="fl-wizard__foot">
             <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" data-action="back" disabled={state.step === 0} onClick={() => dispatch({ type: 'BACK' })}>Back</button>
             <span className="fl-wizard__hint" data-testid="wizard-hint">{hint}</span>
-            <button
-              type="button"
-              className="fl-btn fl-btn--primary"
-              data-action="next"
-              disabled={!canContinue(state) || state.step === 3}
-              onClick={() => dispatch({ type: 'NEXT' })}
-            >
-              {continueLabel}
-            </button>
+            {state.step === 3 ? (
+              <a
+                className="fl-btn fl-btn--primary"
+                data-action="open-sources"
+                href="#sources"
+                onClick={event => { event.preventDefault(); go('sources'); }}
+              >
+                Open the Sources screen
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="fl-btn fl-btn--primary"
+                data-action="next"
+                disabled={!canContinue(state)}
+                onClick={() => dispatch({ type: 'NEXT' })}
+              >
+                {continueLabel}
+              </button>
+            )}
           </div>
         </section>
 
@@ -204,13 +215,14 @@ export function Onboarding({ go }: { go: (screen: Screen) => void }) {
                       {source.records.slice(0, 4).map((record, i) => (
                         <tr key={i}>
                           <td>{record.summary}</td>
-                          <td><span className="fl-pill" data-tone={tone('accepted')}>accepted</span></td>
-                          <td>RECORDED</td>
+                          <td><span className="fl-pill" data-tone="off">sample row</span></td>
+                          <td>RECORDED · not ingested</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
+                <p className="fl-caption">Sample rows are recorded examples of what this source yields. Nothing here is ingested — this flow opens no connection.</p>
                 <details className="fl-fields">
                   <summary>Technical fields ({source.records[0]?.fields.length ?? 0})</summary>
                   <dl>

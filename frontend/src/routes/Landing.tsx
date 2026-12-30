@@ -90,7 +90,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
               <p className="fl-lead">Five mechanisms, one rail. Tap a stage to see what it does and what Lumen reads there.</p>
               <div className="fl-cta">
                 <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('home')}>Open the workspace</button>
-                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('playground')}>Walk the pipeline</button>
+                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('lab')}>Walk the pipeline</button>
               </div>
             </div>
           </div>
@@ -118,7 +118,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
               <p className="fl-lead">Five mechanisms, one rail, one read. LiveLens shows an event pipeline as a system you can follow — and Lumen points at the stage that matters and says why.</p>
               <div className="fl-cta">
                 <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('home')}>Open the workspace</button>
-                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('playground')}>Walk the pipeline</button>
+                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('lab')}>Walk the pipeline</button>
               </div>
               <p className="fl-simnote" data-testid="example-note">Example shown: simulated {SCENARIO_CHIP[state.scenario].toLowerCase()} scenario — values are illustrative, not live runtime data.</p>
             </div>

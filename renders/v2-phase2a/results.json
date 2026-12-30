@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-29T16:41:16.167Z",
+  "startedAt": "2026-12-30T11:14:59.284Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -292,7 +292,7 @@
       "name": "painted contrast landing-desktop-light",
       "ok": true,
       "detail": {
-        "measured": 78
+        "measured": 77
       }
     },
     {
@@ -309,7 +309,7 @@
       "name": "painted contrast landing-desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 78
+        "measured": 77
       }
     },
     {
@@ -326,7 +326,7 @@
       "name": "painted contrast landing-mobile-light",
       "ok": true,
       "detail": {
-        "measured": 73
+        "measured": 72
       }
     },
     {
@@ -343,7 +343,7 @@
       "name": "painted contrast onboarding-desktop-light",
       "ok": true,
       "detail": {
-        "measured": 62
+        "measured": 61
       }
     },
     {
@@ -360,7 +360,7 @@
       "name": "painted contrast onboarding-mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 61
+        "measured": 60
       }
     },
     {
@@ -427,12 +427,12 @@
       }
     },
     {
-      "name": "navigation landing -> playground -> back preserves both routes",
+      "name": "navigation landing -> lab -> back preserves both routes",
       "ok": true,
       "detail": {
         "nav1": {
-          "hash": "#playground",
-          "route": "playground"
+          "hash": "#lab",
+          "route": "lab"
         },
         "nav2": {
           "hash": "",
@@ -605,7 +605,7 @@
       "name": "forced WebGL canvas painted pixels",
       "ok": true,
       "detail": {
-        "coverage": 0.9521,
+        "coverage": 0.9446,
         "samples": 42840,
         "region": [
           0,
@@ -769,7 +769,7 @@
   ],
   "metrics": {
     "paint_landing-desktop": 0.9,
-    "ready_landing-desktop_light_ms": 3612,
+    "ready_landing-desktop_light_ms": 4369,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -777,7 +777,7 @@
     "cls_onboarding-mobile-dark": 0,
     "reducedMotionStatic": true,
     "softwareWebGlFirstFrameMs": 0,
-    "webglCoverage": 0.9521,
+    "webglCoverage": 0.9446,
     "pebble40": {
       "count": 8,
       "states": [
@@ -800,100 +800,84 @@
     },
     "assets": [
       {
-        "file": "Alerts-BPCqoqvY.js",
+        "file": "Alerts-BzCgPUcZ.js",
         "bytes": 5491
       },
       {
-        "file": "Consumer-qRn_cuaE.js",
+        "file": "Consumer-ul3Inx79.js",
         "bytes": 4466
       },
       {
-        "file": "Explore-BW_B2ttz.js",
+        "file": "Explore-B-bi_sg0.js",
         "bytes": 9514
       },
       {
-        "file": "Home-Cpu1-6jF.js",
+        "file": "Home-DCoytXUT.js",
         "bytes": 12277
       },
       {
-        "file": "Lab-ByI58R1Q.css",
-        "bytes": 12187
+        "file": "Lab-CYq65EbZ.js",
+        "bytes": 22430
       },
       {
-        "file": "Lab-DRZLPJfj.js",
-        "bytes": 22432
-      },
-      {
-        "file": "MechanismStage-CUsZGbUM.js",
+        "file": "MechanismStage-Cj2-H38j.js",
         "bytes": 16356
       },
       {
-        "file": "Onboarding-DWb0jd6P.js",
-        "bytes": 15111
+        "file": "Onboarding-BxfLBN6x.js",
+        "bytes": 15402
       },
       {
-        "file": "Overview-CeATe-Zt.js",
+        "file": "Overview-BcDInvC1.js",
         "bytes": 15544
       },
       {
-        "file": "Pipeline-DGN9eJ-k.js",
+        "file": "Pipeline-B_IiXTI4.js",
         "bytes": 25636
       },
       {
-        "file": "Playground-DgYdkM04.js",
+        "file": "Playground-CfSgUZEX.js",
         "bytes": 60270
       },
       {
-        "file": "Quality-BPB6sxiF.js",
+        "file": "Quality-Ch2kyR1M.js",
         "bytes": 4020
       },
       {
-        "file": "Quarantine-CMQxzq8D.js",
+        "file": "Quarantine-iVYOes9G.js",
         "bytes": 3896
       },
       {
-        "file": "SourceDetail-CUYjoseN.js",
+        "file": "SourceDetail-DwAEoqtk.js",
         "bytes": 18046
       },
       {
-        "file": "Sources-X-KiJu8L.js",
+        "file": "Sources-yQ1Dr_-x.js",
         "bytes": 16703
       },
       {
-        "file": "Workspace-DExRjs8z.css",
-        "bytes": 9838
-      },
-      {
-        "file": "Workspace-dIiuPFRh.js",
-        "bytes": 31837
-      },
-      {
-        "file": "bricolage-grotesque-latin-Ba5C8y9Q.woff2",
-        "bytes": 48812
+        "file": "Workspace-DSYsqZro.js",
+        "bytes": 34609
       },
       {
         "file": "explore-Cc57mHev.js",
         "bytes": 4474
       },
       {
-        "file": "geist-mono-latin-BXecPbtd.woff2",
-        "bytes": 12808
-      },
-      {
-        "file": "health-D6ZnMLkc.js",
+        "file": "health-zNuZSVIS.js",
         "bytes": 3012
       },
       {
-        "file": "index-BFFBXkMF.css",
-        "bytes": 47927
+        "file": "index-BbMRMKxD.js",
+        "bytes": 294577
       },
       {
-        "file": "index-CPTpr2NB.js",
-        "bytes": 294412
+        "file": "index-DBoi08FQ.css",
+        "bytes": 70251
       },
       {
-        "file": "ingestState-ce43MDuo.js",
-        "bytes": 14149
+        "file": "ingestState-Bt28aScD.js",
+        "bytes": 14237
       },
       {
         "file": "sources-CQLMbCoq.js",
@@ -904,22 +888,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-BHnrJmV_.js",
+        "file": "ui-B_ZPoEEI.js",
         "bytes": 1596
       },
       {
-        "file": "workspace-D0YnpB8c.js",
+        "file": "workspace-CgReAOxw.js",
         "bytes": 4661
       },
       {
-        "file": "workspace-app-Bqe3zNT9.js",
+        "file": "workspace-app-Dz2aaWn3.js",
         "bytes": 26209
       }
     ],
-    "assetsTotalBytes": 821568,
+    "assetsTotalBytes": 763561,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-29T16:42:30.193Z",
+  "finishedAt": "2026-12-30T11:16:11.595Z",
   "failures": 0
 }

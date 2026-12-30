@@ -15,7 +15,10 @@ import './style-flume.css';
 import './style-lab.css';
 import './style-ws.css';
 
-const loadV1Css = () => import('./style.css').then(() => undefined);
+let v1CssLoaded = false;
+const loadV1Css = () => (v1CssLoaded
+  ? Promise.resolve(undefined)
+  : import('./style.css').then(() => { v1CssLoaded = true; return undefined; }));
 
 function RouteLoading({ label }: { label: string }) {
   return <div role="status" aria-live="polite" style={{ padding: 'var(--space-6, 24px)', fontSize: '0.875rem', color: 'var(--text-muted, #6b7280)' }}>{label}</div>;
@@ -85,10 +88,13 @@ function App() {
     setRouteKey(routeIdentity(next, hash));
   };
   const needsV1Css = screen !== 'landing' && screen !== 'onboarding' && screen !== 'lab' && screen !== 'ws';
-  const [v1CssReady, setV1CssReady] = useState(!needsV1Css);
+  // The V1 stylesheet is a lazy chunk: load it whenever a V1 screen is reached, not only when the
+  // first screen happened to be one, and remember it across navigations either way.
+  const [v1CssReady, setV1CssReady] = useState(v1CssLoaded);
   useEffect(() => {
     if (needsV1Css && !v1CssReady) loadV1Css().then(() => setV1CssReady(true)).catch(() => setV1CssReady(true));
   }, [needsV1Css, v1CssReady]);
+  if (needsV1Css && !v1CssReady) return <RouteLoading label="Loading…" />;
   if (screen === 'landing' || screen === 'onboarding' || screen === 'lab' || screen === 'ws') {
     // Flume surfaces bring their own header and footer; the playground keeps the V1 public
     // shell until Phase 2B rebuilds it in place.
@@ -100,7 +106,6 @@ function App() {
       </RouteEntrance>
     );
   }
-  if (needsV1Css && !v1CssReady) return <RouteLoading label="Loading…" />;
   if (screen === 'playground') {
     return (
       <PublicShell screen={screen} go={go}>

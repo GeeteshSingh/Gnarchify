@@ -52,9 +52,11 @@ export type Reading = {
 
 export const NOT_MEASURED = 'not measured';
 
-/** The last `minutes` of the window series, newest last. */
+/** The last `minutes` of the window series, oldest first, whatever order the API sent them in.
+ * `GET /api/metrics/windows` answers newest-first, so the slice is taken after ordering. */
 export function windowSlice(windows: WindowCount[], minutes: number): WindowCount[] {
-  return windows.slice(Math.max(0, windows.length - minutes));
+  const ordered = [...windows].sort((a, b) => Date.parse(a.minute) - Date.parse(b.minute));
+  return ordered.slice(Math.max(0, ordered.length - minutes));
 }
 
 export function seriesWindowLabel(points: WindowCount[], minutes: number): string {
@@ -70,7 +72,7 @@ export function modeLabel(projection: Projection | null): { word: string; tone: 
   if (!projection) return { word: 'No reading', tone: 'unknown' };
   if (projection.mode === 'live') return { word: 'Runtime data', tone: 'live' };
   if (projection.mode === 'synthetic') return { word: 'Simulated data', tone: 'simulated' };
-  return { word: 'Mode not reported', tone: 'unknown' };
+  return { word: 'Mode unspecified', tone: 'unknown' };
 }
 
 /** Provenance wording: the mode is what the operator configured, not something verified from
@@ -266,18 +268,43 @@ export function overviewLumen(projection: Projection | null, stage: StageRow[], 
       nav: [{ id: 'sources', label: 'Open Sources' }],
     };
   }
-  const unhealthy = stage.filter(row => row.state === 'amber' || row.state === 'red');
-  const health = projection.overall === 'ok' ? 'ok' : 'degraded';
+  const red = stage.filter(row => row.state === 'red');
+  const amber = stage.filter(row => row.state === 'amber');
+  const unknown = stage.filter(row => row.state !== 'green' && row.state !== 'amber' && row.state !== 'red');
+  const named = (rows: StageRow[]) => rows.map(row => row.label).join(', ');
+  const stored = `${projection.eventCount === null ? 'no stored count was reported' : `${fmt(projection.eventCount)} events are stored`}${projection.quarantineCount === null ? '' : ` and ${fmt(projection.quarantineCount)} quarantined`}`;
+  const title = red.length
+    ? 'A stage component is failing.'
+    : amber.length
+      ? 'A stage component is degraded.'
+      : unknown.length
+        ? 'Some stages are not measured.'
+        : 'Every measured stage is green.';
+  const why = red.length
+    ? `${named(red)} reported a failure in the health snapshot.`
+    : amber.length
+      ? `${named(amber)} reported a degraded state in the health snapshot.`
+      : unknown.length
+        ? `${named(unknown)} ${unknown.length === 1 ? 'is' : 'are'} not measured — the health snapshot has no reading for ${unknown.length === 1 ? 'it' : 'them'}.`
+        : 'All five stage components reported green in the health snapshot.';
+  const affected = red.length || amber.length
+    ? `${named([...red, ...amber])} — see the stage rows for each component's own reason.`
+    : unknown.length
+      ? `${named(unknown)} — nothing is inferred for a stage the snapshot does not measure.`
+      : 'No stage is flagged in the snapshot.';
+  const next = red.length
+    ? 'Open the failing component in Pipeline health or check the source in Sources.'
+    : amber.length
+      ? 'Open the degraded component in Pipeline health or check the source in Sources.'
+      : unknown.length
+        ? 'Open Pipeline health to see which component has no reading; this summary does not claim it is healthy.'
+        : 'Keep watching; nothing in the snapshot needs an action right now.';
   return {
-    title: projection.overall === 'ok' ? 'The projection reads cleanly.' : 'The runtime reports degraded health.',
-    happened: `The projection is ${health}. ${projection.eventCount === null ? 'No stored count was reported' : `${fmt(projection.eventCount)} events are stored`}${projection.quarantineCount === null ? '' : ` and ${fmt(projection.quarantineCount)} quarantined`}.`,
-    why: unhealthy.length === 0
-      ? `Every stage component in the health snapshot is green; the source probe reports ${projection.source.status.replaceAll('_', ' ')}.`
-      : `${unhealthy.map(row => row.label).join(', ')} ${unhealthy.length === 1 ? 'is' : 'are'} not green in the health snapshot.`,
-    affected: unhealthy.length === 0 ? 'No stage is flagged in the snapshot.' : `${unhealthy.map(row => row.label).join(', ')} — see the stage rows for each component's own reason.`,
-    next: unhealthy.length === 0
-      ? 'Keep watching; nothing in the snapshot needs an action right now.'
-      : `Open the affected stage's component in Pipeline health or check the source in Sources.`,
+    title,
+    happened: `The Silver projection records ${stored}.`,
+    why,
+    affected,
+    next,
     nav: [{ id: 'sources', label: 'Open Sources' }, { id: 'explore', label: 'Read the records' }],
   };
 }

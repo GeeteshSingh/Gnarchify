@@ -28,7 +28,7 @@ def _readonly_db():
     path = os.environ.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         raise HTTPException(status_code=503, detail="projection unavailable")
-    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
 
 
 def _evidence():
