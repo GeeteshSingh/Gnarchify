@@ -1207,3 +1207,10 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-phase2d/artboard-comparison.html` / `.png` | Integrated build against the approved artboards. | artefact |
 | `renders/v2-phase2d/lighthouse/rc-*.json`, `ws-sustained-ingestion.json` | Lighthouse mobile for `/`, `#lab`, `#onboarding`, `#ws` on the candidate build with live ingestion (100 / 98 / 98 / 95 perf; `#ws` CLS 0.0085). | real (this device) |
 | `docs/V2_RELEASE_CANDIDATE.md`, `docs/V2_FOUNDER_CHECKLIST.md` | Handover: preview, route map, parity, acceptance pointers, deploy/rollback, founder click-through list. | docs |
+
+## V2 review round — fixes (GNAR-83, 2026-12-30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_review_fixes_2026-12-30.md` | Finding-by-finding disposition of the four independent reviews (P0 1–4, P1 5–14, P2s), the re-verification numbers (231/231 tests, 313 Python, 81/110/39/83 harnesses, gate 5/5, Lighthouse 99/97/97/93, `#ws` CLS 0.004). | real (this device) |
+| `renders/v2-phase2d/lighthouse/rc-*.json` | Lighthouse mobile on the fixed build for `/`, `#lab`, `#onboarding`, `#ws`. | real (this device) |
