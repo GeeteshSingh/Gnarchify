@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flume — pipeline mechanisms</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  .sheet { width: 2400px; background: var(--bg); padding-bottom: 10px; }
+  .sheet-head { padding: 52px 64px 26px; align-items: flex-end; }
+  .sheet-title { font-size: 44px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; padding: 38px 64px 26px; }
+  .mech { display: flex; flex-direction: column; }
+  .frame { position: relative; border-radius: 18px; overflow: hidden; background: #0c1113; border: 1px solid rgba(232,243,240,.12); aspect-ratio: 640 / 680; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tie { width: 1px; height: 22px; background: linear-gradient(180deg, var(--aqua), transparent); margin: 0 auto; }
+  .knob { width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); margin: 0 auto; box-shadow: 0 0 0 4px color-mix(in srgb, var(--aqua) 18%, transparent); }
+  .mech h2 { font-size: 27px; letter-spacing: -0.03em; font-weight: 600; margin: 10px 0 4px; display: flex; align-items: baseline; gap: 10px; }
+  .mech h2 i { font-style: normal; font-family: var(--font-data); font-size: 11px; letter-spacing: .1em; color: var(--aqua); }
+  .role { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); margin: 0 0 14px; min-height: 62px; }
+  dl.spec { margin: 0; display: grid; grid-template-columns: 76px 1fr; row-gap: 9px; column-gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  dl.spec dt { font-family: var(--font-data); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+  dl.spec dd { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+  dl.spec dd b { color: var(--ink); font-weight: 500; }
+  .sect-head { padding: 10px 64px 0; display: flex; align-items: baseline; gap: 16px; }
+  .sect-head h3 { margin: 0; font-size: 20px; letter-spacing: -0.02em; font-weight: 600; }
+  .strip { padding: 16px 64px 0; }
+  .linewrap { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid rgba(232,243,240,.11); aspect-ratio: 1800 / 470; }
+  .linewrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .linelabels { position: relative; height: 46px; }
+  .linelabels span { position: absolute; transform: translateX(-50%); top: 0; font-family: var(--font-data); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); text-align: center; white-space: nowrap; }
+  .linelabels span::before { content: ''; display: block; width: 1px; height: 14px; margin: 0 auto 5px; background: linear-gradient(180deg, var(--aqua), transparent); }
+  .linelabels span i { font-style: normal; color: var(--ink-3); margin-left: 6px; }
+  .strip-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; padding: 14px 64px 0; }
+  .strip-notes p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .strip-notes b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body class="theme-dark">
+<div class="sheet">
+  <div class="sheet-head" style="display:flex;justify-content:space-between">
+    <div>
+      <div class="eyebrow">Flume · art direction · sheet 02 · refined</div>
+      <h1 class="sheet-title" style="margin-top:10px">Five mechanisms, one instrument</h1>
+      <p class="sheet-sub">Each mechanism is a machined object with its own silhouette and material logic, and all five sit on one rail. Intake, hold, sift, read, send — read left to right in one pass.</p>
+    </div>
+    <div class="meta" style="text-align:right">
+      <div class="caption">Light: back-left key 62°, front-right fill 40°, warm rim · daylight rig in the light sheets<br>Materials: anodised graphite · satin ceramic · brushed brass · signal glass · emissive</div>
+    </div>
+  </div>
+  <div class="rule"></div>
+  <div class="grid5" id="grid"></div>
+  <div class="sect-head"><h3>The line</h3><span class="caption">assembled on the shared rail — flow travels left to right along the emissive strip</span></div>
+  <div class="strip">
+    <div class="linewrap"><img src="src/line-wide-dark.png" alt="The five mechanisms assembled on one rail"></div>
+    <div class="linelabels" style="margin:0 56px">
+      <span style="left:23.7%">Collect<i>01</i></span>
+      <span style="left:37.2%">Store<i>02</i></span>
+      <span style="left:50.6%">Clean<i>03</i></span>
+      <span style="left:64.0%">Analyse<i>04</i></span>
+      <span style="left:77.4%">Deliver<i>05</i></span>
+    </div>
+  </div>
+  <div class="strip-notes">
+    <p><b>One rail.</b> Every mechanism mounts to one anodised channel with an emissive strip inside it. The strip carries the live state colour, so the eye reads the whole line in one pass.</p>
+    <p><b>One scale.</b> Collect and Deliver are the widest forms; Store is the heaviest; Clean the most open; Analyse the only closed cage. Each silhouette states its job.</p>
+    <p><b>Glass is real.</b> Horns, buffer window, sieve membrane, analyse core and vane tips are shells with a transmission pass — internal beads, plates and filaments are visible, not painted on.</p>
+  </div>
+  <div class="foot"><span class="caption">LiveLens · Flume direction · visual target — not implementation</span><span class="caption">rendered stills · 0 external assets</span></div>
+</div>
+<script>
+const MECH = [
+  { id: '01', name: 'Collect', key: 'collect',
+    role: 'Three glass intake horns draw events from every source into one shared throat.',
+    mat: 'borosilicate signal glass, brushed brass collars, anodised manifold',
+    geo: 'three 0.55 m horns on one manifold · 2.6 m span · 2.1 m tall',
+    func: 'one throat, three feeds · flow beads inside each horn show what is arriving',
+    state: 'normal aqua · amber when a source is limited' },
+  { id: '02', name: 'Store', key: 'store',
+    role: 'A graphite drum holds events in order; a glass window shows the fill and the plates inside.',
+    mat: 'anodised graphite drum, brass grooves and rim, satin ceramic cap, signal glass window',
+    geo: '1.2 m diameter, 1.3 m tall — the heaviest body on the rail',
+    func: 'fill column in the window = buffer level · three brass plates = ordered segments',
+    state: 'aqua → amber as the fill climbs past 60%' },
+  { id: '03', name: 'Clean', key: 'clean',
+    role: 'A sieve ring filters each event against the rule set; the chute carries rejects out of the flow.',
+    mat: 'graphite ring frame, brass sieve bars, glass filter membrane, graphite chute with brass lip',
+    geo: 'ring Ø1.9 m · five bars each way · chute angled down-right',
+    func: 'bars = rules · beads on the chute = held records, counted not dropped',
+    state: 'aqua normally · amber while records are held for review' },
+  { id: '04', name: 'Analyse', key: 'analyse',
+    role: 'A brass cage around a glass core aggregates events into readings.',
+    mat: 'brushed brass edges and vertex caps, glazed core with a live filament, graphite gyro ring, brass outer ring',
+    geo: 'octahedral cage 2.0 m across · core Ø0.68 · twin rings 1.16 / 1.33',
+    func: 'the filament and three satellites glow with aggregation rate, not volume',
+    state: 'aqua working · red when the source has failed' },
+  { id: '05', name: 'Deliver', key: 'deliver',
+    role: 'An emitter wheel fans events out to five channels; each vane tip marks one live channel.',
+    mat: 'satin ceramic vanes, brass rim and index ring, graphite hub, glass tip beads',
+    geo: 'five tapered vanes at ~31° · rim Ø2.28 m · glass tips',
+    func: 'the rim ties the fan into one wheel · tip beads = open channels',
+    state: 'tips aqua when a channel is live, grey when idle' }
+];
+const grid = document.getElementById('grid');
+for (const m of MECH) {
+  const el = document.createElement('article');
+  el.className = 'mech';
+  el.innerHTML = `
+    <div class="frame"><img src="src/mech-${m.key}-dark.png" alt="${m.name}"></div>
+    <div class="knob"></div><div class="tie"></div>
+    <h2>${m.name} <i>${m.id}</i></h2>
+    <p class="role">${m.role}</p>
+    <dl class="spec">
+      <dt>Material</dt><dd>${m.mat}</dd>
+      <dt>Geometry</dt><dd>${m.geo}</dd>
+      <dt>Function</dt><dd>${m.func}</dd>
+      <dt>State</dt><dd>${m.state}</dd>
+    </dl>`;
+  grid.appendChild(el);
+}
+Promise.all([...document.images].map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })))
+  .then(() => document.fonts.ready)
+  .then(() => { window.__done = true; });
+</script>
+</body>
+</html>

@@ -164,3 +164,91 @@ sizing tool, and not a guarantee; it shows no score.
 deploy — it is a rule of thumb expressed as a versioned check. Evidence:
 `evidence/architecture_checker_2026-12-14.md`,
 `frontend/src/playground/architecture-rules.v1.json`.
+
+## V2 Phase 2D — Flume surfaces and V1 parity (GNAR-83, 2026-12-29)
+
+The V2 branch (`v2`, PR #68) replaces the landing, adds the pipeline laboratory at `#lab`, the
+onboarding flow at `#onboarding` and the Engineering Workspace at `#ws`. The remaining V1 screens
+keep their V1 markup and are reachable. The parity matrix is `docs/V2_PARITY_MATRIX.md`.
+
+### 15. V1 hashes that now open the V2 workspace
+
+`#home`, `#overview`, `#quarantine` and `#alerts` are rewritten client-side to `#ws` (and its
+views) before route resolution. `#sources`, `#pipeline`, `#quality`, `#consumers`, `#replay`,
+`#source?id=`, `#explore`, `#playground` and `#playground/architecture` are not folded and still
+render their V1 screens — `#sources` carries the add / validate / preview form and `#explore` the
+record detail and CSV export.
+
+**Do not assume** every V1 bookmark renders the same V1 screen as before. The V2 views carry the
+same API contracts but not every V1 control: see the named gaps below.
+
+### 16. V2 gaps against V1
+
+- **Source creation, validate and preview** — the V2 sources view has the lifecycle controls
+  (start, pause, resume, disconnect); the add / validate / preview form is the V1 `#sources` screen,
+  kept reachable at that hash.
+- **Explore record detail and CSV export** — the V2 explore view lists records and the schema;
+  the V1 record detail panel and export link are not rebuilt. `#explore` is therefore **not**
+  folded: the V1 screen stays reachable for that path.
+- **Data journey component graph** (`#pipeline`) — V2 shows the five-stage health table; the full
+  component graph stays V1.
+- **Data quality, consumer/recovery, recorded-run detail and the architecture checker** — kept V1
+  screens, linked from the V2 rail/header, not rebuilt in the Flume identity.
+- **V2 analytics windows** are 15/60/240 minutes; V1's 1H/6H/24H selector and anomaly chart are
+  not carried over.
+
+### 17. V1 browser harnesses: disposition after the fold
+
+The V1 release gate (`frontend/scripts/gate-release.sh`) runs six harnesses on the V2 tree:
+`landing-harness.mjs` (rewritten for the V2 landing), `architecture-harness.mjs`,
+`responsive-harness.mjs`, `workspace-hierarchy-harness.mjs` (rewritten for `#ws`),
+`a11y-check.mjs` and `design-consistency-harness.mjs`. Three V1 harnesses were moved off the
+surfaces V2 replaced and now cover the V1 screens that remain (`#pipeline`, `#quality`,
+`#consumers`, `#replay`, `#source`, `#playground`, `#playground/architecture`).
+
+Two V1 harnesses are **retired** because the markup they asserted no longer exists in the product:
+
+- `playground-harness.mjs` asserted the V1 landing hero demo (`.hero-demo`, `[data-event-slot]`);
+  the V2 landing and the `#lab` laboratory replace it. Coverage: `phase2a-harness.mjs` (mechanism
+  geometry, reduced motion, both renderers), `landing-harness.mjs`, `phase2b-harness.mjs` (110
+  checks, scenario playback, both renderers).
+- `motion-loading-harness.mjs` asserted the V1 shell's `.route-content` / `.public-nav` route
+  entrance; the V2 surfaces use the Flume chrome. Coverage: `phase2a-harness.mjs` (reduced motion
+  holds the scene still), `phase2d-harness.mjs` (axe, reduced motion, no console errors on every
+  V2 route) and the Lighthouse CLS budget (≤0.02 per public route, `evidence/v2_phase2d_2026-12-29.md`).
+
+Also retired: `workspace-harness.mjs` (V1 workspace DOM), superseded by
+`workspace-hierarchy-harness.mjs`, which drives the same six views through the V2 rail at two
+themes × two viewports.
+
+## V2 release candidate (GNAR-83, 2026-12-30)
+
+### 18. Release-candidate limits found while accepting the candidate
+
+- **An upstream SSE drop ends the local run.** In the clean-install acceptance the Wikimedia
+  `recentchange` stream dropped mid-run after ~31 minutes (`http.client.IncompleteRead` in
+  `src/livelens/pipeline.py` `frames`), the source adapter exited with code 1, and
+  `scripts/local_up.py` — which stops whenever a supervised child dies — took the whole stack down
+  with it. Nothing was lost (the projection kept all 44,780 records) and the failure was loud, but
+  it does not reconnect on its own. This is V1 ingestion behaviour, unchanged by the V2 branch.
+  Workaround: restart the run; the data directory is preserved.
+- **The workspace runs long-lived reads against SQLite on every poll** — during the soak the API
+  process stayed at ~37–39 MB RSS while the projection grew past 54,000 records; the numbers are in
+  `evidence/v2_rc_acceptance_2026-12-30.md`.
+- **V1 colour-contrast cases are pre-existing.** `a11y-check.mjs` records colour-contrast findings on
+  the V1 `#quality`, `#consumers` and `#pipeline` screens. Running the same harness against the
+  `v2` base build (`origin/v2`) produced the same class of findings (14 cases there, 11 on this
+  branch), so they are V1 styling, not introduced by the V2 integration. They are recorded, not
+  fixed here.
+- **Simulated, recorded and live data remain separated** by labels: the laboratory and landing say
+  SIMULATED, the recorded run says RECORDED · NOT LIVE and makes no `/api` call, and the workspace
+  readings carry "operator configured; not verified from records".
+
+### 19. A full Silver store blocks the local run
+
+At the 100,000-record Silver capacity the consumer exits (`Silver capacity reached; offset not
+committed`) and `scripts/local_up.py` stops the API with it, so the workspace is unreachable until
+the store is cleared (`local_up.py --down --remove-volumes` or a new `LIVELENS_LOCAL_ROOT`). This
+is the documented retention behaviour ("no automatic expiry; consumption stops at capacity") and the
+supervisor's rule for any dead child, not a V2 change. Observed during the release-candidate
+acceptance (`evidence/v2_rc_acceptance_2026-12-30.md`, finding F2).

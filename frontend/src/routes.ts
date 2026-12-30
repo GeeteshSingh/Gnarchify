@@ -3,7 +3,7 @@
  * than to a workspace screen, so `/` is always a valid, backend-free entry. */
 
 export type WorkspaceRoute = 'home' | 'overview' | 'pipeline' | 'explore' | 'sources' | 'quarantine' | 'quality' | 'consumers' | 'alerts' | 'replay' | 'source';
-export type Screen = 'landing' | 'playground' | WorkspaceRoute;
+export type Screen = 'landing' | 'lab' | 'ws' | 'playground' | 'onboarding' | WorkspaceRoute;
 
 /** Sub-views inside the playground: the five-stage walkthrough and the architecture checker. */
 export type PlaygroundView = 'walkthrough' | 'architecture';
@@ -50,6 +50,9 @@ export function screenFromHash(hash: string): Screen {
   const h = readHash(hash);
   if (h === '' || h === 'landing' || h === 'top') return 'landing';
   if (h === 'playground' || h.startsWith('playground/') || h.startsWith('playground?')) return 'playground';
+  if (h === 'onboarding' || h.startsWith('onboarding?') || h.startsWith('onboarding/')) return 'onboarding';
+  if (h === 'lab' || h.startsWith('lab?')) return 'lab';
+  if (h === 'ws' || h.startsWith('ws?')) return 'ws';
   const screen = h.split('?')[0];
   if ((WORKSPACE_ROUTES as string[]).includes(screen)) return screen as WorkspaceRoute;
   return 'landing';
@@ -91,6 +94,9 @@ export function documentTitle(screen: Screen, hash: string): string {
     landing: 'LiveLens — pipeline observability walkthrough',
     playground: 'Playground — LiveLens',
     'playground/architecture': 'Architecture checker — LiveLens',
+    onboarding: 'Onboarding — LiveLens',
+    lab: 'Pipeline laboratory — LiveLens',
+    ws: 'Workspace — LiveLens',
   };
   if (names[identity]) return names[identity];
   const labels: Partial<Record<WorkspaceRoute, string>> = {
@@ -99,4 +105,22 @@ export function documentTitle(screen: Screen, hash: string): string {
     alerts: 'Alerts', replay: 'Recorded runs', source: 'Source detail',
   };
   return `${labels[screen as WorkspaceRoute] ?? 'Workspace'} — LiveLens`;
+}
+
+/** V1 workspace hashes that the V2 workspace (`#ws`) fully replaces. The app rewrites these
+ * hashes to their V2 target on load and on navigation, so one product has one destination per
+ * capability. Hashes with no V2 equivalent yet (`pipeline`, `quality`, `consumers`, `source`,
+ * `replay`, `playground`, `explore`, `sources` — whose V2 view lacks the add/validate/preview
+ * flow or the record detail and CSV export) are left alone. */
+export const FOLDED_HASHES: Record<string, string> = {
+  home: 'ws',
+  overview: 'ws',
+  quarantine: 'ws?view=quarantine',
+  alerts: 'ws?view=alerts',
+};
+
+/** The V2 target for a folded V1 hash, or null when the hash is not folded. */
+export function foldedHash(hash: string): string | null {
+  const head = readHash(hash).split('?')[0];
+  return Object.prototype.hasOwnProperty.call(FOLDED_HASHES, head) ? FOLDED_HASHES[head] : null;
 }

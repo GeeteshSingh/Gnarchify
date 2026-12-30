@@ -16,7 +16,7 @@
 <style>
 /* tokens:begin */
 /* LiveLens design tokens — GENERATED FILE, do not edit.
- * Source: design-system/tokens.json (sha256 9466b5172778bc2b52b1f2bc09e13f59d3eaa7c011a9101af6e50bcf54eda615)
+ * Source: design-system/tokens.json (sha256 6fd50e4d9283b332afd310b29abd37d01d4f55ad8ea7b23df63105a7b6c197b4)
  * Rebuild: python3 scripts/build_tokens.py
  * Identity: porcelain/graphite. Two appearances from one semantic palette.
  * :root carries the light appearance; dark is applied by the OS preference or [data-theme]. */
@@ -303,6 +303,42 @@
   --v2-elevation-overlay: 0 18px 48px rgba(8, 16, 32, 0.28);
   --v2-elevation-lens: 0 10px 30px rgba(8, 16, 32, 0.22);
 
+  /* flume */
+  --flume-color-canvas: #f1f2ee;
+  --flume-color-canvas-deep: #e6e8e2;
+  --flume-color-surface: #fbfbf9;
+  --flume-color-surface-raised: #ffffff;
+  --flume-color-scene: #f2f2ee;
+  --flume-color-ink: #0b1416;
+  --flume-color-ink-secondary: #35423f;
+  --flume-color-ink-tertiary: #52605d;
+  --flume-color-ink-inverse: #f6fbf9;
+  --flume-color-rule: rgba(11, 20, 22, 0.12);
+  --flume-color-rule-strong: rgba(11, 20, 22, 0.30);
+  --flume-color-signal: #0a615f;
+  --flume-color-signal-soft: #cfe8e2;
+  --flume-color-brass: #84551a;
+  --flume-color-brass-soft: #ecdcbb;
+  --flume-color-pressure: #8f510a;
+  --flume-color-pressure-soft: #f6e2c4;
+  --flume-color-danger: #9c261d;
+  --flume-color-danger-soft: #f5d9d4;
+  --flume-color-ok: #0b5f4b;
+  --flume-color-ok-soft: #cfe6dc;
+  --flume-color-focus: #0a615f;
+  --flume-font-family-display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --flume-font-family-data: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --flume-radius-chip: 999px;
+  --flume-radius-control: 9px;
+  --flume-radius-panel: 14px;
+  --flume-radius-frame: 20px;
+  --flume-duration-micro: 120ms;
+  --flume-duration-arrive: 180ms;
+  --flume-duration-move: 240ms;
+  --flume-duration-scene: 360ms;
+  --flume-easing-arrive: cubic-bezier(0.23, 1, 0.32, 1);
+  --flume-easing-move: cubic-bezier(0.77, 0, 0.175, 1);
+
   /* prefers-reduced-motion collapses every duration to the state-change floor. */
   --motion-reduced: 0ms;
 }
@@ -410,6 +446,30 @@
     --v2-color-chart-series-4: #D7C931;
     --v2-color-chart-series-5: #C4659F;
     --v2-color-chart-series-6: #9383E1;
+
+    /* flume */
+    --flume-color-canvas: #0a1113;
+    --flume-color-canvas-deep: #060c0d;
+    --flume-color-surface: #121d1f;
+    --flume-color-surface-raised: #182628;
+    --flume-color-scene: #0c1113;
+    --flume-color-ink: #e8f3f0;
+    --flume-color-ink-secondary: #a6b9b5;
+    --flume-color-ink-tertiary: #8aa09c;
+    --flume-color-ink-inverse: #061314;
+    --flume-color-rule: rgba(232, 243, 240, 0.13);
+    --flume-color-rule-strong: rgba(232, 243, 240, 0.32);
+    --flume-color-signal: #6fe7d0;
+    --flume-color-signal-soft: #123b3d;
+    --flume-color-brass: #e7b36a;
+    --flume-color-brass-soft: #3a2c17;
+    --flume-color-pressure: #ffb05c;
+    --flume-color-pressure-soft: #3d2a12;
+    --flume-color-danger: #ff8b7d;
+    --flume-color-danger-soft: #3b1a16;
+    --flume-color-ok: #4fd8bb;
+    --flume-color-ok-soft: #0e332c;
+    --flume-color-focus: #8fe9d6;
   }
 }
 
@@ -515,6 +575,30 @@
   --v2-color-chart-series-4: #D7C931;
   --v2-color-chart-series-5: #C4659F;
   --v2-color-chart-series-6: #9383E1;
+
+  /* flume */
+  --flume-color-canvas: #0a1113;
+  --flume-color-canvas-deep: #060c0d;
+  --flume-color-surface: #121d1f;
+  --flume-color-surface-raised: #182628;
+  --flume-color-scene: #0c1113;
+  --flume-color-ink: #e8f3f0;
+  --flume-color-ink-secondary: #a6b9b5;
+  --flume-color-ink-tertiary: #8aa09c;
+  --flume-color-ink-inverse: #061314;
+  --flume-color-rule: rgba(232, 243, 240, 0.13);
+  --flume-color-rule-strong: rgba(232, 243, 240, 0.32);
+  --flume-color-signal: #6fe7d0;
+  --flume-color-signal-soft: #123b3d;
+  --flume-color-brass: #e7b36a;
+  --flume-color-brass-soft: #3a2c17;
+  --flume-color-pressure: #ffb05c;
+  --flume-color-pressure-soft: #3d2a12;
+  --flume-color-danger: #ff8b7d;
+  --flume-color-danger-soft: #3b1a16;
+  --flume-color-ok: #4fd8bb;
+  --flume-color-ok-soft: #0e332c;
+  --flume-color-focus: #8fe9d6;
 }
 
 [data-theme="light"] {
@@ -619,6 +703,30 @@
   --v2-color-chart-series-4: #658412;
   --v2-color-chart-series-5: #0392BD;
   --v2-color-chart-series-6: #2F134F;
+
+  /* flume */
+  --flume-color-canvas: #f1f2ee;
+  --flume-color-canvas-deep: #e6e8e2;
+  --flume-color-surface: #fbfbf9;
+  --flume-color-surface-raised: #ffffff;
+  --flume-color-scene: #f2f2ee;
+  --flume-color-ink: #0b1416;
+  --flume-color-ink-secondary: #35423f;
+  --flume-color-ink-tertiary: #52605d;
+  --flume-color-ink-inverse: #f6fbf9;
+  --flume-color-rule: rgba(11, 20, 22, 0.12);
+  --flume-color-rule-strong: rgba(11, 20, 22, 0.30);
+  --flume-color-signal: #0a615f;
+  --flume-color-signal-soft: #cfe8e2;
+  --flume-color-brass: #84551a;
+  --flume-color-brass-soft: #ecdcbb;
+  --flume-color-pressure: #8f510a;
+  --flume-color-pressure-soft: #f6e2c4;
+  --flume-color-danger: #9c261d;
+  --flume-color-danger-soft: #f5d9d4;
+  --flume-color-ok: #0b5f4b;
+  --flume-color-ok-soft: #cfe6dc;
+  --flume-color-focus: #0a615f;
 }
 
 @media (prefers-reduced-motion: reduce) {

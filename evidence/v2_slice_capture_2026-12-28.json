@@ -1,0 +1,1315 @@
+{
+  "captures": [
+    {
+      "name": "landing",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1253,
+        "colors": 3288,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-light-1440.png"
+    },
+    {
+      "name": "landing",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.0741,
+        "colors": 1712,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-light-768.png"
+    },
+    {
+      "name": "landing",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1053,
+        "colors": 1309,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-light-390.png"
+    },
+    {
+      "name": "landing",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1253,
+        "colors": 3180,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-dark-1440.png"
+    },
+    {
+      "name": "landing",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.0741,
+        "colors": 1212,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-dark-768.png"
+    },
+    {
+      "name": "landing",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1053,
+        "colors": 977,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-dark-390.png"
+    },
+    {
+      "name": "landing-failure",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1377,
+        "colors": 5648,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-failure-light-1440.png"
+    },
+    {
+      "name": "landing-failure",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1145,
+        "colors": 3072,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-failure-light-768.png"
+    },
+    {
+      "name": "landing-failure",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1596,
+        "colors": 2451,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-failure-light-390.png"
+    },
+    {
+      "name": "landing-failure",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1378,
+        "colors": 5720,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-failure-dark-1440.png"
+    },
+    {
+      "name": "landing-failure",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1155,
+        "colors": 3318,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-failure-dark-768.png"
+    },
+    {
+      "name": "landing-failure",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1608,
+        "colors": 2710,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-failure-dark-390.png"
+    },
+    {
+      "name": "landing-nogl",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1253,
+        "colors": 3255,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-nogl-light-1440.png"
+    },
+    {
+      "name": "landing-nogl",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.0747,
+        "colors": 1966,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-nogl-light-768.png"
+    },
+    {
+      "name": "landing-nogl",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1053,
+        "colors": 1705,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-nogl-light-390.png"
+    },
+    {
+      "name": "landing-nogl",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1253,
+        "colors": 3021,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-nogl-dark-1440.png"
+    },
+    {
+      "name": "landing-nogl",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.0747,
+        "colors": 907,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-nogl-dark-768.png"
+    },
+    {
+      "name": "landing-nogl",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1053,
+        "colors": 815,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/landing-nogl-dark-390.png"
+    },
+    {
+      "name": "pipeline",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1227,
+        "colors": 2088,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-light-1440.png"
+    },
+    {
+      "name": "pipeline",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.0973,
+        "colors": 1607,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-light-768.png"
+    },
+    {
+      "name": "pipeline",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1414,
+        "colors": 1934,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-light-390.png"
+    },
+    {
+      "name": "pipeline",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1228,
+        "colors": 1864,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-dark-1440.png"
+    },
+    {
+      "name": "pipeline",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.0973,
+        "colors": 1190,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-dark-768.png"
+    },
+    {
+      "name": "pipeline",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1415,
+        "colors": 1300,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-dark-390.png"
+    },
+    {
+      "name": "pipeline-failure",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1463,
+        "colors": 3940,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-failure-light-1440.png"
+    },
+    {
+      "name": "pipeline-failure",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1316,
+        "colors": 3176,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-failure-light-768.png"
+    },
+    {
+      "name": "pipeline-failure",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.197,
+        "colors": 3836,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-failure-light-390.png"
+    },
+    {
+      "name": "pipeline-failure",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1466,
+        "colors": 4178,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-failure-dark-1440.png"
+    },
+    {
+      "name": "pipeline-failure",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1324,
+        "colors": 3378,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-failure-dark-768.png"
+    },
+    {
+      "name": "pipeline-failure",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1984,
+        "colors": 3994,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-failure-dark-390.png"
+    },
+    {
+      "name": "pipeline-nogl",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1259,
+        "colors": 3936,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-nogl-light-1440.png"
+    },
+    {
+      "name": "pipeline-nogl",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1043,
+        "colors": 3248,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-nogl-light-768.png"
+    },
+    {
+      "name": "pipeline-nogl",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1566,
+        "colors": 3664,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-nogl-light-390.png"
+    },
+    {
+      "name": "pipeline-nogl",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1259,
+        "colors": 3659,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-nogl-dark-1440.png"
+    },
+    {
+      "name": "pipeline-nogl",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1042,
+        "colors": 2776,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-nogl-dark-768.png"
+    },
+    {
+      "name": "pipeline-nogl",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#flume",
+        "nonbg": 0.1566,
+        "colors": 3069,
+        "min": 0.012,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/pipeline-nogl-dark-390.png"
+    },
+    {
+      "name": "onboarding",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/onboarding-light-1440.png"
+    },
+    {
+      "name": "onboarding",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/onboarding-light-768.png"
+    },
+    {
+      "name": "onboarding",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/onboarding-light-390.png"
+    },
+    {
+      "name": "onboarding",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/onboarding-dark-1440.png"
+    },
+    {
+      "name": "onboarding",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/onboarding-dark-768.png"
+    },
+    {
+      "name": "onboarding",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/onboarding-dark-390.png"
+    },
+    {
+      "name": "workspace",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/workspace-light-1440.png"
+    },
+    {
+      "name": "workspace",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/workspace-light-768.png"
+    },
+    {
+      "name": "workspace",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/workspace-light-390.png"
+    },
+    {
+      "name": "workspace",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/workspace-dark-1440.png"
+    },
+    {
+      "name": "workspace",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/workspace-dark-768.png"
+    },
+    {
+      "name": "workspace",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/workspace-dark-390.png"
+    },
+    {
+      "name": "lens",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig",
+        "nonbg": 0.3324,
+        "colors": 5615,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-light-1440.png"
+    },
+    {
+      "name": "lens",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig",
+        "nonbg": 0.3304,
+        "colors": 5548,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-light-768.png"
+    },
+    {
+      "name": "lens",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig",
+        "nonbg": 0.3332,
+        "colors": 4548,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-light-390.png"
+    },
+    {
+      "name": "lens",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig",
+        "nonbg": 0.332,
+        "colors": 4580,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-dark-1440.png"
+    },
+    {
+      "name": "lens",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig",
+        "nonbg": 0.3307,
+        "colors": 4560,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-dark-768.png"
+    },
+    {
+      "name": "lens",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig",
+        "nonbg": 0.3334,
+        "colors": 4280,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-dark-390.png"
+    },
+    {
+      "name": "lens-nogl",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig, .lens-stage svg",
+        "nonbg": 0.3829,
+        "colors": 4250,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-nogl-light-1440.png"
+    },
+    {
+      "name": "lens-nogl",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig, .lens-stage svg",
+        "nonbg": 0.382,
+        "colors": 4409,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-nogl-light-768.png"
+    },
+    {
+      "name": "lens-nogl",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig, .lens-stage svg",
+        "nonbg": 0.3822,
+        "colors": 2939,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-nogl-light-390.png"
+    },
+    {
+      "name": "lens-nogl",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig, .lens-stage svg",
+        "nonbg": 0.383,
+        "colors": 5020,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-nogl-dark-1440.png"
+    },
+    {
+      "name": "lens-nogl",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig, .lens-stage svg",
+        "nonbg": 0.3821,
+        "colors": 5198,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-nogl-dark-768.png"
+    },
+    {
+      "name": "lens-nogl",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": "#orbBig, .lens-stage svg",
+        "nonbg": 0.3825,
+        "colors": 3385,
+        "min": 0.05,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-nogl-dark-390.png"
+    },
+    {
+      "name": "lens-sheet",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": ".sheet-card .sc-face",
+        "nonbg": 0.1562,
+        "colors": 2137,
+        "min": 0.02,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-sheet-light-1440.png"
+    },
+    {
+      "name": "lens-sheet",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": ".sheet-card .sc-face",
+        "nonbg": 0.1452,
+        "colors": 2137,
+        "min": 0.02,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-sheet-light-768.png"
+    },
+    {
+      "name": "lens-sheet",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": ".sheet-card .sc-face",
+        "nonbg": 0.1426,
+        "colors": 2137,
+        "min": 0.02,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-sheet-light-390.png"
+    },
+    {
+      "name": "lens-sheet",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": ".sheet-card .sc-face",
+        "nonbg": 0.1562,
+        "colors": 2430,
+        "min": 0.02,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-sheet-dark-1440.png"
+    },
+    {
+      "name": "lens-sheet",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": {
+        "region": ".sheet-card .sc-face",
+        "nonbg": 0.1452,
+        "colors": 2430,
+        "min": 0.02,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-sheet-dark-768.png"
+    },
+    {
+      "name": "lens-sheet",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": {
+        "region": ".sheet-card .sc-face",
+        "nonbg": 0.1426,
+        "colors": 2430,
+        "min": 0.02,
+        "ok": true
+      },
+      "errors": [],
+      "shot": "shots/lens-sheet-dark-390.png"
+    },
+    {
+      "name": "compare",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/compare-light-1440.png"
+    },
+    {
+      "name": "compare",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/compare-light-768.png"
+    },
+    {
+      "name": "compare",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/compare-light-390.png"
+    },
+    {
+      "name": "compare",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/compare-dark-1440.png"
+    },
+    {
+      "name": "compare",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/compare-dark-768.png"
+    },
+    {
+      "name": "compare",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/compare-dark-390.png"
+    },
+    {
+      "name": "index",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/index-light-1440.png"
+    },
+    {
+      "name": "index",
+      "theme": "light",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/index-light-768.png"
+    },
+    {
+      "name": "index",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/index-light-390.png"
+    },
+    {
+      "name": "index",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/index-dark-1440.png"
+    },
+    {
+      "name": "index",
+      "theme": "dark",
+      "width": 768,
+      "height": 1024,
+      "overflow": -15,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/index-dark-768.png"
+    },
+    {
+      "name": "index",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "axe": [],
+      "paint": null,
+      "errors": [],
+      "shot": "shots/index-dark-390.png"
+    }
+  ],
+  "robustness": [
+    {
+      "name": "playback-changes-pixels-light",
+      "ok": true,
+      "detail": {
+        "s1": 249674,
+        "s2": 251191,
+        "backend": "gl"
+      }
+    },
+    {
+      "name": "theme-toggle-x4-light",
+      "ok": true,
+      "detail": {
+        "coverages": [
+          0.014,
+          0.015,
+          0.014,
+          0.015
+        ],
+        "themeNow": "light"
+      }
+    },
+    {
+      "name": "resize-keeps-scene-light",
+      "ok": true,
+      "detail": {
+        "covResize": 0.017
+      }
+    },
+    {
+      "name": "context-loss-fallback-light",
+      "ok": true,
+      "detail": {
+        "lost": "lost",
+        "backendAfter": "2d",
+        "covAfter": 0.096
+      }
+    },
+    {
+      "name": "context-loss-keeps-state-light",
+      "ok": true,
+      "detail": {
+        "beforeCounts": "[\"24\",\"24\",\"17\",\"8\",\"0\"]",
+        "afterCounts": "[\"24\",\"24\",\"17\",\"8\",\"0\"]",
+        "changes": true
+      }
+    },
+    {
+      "name": "fallback-stays-painted-light",
+      "ok": true,
+      "detail": {
+        "covSteady": 0.096
+      }
+    },
+    {
+      "name": "client-nav-to-pipeline-light",
+      "ok": true,
+      "detail": {
+        "path": "/pipeline.html"
+      }
+    },
+    {
+      "name": "playback-changes-pixels-dark",
+      "ok": true,
+      "detail": {
+        "s1": 216523,
+        "s2": 223496,
+        "backend": "gl"
+      }
+    },
+    {
+      "name": "theme-toggle-x4-dark",
+      "ok": true,
+      "detail": {
+        "coverages": [
+          0.015,
+          0.014,
+          0.015,
+          0.014
+        ],
+        "themeNow": "dark"
+      }
+    },
+    {
+      "name": "resize-keeps-scene-dark",
+      "ok": true,
+      "detail": {
+        "covResize": 0.016
+      }
+    },
+    {
+      "name": "context-loss-fallback-dark",
+      "ok": true,
+      "detail": {
+        "lost": "lost",
+        "backendAfter": "2d",
+        "covAfter": 0.073
+      }
+    },
+    {
+      "name": "context-loss-keeps-state-dark",
+      "ok": true,
+      "detail": {
+        "beforeCounts": "[\"24\",\"24\",\"17\",\"8\",\"0\"]",
+        "afterCounts": "[\"24\",\"24\",\"17\",\"8\",\"0\"]",
+        "changes": true
+      }
+    },
+    {
+      "name": "fallback-stays-painted-dark",
+      "ok": true,
+      "detail": {
+        "covSteady": 0.071
+      }
+    },
+    {
+      "name": "client-nav-to-pipeline-dark",
+      "ok": true,
+      "detail": {
+        "path": "/pipeline.html"
+      }
+    }
+  ],
+  "summary": {
+    "captures": 78,
+    "findings": 0,
+    "robustnessFails": 0
+  }
+}

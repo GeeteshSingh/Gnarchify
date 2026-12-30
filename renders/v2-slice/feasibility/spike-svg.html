@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feasibility spike — SVG + CSS 3D</title>
+<style>
+  body { margin: 0; background: #e9ece6; display: grid; place-items: center; height: 100vh; }
+  .stage { width: 380px; height: 380px; perspective: 700px; display: grid; place-items: center; }
+  .orb { width: 300px; height: 300px; transform-style: preserve-3d; animation: tilt 8s ease-in-out infinite alternate; }
+  .ring { position: absolute; inset: 22px; border-radius: 50%; border: 22px solid #b07a2e; transform: rotateX(62deg); }
+  @keyframes tilt { from { transform: rotateY(-18deg); } to { transform: rotateY(18deg); } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg class="orb" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <radialGradient id="b" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="#f6f7f2"/><stop offset=".62" stop-color="#c9d3cf"/><stop offset="1" stop-color="#8fa09c"/></radialGradient>
+      <radialGradient id="m" cx="30%" cy="30%" r="80%"><stop offset="0" stop-color="#f3d39a"/><stop offset=".55" stop-color="#b07a2e"/><stop offset="1" stop-color="#6f4713"/></radialGradient>
+      <radialGradient id="l" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#f7fbfa"/><stop offset=".5" stop-color="#9fb9b3"/><stop offset="1" stop-color="#223436"/></radialGradient>
+    </defs>
+    <ellipse cx="100" cy="102" rx="72" ry="68" fill="url(#b)"/>
+    <circle cx="100" cy="100" r="46" fill="none" stroke="url(#m)" stroke-width="12"/>
+    <circle cx="100" cy="100" r="38" fill="url(#l)"/>
+    <circle cx="100" cy="100" r="13" fill="#12201f"/>
+    <circle cx="94" cy="84" r="9" fill="#ffffff" opacity=".55"/>
+  </svg>
+  <div class="ring" hidden></div>
+</div>
+<script>window.__firstFrame = performance.now();</script>
+</body>
+</html>

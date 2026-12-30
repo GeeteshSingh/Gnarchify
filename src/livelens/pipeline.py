@@ -8,6 +8,7 @@ import sqlite3
 import time
 import uuid
 from datetime import datetime, timezone
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -173,7 +174,9 @@ def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, r
         except HTTPError as exc:
             if exc.code < 500 and exc.code != 429:
                 raise
-        except (URLError, TimeoutError, ConnectionError, OSError):
+        except (URLError, TimeoutError, ConnectionError, OSError, HTTPException):
+            # A dropped chunked stream (http.client.IncompleteRead) or a half-closed socket is the
+            # same event as a reset connection: keep the last acknowledged cursor and reconnect.
             pass
         failures = min(failures + 1, 6)
         retry_delay(min(30.0, 0.5 * 2 ** (failures - 1)) * random.uniform(0.8, 1.0))
@@ -212,7 +215,17 @@ def consume_one(client, store, timeout=1.0):
     try:
         value = message.value()
         record = json.loads(value)
-        inserted = store.apply(record)
+        inserted = None
+        for attempt in range(6):
+            try:
+                inserted = store.apply(record)
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc).lower() and "busy" not in str(exc).lower():
+                    raise
+                if attempt == 5:
+                    raise RuntimeError("projection database locked; offset not committed") from None
+                time.sleep(0.05 * (attempt + 1))
     except (ValueError, TypeError, KeyError, UnicodeDecodeError) as exc:
         reason = str(exc)
         valid_codes = set(contract.SCHEMA["$defs"]["quarantine_reason_code"]["enum"])

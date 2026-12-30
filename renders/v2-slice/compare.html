@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare — V1, Prism, Flume</title>
+<meta name="description" content="Side by side: the V1 landing, the rejected Prism direction, and the Flume vertical slice.">
+<script>try{var q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=q||localStorage.getItem('ll-theme')||'light';}catch(e){}</script>
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/slice.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Flume slice home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    <span>LiveLens</span>
+  </a>
+  <nav class="nav" aria-label="Slice surfaces">
+    <a href="./landing.html">Landing</a>
+    <a href="./pipeline.html">Pipeline lab</a>
+    <a href="./onboarding.html">Onboarding</a>
+    <a href="./workspace.html">Workspace</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./compare.html" aria-current="page">Compare</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-tag">Flume · V2 slice</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+    <span data-theme-label>Nightwater</span>
+  </button>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">The comparison</p>
+    <h1>Same brief. Three answers.</h1>
+    <p class="lead">V1 is the shipped product. Prism is the rejected direction that kept the card rail. Flume is this slice: the pipeline stops being a component on the page and becomes the page.</p>
+  </div>
+
+  <div class="compare-grid">
+    <article class="compare-card">
+      <div class="cc-head"><h2>V1 · shipped</h2><span>production, 1440×900</span></div>
+      <figure><img src="./shots/ref/v1-landing-light-1440.png" alt="V1 landing page: headline, buttons, and a row of five rectangular stage cards."></figure>
+      <div class="cc-notes">
+        <p><b>What it is.</b> Headline, two buttons, a five-card rail under the fold of the copy, then marketing sections.</p>
+        <p><b>What it gets right.</b> The five stage names, the honest DEMO labels, the V1 logo mark, the accessibility floor.</p>
+        <p><b>Why it is not V2.</b> The pipeline is a row of rectangles under text. Nothing moves; nothing is dimensional; the page is read, not used.</p>
+      </div>
+    </article>
+
+    <article class="compare-card">
+      <div class="cc-head"><h2>Prism · rejected</h2><span>direction concept, 1440×900</span></div>
+      <figure><img src="./shots/ref/prism-landing-dark-1440.png" alt="Prism landing page: centred headline above a perspective row of five stage cards."></figure>
+      <div class="cc-notes">
+        <p><b>What it is.</b> A precision optical bench: centred statement, then a five-stage rail tilted in CSS perspective with counters.</p>
+        <p><b>What it gets right.</b> The engineering credibility, the per-stage evidence line, the calm typography.</p>
+        <p><b>Why it was rejected.</b> Still headline + buttons + cards; the perspective is decorative and the user never touches the pipeline.</p>
+      </div>
+    </article>
+
+    <article class="compare-card">
+      <div class="cc-head"><h2>Flume · this slice</h2><span>vertical slice, 1440×900</span></div>
+      <figure><img src="./shots/landing-light-1440.png" alt="Flume landing page: a three-dimensional channel of moving records runs across the full viewport through five gate arches."></figure>
+      <div class="cc-notes">
+        <p><b>What it is.</b> A real perspective channel rendered in light WebGL, with five gate portals the records flow through. The copy sits in the corner; the viewport is the instrument.</p>
+        <p><b>What is new.</b> Queues pile up in amber at a slowed gate; a failed gate closes with a red door and holds the stream; quarantine rows fall down an outfall into a counted trap; recovery re-opens the gate and the queue drains.</p>
+        <p><b>What it costs.</b> Light WebGL, no library: the whole channel module is ~7 kB gzip and draws its first frame in a few milliseconds (see <a href="./feasibility/FEASIBILITY.md">feasibility</a>).</p>
+      </div>
+    </article>
+  </div>
+
+  <section class="band" aria-labelledby="r1-title">
+    <div class="band-head">
+      <h2 id="r1-title">Flume: first pass → this pass</h2>
+      <p>The first pass had five identical arches, a ball without a face and the channel under a headline. This pass has five distinct stations, the channel as the viewport, Lumen with two glass eyes, a full-screen workspace and a Canvas 2D fallback.</p>
+    </div>
+    <div class="compare-pair" style="margin-top:18px">
+      <figure><img src="./shots/ref/flume-r1-landing-light-1440.png" alt="Flume first pass landing: five arches over a narrow channel under a large headline."><figcaption>First pass · landing · light · 1440×900</figcaption></figure>
+      <figure><img src="./shots/landing-light-1440.png" alt="Flume this pass landing: distinct station structures and a wide channel across the viewport."><figcaption>This pass · landing · light · 1440×900</figcaption></figure>
+      <figure><img src="./shots/ref/flume-r1-pipeline-failure-dark-1440.png" alt="Flume first pass pipeline failure state."><figcaption>First pass · pipeline failure · dark · 1440×900</figcaption></figure>
+      <figure><img src="./shots/pipeline-failure-dark-1440.png" alt="Flume this pass pipeline failure state with distinct station structures."><figcaption>This pass · pipeline failure · dark · 1440×900</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="pair-title">
+    <div class="band-head">
+      <h2 id="pair-title">The same surfaces, two systems</h2>
+      <p>Top: the workspace. Bottom: the landing in dark. Left is V1, right is Flume.</p>
+    </div>
+    <div class="compare-pair">
+      <figure>
+        <img src="./shots/ref/v1-workspace-light-1440.png" alt="V1 workspace: rail and cards.">
+        <figcaption>V1 workspace · 1440×900</figcaption>
+      </figure>
+      <figure>
+        <img src="./shots/workspace-light-1440.png" alt="Flume workspace: compact metrics, claim-first chart, stage health and attention.">
+        <figcaption>Flume workspace · 1440×900</figcaption>
+      </figure>
+      <figure>
+        <img src="./shots/ref/v1-landing-dark-1440.png" alt="V1 landing in dark theme.">
+        <figcaption>V1 landing · dark · 1440×900</figcaption>
+      </figure>
+      <figure>
+        <img src="./shots/landing-dark-1440.png" alt="Flume landing in the Nightwater dark theme: gate arches glow aqua, amber and red over the channel.">
+        <figcaption>Flume landing · Nightwater dark · 1440×900</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="new-title">
+    <div class="band-head">
+      <h2 id="new-title">What is genuinely new in Flume</h2>
+      <p>Not restyling — different mechanics, and the same deterministic data underneath.</p>
+    </div>
+    <div class="compare-pair" style="margin-top:18px">
+      <div>
+        <h3 class="section-label"><span class="idx">01</span> The pipeline is the page</h3>
+        <p class="caption">A full-bleed perspective channel takes the first viewport. The copy is a caption in the corner; the five gates are projected from the same world coordinates the records move through.</p>
+      </div>
+      <div>
+        <h3 class="section-label"><span class="idx">02</span> Physics carries the semantics</h3>
+        <p class="caption">Queues are density and amber tint; failure is a closed door and stopped stream; quarantine is an outfall with counted dots; recovery is the door reopening and the streak resuming. Nothing animates without a scenario signal.</p>
+      </div>
+      <div>
+        <h3 class="section-label"><span class="idx">03</span> A companion with a body</h3>
+        <p class="caption">The Lens is a raymarched orb — ceramic shell, machined brass collar, glass aperture over a nine-blade iris. Its aperture, colour, roll and spin change with the eight deterministic states.</p>
+      </div>
+      <div>
+        <h3 class="section-label"><span class="idx">04</span> Honest by construction</h3>
+        <p class="caption">Every number is a value in the scenario engine's steps; the workspace chart title is checked against the plotted series; the Lens only says sentences built from step notes and reconciliation.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 vertical slice · Flume direction · concept, not product code</span>
+  <span><a href="./index.html">Slice index</a></span>
+</footer>
+
+<script src="./assets/ui.js"></script>
+</body>
+</html>

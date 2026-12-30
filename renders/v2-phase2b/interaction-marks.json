@@ -1,0 +1,67 @@
+[
+  {
+    "label": "lab opens on backpressure at Store",
+    "at": 8.1,
+    "frames": 26
+  },
+  {
+    "label": "clicking the mechanism selects Clean",
+    "at": 10.4,
+    "frames": 38
+  },
+  {
+    "label": "scrub the timeline to step 6",
+    "at": 12.6,
+    "frames": 55
+  },
+  {
+    "label": "2x playback",
+    "at": 16.7,
+    "frames": 78
+  },
+  {
+    "label": "quarantine: record explanation and Lumen answers",
+    "at": 21.3,
+    "frames": 111
+  },
+  {
+    "label": "source failure: Collect failed",
+    "at": 23.5,
+    "frames": 126
+  },
+  {
+    "label": "Lumen navigation: jump to the recovered step",
+    "at": 26,
+    "frames": 145
+  },
+  {
+    "label": "normal: stage selector",
+    "at": 29.6,
+    "frames": 167
+  },
+  {
+    "label": "lab in dark theme",
+    "at": 31.8,
+    "frames": 178
+  },
+  {
+    "label": "mobile lab",
+    "at": 34.7,
+    "frames": 221
+  },
+  {
+    "label": "mobile swipe steps the run",
+    "at": 36.3,
+    "frames": 240
+  },
+  {
+    "label": "mobile: quarantined record explanation",
+    "at": 40.7,
+    "frames": 295
+  },
+  {
+    "label": "mobile lab: light theme",
+    "at": 42.7,
+    "frames": 321
+  }
+]

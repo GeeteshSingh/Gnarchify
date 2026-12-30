@@ -1,0 +1,93 @@
+@font-face { font-family: 'Bricolage Grotesque'; src: url('./bricolage-grotesque-latin.woff2') format('woff2'); font-weight: 200 800; font-display: block; }
+@font-face { font-family: 'Geist Mono'; src: url('./geist-mono-latin.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+
+:root {
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-data: 'Geist Mono', ui-monospace, monospace;
+  --bg: #f1f2ee;
+  --bg-2: #e9ebe6;
+  --surface: #fbfbf9;
+  --surface-2: #ffffff;
+  --ink: #0b1416;
+  --ink-2: #384643;
+  --ink-3: #6b7a77;
+  --line: rgba(11, 20, 22, 0.12);
+  --line-strong: rgba(11, 20, 22, 0.26);
+  --aqua: #0d7b74;
+  --aqua-soft: #cde7e1;
+  --brass: #9c661b;
+  --brass-soft: #ecdcbb;
+  --amber: #a85f0d;
+  --amber-soft: #f6e2c4;
+  --red: #a92e25;
+  --red-soft: #f5d9d4;
+  --shadow: 0 18px 44px -24px rgba(11, 20, 22, 0.35), 0 2px 6px -2px rgba(11, 20, 22, 0.14);
+  --radius: 14px;
+  --canvas-bg: #0c1113;
+}
+.theme-dark {
+  color: var(--ink);
+  --bg: #0a1113;
+  --bg-2: #0e1719;
+  --surface: #121d1f;
+  --surface-2: #182628;
+  --ink: #e8f3f0;
+  --ink-2: #a6b9b5;
+  --ink-3: #7c9290;
+  --line: rgba(232, 243, 240, 0.13);
+  --line-strong: rgba(232, 243, 240, 0.30);
+  --aqua: #6fe7d0;
+  --aqua-soft: #123b3d;
+  --brass: #e7b36a;
+  --brass-soft: #3a2c17;
+  --amber: #ffb05c;
+  --amber-soft: #3d2a12;
+  --red: #ff8b7d;
+  --red-soft: #3b1a16;
+  --shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85), 0 2px 8px -2px rgba(0, 0, 0, 0.6);
+  --canvas-bg: #0c1113;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-display);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'ss01' 1;
+}
+.mono { font-family: var(--font-data); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.eyebrow { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.sheet { position: relative; overflow: hidden; }
+.board { position: relative; overflow: hidden; background: var(--canvas-bg); }
+.board canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.board .glow { filter: blur(28px) brightness(2.4) saturate(1.5); opacity: 0.8; mix-blend-mode: screen; width: 34%; height: 34%; inset: auto; left: 0; top: 0; transform-origin: top left; }
+
+/* ---------- shared chrome ---------- */
+.chrome { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; letter-spacing: -0.02em; font-size: 15px; }
+.brand-mark { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); position: relative; overflow: hidden; }
+.brand-mark::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid var(--aqua); border-right-color: transparent; }
+.nav { display: flex; gap: 26px; font-size: 13px; color: var(--ink-2); }
+.nav b { color: var(--ink); font-weight: 600; }
+
+.chip { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-data); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); box-shadow: 0 0 0 3px color-mix(in srgb, var(--aqua) 22%, transparent); }
+.dot.amber { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+.dot.red { background: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
+.dot.off { background: var(--ink-3); box-shadow: none; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9px; padding: 10px 16px; font-size: 13.5px; font-weight: 500; border: 1px solid transparent; }
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-ghost { border-color: var(--line-strong); color: var(--ink); }
+
+.tag { font-family: var(--font-data); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aqua); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+.sheet-head { display: flex; align-items: baseline; justify-content: space-between; padding: 44px 64px 22px; }
+.sheet-title { font-size: 34px; letter-spacing: -0.03em; font-weight: 600; margin: 0; }
+.sheet-sub { font-size: 14px; color: var(--ink-2); max-width: 720px; line-height: 1.5; margin: 8px 0 0; }
+.rule { height: 1px; background: var(--line); margin: 0 64px; }
+.caption { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-3); line-height: 1.6; }
+.foot { display: flex; justify-content: space-between; padding: 18px 64px 30px; border-top: 1px solid var(--line); }

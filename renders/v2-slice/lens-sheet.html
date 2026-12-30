@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lens states — full size and 40 px</title>
+<meta name="description" content="The Lens companion in each of its eight deterministic states, at full size and at 40 pixels.">
+<script>try{var q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=q||localStorage.getItem('ll-theme')||'light';}catch(e){}</script>
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/slice.css">
+<style>
+  .sheet-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .sheet-card { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sheet-card .sc-face { display: flex; align-items: center; justify-content: center; min-height: 156px; }
+  .sheet-card .sc-face img, .sheet-card .sc-face svg { width: 150px; height: 150px; display: block; }
+  .sheet-card .sc-word { font-family: var(--font-data); font-size: 11px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .sheet-card .sc-word .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+  .sheet-card .sc-sig { font-size: 11.5px; color: var(--ink-3); line-height: 1.35; }
+  .sheet-card .sc-mini { display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-family: var(--font-data); font-size: 10px; color: var(--ink-3); }
+  .sheet-card .sc-mini img, .sheet-card .sc-mini svg { width: 40px; height: 40px; display: block; }
+  @media (max-width: 1100px) { .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .sheet-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Flume slice home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    <span>LiveLens</span>
+  </a>
+  <nav class="nav" aria-label="Slice surfaces">
+    <a href="./landing.html">Landing</a>
+    <a href="./pipeline.html">Pipeline lab</a>
+    <a href="./onboarding.html">Onboarding</a>
+    <a href="./workspace.html">Workspace</a>
+    <a href="./lens.html" aria-current="page">Lens</a>
+    <a href="./compare.html">Compare</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-tag">Flume · V2 slice</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+    <span data-theme-label>Nightwater</span>
+  </button>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">Lumen · state sheet</p>
+    <h1>Eight states, at 150 px and at 40 px.</h1>
+    <p class="lead">Each state is the pure function <span class="mono">lensState(signals)</span>: a wording, an iris colour, an eyelid opening, a gaze and a roll. The bottom row of every card is the same state drawn at 40 px — the size it appears in the collapsed dock.</p>
+  </div>
+  <div class="sheet-grid" id="sheet" aria-live="off"></div>
+  <p class="caption" style="margin-top:18px"><a href="./lens.html">Open the full Lens companion page</a> · <a href="./index.html">Slice index</a></p>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 vertical slice · Flume direction · concept, not product code</span>
+  <span><a href="./index.html">Slice index</a></span>
+</footer>
+
+<script src="./assets/ui.js"></script>
+<script src="./assets/lens-gl.js"></script>
+<script>
+(function () {
+  const STATES = [
+    ['idle', 'No target selected, no pending or error signal.'],
+    ['explaining', 'A station, step, record or finding is selected.'],
+    ['validating', 'An evaluation is being rendered against ruleset v1.'],
+    ['processing', 'A real pending operation is in flight.'],
+    ['waiting', 'A required input, runtime or confirmation is missing.'],
+    ['warning', 'A stage is degraded, e.g. a queue is building.'],
+    ['failure', 'A stage failed, an error arrived or a replay timed out.'],
+    ['recovery', 'The failing signal answered again in this session.'],
+  ];
+  const sheet = document.getElementById('sheet');
+  const noGL = /[?&]nogl=1/.test(location.search) || (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return true; } })();
+
+  function snap(orb, canvas, size) {
+    canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
+    orb._sync(); orb.draw(0);
+    try { return canvas.toDataURL('image/png'); } catch (e) { return null; }
+  }
+
+  STATES.forEach(([name, sig]) => {
+    const card = document.createElement('article');
+    card.className = 'sheet-card';
+    card.setAttribute('data-state', name);
+    const face = document.createElement('div'); face.className = 'sc-face';
+    const mini = document.createElement('div'); mini.className = 'sc-mini';
+    const word = document.createElement('div'); word.className = 'sc-word';
+    word.innerHTML = `<span class="dot" data-state="${name}"></span>${name}`;
+    const note = document.createElement('p'); note.className = 'sc-sig'; note.textContent = sig;
+
+    if (noGL) {
+      const holder = document.createElement('span');
+      holder.innerHTML = LensGL.SVG_FALLBACK;
+      face.appendChild(holder.firstChild);
+    } else {
+      const work = document.createElement('div');
+      work.style.cssText = 'position:absolute;left:-9999px;top:0';
+      document.body.appendChild(work);
+      const canvas = document.createElement('canvas');
+      canvas.style.display = 'block';
+      work.appendChild(canvas);
+      let ok = false;
+      try {
+        const orb = new LensGL.Orb(canvas, { static: true, size: 150 });
+        if (orb.gl) {
+          orb.setState(name);
+          const big = snap(orb, canvas, 150);
+          const small = snap(orb, canvas, 40);
+          if (big) { const img = new Image(); img.src = big; img.alt = `Lens in the ${name} state`; face.appendChild(img); }
+          if (small) { const m = new Image(); m.src = small; m.alt = `Lens at 40 pixels, ${name}`; mini.appendChild(m); }
+          const lab = document.createElement('span'); lab.textContent = '40 px dock'; mini.appendChild(lab);
+          ok = !!big;
+        }
+        if (orb.gl) { try { const ext = orb.gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); } catch (e) {} }
+      } catch (e) { ok = false; }
+      work.remove();
+      if (!ok) {
+        const holder = document.createElement('span');
+        holder.innerHTML = LensGL.SVG_FALLBACK;
+        face.appendChild(holder.firstChild);
+      }
+    }
+    card.appendChild(face);
+    card.appendChild(word);
+    card.appendChild(note);
+    card.appendChild(mini);
+    sheet.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>

@@ -87,7 +87,6 @@ const ROUTES = [
   { hash: '', name: 'landing' },
   { hash: '#playground', name: 'playground' },
   { hash: '#playground/architecture', name: 'architecture' },
-  { hash: '#home', name: 'workspace-home' },
 ];
 const WIDTHS = [[390, 844], [768, 1024], [1363, 900], [1440, 900]];
 const THEMES = ['light', 'dark'];
@@ -213,7 +212,7 @@ for (const [w, h] of [[1363, 900], [1440, 900]]) {
 
 // Deep-link: arriving directly at a workspace route at <=1023px must leave the active
 // rail tab fully inside the rail's visible box, without the visitor scrolling first.
-const WORKSPACE_ROUTES = ['#home', '#overview', '#pipeline', '#explore', '#sources', '#quarantine', '#quality', '#consumers', '#alerts', '#replay', '#source'];
+const WORKSPACE_ROUTES = ['#pipeline', '#quality', '#consumers', '#replay', '#source'];
 const RAIL_PROBE = `(() => {
   const rail = document.querySelector('.rail');
   if (!rail) return { found: false };

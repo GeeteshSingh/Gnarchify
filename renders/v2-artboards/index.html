@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveLens · Flume — refined art direction targets</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  body { background: var(--bg); }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 44px 32px 80px; }
+  header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 46px; letter-spacing: -0.04em; font-weight: 600; margin: 12px 0 10px; line-height: 1; }
+  header.top p { margin: 0; max-width: 660px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .meta { font-family: var(--font-data); font-size: 11px; color: var(--ink-3); line-height: 1.7; text-align: right; }
+  section { padding-top: 44px; }
+  section h2 { font-size: 22px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 6px; }
+  section > p { margin: 0 0 20px; font-size: 14px; color: var(--ink-2); line-height: 1.5; max-width: 820px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  figure a { display: block; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 12px 16px 14px; }
+  figcaption b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 3px; }
+  figcaption span { font-size: 12.5px; color: var(--ink-2); line-height: 1.4; display: block; }
+  figcaption em { font-style: normal; font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); display: block; margin-top: 6px; }
+  .notes { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .notes div { border-top: 1px solid var(--line-strong); padding-top: 12px; }
+  .notes b { display: block; font-size: 14px; margin-bottom: 5px; }
+  .notes p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+  .notecard { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 22px 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .notecard b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .notecard span { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  footer { margin-top: 44px; display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 11px; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (max-width: 900px) { .grid, .grid.three, .grid.four, .notes { grid-template-columns: 1fr; } header.top { flex-direction: column; align-items: flex-start; } .meta { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">LiveLens · V2 · Flume direction · refined art-direction targets</div>
+      <h1>Flume — refinement package</h1>
+      <p>Final art-direction refinement checkpoint. Pebble is Lumen; the five mechanisms, the shared rail, the material system and the headline are kept. Everything here is rendered stills and HTML — no product code, no slice change, nothing merged.</p>
+    </div>
+    <div class="meta">click any board for the full-size PNG<br>png/ · src/ stills · archive/ previous pass<br>re-render: node render-src.mjs &amp;&amp; node render.mjs</div>
+  </header>
+
+  <section>
+    <h2>01 · Landing — desktop, tablet, mobile</h2>
+    <p>One composition per form factor, each with its own camera framing. Five stage labels are tied to the mechanisms' positions; the example is labelled as a simulated scenario throughout. Light mode has its own daylight rig.</p>
+    <div class="grid">
+      <figure><a href="png/01-landing-desktop-dark.png" target="_blank"><img src="png/01-landing-desktop-dark.png" alt="Landing desktop dark"></a>
+        <figcaption><b>Desktop · Nightwater</b><span>1440×900 · hero type, the line across the lower third, tied stage labels, Lumen reading Store.</span><em>png/01-landing-desktop-dark.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-desktop-light.png" target="_blank"><img src="png/01-landing-desktop-light.png" alt="Landing desktop light"></a>
+        <figcaption><b>Desktop · Chalk</b><span>1440×900 · daylight rig: front-left key, soft shadow, bright ground, no haze.</span><em>png/01-landing-desktop-light.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-tablet-dark.png" target="_blank"><img src="png/01-landing-tablet-dark.png" alt="Landing tablet dark"></a>
+        <figcaption><b>Tablet · Nightwater</b><span>834×1112 · type block, full line band with tied labels, five-stage journey list, Lumen.</span><em>png/01-landing-tablet-dark.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-tablet-light.png" target="_blank"><img src="png/01-landing-tablet-light.png" alt="Landing tablet light"></a>
+        <figcaption><b>Tablet · Chalk</b><span>834×1112 · daylight variant.</span><em>png/01-landing-tablet-light.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-mobile-dark.png" target="_blank"><img src="png/01-landing-mobile-dark.png" alt="Landing mobile dark"></a>
+        <figcaption><b>Mobile · Nightwater</b><span>390×844 · own composition: stage pager (swipe/tap), five touch stages, the journey list, Lumen.</span><em>png/01-landing-mobile-dark.png</em></figcaption></figure>
+      <figure><a href="png/01-landing-mobile-light.png" target="_blank"><img src="png/01-landing-mobile-light.png" alt="Landing mobile light"></a>
+        <figcaption><b>Mobile · Chalk</b><span>390×844 · daylight variant of the mobile composition.</span><em>png/01-landing-mobile-light.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>02 · Mechanisms and states</h2>
+    <p>The same five stages, rebuilt as precision objects: glass shells with a transmission pass and visible interior, tapered intake horns, a plate-stacked buffer window, a sieve membrane, a brass cage with a glazed core, an emitter wheel with rim and glass tips. Labels are tied spatially to each mechanism.</p>
+    <div class="grid">
+      <figure><a href="png/02-mechanisms.png" target="_blank"><img src="png/02-mechanisms.png" alt="Mechanism sheet"></a>
+        <figcaption><b>Five mechanisms, one instrument</b><span>2400 wide · portraits, tied labels, materials, geometry, function, state, and the assembled line.</span><em>png/02-mechanisms.png</em></figcaption></figure>
+      <figure><a href="png/03-states.png" target="_blank"><img src="png/03-states.png" alt="State matrix"></a>
+        <figcaption><b>Five states, one read</b><span>2400 wide · normal, backpressure, quarantine, source failure, recovery · same objects, emission only.</span><em>png/03-states.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 · Lumen — Pebble, eight states</h2>
+    <p>Pebble selected by the founder. One satin ceramic body with a bolted optical visor, two signal eyes and a lamp bead; eight signal-driven states shown at full size and at 40 px. It always points at a mechanism and explains that mechanism's state.</p>
+    <div class="grid">
+      <figure><a href="png/04-lumen-pebble.png" target="_blank"><img src="png/04-lumen-pebble.png" alt="Pebble eight-state sheet"></a>
+        <figcaption><b>Pebble · eight states</b><span>2400 wide · hero, eight states, 40 px tiles, proportions, materials, signal language.</span><em>png/04-lumen-pebble.png</em></figcaption></figure>
+      <div class="notecard">
+        <div><b>Character language</b><span>Eye shape and brightness carry attention; bezel and bead colour carry state; body lean and lift carry posture. No mouth, no eyebrows, no idiom that reads as a chatbot.</span></div>
+        <div><b>Restraint</b><span>Three motions only — visor lift, eye reshape, one small lean. No idle bounce, no timer blink. Signal-driven and deterministic: same state in, same pose out.</span></div>
+        <div><b>Closed studies</b><span>Aperture and Vessel remain in <span class="mono">archive/</span> as history, not as options.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>04 · Engineering workspace</h2>
+    <p>Operations first. The visualisation collapses to a single row of stage pills, so records, quarantine, incidents and health tables get the room. Occupancy and throughput are two charts with their own units and windows; the reconciliation line is explicit; every number is marked as simulated.</p>
+    <div class="grid">
+      <figure><a href="png/05-workspace-dark-expanded.png" target="_blank"><img src="png/05-workspace-dark-expanded.png" alt="Workspace dark, visualisation expanded"></a>
+        <figcaption><b>Workspace · dark · visualisation expanded</b><span>1440×900 · nav rail, scope cards, collapsible visualisation with Lumen, two charts, health table, quarantine &amp; alerts.</span><em>png/05-workspace-dark-expanded.png</em></figcaption></figure>
+      <figure><a href="png/05-workspace-dark-collapsed.png" target="_blank"><img src="png/05-workspace-dark-collapsed.png" alt="Workspace dark, visualisation collapsed"></a>
+        <figcaption><b>Workspace · dark · visualisation collapsed</b><span>1440×900 · the visualisation becomes one row of stage pills; the operational content keeps its space.</span><em>png/05-workspace-dark-collapsed.png</em></figcaption></figure>
+      <figure><a href="png/05-workspace-light-expanded.png" target="_blank"><img src="png/05-workspace-light-expanded.png" alt="Workspace light, visualisation expanded"></a>
+        <figcaption><b>Workspace · light · visualisation expanded</b><span>1440×900 · daylight variant.</span><em>png/05-workspace-light-expanded.png</em></figcaption></figure>
+      <figure><a href="png/05-workspace-light-collapsed.png" target="_blank"><img src="png/05-workspace-light-collapsed.png" alt="Workspace light, visualisation collapsed"></a>
+        <figcaption><b>Workspace · light · visualisation collapsed</b><span>1440×900 · daylight variant.</span><em>png/05-workspace-light-collapsed.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>05 · Before / after and the visual system</h2>
+    <p>The comparison sheet sets the first-pass artboards against these targets side by side with the changes that matter.</p>
+    <div class="grid">
+      <figure><a href="png/07-compare.png" target="_blank"><img src="png/07-compare.png" alt="Before and after comparison sheet"></a>
+        <figcaption><b>Refinement — before and after</b><span>2400 wide · landing both themes, mechanisms, states, Lumen, workspace with the specific changes listed.</span><em>png/07-compare.png</em></figcaption></figure>
+      <figure><a href="png/06-visual-system.png" target="_blank"><img src="png/06-visual-system.png" alt="Visual system sheet"></a>
+        <figcaption><b>Visual system</b><span>1600 wide · type, both palettes, materials, lighting rigs, spacing, elevation, states, motion.</span><em>png/06-visual-system.png</em></figcaption></figure>
+    </div>
+  </section>
+
+  <div class="notes">
+    <div><b>What this is</b><p>The final art-direction refinement package: one direction converged on a production target — landing across three form factors in both themes, the mechanisms with typed state, Pebble's eight states, the operational workspace, the before/after comparison and the asset-pipeline note.</p></div>
+    <div><b>What it is not</b><p>Not implementation, not a product decision, not a merge. The accepted engineering safeguards are untouched; no V1 production code and no Phase 2 work.</p></div>
+    <div><b>How it was made</b><p>Two fragment shaders (mechanisms with a glass transmission pass and two lighting rigs; Pebble with eight signal states) rendered to source stills, composed into HTML artboards. Zero paid assets, no external fonts, no CDN. Build cost and the production pipeline are in the feasibility note.</p></div>
+  </div>
+
+  <footer><span>LiveLens · Flume direction · renders/v2-artboards</span><span>index.html · png/ · src/ · archive/ · gl/ · render-src.mjs · render.mjs</span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { windowSlice, recordsReading, throughputSeries, freshnessSeries, throughputReading, overviewLumen } from '../src/lens/ws-model.ts';
+
+// GET /api/metrics/windows answers newest-first; every consumer must read the newest minutes.
+const newestFirst = [
+  { minute: '2026-12-30T09:17:00Z', count: 7 },
+  { minute: '2026-12-30T09:16:00Z', count: 6 },
+  { minute: '2026-12-30T09:15:00Z', count: 5 },
+  { minute: '2026-12-30T09:14:00Z', count: 4 },
+  { minute: '2026-12-30T09:13:00Z', count: 3 },
+];
+
+test('windowSlice takes the newest minutes and returns them oldest-first', () => {
+  const slice = windowSlice(newestFirst, 3);
+  assert.deepEqual(slice.map(p => p.minute), ['2026-12-30T09:15:00Z', '2026-12-30T09:16:00Z', '2026-12-30T09:17:00Z']);
+  assert.deepEqual(slice.map(p => p.count), [5, 6, 7]);
+});
+
+test('windowSlice gives the same answer for oldest-first input', () => {
+  const ascending = [...newestFirst].reverse();
+  assert.deepEqual(windowSlice(ascending, 3).map(p => p.count), [5, 6, 7]);
+});
+
+test('Records in window sums the newest minutes, not the oldest', () => {
+  const projection = {
+    windows: newestFirst, eventCount: 100, quarantineCount: 0, latestIngest: null,
+    sourceLabel: 'wikimedia', overall: 'ok',
+    projection: { status: 'readable', checkedAt: null, rejectedTotal: null, consecutiveErrors: null, heartbeatAgeSeconds: null },
+    broker: { status: 'reachable', checkedAt: null, rejectedTotal: null, consecutiveErrors: null, heartbeatAgeSeconds: null },
+    source: { status: 'recent_ack', checkedAt: null, rejectedTotal: null, consecutiveErrors: null, heartbeatAgeSeconds: null },
+    consumer: { status: 'progressing', checkedAt: null, rejectedTotal: null, consecutiveErrors: null, heartbeatAgeSeconds: null },
+    mode: 'live', attribution: null,
+  };
+  const reading = recordsReading(projection, 15);
+  assert.equal(reading.value, '25');
+  assert.match(reading.window, /09:13–09:17 UTC/);
+});
+
+test('throughput series and reading follow the same order', () => {
+  const series = throughputSeries(newestFirst, 3);
+  assert.deepEqual(series.map(p => p.count), [5, 6, 7]);
+  const reading = throughputReading(newestFirst, 3, 'wikimedia', 'Runtime data');
+  assert.equal(reading.value, '6.0');
+  assert.match(reading.window, /09:15–09:17 UTC/);
+});
+
+test('freshness series never reports a negative gap on newest-first input', () => {
+  const gaps = freshnessSeries(newestFirst, 5).map(p => p.gap);
+  assert.equal(gaps.every(g => g === null || g >= 0), true, JSON.stringify(gaps));
+  assert.deepEqual(gaps, [0, 0, 0, 0, 0]);
+});
+
+test('Lumen does not call unmeasured stages green', () => {
+  const stages = [
+    { stage: 'collect', label: 'Collect', state: 'grey', detail: 'Not measured', componentId: null },
+    { stage: 'store', label: 'Store', state: 'grey', detail: 'Not measured', componentId: null },
+    { stage: 'clean', label: 'Clean', state: 'grey', detail: 'Not measured', componentId: null },
+    { stage: 'analyse', label: 'Analyse', state: 'grey', detail: 'Not measured', componentId: null },
+    { stage: 'deliver', label: 'Deliver', state: 'grey', detail: 'Not measured', componentId: null },
+  ];
+  const projection = { windows: [], eventCount: 10, quarantineCount: 0, latestIngest: null, sourceLabel: 's', overall: 'ok', mode: 'live', attribution: null };
+  const lumen = overviewLumen(projection, stages, null);
+  assert.match(lumen.title, /not measured/i);
+  assert.match(lumen.why, /not measured/i);
+  assert.doesNotMatch(lumen.why, /Every stage component .* is green/i);
+});
+
+test('Lumen names a failing stage from the snapshot rows', () => {
+  const stages = [
+    { stage: 'collect', label: 'Collect', state: 'green', detail: '', componentId: 'a' },
+    { stage: 'store', label: 'Store', state: 'red', detail: 'broker unreachable', componentId: 'b' },
+    { stage: 'clean', label: 'Clean', state: 'green', detail: '', componentId: 'c' },
+    { stage: 'analyse', label: 'Analyse', state: 'green', detail: '', componentId: 'd' },
+    { stage: 'deliver', label: 'Deliver', state: 'green', detail: '', componentId: 'e' },
+  ];
+  const projection = { windows: [], eventCount: 10, quarantineCount: 0, latestIngest: null, sourceLabel: 's', overall: 'ok', mode: 'live', attribution: null };
+  const lumen = overviewLumen(projection, stages, null);
+  assert.match(lumen.title, /failing/i);
+  assert.match(lumen.why, /Store/);
+});

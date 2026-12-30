@@ -54,7 +54,7 @@ def database():
     path = os.environ.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         raise HTTPException(status_code=503, detail="projection unavailable")
-    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
 
 
 def source_status():
@@ -63,7 +63,7 @@ def source_status():
     if not path or not os.path.isfile(path):
         return {"status": "unknown", "reason": "source state unavailable", "checked_at": checked_at}
     try:
-        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)) as db:
             rows = db.execute(
                 "SELECT acknowledged_at, rejected, last_reason, rejected_at FROM source_state LIMIT 2"
             ).fetchall()
@@ -385,7 +385,7 @@ def usgs_source():
     if not path or not os.path.isfile(path):
         return {"status": "unknown", "checked_at": checked_at, "reason": "poll state unavailable"}
     try:
-        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)) as db:
             rows = db.execute("""SELECT attempts, completed, unknown_loss_batches, potential_unacknowledged,
                 invalid_features, stage, batch_total, acknowledged, last_reason, accounting_since FROM polls LIMIT 2""").fetchall()
     except sqlite3.Error:
@@ -412,7 +412,7 @@ def csv_source():
     if not path or not os.path.isfile(path):
         return {"status": "unknown", "checked_at": checked_at, "reason": "CSV batch state unavailable"}
     try:
-        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)) as db:
             row = db.execute("""SELECT count(*),
                 coalesce(sum(stage='complete'), 0), coalesce(sum(stage='failed'), 0),
                 coalesce(sum(stage='publishing'), 0), coalesce(sum(uncertain_runs), 0),
