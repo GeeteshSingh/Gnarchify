@@ -220,3 +220,26 @@ Two V1 harnesses are **retired** because the markup they asserted no longer exis
 Also retired: `workspace-harness.mjs` (V1 workspace DOM), superseded by
 `workspace-hierarchy-harness.mjs`, which drives the same six views through the V2 rail at two
 themes × two viewports.
+
+## V2 release candidate (GNAR-83, 2026-12-30)
+
+### 18. Release-candidate limits found while accepting the candidate
+
+- **An upstream SSE drop ends the local run.** In the clean-install acceptance the Wikimedia
+  `recentchange` stream dropped mid-run after ~31 minutes (`http.client.IncompleteRead` in
+  `src/livelens/pipeline.py` `frames`), the source adapter exited with code 1, and
+  `scripts/local_up.py` — which stops whenever a supervised child dies — took the whole stack down
+  with it. Nothing was lost (the projection kept all 44,780 records) and the failure was loud, but
+  it does not reconnect on its own. This is V1 ingestion behaviour, unchanged by the V2 branch.
+  Workaround: restart the run; the data directory is preserved.
+- **The workspace runs long-lived reads against SQLite on every poll** — during the soak the API
+  process stayed at ~37–39 MB RSS while the projection grew past 54,000 records; the numbers are in
+  `evidence/v2_rc_acceptance_2026-12-30.md`.
+- **V1 colour-contrast cases are pre-existing.** `a11y-check.mjs` records colour-contrast findings on
+  the V1 `#quality`, `#consumers` and `#pipeline` screens. Running the same harness against the
+  `v2` base build (`origin/v2`) produced the same class of findings (14 cases there, 11 on this
+  branch), so they are V1 styling, not introduced by the V2 integration. They are recorded, not
+  fixed here.
+- **Simulated, recorded and live data remain separated** by labels: the laboratory and landing say
+  SIMULATED, the recorded run says RECORDED · NOT LIVE and makes no `/api` call, and the workspace
+  readings carry "operator configured; not verified from records".
