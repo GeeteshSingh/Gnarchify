@@ -265,3 +265,16 @@ The single consolidated list is [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITAT
   registry not started by default; no screen-reader pass; automated scans are not WCAG conformance;
   single-node, single-consumer; Spark opt-in with measured limits; playground is a simulation;
   checker is conceptual.
+
+## 2026-12-30 — V2 release remediation (branch `GNAR-83-v2-remediation`)
+
+- The lab renders from one snapshot and derives each record's current state from the step's
+  counters: no record reads accepted before validation reaches it; Lumen is cause / impact /
+  evidence / next action; playback stops at the final frame and offers Replay.
+- The architecture checker separates bounded batches from continuous streams (per-execution
+  volume, schedule required before daily or retained volume, assumptions stated).
+- The workspace names four runtime conditions plus simulated and recorded; recorded runs never
+  inherit a runtime failure banner.
+- `#architecture` renders inside the shared Flume shell; Walk the pipeline is the primary public
+  CTA; onboarding previews a start with validated / accepted / rejected / previewed counts.
+- Evidence: `evidence/v2_remediation_2026-12-30.md`.

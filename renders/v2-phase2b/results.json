@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-30T11:09:39.943Z",
+  "startedAt": "2026-12-30T15:46:18.842Z",
   "checks": [
     {
       "name": "lab-desktop-light identity",
@@ -16,9 +16,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1874,
-        "width": 994,
-        "height": 548
+        "coverage": 0.1843,
+        "width": 998,
+        "height": 551
       }
     },
     {
@@ -49,7 +49,7 @@
     {
       "name": "lab-desktop-light scope says simulated and not live",
       "ok": true,
-      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content."
     },
     {
       "name": "lab-tablet-light identity",
@@ -99,7 +99,7 @@
     {
       "name": "lab-tablet-light scope says simulated and not live",
       "ok": true,
-      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content."
     },
     {
       "name": "lab-mobile-light identity",
@@ -149,7 +149,7 @@
     {
       "name": "lab-mobile-light scope says simulated and not live",
       "ok": true,
-      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content."
     },
     {
       "name": "lab-desktop-dark identity",
@@ -166,9 +166,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1247,
-        "width": 994,
-        "height": 548
+        "coverage": 0.1205,
+        "width": 998,
+        "height": 551
       }
     },
     {
@@ -199,7 +199,7 @@
     {
       "name": "lab-desktop-dark scope says simulated and not live",
       "ok": true,
-      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content."
     },
     {
       "name": "lab-tablet-dark identity",
@@ -249,7 +249,7 @@
     {
       "name": "lab-tablet-dark scope says simulated and not live",
       "ok": true,
-      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content."
     },
     {
       "name": "lab-mobile-dark identity",
@@ -299,7 +299,7 @@
     {
       "name": "lab-mobile-dark scope says simulated and not live",
       "ok": true,
-      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched."
+      "detail": "Scope: simulated backpressure scenario from the deterministic playground engine, step 2 of 8 · source wikimedia.recentchange · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content."
     },
     {
       "name": "axe desktop-light has 0 violations",
@@ -310,7 +310,7 @@
       "name": "painted contrast desktop-light",
       "ok": true,
       "detail": {
-        "measured": 235
+        "measured": 234
       }
     },
     {
@@ -322,7 +322,7 @@
       "name": "painted contrast mobile-light",
       "ok": true,
       "detail": {
-        "measured": 224
+        "measured": 223
       }
     },
     {
@@ -334,7 +334,7 @@
       "name": "painted contrast desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 235
+        "measured": 234
       }
     },
     {
@@ -346,7 +346,7 @@
       "name": "painted contrast mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 224
+        "measured": 223
       }
     },
     {
@@ -430,7 +430,7 @@
       "ok": true,
       "detail": {
         "pebble": "warning",
-        "lumen": "Clean is degraded. Clean is degraded at step 2 of 8 (arrival rate doubles). Records accept"
+        "lumen": "Clean is degraded."
       }
     },
     {
@@ -505,15 +505,15 @@
       "ok": true,
       "detail": {
         "step": 3,
-        "records": 18
+        "records": 24
       }
     },
     {
       "name": "a quarantined record is explained with its engine reason",
       "ok": true,
       "detail": {
-        "key": "2-synthetic-0",
-        "sentence": "Stopped at Clean. E_SCHEMA_MISSING_MAGNITUDE — the row is kept in quarantine with its reason and excluded from accepted counts."
+        "key": "0-synthetic-0",
+        "sentence": "Stopped at Clean. E_SCHEMA_MISSING_TIME — the row is kept in quarantine with its reason and excluded from accepted counts."
       }
     },
     {
@@ -533,7 +533,7 @@
       "detail": {
         "fields": 2,
         "pebble": "explaining",
-        "lumen": "Quarantined record. Stopped at Clean. E_SCHEMA_MISSING_MAGNITUDE — the row is kept in quarantine with its reason and exc"
+        "lumen": "Quarantined record."
       }
     },
     {
@@ -605,7 +605,7 @@
       "ok": true,
       "detail": {
         "pebble": "idle",
-        "lumen": "Collect is working. Collect is working at step 6 of 7 (steady state). Records re"
+        "lumen": "Collect is working."
       }
     },
     {
@@ -650,8 +650,8 @@
       "name": "reduced motion still renders the stage",
       "ok": true,
       "detail": {
-        "first": 264750,
-        "second": 264750
+        "first": 263130,
+        "second": 263130
       }
     },
     {
@@ -663,7 +663,7 @@
           "reason": "no-webgl",
           "ready": "true"
         },
-        "coverage": 0.1873
+        "coverage": 0.1843
       }
     },
     {
@@ -739,8 +739,8 @@
       "ok": true,
       "detail": {
         "len": {
-          "happened": 134,
-          "why": 74,
+          "happened": 321,
+          "why": 184,
           "affected": 182,
           "next": 83
         },
@@ -796,7 +796,7 @@
       "ok": true,
       "detail": {
         "identity": "66 received = 45 accepted + 0 quarantined + 21 pending",
-        "record": "accepted",
+        "record": "arrived",
         "explained": true
       }
     },
@@ -805,7 +805,7 @@
       "ok": true,
       "detail": {
         "identity": "6 received = 0 accepted + 0 quarantined + 6 pending",
-        "record": "accepted",
+        "record": "arrived",
         "explained": true
       }
     },
@@ -814,7 +814,7 @@
       "ok": true,
       "detail": {
         "identity": "38 received = 14 accepted + 6 quarantined + 18 pending",
-        "record": "quarantined",
+        "record": "pending",
         "explained": true
       }
     },
@@ -823,8 +823,8 @@
       "ok": true,
       "detail": {
         "identity": "24 received = 17 accepted + 0 quarantined + 7 pending",
-        "record": "none",
-        "explained": false
+        "record": "accepted",
+        "explained": true
       }
     },
     {
@@ -841,7 +841,7 @@
       "ok": true,
       "detail": {
         "identity": "66 received = 45 accepted + 0 quarantined + 21 pending",
-        "record": "accepted",
+        "record": "arrived",
         "explained": true
       }
     },
@@ -850,7 +850,7 @@
       "ok": true,
       "detail": {
         "identity": "6 received = 0 accepted + 0 quarantined + 6 pending",
-        "record": "accepted",
+        "record": "arrived",
         "explained": true
       }
     },
@@ -859,7 +859,7 @@
       "ok": true,
       "detail": {
         "identity": "38 received = 14 accepted + 6 quarantined + 18 pending",
-        "record": "quarantined",
+        "record": "pending",
         "explained": true
       }
     },
@@ -868,8 +868,8 @@
       "ok": true,
       "detail": {
         "identity": "24 received = 17 accepted + 0 quarantined + 7 pending",
-        "record": "none",
-        "explained": false
+        "record": "accepted",
+        "explained": true
       }
     },
     {
@@ -968,10 +968,10 @@
     "lab-mobile-dark.png"
   ],
   "metrics": {
-    "ready_desktop_light_ms": 1569,
+    "ready_desktop_light_ms": 813,
     "stepsChecked": 29
   },
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-30T11:11:04.915Z"
+  "finishedAt": "2026-12-30T15:47:45.032Z"
 }
