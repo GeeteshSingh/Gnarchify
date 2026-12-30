@@ -9,17 +9,10 @@ import {
   LAB_SCENARIOS,
   LAB_SCENARIO_CHIP,
   LAB_SPEEDS,
-  explainRecord,
   initialLabState,
-  labFocusStage,
-  labLumenAnswers,
-  labMetric,
-  labPebble,
-  labReconciliation,
+  labConsistency,
   labReducer,
-  labStageRows,
-  labStep,
-  labUniforms,
+  labSnapshot,
 } from '../lens/lab-model.ts';
 import type { LabSpeed } from '../lens/lab-model.ts';
 
@@ -33,27 +26,42 @@ function Stage(props: React.ComponentProps<typeof MechanismStage>) {
   );
 }
 
+function RecordRow({ record, selected, onSelect }: {
+  record: ReturnType<typeof labSnapshot>['records'][number];
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className="fl-lab__record"
+        aria-pressed={selected}
+        data-record-key={record.key}
+        data-state={record.state}
+        data-outcome={record.state}
+        onClick={onSelect}
+      >
+        <span className="fl-lab__recordlabel" data-label={record.label}>{record.label}</span>
+        <span className="fl-lab__recordsummary">{record.summary}</span>
+        <span className="fl-lab__recordoutcome" data-state={record.state}>{record.stateWord}</span>
+      </button>
+    </li>
+  );
+}
+
 /** Pipeline laboratory — the interactive pipeline in the Flume identity.
  *
- * Every value comes from the deterministic playground engine: the five scenarios, the step
- * playback and scrubbing, the stage inspection, record-level explanations, the reconciliation
- * identity, and Lumen's four answers built from the engine's own step notes. Nothing here is
- * live data and the page says so on every reading. */
+ * Every value on this screen comes from one snapshot of the deterministic playground engine
+ * (`labSnapshot`): the scenario, the step, the counters, the record states, the reconciliation
+ * identity and Lumen's four structured answers. Nothing here is live data and the page says so
+ * on every reading. */
 export function Lab({ go }: { go: (screen: Screen) => void }) {
   const [state, dispatch] = useReducer(labReducer, undefined, initialLabState);
   const layout = useFlumeLayout();
-  const step = useMemo(() => labStep(state.scenario, state.step), [state.scenario, state.step]);
-  const uniforms = useMemo(() => labUniforms(step), [step]);
-  const stageIndex = labFocusStage(step, state.stage);
-  const stageView = step.stages[stageIndex];
-  const metric = useMemo(() => labMetric(step, stageIndex), [step, stageIndex]);
-  const recon = useMemo(() => labReconciliation(step), [step]);
-  const rows = useMemo(() => labStageRows(step), [step]);
-  const lumen = useMemo(() => labLumenAnswers(state, step, stageIndex), [state, step, stageIndex]);
-  const pebble = labPebble(state, step, stageIndex);
-  const selectedRecord = state.record ? step.records.find(record => record.key === state.record) : undefined;
-  const explanation = selectedRecord ? explainRecord(step, selectedRecord) : null;
-  const labels = useMemo(() => step.stages.map(stage => ({ name: stage.name, state: stage.state })), [step]);
+  const snapshot = useMemo(() => labSnapshot(state), [state]);
+  const problems = useMemo(() => labConsistency(snapshot), [snapshot]);
+  const { step, stageIndex, stage: stageView, metric, recon, stageRows: rows, recordCounts, lumen, pebble, records, validatedNow, rejected, selected } = snapshot;
   const maxCount = rows.reduce((max, row) => Math.max(max, row.value), 1);
 
   const inspectRef = useRef<HTMLElement>(null);
@@ -65,9 +73,6 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
     const timer = setInterval(() => dispatch({ type: 'NEXT' }), Math.round(STEP_MS / state.speed));
     return () => clearInterval(timer);
   }, [state.playing, state.speed]);
-
-  const atStart = state.step === 0;
-  const atEnd = state.step >= step.total - 1;
 
   const onStageKey = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowRight') { event.preventDefault(); dispatch({ type: 'NEXT' }); }
@@ -87,8 +92,8 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
 
   const runNav = (id: string) => {
     if (id === 'record') {
-      const rejected = step.records.find(record => record.outcome !== 'accepted');
-      if (rejected) dispatch({ type: 'SELECT_RECORD', key: rejected.key });
+      const target = [...records, ...validatedNow, ...rejected].find(item => item.state === 'quarantined' || item.state === 'duplicate');
+      if (target) dispatch({ type: 'SELECT_RECORD', key: target.key });
       recordsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       recordsRef.current?.focus({ preventScroll: true });
     } else if (id === 'reconciliation') {
@@ -102,6 +107,8 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
     }
   };
 
+  const playLabel = snapshot.playing ? 'Pause' : snapshot.atEnd ? 'Replay' : 'Play';
+
   return (
     <main
       className="fl-page fl-lab"
@@ -111,11 +118,14 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
       data-flume=""
       data-layout={layout}
       data-scenario={state.scenario}
-      data-step={step.index + 1}
+      data-step={snapshot.stepNumber}
+      data-total={snapshot.total}
+      data-stage-index={stageIndex}
       data-selected-stage={stageIndex}
-      data-playing={state.playing ? 'true' : 'false'}
+      data-playing={snapshot.playing ? 'true' : 'false'}
       data-speed={state.speed}
       data-pebble-state={pebble}
+      data-consistent={problems.length === 0 ? 'true' : 'false'}
     >
       <FlumeHeader
         go={go}
@@ -124,12 +134,10 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
       />
 
       <header className="fl-lab__head">
-        <p className="fl-eyebrow"><span>Pipeline laboratory</span><span aria-hidden="true">·</span><span>data in motion</span></p>
-        <h1 id="lab-title">Step the line.</h1>
-        <p className="fl-lead">
-          Walk a simulated run step by step or scrub straight to a step. Select a mechanism to inspect what it did,
-          select a record to see what the engine knows about it, and check the counts against the reconciliation identity.
-        </p>
+        <div className="fl-lab__title">
+          <h1 id="lab-title">Pipeline laboratory</h1>
+          <p className="fl-lead">Step a simulated run or scrub straight to a step. Select a mechanism to inspect it, a record to see what the engine knows, and check the counts against the reconciliation identity.</p>
+        </div>
         <div className="fl-lab__scenarios" role="group" aria-label="Simulated scenario">
           {LAB_SCENARIOS.map(id => (
             <button
@@ -151,29 +159,29 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
           className="fl-lab__stage"
           tabIndex={0}
           role="group"
-          aria-label={`Pipeline at step ${step.index + 1} of ${step.total}. Left and right arrows step through the run.`}
+          aria-label={`Pipeline at step ${snapshot.stepNumber} of ${snapshot.total}. Left and right arrows step through the run.`}
           onKeyDown={onStageKey}
           onPointerDown={onStagePointerDown}
           onPointerUp={onStagePointerUp}
         >
           <Stage
-            states={uniforms}
+            states={snapshot.uniforms}
             selected={stageIndex}
             onSelect={index => dispatch({ type: 'SELECT_STAGE', stage: index })}
             layout={layout}
-            labels={labels}
+            labels={snapshot.labels}
             focus={layout === 'mobile' ? stageIndex : null}
           />
         </div>
 
         <div className="fl-lab__playback">
           <div className="fl-lab__transport" role="group" aria-label="Step playback">
-            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'PREV' })} disabled={atStart} aria-label="Back a step">Back</button>
-            <button type="button" className="fl-btn fl-btn--primary fl-btn--sm" onClick={() => dispatch({ type: 'TOGGLE_PLAY' })} aria-pressed={state.playing} data-testid="play">
-              {state.playing ? 'Pause' : 'Play'}
+            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'PREV' })} disabled={snapshot.atStart} aria-label="Back a step">Back</button>
+            <button type="button" className="fl-btn fl-btn--primary fl-btn--sm" onClick={() => dispatch({ type: 'TOGGLE_PLAY' })} aria-pressed={snapshot.playing} data-testid="play" data-label={playLabel}>
+              {playLabel}
             </button>
-            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'NEXT' })} disabled={atEnd} aria-label="Next step">Step</button>
-            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'RESET' })} disabled={atStart && !state.playing} aria-label="Reset to the first step">Reset</button>
+            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'NEXT' })} disabled={snapshot.atEnd} aria-label="Next step">Step</button>
+            <button type="button" className="fl-btn fl-btn--ghost fl-btn--sm" onClick={() => dispatch({ type: 'RESET' })} disabled={snapshot.atStart && !snapshot.playing} aria-label="Reset to the first step">Reset</button>
           </div>
 
           <div className="fl-lab__speed" role="group" aria-label="Playback speed">
@@ -198,24 +206,24 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
             <input
               type="range"
               min={1}
-              max={step.total}
+              max={snapshot.total}
               step={1}
-              value={step.index + 1}
-              aria-label={`Scrub through the run, step ${step.index + 1} of ${step.total}`}
-              aria-valuetext={`Step ${step.index + 1} of ${step.total}: ${step.title}`}
+              value={snapshot.stepNumber}
+              aria-label={`Scrub through the run, step ${snapshot.stepNumber} of ${snapshot.total}`}
+              aria-valuetext={`Step ${snapshot.stepNumber} of ${snapshot.total}: ${snapshot.title}`}
               data-testid="scrub"
               onChange={event => dispatch({ type: 'GO_STEP', step: Number(event.target.value) - 1 })}
             />
           </label>
 
           <ol className="fl-lab__steps" aria-label="Steps in this scenario">
-            {Array.from({ length: step.total }, (_, i) => (
+            {Array.from({ length: snapshot.total }, (_, i) => (
               <li key={i}>
                 <button
                   type="button"
-                  className={`fl-lab__dot${i === step.index ? ' is-on' : ''}`}
-                  aria-label={`Step ${i + 1} of ${step.total}`}
-                  aria-current={i === step.index ? 'step' : undefined}
+                  className={`fl-lab__dot${i === snapshot.stepIndex ? ' is-on' : ''}`}
+                  aria-label={`Step ${i + 1} of ${snapshot.total}`}
+                  aria-current={i === snapshot.stepIndex ? 'step' : undefined}
                   data-step-index={i}
                   onClick={() => dispatch({ type: 'GO_STEP', step: i })}
                 />
@@ -223,8 +231,8 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
             ))}
           </ol>
           <p className="fl-lab__steptitle" data-testid="step-title">
-            <span className="fl-lab__stepnum">Step {step.index + 1} of {step.total}</span>
-            <b>{step.title}</b>
+            <span className="fl-lab__stepnum">Step {snapshot.stepNumber} of {snapshot.total}</span>
+            <b>{snapshot.title}</b>
           </p>
         </div>
       </section>
@@ -246,6 +254,10 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
         ))}
       </div>
 
+      <p className="fl-lab__summary" data-testid="stage-summary">
+        <b>{stageView.name}</b> · {stageView.stateWord} · {metric.label} {metric.display} · {metric.window.replace(/records \(count\)/, '').trim()}
+      </p>
+
       <div className="fl-lab__grid">
         <section className="fl-lab__panel" aria-labelledby="inspect-heading" data-testid="inspect" ref={inspectRef} tabIndex={-1}>
           <h2 id="inspect-heading" className="fl-section-title">Stage inspection</h2>
@@ -263,8 +275,9 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
             <div><dt>Scope</dt><dd data-testid="metric-scope">{metric.scope}</dd></div>
           </dl>
           <p className="fl-lab__dep">{stageView.dependency}</p>
-          <p className="fl-caption fl-lab__evidence">
-            Evidence on file: {stageView.evidenceSummary} <code>{stageView.evidencePath}</code>
+          <p className="fl-caption fl-lab__evidence" data-testid="evidence-ref">
+            Evidence on file: {stageView.evidenceSummary}{' '}
+            <a href={`https://github.com/GeeteshSingh/Gnarchify/blob/main/${stageView.evidencePath}`} target="_blank" rel="noopener noreferrer" data-evidence-path={stageView.evidencePath}><code>{stageView.evidencePath}</code></a>
           </p>
           <div className="fl-lab__notes">
             <p><b>What happened.</b> {step.notes.whatHappened}</p>
@@ -280,15 +293,15 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
             {recon.holds ? 'The identity holds: every received record is accepted, quarantined or still pending.' : 'Mismatch: the received count does not equal accepted + quarantined + pending.'}
           </p>
           {recon.pendingNote && <p className="fl-lab__pending" data-testid="recon-pending">{recon.pendingNote}</p>}
-          <p className="fl-caption">{recon.window} · {recon.unit} · validated {recon.validated.toLocaleString('en-US')}</p>
+          <p className="fl-caption" data-testid="recon-scope">Accounting boundary: {recon.window} · {recon.unit} · validated {recon.validated.toLocaleString('en-US')} = accepted {recon.accepted.toLocaleString('en-US')} + quarantined {recon.quarantined.toLocaleString('en-US')} · received = stored count ({recon.received.toLocaleString('en-US')}). Occurrences are counted per record occurrence, not per event id.</p>
           <table className="fl-lab__table">
-            <caption className="fl-sr-only">Stage counts at step {step.index + 1} of {step.total}</caption>
+            <caption className="fl-sr-only">Stage counts at step {snapshot.stepNumber} of {snapshot.total}</caption>
             <thead>
               <tr><th scope="col">Stage</th><th scope="col">Reading</th><th scope="col">State</th></tr>
             </thead>
             <tbody>
               {rows.map((row, i) => (
-                <tr key={row.stageId} data-selected={i === stageIndex ? 'true' : 'false'}>
+                <tr key={row.stageId} data-selected={i === stageIndex ? 'true' : 'false'} data-stage={row.stageId} data-value={row.value}>
                   <th scope="row">{row.name}</th>
                   <td>
                     <b>{row.label}</b> · {row.display}
@@ -304,53 +317,64 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
         <section className="fl-lab__panel fl-lab__panel--records" aria-labelledby="records-heading" data-testid="records" ref={recordsRef} tabIndex={-1}>
           <h2 id="records-heading" className="fl-section-title">Records at this step</h2>
           <p className="fl-caption" data-testid="record-counts">
-            {step.arriving.toLocaleString('en-US')} arrived · {step.records.length.toLocaleString('en-US')} listed ·
-            {' '}{step.records.filter(r => r.outcome === 'accepted').length} accepted ·
-            {' '}{step.records.filter(r => r.outcome === 'quarantined').length} quarantined ·
-            {' '}{step.records.filter(r => r.outcome === 'duplicate').length} duplicate
+            {snapshot.arriving.toLocaleString('en-US')} arrived in step {snapshot.stepNumber} · {records.length.toLocaleString('en-US')} listed ·
+            {' '}{recordCounts.arrived} arrived at Collect · {recordCounts.pending} pending at Clean ·
+            {' '}{recordCounts.accepted} accepted · {recordCounts.quarantined} quarantined · {recordCounts.duplicate} duplicate
           </p>
-          {step.records.length === 0 ? (
+          {records.length === 0 ? (
             <p className="fl-lab__empty" data-testid="records-empty">No records arrived at this step — the source returned nothing, so no stage received work.</p>
           ) : (
             <ul className="fl-lab__records">
-              {step.records.map(record => (
-                <li key={record.key}>
-                  <button
-                    type="button"
-                    className="fl-lab__record"
-                    aria-pressed={state.record === record.key}
-                    data-outcome={record.outcome}
-                    data-record-key={record.key}
-                    onClick={() => dispatch({ type: 'SELECT_RECORD', key: record.key })}
-                  >
-                    <span className="fl-lab__recordlabel" data-label={record.label}>{record.label}</span>
-                    <span className="fl-lab__recordsummary">{record.summary}</span>
-                    <span className="fl-lab__recordoutcome" data-outcome={record.outcome}>{record.outcome}</span>
-                  </button>
-                </li>
+              {records.map(record => (
+                <RecordRow key={record.key} record={record} selected={state.record === record.key} onSelect={() => dispatch({ type: 'SELECT_RECORD', key: record.key })} />
               ))}
             </ul>
           )}
 
-          {explanation && (
-            <div className="fl-lab__explain" data-testid="record-explain" data-outcome={explanation.outcome}>
-              <h3 className="fl-lab__explainhead">Why this record {explanation.outcome === 'accepted' ? 'was accepted' : explanation.outcome === 'quarantined' ? 'was quarantined' : 'was rejected'}</h3>
-              <p className="fl-lab__explaintext" data-testid="record-sentence">{explanation.sentence}</p>
+          {rejected.length > 0 && (
+            <>
+              <h3 className="fl-lab__explainhead" data-testid="rejected-so-far-heading">Quarantined in this run so far ({rejected.length})</h3>
+              <ul className="fl-lab__records">
+                {rejected.map(record => (
+                  <RecordRow key={record.key} record={record} selected={state.record === record.key} onSelect={() => dispatch({ type: 'SELECT_RECORD', key: record.key })} />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {validatedNow.length > 0 && (
+            <>
+              <h3 className="fl-lab__explainhead" data-testid="validated-now-heading">Validated at this step ({validatedNow.length})</h3>
+              <ul className="fl-lab__records">
+                {validatedNow.map(record => (
+                  <RecordRow key={record.key} record={record} selected={state.record === record.key} onSelect={() => dispatch({ type: 'SELECT_RECORD', key: record.key })} />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {selected && (
+            <div className="fl-lab__explain" data-testid="record-explain" data-outcome={selected.state} data-decided={selected.decided ? 'true' : 'false'}>
+              <h3 className="fl-lab__explainhead">Why this record {selected.stateWord.charAt(0).toLowerCase() + selected.stateWord.slice(1)}</h3>
+              <p className="fl-lab__explaintext" data-testid="record-sentence">{selected.sentence}</p>
+              <p className="fl-caption" data-testid="record-eventual">
+                Current state: {selected.stateWord} · fixture outcome: {selected.eventualWord}{selected.decided ? ' (decided)' : ' (not decided yet — the record has not reached the validation boundary)'}.
+              </p>
               <ol className="fl-lab__path">
-                {explanation.path.map(stepItem => (
+                {selected.path.map(stepItem => (
                   <li key={stepItem.stageId} data-verdict={stepItem.verdict} className="fl-lab__pathstep">
                     <b>{stepItem.name}</b>
-                    <span className="fl-lab__verdict">{stepItem.verdict === 'passed' ? 'Passed' : stepItem.verdict === 'stopped' ? 'Stopped' : 'Not tracked'}</span>
+                    <span className="fl-lab__verdict">{stepItem.verdict === 'passed' ? 'Passed' : stepItem.verdict === 'stopped' ? 'Stopped' : stepItem.verdict === 'pending' ? 'Not reached' : 'Not tracked'}</span>
                     <span>{stepItem.detail}</span>
                   </li>
                 ))}
               </ol>
               <dl className="fl-lab__fields">
-                {explanation.fields.map(field => (
+                {selected.fields.map(field => (
                   <div key={field.name}><dt>{field.name}</dt><dd>{field.value}</dd></div>
                 ))}
               </dl>
-              <p className="fl-caption">{explanation.label === 'RECORDED' ? 'Fields come from a recorded fixture in this repository.' : 'This row is fabricated by the scenario harness and labelled SYNTHETIC.'}</p>
+              <p className="fl-caption">{selected.label === 'RECORDED' ? 'Fields come from a recorded fixture in this repository.' : 'This row is fabricated by the scenario harness and labelled SYNTHETIC.'}</p>
             </div>
           )}
         </section>
@@ -362,15 +386,15 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
           <div>
             <p className="fl-lab__lumenvia">Lumen · <span>{stageView.name}</span></p>
             <p className="fl-bubble" role="status" aria-live="polite" data-pebble-state={lumen.state} data-testid="lab-lumen">
-              <b>{lumen.title}</b> {lumen.happened}
+              <b>{lumen.title}</b>
             </p>
           </div>
         </div>
         <dl className="fl-lab__answers">
-          <div data-answer="happened"><dt>What happened</dt><dd data-testid="lumen-happened">{lumen.happened}</dd></div>
-          <div data-answer="why"><dt>Why it happened</dt><dd data-testid="lumen-why">{lumen.why}</dd></div>
-          <div data-answer="affected"><dt>What is affected</dt><dd data-testid="lumen-affected">{lumen.affected}</dd></div>
-          <div data-answer="next"><dt>What to do next</dt><dd data-testid="lumen-next">{lumen.next}</dd></div>
+          <div data-answer="cause"><dt>Cause</dt><dd data-testid="lumen-why">{lumen.cause}</dd></div>
+          <div data-answer="impact"><dt>Impact</dt><dd data-testid="lumen-affected">{lumen.impact}</dd></div>
+          <div data-answer="evidence"><dt>Evidence</dt><dd data-testid="lumen-happened">{lumen.evidence}</dd></div>
+          <div data-answer="next"><dt>Next action</dt><dd data-testid="lumen-next">{lumen.next}</dd></div>
         </dl>
         <div className="fl-lab__nav" role="group" aria-label="Related">
           {lumen.nav.map(item => (
@@ -382,8 +406,8 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
       </section>
 
       <p className="fl-caption fl-lab__scope" data-testid="lab-scope">
-        Scope: simulated {LAB_SCENARIO_CHIP[state.scenario].toLowerCase()} scenario from the deterministic playground engine, step {step.index + 1} of {step.total} ·
-        source {step.source} · values are illustrative, not live runtime data · evidence path referenced above is on this repository's disk, not fetched.
+        Scope: simulated {LAB_SCENARIO_CHIP[state.scenario].toLowerCase()} scenario from the deterministic playground engine, step {snapshot.stepNumber} of {snapshot.total} ·
+        source {step.source} · values are illustrative, not live runtime data · evidence links point at files in this repository's source, not fetched content.
       </p>
 
       <FlumeFooter />

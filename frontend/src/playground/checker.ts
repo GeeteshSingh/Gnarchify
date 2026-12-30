@@ -43,15 +43,19 @@ export type Design = {
   brokerRetentionGb: number | null;
   batchDurationSeconds: number | null;
   batchTotalEvents: number | null;
+  /** Bounded batch only: how many times the batch runs per day, or the share of the day it
+   * is running. Without one of these a daily or retained volume would be invented. */
+  executionsPerDay: number | null;
+  dutyCyclePercent: number | null;
 };
 
 export type NumberField =
   | 'eventRate' | 'eventBytes' | 'retentionDays' | 'brokerRetentionGb'
-  | 'batchDurationSeconds' | 'batchTotalEvents';
+  | 'batchDurationSeconds' | 'batchTotalEvents' | 'executionsPerDay' | 'dutyCyclePercent';
 
 const NUMBER_MIN: Record<NumberField, number> = {
   eventRate: 1, eventBytes: 1, retentionDays: 0, brokerRetentionGb: 1,
-  batchDurationSeconds: 1, batchTotalEvents: 1,
+  batchDurationSeconds: 1, batchTotalEvents: 1, executionsPerDay: 0.01, dutyCyclePercent: 0.01,
 };
 
 /** Shared numeric validation. Invalid input is reported, never clamped to a
@@ -65,7 +69,7 @@ export function parseNumberInput(raw: string, field: NumberField): { value: numb
   }
   const min = NUMBER_MIN[field];
   if (value < min) {
-    return { value: null, error: min === 0 ? 'Enter zero or a positive number, or leave this field blank.' : 'Enter a value of at least 1, or leave this field blank.' };
+    return { value: null, error: min === 0 ? 'Enter zero or a positive number, or leave this field blank.' : `Enter a value of at least ${min}, or leave this field blank.` };
   }
   return { value, error: null };
 }
@@ -145,6 +149,11 @@ export function humanize(key: string): string {
     brokerRetentionGb: 'Broker retention capacity (GB)',
     batchDurationSeconds: 'Batch duration (seconds)',
     batchTotalEvents: 'Total events in the batch',
+    executionsPerDay: 'Batch executions per day',
+    dutyCyclePercent: 'Duty cycle (percent of the day the batch runs)',
+    'derived.bytesPerExecution': 'Derived volume per execution (bytes)',
+    'derived.executionsPerDay': 'Derived executions per day',
+    'derived.retentionBasis': 'Retention basis',
     'derived.effectiveRate': 'Derived event rate (events/s)',
     'derived.bytesPerSecond': 'Derived throughput (bytes/s)',
     'derived.bytesPerDay': 'Derived volume (bytes/day)',
@@ -165,7 +174,8 @@ export function formatBytes(bytes: number): string {
   let value = bytes;
   let unit = 0;
   while (value >= 1000 && unit < units.length - 1) { value /= 1000; unit++; }
-  return `${value >= 100 ? value.toFixed(0) : value.toFixed(2)} ${units[unit]}`;
+  if (value >= 100) return `${Number.isInteger(value) ? value.toFixed(0) : value.toFixed(1)} ${units[unit]}`;
+  return `${value.toFixed(2)} ${units[unit]}`;
 }
 
 function displayValue(value: unknown): string {
@@ -195,11 +205,14 @@ export function derive(design: Design, thresholds: Record<string, number>): Cont
   const bounded = design.workload === 'bounded_batch';
   const durationSeconds = positive(design.batchDurationSeconds ?? null);
   const totalEvents = positive(design.batchTotalEvents ?? null);
+  const declaredExecutions = positive(design.executionsPerDay ?? null);
+  const dutyCyclePercent = positive(design.dutyCyclePercent ?? null);
 
-  // A bounded batch has no continuous rate until it declares a duration or a total
-  // event count. Without one, every volume or retention figure would be invented.
+  // A bounded batch is a finite execution: its rate is the rate *during* an execution, not a
+  // rate sustained for 24 hours. Nothing becomes a daily figure until a schedule exists —
+  // either executions per day, or a duty cycle plus a duration.
   const effectiveRate = bounded
-    ? durationSeconds !== null && totalEvents !== null
+    ? totalEvents !== null && durationSeconds !== null
       ? totalEvents / durationSeconds
       : durationSeconds !== null && rateKnown
         ? (design.eventRate as number)
@@ -207,13 +220,40 @@ export function derive(design: Design, thresholds: Record<string, number>): Cont
     : rateKnown ? (design.eventRate as number) : null;
 
   const bytesPerSecond = effectiveRate !== null && sizeKnown ? effectiveRate * (design.eventBytes as number) : null;
-  const bytesPerDay = bytesPerSecond !== null ? bytesPerSecond * 86400 : null;
-  const batchVolumeBytes = bounded && sizeKnown && totalEvents !== null
+  const bytesPerExecution = bounded && sizeKnown && totalEvents !== null
     ? totalEvents * (design.eventBytes as number)
-    : bounded && sizeKnown && durationSeconds !== null && effectiveRate !== null
-      ? effectiveRate * durationSeconds * (design.eventBytes as number)
+    : bounded && sizeKnown && durationSeconds !== null && bytesPerSecond !== null
+      ? bytesPerSecond * durationSeconds
       : null;
-  const retainedBytes = bytesPerDay !== null && retentionKnown ? bytesPerDay * (design.retentionDays as number) : null;
+  const executionsPerDay = bounded
+    ? declaredExecutions !== null
+      ? declaredExecutions
+      : dutyCyclePercent !== null && durationSeconds !== null
+        ? (dutyCyclePercent / 100) * 86400 / durationSeconds
+        : null
+    : null;
+  const bytesPerDay = bounded
+    ? bytesPerExecution !== null && executionsPerDay !== null
+      ? bytesPerExecution * executionsPerDay
+      : null
+    : bytesPerSecond !== null ? bytesPerSecond * 86400 : null;
+  // Retained volume for a bounded batch counts the executions actually held across the
+  // retention window. With no schedule known, the one execution described is the one kept —
+  // a single run is not multiplied by the number of days it is retained.
+  const retentionBasis: 'schedule' | 'single-execution' | 'continuous' | null = bounded
+    ? bytesPerExecution === null || !retentionKnown
+      ? null
+      : executionsPerDay !== null
+        ? 'schedule'
+        : 'single-execution'
+    : bytesPerDay !== null && retentionKnown ? 'continuous' : null;
+  const retainedBytes = retentionBasis === 'schedule' && bytesPerExecution !== null && executionsPerDay !== null
+    ? bytesPerExecution * executionsPerDay * (design.retentionDays as number)
+    : retentionBasis === 'single-execution' && bytesPerExecution !== null
+      ? bytesPerExecution
+      : retentionBasis === 'continuous' && bytesPerDay !== null
+        ? bytesPerDay * (design.retentionDays as number)
+        : null;
   const brokerCapacityBytes = capacityKnown ? (design.brokerRetentionGb as number) * 1_000_000_000 : null;
   const retainedOverCapacityRatio = retainedBytes !== null && brokerCapacityBytes !== null && brokerCapacityBytes > 0
     ? retainedBytes / brokerCapacityBytes : null;
@@ -231,10 +271,14 @@ export function derive(design: Design, thresholds: Record<string, number>): Cont
   return {
     ...design,
     derived: {
+      workloadMode: bounded ? 'bounded' : design.workload === 'unspecified' ? 'unspecified' : 'continuous',
       effectiveRate,
       bytesPerSecond,
       bytesPerDay,
-      batchVolumeBytes,
+      bytesPerExecution,
+      batchVolumeBytes: bytesPerExecution,
+      executionsPerDay,
+      retentionBasis,
       retainedBytes,
       brokerCapacityBytes,
       retainedOverCapacityRatio,
@@ -397,67 +441,128 @@ export function evaluate(design: Design, doc: RuleDoc): Report {
 }
 
 function buildEstimates(design: Design, context: Context, thresholds: Record<string, number>): Estimate[] {
-  const d = context.derived as Record<string, number | null | boolean>;
+  const d = context.derived as Record<string, number | string | null | boolean>;
   const estimates: Estimate[] = [];
   const bounded = design.workload === 'bounded_batch';
-  const duration = typeof design.batchDurationSeconds === 'number' && design.batchDurationSeconds > 0
-    ? design.batchDurationSeconds : null;
-  const totalEvents = typeof design.batchTotalEvents === 'number' && design.batchTotalEvents > 0
-    ? design.batchTotalEvents : null;
+  const duration = typeof design.batchDurationSeconds === 'number' && design.batchDurationSeconds > 0 ? design.batchDurationSeconds : null;
+  const totalEvents = typeof design.batchTotalEvents === 'number' && design.batchTotalEvents > 0 ? design.batchTotalEvents : null;
+  const REPLICATION = 'Assumes one replica of the stored data (×1): multiply by the replication factor if the store or broker keeps copies.';
+  const OVERHEAD = 'Assumes no compression and no extra encoding overhead: compression lowers the stored bytes, index and metadata overhead raises them.';
+  const UNITS = 'Decimal units: 1 KB = 1,000 bytes, 1 GB = 1,000,000,000 bytes.';
 
-  if (bounded && duration === null && totalEvents === null) {
-    return [{
-      label: 'Volume projection blocked',
-      value: 'needs a time basis',
-      arithmetic: 'A bounded batch has no throughput or retention figure until you enter its duration or total event count.',
-      assumptions: ['Add Duration (seconds) or Total events under Advanced → Volume and retention; the projection stays blocked until then.'],
-    }];
+  if (bounded) {
+    if (duration === null && totalEvents === null) {
+      return [{
+        label: 'Volume projection blocked',
+        value: 'needs a time basis',
+        arithmetic: 'A bounded batch has no volume until you enter its duration, its total event count, or both.',
+        assumptions: ['Add Batch duration (seconds) or Total events under Advanced → Volume and retention; the projection stays blocked until then.'],
+      }];
+    }
+    const perExecution = typeof d.bytesPerExecution === 'number' ? d.bytesPerExecution : null;
+    if (perExecution !== null) {
+      const arithmetic = totalEvents !== null && duration !== null && typeof design.eventRate === 'number' && totalEvents === Math.round(design.eventRate * duration)
+        ? `${design.eventRate} events/s × ${duration} s × ${design.eventBytes} bytes = ${perExecution.toLocaleString('en-US')} bytes = ${formatBytes(perExecution)} per execution`
+        : totalEvents !== null
+          ? `${totalEvents} events × ${design.eventBytes} bytes = ${perExecution.toLocaleString('en-US')} bytes = ${formatBytes(perExecution)} per execution`
+          : `${design.eventRate} events/s × ${duration} s × ${design.eventBytes} bytes = ${perExecution.toLocaleString('en-US')} bytes = ${formatBytes(perExecution)} per execution`;
+      estimates.push({
+        label: 'Volume per execution',
+        value: formatBytes(perExecution),
+        arithmetic,
+        assumptions: ['A measured total for one execution, not a projected rate.', REPLICATION, OVERHEAD, UNITS],
+      });
+    }
+    if (typeof d.bytesPerSecond === 'number') {
+      estimates.push({
+        label: 'Throughput during an execution',
+        value: `${formatBytes(d.bytesPerSecond)}/s`,
+        arithmetic: `${d.effectiveRate} events/s × ${design.eventBytes} bytes = ${formatBytes(d.bytesPerSecond)}/s while the batch runs`,
+        assumptions: ['Applies only while an execution is running; a bounded batch does not sustain this rate for the whole day.', REPLICATION, OVERHEAD],
+      });
+    }
+    if (typeof d.executionsPerDay === 'number') {
+      const declared = typeof design.executionsPerDay === 'number' && design.executionsPerDay > 0;
+      estimates.push({
+        label: 'Executions per day',
+        value: `${Number(d.executionsPerDay).toFixed(2)} / day`,
+        arithmetic: declared
+          ? `${design.executionsPerDay} executions/day as entered`
+          : `${design.dutyCyclePercent}% of 86,400 s = ${Math.round((Number(design.dutyCyclePercent) / 100) * 86400).toLocaleString('en-US')} s/day ÷ ${duration} s per execution = ${Number(d.executionsPerDay).toFixed(2)} executions/day`,
+        assumptions: [declared ? 'Assumes the batch runs exactly this many times every day.' : 'Assumes the duty cycle is filled with back-to-back executions of this duration.'],
+      });
+    } else {
+      estimates.push({
+        label: 'Executions per day',
+        value: 'not computable',
+        arithmetic: 'add executions per day, or a duty cycle plus a batch duration',
+        assumptions: ['Without a schedule the daily volume and the volume kept over the retention window are not projected.'],
+      });
+    }
+    if (typeof d.bytesPerDay === 'number' && perExecution !== null) {
+      estimates.push({
+        label: 'Projected daily volume',
+        value: `${formatBytes(d.bytesPerDay)}/day`,
+        arithmetic: `${formatBytes(perExecution)} per execution × ${Number(d.executionsPerDay).toFixed(2)} executions/day = ${formatBytes(d.bytesPerDay)}/day`,
+        assumptions: ['Assumes the schedule repeats every day.', REPLICATION, OVERHEAD, UNITS],
+      });
+    }
+    if (d.retentionBasis === 'schedule' && typeof d.retainedBytes === 'number' && perExecution !== null) {
+      estimates.push({
+        label: 'Retained volume',
+        value: formatBytes(d.retainedBytes),
+        arithmetic: `${formatBytes(perExecution)} per execution × ${Number(d.executionsPerDay).toFixed(2)} executions/day × ${design.retentionDays} days = ${formatBytes(d.retainedBytes)}`,
+        assumptions: ['Counts the executions that land inside the retention window.', REPLICATION, OVERHEAD, UNITS],
+      });
+    } else if (d.retentionBasis === 'single-execution' && typeof d.retainedBytes === 'number' && perExecution !== null) {
+      estimates.push({
+        label: 'Retained volume (one execution)',
+        value: formatBytes(d.retainedBytes),
+        arithmetic: `one execution of ${formatBytes(perExecution)} held for ${design.retentionDays} days = ${formatBytes(d.retainedBytes)} — retention days do not multiply a one-off batch`,
+        assumptions: ['No schedule was entered, so the single execution you described is the only one retained. Enter executions per day or a duty cycle to project a repeating batch.', REPLICATION, OVERHEAD, UNITS],
+      });
+    }
+    if (typeof d.retainedOverCapacityRatio === 'number') {
+      estimates.push({
+        label: 'Retained vs broker capacity',
+        value: `${(Number(d.retainedOverCapacityRatio) * 100).toFixed(0)}%`,
+        arithmetic: `${formatBytes(Number(d.retainedBytes))} ÷ ${formatBytes(Number(d.brokerCapacityBytes))} = ${(Number(d.retainedOverCapacityRatio) * 100).toFixed(1)}%`,
+        assumptions: ['Assumes the provided capacity is usable disk, not raw disk minus replication.'],
+      });
+    }
+    void thresholds;
+    return estimates;
   }
 
-  if (typeof d.batchVolumeBytes === 'number') {
-    const arithmetic = totalEvents !== null
-      ? `${totalEvents} events × ${design.eventBytes} bytes = ${formatBytes(d.batchVolumeBytes)} for this batch`
-      : `${design.eventRate} events/s × ${duration} s × ${design.eventBytes} bytes = ${formatBytes(d.batchVolumeBytes)} for this batch`;
-    estimates.push({
-      label: 'Batch volume',
-      value: formatBytes(d.batchVolumeBytes),
-      arithmetic,
-      assumptions: ['A measured total for this input, not a projected rate.'],
-    });
-  }
   if (typeof d.bytesPerSecond === 'number') {
     estimates.push({
       label: 'Throughput',
       value: `${formatBytes(d.bytesPerSecond)}/s`,
       arithmetic: `${d.effectiveRate} events/s × ${design.eventBytes} bytes = ${formatBytes(d.bytesPerSecond)}/s`,
-      assumptions: [bounded
-        ? 'Projects the batch rate across a full second; assumes the rate held for the whole batch.'
-        : 'Assumes the event rate is sustained, not a peak.'],
+      assumptions: ['Assumes the event rate is sustained, not a peak.', REPLICATION, OVERHEAD],
     });
   }
   if (typeof d.bytesPerDay === 'number') {
     estimates.push({
-      label: bounded ? 'Projected daily volume' : 'Daily volume',
+      label: 'Daily volume',
       value: `${formatBytes(d.bytesPerDay)}/day`,
-      arithmetic: `${formatBytes(d.bytesPerSecond as number)}/s × 86,400 s/day = ${formatBytes(d.bytesPerDay)}/day`,
-      assumptions: [bounded
-        ? 'Projects this batch running back-to-back for 24 hours; a less frequent schedule produces proportionally less.'
-        : 'Assumes steady traffic across a full 24 hours.'],
+      arithmetic: `${formatBytes(Number(d.bytesPerSecond))}/s × 86,400 s/day = ${formatBytes(d.bytesPerDay)}/day`,
+      assumptions: ['Assumes steady traffic across a full 24 hours.', REPLICATION, OVERHEAD, UNITS],
     });
   }
   if (typeof d.retainedBytes === 'number') {
     estimates.push({
       label: 'Retained volume',
       value: formatBytes(d.retainedBytes),
-      arithmetic: `${formatBytes(d.bytesPerDay as number)}/day × ${design.retentionDays} days = ${formatBytes(d.retainedBytes)}`,
-      assumptions: ['Assumes the daily volume repeats across the whole retention period; ignores replication and compression.'],
+      arithmetic: `${formatBytes(Number(d.bytesPerDay))}/day × ${design.retentionDays} days = ${formatBytes(d.retainedBytes)}`,
+      assumptions: ['Assumes the daily volume repeats across the whole retention period.', REPLICATION, OVERHEAD, UNITS],
     });
   }
   if (typeof d.retainedOverCapacityRatio === 'number') {
     estimates.push({
       label: 'Retained vs broker capacity',
-      value: `${(d.retainedOverCapacityRatio * 100).toFixed(0)}%`,
-      arithmetic: `${formatBytes(d.retainedBytes as number)} ÷ ${formatBytes(d.brokerCapacityBytes as number)} = ${(d.retainedOverCapacityRatio * 100).toFixed(1)}%`,
+      value: `${(Number(d.retainedOverCapacityRatio) * 100).toFixed(0)}%`,
+      arithmetic: `${formatBytes(Number(d.retainedBytes))} ÷ ${formatBytes(Number(d.brokerCapacityBytes))} = ${(Number(d.retainedOverCapacityRatio) * 100).toFixed(1)}%`,
       assumptions: ['Assumes the provided capacity is usable disk, not raw disk minus replication.'],
     });
   }

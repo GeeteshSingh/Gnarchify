@@ -87,11 +87,11 @@ html[data-route='onboarding'] body {
 
 /* ---------- hero ---------- */
 .fl-hero { position: relative; display: flex; flex-direction: column; background: var(--flume-color-scene); overflow: hidden; }
-.fl-hero--desktop { height: 100svh; min-height: 700px; max-height: 1000px; }
+.fl-hero--desktop { height: min(88svh, 880px); min-height: 640px; max-height: 880px; }
 .fl-hero--desktop .fl-hero__stage { position: absolute; inset: 0; z-index: 0; }
 .fl-hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; display: none; }
 .fl-hero--desktop .fl-hero__veil { display: block; background: linear-gradient(180deg, color-mix(in srgb, var(--flume-color-canvas) 96%, transparent) 0%, color-mix(in srgb, var(--flume-color-canvas) 92%, transparent) 32%, color-mix(in srgb, var(--flume-color-canvas) 30%, transparent) 44%, transparent 53%, transparent 80%, color-mix(in srgb, var(--flume-color-canvas) 92%, transparent) 100%); }
-.fl-hero__copy { position: relative; z-index: 3; padding: 92px var(--fl-pad) 0 44px; max-width: 680px; }
+.fl-hero__copy { position: relative; z-index: 3; padding: 78px var(--fl-pad) 0 44px; max-width: 680px; }
 .fl-hero--tablet .fl-hero__copy { padding: 26px 32px 0; }
 .fl-hero--tablet .fl-hero__copy h1 { font-size: clamp(44px, 7vw, 58px); }
 .fl-eyebrow { display: flex; align-items: center; gap: 10px; font-family: var(--flume-font-family-data); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--flume-color-ink-tertiary); }
@@ -333,3 +333,18 @@ html[data-route='onboarding'] body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Architecture checker inside the shared Flume shell */
+.fl-arch__body { padding: 16px var(--fl-pad) 0; max-width: 1400px; }
+.fl-arch__body .checker-workspace { padding: 0; max-width: none; }
+.fl-arch .fl-foot { padding-left: var(--fl-pad); padding-right: var(--fl-pad); }
+.finding-group--na > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
+.finding-group--na > summary::-webkit-details-marker { display: none; }
+.finding-group--na > summary > h3 { display: inline; margin: 0; }
+
+/* Route-change skeleton: the navigation stays mounted while a Flume route's code loads */
+.fl-shell-skeleton { min-height: 60svh; }
+.fl-shell-skeleton__body { display: grid; gap: 12px; padding: 28px var(--fl-pad); }
+.fl-shell-skeleton__line { display: block; height: 18px; width: min(420px, 60%); border-radius: 8px; }
+.fl-shell-skeleton__line--short { width: min(240px, 40%); }
+.fl-shell-skeleton__block { display: block; height: 260px; width: 100%; border-radius: var(--flume-radius-frame); }

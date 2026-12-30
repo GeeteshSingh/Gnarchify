@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { windowSlice, recordsReading, throughputSeries, freshnessSeries, throughputReading, overviewLumen } from '../src/lens/ws-model.ts';
+import {
+  windowSlice, recordsReading, throughputSeries, freshnessSeries, throughputReading, overviewLumen,
+  RUNTIME_STATE, runtimeStateFor,
+} from '../src/lens/ws-model.ts';
 
 // GET /api/metrics/windows answers newest-first; every consumer must read the newest minutes.
 const newestFirst = [
@@ -78,4 +81,27 @@ test('Lumen names a failing stage from the snapshot rows', () => {
   const lumen = overviewLumen(projection, stages, null);
   assert.match(lumen.title, /failing/i);
   assert.match(lumen.why, /Store/);
+});
+
+
+test('recorded runs are a static recorded state and never inherit a runtime failure', () => {
+  for (const view of ['overview', 'sources', 'explore', 'quarantine', 'alerts']) {
+    assert.notEqual(runtimeStateFor({ view, probeAnswered: false, probeRefused: true, hasReading: false }), 'recorded');
+  }
+  assert.equal(runtimeStateFor({ view: 'runs', probeAnswered: false, probeRefused: true, hasReading: false }), 'recorded');
+  assert.equal(runtimeStateFor({ view: 'runs', probeAnswered: true, probeRefused: false, hasReading: true }), 'recorded');
+  assert.match(RUNTIME_STATE.recorded.banner, /calls no runtime/i);
+});
+
+test('the four runtime conditions are distinct states with their own words and banners', () => {
+  const connected = runtimeStateFor({ view: 'overview', probeAnswered: true, probeRefused: false, hasReading: true });
+  const notConfigured = runtimeStateFor({ view: 'overview', probeAnswered: false, probeRefused: true, hasReading: false });
+  const unreachableNoReading = runtimeStateFor({ view: 'overview', probeAnswered: false, probeRefused: false, hasReading: false });
+  const unreachableStale = runtimeStateFor({ view: 'overview', probeAnswered: false, probeRefused: false, hasReading: true });
+  assert.deepEqual([connected, notConfigured, unreachableNoReading, unreachableStale], ['connected', 'not-configured', 'unreachable-no-reading', 'unreachable-stale-reading']);
+  const words = new Set([connected, notConfigured, unreachableNoReading, unreachableStale].map(state => RUNTIME_STATE[state].word));
+  assert.equal(words.size, 4, 'every state reads differently');
+  assert.match(RUNTIME_STATE['unreachable-stale-reading'].banner, /last successful read/i);
+  assert.match(RUNTIME_STATE['not-configured'].banner, /not configured|static/i);
+  assert.match(RUNTIME_STATE['unreachable-no-reading'].banner, /not zero/i);
 });

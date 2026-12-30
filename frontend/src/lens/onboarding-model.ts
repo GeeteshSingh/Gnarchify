@@ -26,6 +26,37 @@ export const KIND_COPY: Record<OnboardingKind, string> = {
   'csv.batch': 'A CSV you choose. Capped at 1 MiB, 1,000 rows, 64 columns and 4,096 characters per field.',
 };
 
+/** How each kind behaves once the live runtime starts it. Used on review and start so the
+ * wizard explains the source the person actually picked. */
+export const KIND_START: Record<OnboardingKind, string> = {
+  'wikimedia.recentchange': 'Push transport: the runtime opens one SSE connection and each edit arrives as its own event.',
+  'usgs.earthquakes': 'Polled transport: the runtime polls on an interval and a timeout is reported as a failure, not retried silently.',
+  'csv.batch': 'File transport: the CSV is uploaded once and read as a single bounded batch.',
+};
+
+export const KIND_REJECT: Record<OnboardingKind, string> = {
+  'wikimedia.recentchange': 'A malformed event keeps its raw payload and is quarantined with a reason code; the connection keeps reading.',
+  'usgs.earthquakes': 'A poll that times out leaves the last stored snapshot readable and marks the stage degraded — nothing is invented.',
+  'csv.batch': 'A row that fails schema or numeric checks is quarantined with its reason code and stays inspectable.',
+};
+
+export type SampleOutcome = { validated: number; accepted: number; rejected: number; previewed: number; scope: string };
+
+/** Counts for the recorded sample of a kind, with the scope they were measured in. The sample
+ * rows are recorded and valid, so nothing is rejected in the preview; previewed is what this
+ * page has started, which is always zero. */
+export function sampleOutcome(kind: OnboardingKind): SampleOutcome {
+  const source = SOURCES[kind];
+  const rows = source.records.length;
+  return {
+    validated: rows,
+    accepted: rows,
+    rejected: 0,
+    previewed: 0,
+    scope: `${rows} recorded sample rows, ${source.transport}, checked against the admission caps — preview only, nothing ingested`,
+  };
+}
+
 export type OnboardingStep = 0 | 1 | 2 | 3;
 
 export type OnboardingState = {

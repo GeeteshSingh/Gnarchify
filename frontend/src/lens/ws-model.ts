@@ -52,6 +52,52 @@ export type Reading = {
 
 export const NOT_MEASURED = 'not measured';
 
+/** Which condition the screen is in, kept separate from the readings it shows. A recorded
+ * artifact is never a runtime failure, and a runtime that was never configured is not the
+ * same state as one that was reachable a minute ago. */
+export type RuntimeState = 'not-configured' | 'unreachable-no-reading' | 'unreachable-stale-reading' | 'connected' | 'simulated' | 'recorded';
+
+export const RUNTIME_STATE: Record<RuntimeState, { word: string; tone: 'live' | 'simulated' | 'unknown' | 'warn' | 'recorded'; banner: string }> = {
+  'connected': {
+    word: 'Runtime connected',
+    tone: 'live',
+    banner: 'Readings below come from the local runtime that answered this page.',
+  },
+  'not-configured': {
+    word: 'Runtime not configured',
+    tone: 'unknown',
+    banner: 'No LiveLens runtime answered at /api on this host. This page is static, so nothing here is measured — these are not zero readings.',
+  },
+  'unreachable-no-reading': {
+    word: 'Runtime unreachable · no reading',
+    tone: 'warn',
+    banner: 'The runtime did not answer and no earlier read succeeded, so there is nothing to show. These are not zero readings.',
+  },
+  'unreachable-stale-reading': {
+    word: 'Runtime unreachable · stale reading',
+    tone: 'warn',
+    banner: 'The runtime answered earlier but did not answer the last probe. Readings below are the last successful read, not current values.',
+  },
+  'simulated': {
+    word: 'Simulated scenario',
+    tone: 'simulated',
+    banner: 'Values come from the deterministic playground engine and are illustrative, not live runtime data.',
+  },
+  'recorded': {
+    word: 'Recorded artifact · not live',
+    tone: 'recorded',
+    banner: 'This run was recorded and is replayed from static artifacts; it calls no runtime and inherits no runtime error.',
+  },
+};
+
+/** The state for a screen. A recorded view is always `recorded`, whatever the runtime did. */
+export function runtimeStateFor(input: { view: WsView; probeAnswered: boolean; probeRefused: boolean; hasReading: boolean }): RuntimeState {
+  if (input.view === 'runs') return 'recorded';
+  if (input.probeRefused) return 'not-configured';
+  if (input.probeAnswered) return 'connected';
+  return input.hasReading ? 'unreachable-stale-reading' : 'unreachable-no-reading';
+}
+
 /** The last `minutes` of the window series, oldest first, whatever order the API sent them in.
  * `GET /api/metrics/windows` answers newest-first, so the slice is taken after ordering. */
 export function windowSlice(windows: WindowCount[], minutes: number): WindowCount[] {

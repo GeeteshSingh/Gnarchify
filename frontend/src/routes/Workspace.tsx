@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { Screen } from '../routes';
 import { FlumeFooter, FlumeHeader } from '../lens/FlumeChrome';
 const MechanismStage = lazy(() => import('../flume/MechanismStage').then(m => ({ default: m.MechanismStage })));
@@ -29,6 +29,8 @@ import {
   latencyReading,
   modeLabel,
   overviewLumen,
+  RUNTIME_STATE,
+  runtimeStateFor,
   quarantinedReading,
   recordsReading,
   stageRows,
@@ -39,7 +41,7 @@ import {
   wsViewFromHash,
   wsWindowFromHash,
 } from '../lens/ws-model.ts';
-import type { Reading, WsView } from '../lens/ws-model.ts';
+import type { Reading, RuntimeState, WsView } from '../lens/ws-model.ts';
 
 const SOURCE = 'wikimedia.recentchange';
 
@@ -181,7 +183,7 @@ function Rail({ view, windowMinutes }: { view: WsView; windowMinutes: number }) 
       <ul>
         <li><a href={`#ws?view=runs&window=${windowMinutes}`} aria-current={view === 'runs' ? 'page' : undefined} data-view="runs">Recorded runs</a></li>
         <li><a href="#lab" data-nav-lab>Pipeline laboratory</a></li>
-        <li><a href="#playground/architecture">Architecture checker</a></li>
+        <li><a href="#architecture">Architecture checker</a></li>
         <li><a href="#quality">Data quality</a></li>
         <li><a href="#consumers">Consumer &amp; recovery</a></li>
         <li><a href="#sources">All sources</a></li>
@@ -217,10 +219,11 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
     return () => { live = false; controller.abort(); };
   }, [needsRuntime, attempt]);
 
-  const blocked = needsRuntime && (needsRuntimeExplanation(probe) || (!probe.state && probe.unavailable));
-
   // The readings start with the probe rather than after it: a static host answers the probe with a
-  // failure, these reads fail alongside it, and the setup screen replaces them either way.
+  // failure, these reads fail alongside it, and the setup screen replaces them either way. A
+  // runtime that answered the probe once is not "not configured" — it is unreachable with a stale
+  // reading, so the readings stay on screen and the banner says so.
+  const blocked = needsRuntime && needsRuntimeExplanation(probe) && probe.state === null;
   const REFRESH_MS = 15000;
   const projection = useObservation('ws-projection', loadProjection, needsRuntime, REFRESH_MS);
   const snapshot = useObservation('ws-snapshot', loadSnapshot, needsRuntime, REFRESH_MS);
@@ -236,7 +239,19 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   const page = useObservation('ws-page', signal => loadPage({ tier, source: sourceFilter, from: '', to: '', q: '', cursor: null }, signal), needsRuntime && !blocked && view === 'explore');
   const schema = useObservation('ws-schema', signal => loadSchema(tier, signal), needsRuntime && !blocked && view === 'explore');
 
-  const data: Projection | null = projection.result.status === 'ready' ? projection.result.data : null;
+  // The last successful projection read is kept: when the runtime stops answering the workspace
+  // shows that reading as stale rather than blanking the screen or calling it zero.
+  const lastProjection = useRef<Projection | null>(null);
+  useEffect(() => { if (projection.result.status === 'ready') lastProjection.current = projection.result.data; }, [projection.result]);
+  const data: Projection | null = projection.result.status === 'ready' ? projection.result.data : lastProjection.current;
+  const hasReading = data !== null;
+  const runtimeState: RuntimeState = runtimeStateFor({
+    view,
+    probeAnswered: !probe.unavailable && probe.state !== null,
+    probeRefused: probe.unavailable && probe.state === null && !hasReading,
+    hasReading,
+  });
+  const runtime = RUNTIME_STATE[runtimeState];
   const rows = useMemo(() => stageRows(snapshot.result.status === 'ready' ? snapshot.result.data : null), [snapshot.result]);
   const mode = modeLabel(data);
   const stored = storedReading(data);
@@ -257,11 +272,11 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   }, [sourcesState.result, sourceFilter]);
 
   return (
-    <main className="fl-page fl-ws" id="main" tabIndex={-1} data-route="ws" data-view={view} data-layout={layout} data-window={windowMinutes} data-mode={mode.tone}>
+    <main className="fl-page fl-ws" id="main" tabIndex={-1} data-route="ws" data-view={view} data-layout={layout} data-window={windowMinutes} data-mode={mode.tone} data-runtime-state={runtimeState}>
       <FlumeHeader
         go={go}
         current="ws"
-        chip={<span className="fl-chip fl-chip--sim" data-testid="mode-chip"><span className="fl-dot fl-dot--amber" aria-hidden="true" />{mode.word}</span>}
+        chip={<span className="fl-chip" data-testid="mode-chip" data-runtime-state={runtimeState} data-mode-word={mode.word}><span className={`fl-dot ${runtime.tone === 'live' ? 'fl-dot--aqua' : runtime.tone === 'warn' ? 'fl-dot--amber' : 'fl-dot--off'}`} aria-hidden="true" />{runtime.word}</span>}
       />
 
       <div className="fl-ws__body">
@@ -293,7 +308,13 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
 
           {blocked && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} />}
 
-          {!blocked && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
+          {!blocked && needsRuntime && runtimeState !== 'connected' && (
+            <p className="fl-ws__notice" role="status" data-testid="ws-runtime-state" data-runtime-state={runtimeState}>
+              <b>{runtime.word}.</b> {runtime.banner}
+            </p>
+          )}
+
+          {!blocked && needsRuntime && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
             <p className="fl-ws__notice" role="status" data-testid="ws-stale">
               The last refresh failed{projection.result.status === 'error' ? `: ${String((projection.result.error as Error)?.message ?? 'no answer')}` : ''}.
               Readings shown are from the previous successful read and will update as soon as the runtime answers again.
@@ -539,7 +560,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
               </header>
               {replay.result.status === 'ready' ? (
                 <>
-                  <p className="fl-ws__notice" data-testid="runs-not-live"><b>RECORDED · NOT LIVE.</b> This run was recorded and is replayed from three static artifacts; nothing here reads a runtime.</p>
+                  <p className="fl-ws__notice" data-testid="runs-not-live" data-runtime-state="recorded"><b>RECORDED · NOT LIVE.</b> This run was recorded and is replayed from three static artifacts; nothing here reads a runtime, and a runtime failure elsewhere does not apply to it.</p>
                   <dl className="fl-ws__meta">
                     <div><dt>Recorded at</dt><dd>{replay.result.data.recordedAt}</dd></div>
                     <div><dt>Run hash</dt><dd className="fl-ws__mono">{replay.result.data.runHash}</dd></div>

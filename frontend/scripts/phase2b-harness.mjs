@@ -317,13 +317,21 @@ const qExplain = await ev(`({
   outcome: document.querySelector('[data-testid="record-explain"]')?.dataset.outcome,
   path: Array.from(document.querySelectorAll('.fl-lab__pathstep')).map(el => ({ stage: el.querySelector('b').innerText, verdict: el.dataset.verdict, detail: el.innerText })),
   lumen: document.querySelector('[data-testid="lab-lumen"]')?.innerText,
+  cause: document.querySelector('[data-testid="lumen-why"]')?.innerText,
+  evidence: document.querySelector('[data-testid="lumen-happened"]')?.innerText,
   pebble: document.querySelector('.fl-pebble')?.dataset.pebble,
   fields: document.querySelectorAll('.fl-lab__fields > div').length,
 })`);
 check('a quarantined record is explained with its engine reason', !!qKey && qExplain.outcome === 'quarantined' && /E_SCHEMA|E_DUPLICATE|Stopped at Clean/.test(qExplain.sentence ?? '') && /not dropped|kept in quarantine/.test(qExplain.sentence ?? ''), { key: qKey, sentence: qExplain.sentence });
 check('the record path stops at Clean and never claims Analyse', qExplain.path.length === 5 && qExplain.path[2].verdict === 'stopped' && qExplain.path[3].verdict === 'stopped' && qExplain.path[4].verdict === 'stopped' && qExplain.path[0].verdict === 'passed' && qExplain.path[1].verdict === 'passed', qExplain.path.map(p => `${p.stage}:${p.verdict}`));
-check('record explanation shows its fields and moves Pebble to explaining', qExplain.fields > 0 && qExplain.pebble === 'explaining' && /Quarantined record/.test(qExplain.lumen ?? '') && /only aggregate counts past Clean|not dropped|kept in quarantine/i.test(qExplain.lumen ?? ''), { fields: qExplain.fields, pebble: qExplain.pebble, lumen: qExplain.lumen?.slice(0, 120) });
+check('record explanation shows its fields and moves Pebble to explaining', qExplain.fields > 0 && qExplain.pebble === 'explaining' && /Quarantined record/.test(qExplain.lumen ?? '') && /only aggregate counts past Clean|nothing is dropped|not dropped|kept in quarantine|stay inspectable/i.test(`${qExplain.cause ?? ''} ${qExplain.evidence ?? ''}`), { fields: qExplain.fields, pebble: qExplain.pebble, lumen: qExplain.lumen?.slice(0, 120) });
 await shot('lab-record-quarantined', true);
+// accepted rows appear once validation has reached them — advance to that step
+for (let g = 0; g < 4; g += 1) {
+  if (await ev(`!!document.querySelector('.fl-lab__record[data-outcome="accepted"]')`)) break;
+  await clickNext();
+  await sleep(300);
+}
 await ev(`document.querySelector('.fl-lab__record[data-outcome="accepted"]').click()`);
 await sleep(300);
 const aExplain = await ev(`({

@@ -6,6 +6,8 @@ import { hashQuery } from '../routes';
 import { SOURCES } from '../playground/fixtures.ts';
 import {
   KIND_COPY,
+  KIND_REJECT,
+  KIND_START,
   ONBOARDING_CAPS,
   ONBOARDING_KINDS,
   canContinue,
@@ -13,6 +15,7 @@ import {
   onboardingFromQuery,
   onboardingLumen,
   onboardingReducer,
+  sampleOutcome,
   validateSample,
 } from '../lens/onboarding-model.ts';
 import type { OnboardingKind, OnboardingStep } from '../lens/onboarding-model.ts';
@@ -37,6 +40,7 @@ export function Onboarding({ go }: { go: (screen: Screen) => void }) {
   const source = kind ? SOURCES[kind] : null;
   const reading = useMemo(() => onboardingLumen(state), [state]);
   const checks = useMemo(() => (kind ? validateSample(kind) : []), [kind]);
+  const counts = useMemo(() => (kind ? sampleOutcome(kind) : null), [kind]);
 
   useEffect(() => {
     if (!state.validating) return;
@@ -150,7 +154,8 @@ export function Onboarding({ go }: { go: (screen: Screen) => void }) {
                   <li className="fl-check"><span className="fl-check__mark" aria-hidden="true">✓</span><span><b>Raw payload</b> <span className="fl-check__note">kept unchanged in Bronze before cleaning</span></span></li>
                   <li className="fl-check"><span className="fl-check__mark" aria-hidden="true">✓</span><span><b>Removal keeps data</b> <span className="fl-check__note">disconnecting a source does not purge its records by default</span></span></li>
                 </ul>
-                <p className="fl-caption">On a CSV sample two rows can be duplicates and two can fail the numeric check — they land in quarantine with <code>E_DUPLICATE_EVENT_ID</code> and <code>E_VALUE_NOT_NUMERIC</code>.</p>
+                <p className="fl-caption" data-testid="review-kind">{kind ? KIND_REJECT[kind] : ''}</p>
+                <p className="fl-caption">Only accepted rows are aggregated; rejected rows never enter the analysis and are counted separately.</p>
               </>
             )}
 
@@ -162,12 +167,21 @@ export function Onboarding({ go }: { go: (screen: Screen) => void }) {
                   <div><dt>transport</dt><dd>{source.transport}</dd></div>
                   <div><dt>validation</dt><dd>{state.validated ? 'passed' : 'not run'}</dd></div>
                 </dl>
+                {counts && (
+                  <dl className="fl-kv" data-testid="sample-counts">
+                    <div><dt>validated</dt><dd>{counts.validated.toLocaleString('en-US')} rows</dd></div>
+                    <div><dt>accepted</dt><dd>{counts.accepted.toLocaleString('en-US')} rows</dd></div>
+                    <div><dt>rejected</dt><dd>{counts.rejected.toLocaleString('en-US')} rows</dd></div>
+                    <div><dt>previewed</dt><dd>{counts.previewed.toLocaleString('en-US')} rows</dd></div>
+                    <div><dt>scope</dt><dd>{counts.scope}</dd></div>
+                  </dl>
+                )}
                 {state.started ? (
                   <p className="fl-caption" data-testid="start-state"><span className="fl-pill" data-tone="aqua">● Ready</span> This preview opened no connection. In LiveLens the local runtime starts this source from the Engineering Workspace.</p>
                 ) : (
                   <>
-                    <button type="button" className="fl-btn fl-btn--primary" data-action="start" onClick={() => dispatch({ type: 'START' })}>Start ingestion</button>
-                    <p className="fl-caption">Single-flight: one request per click. This page previews the state change and opens no connection.</p>
+                    <button type="button" className="fl-btn fl-btn--primary" data-action="start" onClick={() => dispatch({ type: 'START' })}>Preview start</button>
+                    <p className="fl-caption">Single-flight: one request per click. This page previews the state change and opens no connection. {KIND_START[kind]}.</p>
                   </>
                 )}
               </>

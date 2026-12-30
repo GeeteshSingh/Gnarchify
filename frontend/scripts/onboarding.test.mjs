@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ONBOARDING_KINDS, ONBOARDING_CAPS, initialOnboardingState, onboardingReducer,
   canContinue, canEnterStep, onboardingPebble, onboardingLumen, validateSample, onboardingFromQuery,
+  sampleOutcome, KIND_START, KIND_REJECT,
 } from '../src/lens/onboarding-model.ts';
 
 test('three supported source kinds only', () => {
@@ -80,4 +81,26 @@ test('deep-link query seeds the wizard deterministically', () => {
   assert.equal(s0.kind, null);
   const sBad = onboardingFromQuery('9', null, null);
   assert.equal(sBad.step, 0);
+});
+
+
+test('sample counts carry their scope and never claim anything was ingested', () => {
+  for (const kind of ONBOARDING_KINDS) {
+    const counts = sampleOutcome(kind);
+    assert.ok(counts.validated > 0);
+    assert.equal(counts.accepted, counts.validated, 'recorded sample rows are valid rows');
+    assert.equal(counts.rejected, 0);
+    assert.equal(counts.previewed, 0, 'the preview starts nothing');
+    assert.match(counts.scope, /preview only, nothing ingested/);
+    assert.match(counts.scope, /recorded sample rows/);
+  }
+});
+
+test('the wizard explains the source the person picked', () => {
+  for (const kind of ONBOARDING_KINDS) {
+    assert.ok(KIND_START[kind].length > 30, kind);
+    assert.ok(KIND_REJECT[kind].length > 30, kind);
+  }
+  const starts = new Set(ONBOARDING_KINDS.map(kind => KIND_START[kind]));
+  assert.equal(starts.size, ONBOARDING_KINDS.length, 'each kind has its own start explanation');
 });
