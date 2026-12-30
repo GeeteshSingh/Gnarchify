@@ -8,10 +8,12 @@ const Playground = lazy(() => import('./routes/Playground').then(m => ({ default
 const Workspace = lazy(() => import('./workspace-app').then(m => ({ default: m.Workspace })));
 import { RouteEntrance } from './motion-ui';
 import { PublicShell } from './PublicShell';
-import { screenFromHash, hashForScreen, readHash, routeIdentity, documentTitle } from './routes';
+import { screenFromHash, hashForScreen, readHash, routeIdentity, documentTitle, foldedHash } from './routes';
 import type { WorkspaceRoute, Screen } from './routes';
 import '../../design-system/tokens.css';
 import './style-flume.css';
+import './style-lab.css';
+import './style-ws.css';
 
 const loadV1Css = () => import('./style.css').then(() => undefined);
 
@@ -19,16 +21,28 @@ function RouteLoading({ label }: { label: string }) {
   return <div role="status" aria-live="polite" style={{ padding: 'var(--space-6, 24px)', fontSize: '0.875rem', color: 'var(--text-muted, #6b7280)' }}>{label}</div>;
 }
 
+/** Rewrites a folded V1 hash to its V2 destination before the route is resolved, so a old
+ * deep link lands on the workspace instead of a retired screen. */
+function settleHash(): string {
+  const folded = foldedHash(location.hash);
+  if (folded) {
+    history.replaceState(null, '', `${location.pathname}${location.search}#${folded}`);
+    return `#${folded}`;
+  }
+  return location.hash;
+}
+
 function App() {
-  const [screen, setScreen] = useState<Screen>(() => screenFromHash(location.hash));
+  const [screen, setScreen] = useState<Screen>(() => screenFromHash(settleHash()));
   // The entrance is keyed on the full route identity, not the parent screen: the playground's
   // checker is a route of its own, so moving to it (and back) replays the entrance.
   const [routeKey, setRouteKey] = useState(() => routeIdentity(screenFromHash(location.hash), location.hash));
   useEffect(() => {
     const onHash = () => {
-      const next = screenFromHash(location.hash);
+      const hash = settleHash();
+      const next = screenFromHash(hash);
       setScreen(next);
-      setRouteKey(routeIdentity(next, location.hash));
+      setRouteKey(routeIdentity(next, hash));
     };
     addEventListener('hashchange', onHash);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

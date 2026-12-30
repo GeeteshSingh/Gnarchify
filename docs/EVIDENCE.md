@@ -1186,3 +1186,14 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `renders/v2-phase2c/shots/` | 15 screenshots: workspace desktop/tablet/mobile × both themes, static local-setup × both themes, recorded run, each rail view. | artefact |
 | `renders/v2-phase2c/interaction.mp4` | 36 s recording: overview, window switch, sources, quarantine, alerts, recorded run, theme switch, mobile. | artefact |
 | `frontend/scripts/phase2c-harness.mjs`, `phase2c-record.mjs` | Re-runnable harness (starts the local API itself) and recording. | script |
+
+## V2 Phase 2D — integration and release readiness (GNAR-83, 2026-12-29/30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2d_2026-12-29.md` | Phase 2D scope, commands, `npm test` 224/224, harness 84/84, V1 release gate 5/5 with the retired harnesses named, Lighthouse mobile per public route, bundle sizes, the `#ws` CLS miss, the `a11y-check` order dependency. | real (this device) |
+| `renders/v2-phase2d/results.json` | Raw output of `node frontend/scripts/phase2d-harness.mjs` (84 checks, metrics). | real (this device) |
+| `renders/v2-phase2d/shots/` | Phase 2D screenshots: V2 routes on both themes and three breakpoints, folded-hash landings, V1 screens, offline API setup, recorded run. | artefact |
+| `renders/v2-phase2d/lighthouse/*.json` | Full Lighthouse mobile JSON for `/`, `#lab`, `#onboarding`, `#ws`. | real (this device) |
+| `frontend/scripts/phase2d-harness.mjs` | Re-runnable integration harness (build first). | script |
+| `docs/V2_PARITY_MATRIX.md`, `docs/V2_DEPLOY_READINESS.md` | V1→V2 capability map with named gaps; the deploy path and rollback anchors, documented and not executed. | docs |

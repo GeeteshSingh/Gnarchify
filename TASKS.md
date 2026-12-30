@@ -11,7 +11,7 @@ founder approves the final integration.
 | **2A — Foundation and landing** | production Flume tokens + responsive layout system; Landing desktop/tablet/mobile in both themes; five refined mechanisms (WebGL + Canvas 2D fallback); Pebble eight states, docked/expanded, 40 px legibility; renderer abstraction, fallback and state continuity; navigation, loading, transitions, reduced motion; onboarding route; tests + harness | **4.5 – 6** | in review (GNAR-83) |
 | **2B — Interactive pipeline** | normal / backpressure / quarantine / source failure / recovery scenarios; stage inspection; record-level explanations; deterministic reconciliation and metric semantics | 3 – 4 | done (in review) |
 | **2C — Engineering workspace** | integrate V1 runtime capabilities: source management, pipeline health, Data Explorer, Bronze/Silver/Gold, quarantine + alerts, historical replay, buffer occupancy, throughput, freshness, latency; contextual Lumen explanations | 6 – 8 | done (in review) |
-| **2D — Integration and release readiness** | end-to-end verification, V1 ↔ V2 feature parity matrix, visual regression, responsive + accessibility verification, performance profiling, failure and recovery testing, deployment and rollback readiness | 3.5 – 5 | pending |
+| **2D — Integration and release readiness** | end-to-end verification, V1 ↔ V2 feature parity matrix, visual regression, responsive + accessibility verification, performance profiling, failure and recovery testing, deployment and rollback readiness | 3.5 – 5 | done (in review) |
 | **Total** | | **17 – 23** | |
 
 ## Phase 2A — GNAR-83
@@ -65,3 +65,16 @@ founder approves the final integration.
 - [x] V1 harnesses stay green: `npm test` 222/222, `run-workspace-harness.sh` pass
 - [x] Recording `renders/v2-phase2c/interaction.mp4`, 15 screenshots
 - [ ] Phase 2C review by Captain / founder
+
+## Phase 2D — GNAR-83 (integration and release readiness)
+
+- [x] One V1→V2 hash fold (`home`, `overview`, `sources`, `quarantine`, `alerts` → `#ws` views) via `history.replaceState` in `settleHash()`; `#explore`, `#pipeline`, `#quality`, `#consumers`, `#replay`, `#source`, `#playground`, `#playground/architecture` stay V1
+- [x] Flume header nav: Architecture, Lab, Onboarding, Workspace (the V1 `Playground` link removed); workspace rail links the V1 screens that remain
+- [x] `docs/V2_PARITY_MATRIX.md` — every V1 capability mapped to its V2 location and the named gaps
+- [x] `docs/V2_DEPLOY_READINESS.md` — deploy path, exit criteria and rollback anchors, documented and **not executed**
+- [x] `docs/KNOWN_LIMITATIONS.md` sections 15–17 — folded hashes, V2 gaps, harness disposition
+- [x] Browser harness `phase2d-harness.mjs` — every route, both themes, three breakpoints, keyboard, axe, reduced motion, V1 screen resolution, offline API, static host, no-WebGL fallback
+- [x] V1 harnesses migrated to the V1 screens that remain; `playground-harness.mjs`, `motion-loading-harness.mjs`, `design-consistency-harness.mjs` and `workspace-harness.mjs` retired with named V2 replacements
+- [x] Workspace tables and the setup command block made keyboard-focusable (`scrollable-region-focusable`)
+- [x] Artboard comparison shots, end-to-end recording, bundle/heap before-after, Lighthouse per public route — `evidence/v2_phase2d_2026-12-29.md`
+- [ ] Phase 2D review and merge by Captain / founder (no merge, no deploy from this branch)

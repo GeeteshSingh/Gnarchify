@@ -1,0 +1,736 @@
+{
+  "startedAt": "2026-12-29T20:22:02.841Z",
+  "checks": [
+    {
+      "name": "landing desktop-light identity",
+      "ok": true,
+      "detail": {
+        "route": "landing",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "landing desktop-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "landing desktop-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing desktop-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab desktop-light identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "lab desktop-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "lab desktop-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab desktop-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "onboarding desktop-light identity",
+      "ok": true,
+      "detail": {
+        "route": "onboarding",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "onboarding desktop-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "onboarding desktop-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "onboarding desktop-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "workspace desktop-light identity",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "workspace desktop-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "workspace desktop-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "workspace desktop-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing tablet-light identity",
+      "ok": true,
+      "detail": {
+        "route": "landing",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "landing tablet-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "lab tablet-light identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "lab tablet-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "onboarding tablet-light identity",
+      "ok": true,
+      "detail": {
+        "route": "onboarding",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "onboarding tablet-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "workspace tablet-light identity",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "workspace tablet-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "landing mobile-light identity",
+      "ok": true,
+      "detail": {
+        "route": "landing",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "landing mobile-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "landing mobile-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing mobile-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab mobile-light identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "lab mobile-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "lab mobile-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "lab mobile-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "onboarding mobile-light identity",
+      "ok": true,
+      "detail": {
+        "route": "onboarding",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "onboarding mobile-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "onboarding mobile-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "onboarding mobile-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "workspace mobile-light identity",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "workspace mobile-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "workspace mobile-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "workspace mobile-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "landing desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "landing",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "landing desktop-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "lab desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "lab desktop-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "onboarding desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "onboarding",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "onboarding desktop-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "workspace desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "workspace desktop-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "landing tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "landing",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "landing tablet-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "lab tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "lab tablet-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "onboarding tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "onboarding",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "onboarding tablet-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "workspace tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "workspace tablet-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "landing mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "landing",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "landing mobile-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "lab mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "lab",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "lab mobile-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "onboarding mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "onboarding",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "onboarding mobile-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "workspace mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "workspace mobile-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "folded #home lands on the V2 workspace (overview)",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "view": "overview",
+        "hash": "#ws"
+      }
+    },
+    {
+      "name": "folded #overview lands on the V2 workspace (overview)",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "view": "overview",
+        "hash": "#ws"
+      }
+    },
+    {
+      "name": "folded #sources lands on the V2 workspace (sources)",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "view": "sources",
+        "hash": "#ws?view=sources"
+      }
+    },
+    {
+      "name": "folded #quarantine lands on the V2 workspace (quarantine)",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "view": "quarantine",
+        "hash": "#ws?view=quarantine"
+      }
+    },
+    {
+      "name": "folded #alerts lands on the V2 workspace (alerts)",
+      "ok": true,
+      "detail": {
+        "route": "ws",
+        "view": "alerts",
+        "hash": "#ws?view=alerts"
+      }
+    },
+    {
+      "name": "V1 screen architecture still resolves",
+      "ok": true,
+      "detail": {
+        "route": "playground",
+        "hash": "#playground/architecture",
+        "h1": 1,
+        "text": "LiveLens Playground Workspace · needs a local runtime ☀ Scen"
+      }
+    },
+    {
+      "name": "V1 screen replay still resolves",
+      "ok": true,
+      "detail": {
+        "route": "replay",
+        "hash": "#replay",
+        "h1": 1,
+        "text": "Skip to content LiveLens Pipeline intelligence RECORDED ☀ Pl"
+      }
+    },
+    {
+      "name": "V1 screen quality still resolves",
+      "ok": true,
+      "detail": {
+        "route": "quality",
+        "hash": "#quality",
+        "h1": 1,
+        "text": "Skip to content LiveLens Pipeline intelligence DATA MODE · u"
+      }
+    },
+    {
+      "name": "V1 screen consumers still resolves",
+      "ok": true,
+      "detail": {
+        "route": "consumers",
+        "hash": "#consumers",
+        "h1": 1,
+        "text": "Skip to content LiveLens Pipeline intelligence DATA MODE · u"
+      }
+    },
+    {
+      "name": "V1 screen playground still resolves",
+      "ok": true,
+      "detail": {
+        "route": "playground",
+        "hash": "#playground",
+        "h1": 1,
+        "text": "LiveLens Playground Workspace · needs a local runtime ☀ Scen"
+      }
+    },
+    {
+      "name": "runtime host renders the workspace readings from the real API",
+      "ok": true,
+      "detail": {
+        "setup": false,
+        "cards": [
+          "records=60",
+          "stored=3",
+          "throughput=20.0",
+          "freshness=15.5"
+        ],
+        "rows": 5
+      }
+    },
+    {
+      "name": "the folded V1 #home reads the same V2 workspace",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "quarantine view reads the API through the folded route",
+      "ok": true,
+      "detail": "2 held · 2 listed"
+    },
+    {
+      "name": "offline API: the workspace shows the local-setup screen with no readings",
+      "ok": true,
+      "detail": {
+        "setup": true,
+        "cards": 0,
+        "diagnostic": "GET /api/ingest/state — Projection request failed (404)"
+      }
+    },
+    {
+      "name": "recorded run on the static host makes zero /api calls",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "deliberate no-WebGL path still renders the lab",
+      "ok": true,
+      "detail": {
+        "backend": "canvas2d",
+        "reason": "software-rendering",
+        "ready": "true"
+      }
+    },
+    {
+      "name": "reduced motion holds the lab scene still",
+      "ok": true,
+      "detail": {
+        "still1": 264750,
+        "still2": 264750
+      }
+    },
+    {
+      "name": "every landing nav and CTA control is focusable and named",
+      "ok": true,
+      "detail": {
+        "total": 7,
+        "focusable": 7,
+        "labels": 7
+      }
+    },
+    {
+      "name": "one h1 and headings descending on the landing",
+      "ok": true,
+      "detail": "H1,H2,H2,H2,H2,H2"
+    },
+    {
+      "name": "no console errors during the run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "shots": [
+    "landing-desktop-light.png",
+    "lab-desktop-light.png",
+    "onboarding-desktop-light.png",
+    "workspace-desktop-light.png",
+    "landing-mobile-light.png",
+    "lab-mobile-light.png",
+    "onboarding-mobile-light.png",
+    "workspace-mobile-light.png",
+    "landing-desktop-dark.png",
+    "lab-desktop-dark.png",
+    "onboarding-desktop-dark.png",
+    "workspace-desktop-dark.png",
+    "landing-mobile-dark.png",
+    "lab-mobile-dark.png",
+    "onboarding-mobile-dark.png",
+    "workspace-mobile-dark.png",
+    "v1-architecture-light.png",
+    "v1-replay-light.png",
+    "v1-quality-light.png",
+    "v1-consumers-light.png",
+    "v1-playground-light.png"
+  ],
+  "metrics": {},
+  "failures": 0,
+  "finishedAt": "2026-12-29T20:24:25.089Z"
+}

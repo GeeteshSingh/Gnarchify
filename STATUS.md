@@ -124,6 +124,30 @@ deployments are untouched.
   CTAs rendered as plain text; resets now use `:where()`.
 - `npm test` 202/202, `phase2a-harness.mjs` 81/81, V1 route smoke clean.
 
+## V2 Phase 2D — integration and release readiness (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
+
+- One navigation: the Flume header carries Architecture, Lab, Onboarding and Workspace; V1 hashes
+  `#home`, `#overview`, `#sources`, `#quarantine`, `#alerts` are rewritten to `#ws` views in
+  `settleHash()`; `#pipeline`, `#quality`, `#consumers`, `#replay`, `#source`, `#explore`,
+  `#playground`, `#playground/architecture` stay V1 and are linked from the workspace rail.
+- `docs/V2_PARITY_MATRIX.md` maps every V1 capability to its V2 location and names the gaps;
+  `docs/V2_DEPLOY_READINESS.md` documents the deploy path and rollback anchors and is **not
+  executed**; `docs/KNOWN_LIMITATIONS.md` §15–17 record the fold, the gaps and the harness
+  disposition.
+- `phase2d-harness.mjs` (self-contained) — 84/84 checks: route identity on both themes and three
+  breakpoints, one h1, no overflow, axe 0, reduced motion, folded hashes, V1 screen resolution,
+  offline API setup screen, static host recorded run with zero `/api` calls, no-WebGL fallback.
+- Accessibility fixes found by the gate: the three workspace tables and the setup command block are
+  keyboard-focusable (`scrollable-region-focusable`), 224/224 unit tests (two new route-fold tests),
+  `tsc` clean.
+- V1 release gate on this tree: `landing-harness`, `architecture-harness`, `responsive-harness`,
+  `workspace-hierarchy-harness`, `a11y-check` — see `evidence/v2_phase2d_2026-12-29.md` for the
+  exact verdict of each run. `playground-harness.mjs`, `motion-loading-harness.mjs`,
+  `design-consistency-harness.mjs` and `workspace-harness.mjs` were retired: they asserted the V1
+  landing hero demo and V1 shell that V2 replaced, with the V2 replacements named in
+  `docs/KNOWN_LIMITATIONS.md` §17.
+- No merge, no tag, no deploy: the founder decides after review.
+
 ## V2 Phase 2C — Engineering Workspace (GNAR-83, 2026-12-29, in review on branch `GNAR-83-v2-phase2a`)
 
 - New Flume surface `#ws` (rail: Overview, Sources, Records & fields, Quarantine, Alerts;

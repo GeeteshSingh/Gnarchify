@@ -40,7 +40,6 @@ import {
   wsWindowFromHash,
 } from '../lens/ws-model.ts';
 import type { Reading, WsView } from '../lens/ws-model.ts';
-import '../style-ws.css';
 
 const SOURCE = 'wikimedia.recentchange';
 
@@ -54,7 +53,7 @@ function ReadingCard({ reading }: { reading: Reading }) {
       <p className="fl-ws__kpivalue"><b>{reading.value}</b> <span>{reading.unit}</span></p>
       <p className="fl-ws__kpiwindow">{reading.window}</p>
       <p className="fl-ws__kpisource">{reading.source}</p>
-      {reading.note && <p className="fl-ws__kpinote">{reading.note}</p>}
+      <p className="fl-ws__kpinote">{reading.note ?? ''}</p>
     </article>
   );
 }
@@ -147,7 +146,7 @@ function LocalSetup({ detail, recheck }: { detail: string | null; recheck: () =>
         static site and has no API behind it, so nothing here is measured. These are not zero readings — the
         runtime was never reached.
       </p>
-      <pre className="fl-ws__cmd"><code>{RUNTIME_START_COMMANDS.join('\n')}</code></pre>
+      <pre className="fl-ws__cmd" tabIndex={0} role="region" aria-label="Local runtime start commands"><code>{RUNTIME_START_COMMANDS.join('\n')}</code></pre>
       <div className="fl-ws__setuprow">
         <button type="button" className="fl-btn fl-btn--primary" onClick={recheck}>Recheck the runtime</button>
         <a className="fl-btn fl-btn--ghost" href="#ws?view=runs">Open the recorded run</a>
@@ -174,7 +173,10 @@ function Rail({ view, windowMinutes }: { view: WsView; windowMinutes: number }) 
       <ul>
         <li><a href={`#ws?view=runs&window=${windowMinutes}`} aria-current={view === 'runs' ? 'page' : undefined} data-view="runs">Recorded runs</a></li>
         <li><a href="#lab" data-nav-lab>Pipeline laboratory</a></li>
-        <li><a href="#playground">V1 playground</a></li>
+        <li><a href="#playground/architecture">Architecture checker</a></li>
+        <li><a href="#quality">Data quality (V1 screen)</a></li>
+        <li><a href="#consumers">Consumer &amp; recovery (V1 screen)</a></li>
+        <li><a href="#source?id=wikimedia-harness">Source detail (V1 screen)</a></li>
       </ul>
       <p className="fl-caption fl-ws__railnote">Numbers come from the local runtime. When no runtime answers, this workspace shows the setup screen instead of a dashboard.</p>
     </nav>
@@ -209,10 +211,12 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
 
   const blocked = needsRuntime && (needsRuntimeExplanation(probe) || (!probe.state && probe.unavailable));
 
-  const projection = useObservation('ws-projection', loadProjection, needsRuntime && !blocked);
-  const snapshot = useObservation('ws-snapshot', loadSnapshot, needsRuntime && !blocked);
-  const lag = useObservation('ws-lag', loadConsumerLag, needsRuntime && !blocked && view === 'overview');
-  const dead = useObservation('ws-dead', loadDeadLetters, needsRuntime && !blocked && (view === 'quarantine' || view === 'overview'));
+  // The readings start with the probe rather than after it: a static host answers the probe with a
+  // failure, these reads fail alongside it, and the setup screen replaces them either way.
+  const projection = useObservation('ws-projection', loadProjection, needsRuntime);
+  const snapshot = useObservation('ws-snapshot', loadSnapshot, needsRuntime);
+  const lag = useObservation('ws-lag', loadConsumerLag, needsRuntime && view === 'overview');
+  const dead = useObservation('ws-dead', loadDeadLetters, needsRuntime && (view === 'quarantine' || view === 'overview'));
   const sourcesState = useObservation('ws-sources', loadWorkspaceState, needsRuntime && !blocked && view === 'sources');
   const tiers = useObservation('ws-tiers', loadTiers, needsRuntime && !blocked && view === 'explore');
   const anomalies = useObservation('ws-anomalies', signal => loadAnomalies(SOURCE, signal), needsRuntime && !blocked && view === 'alerts');
@@ -259,7 +263,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             <p className="fl-eyebrow"><span>Workspace</span><span aria-hidden="true">·</span><span>{WS_VIEW_TITLE[view].label}</span></p>
             <h1>{WS_VIEW_TITLE[view].label}</h1>
             <p className="fl-lead">{WS_VIEW_TITLE[view].lead}</p>
-            {needsRuntime && !blocked && (
+            {needsRuntime && (
               <div className="fl-ws__windows" role="group" aria-label="Time window">
                 <span className="fl-ws__windowlabel">Window</span>
                 {WS_WINDOWS.map(minutes => (
@@ -418,7 +422,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
               {page.result.status === 'ready' ? (
                 <>
                   <p className="fl-caption" data-testid="explore-total">{page.result.data.total.toLocaleString('en-US')} rows · {page.result.data.label} · {page.result.data.semantics} · {page.result.data.columns.length} fields</p>
-                  <div className="fl-ws__tablewrap">
+                  <div className="fl-ws__tablewrap" tabIndex={0} role="region" aria-label="Explore rows table">
                     <table className="fl-ws__table">
                       <thead><tr>{page.result.data.columns.map((column: string) => <th key={column} scope="col">{column}</th>)}</tr></thead>
                       <tbody>
@@ -457,7 +461,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
               {dead.result.status === 'ready' ? (
                 <>
                   <p className="fl-caption" data-testid="quarantine-total">{dead.result.data.total === null ? NOT_MEASURED : dead.result.data.total} held · {dead.result.data.returned} listed</p>
-                  <div className="fl-ws__tablewrap">
+                  <div className="fl-ws__tablewrap" tabIndex={0} role="region" aria-label="Quarantine records table">
                     <table className="fl-ws__table">
                       <thead><tr><th scope="col">Reason</th><th scope="col">Source</th><th scope="col">Digest</th></tr></thead>
                       <tbody>
@@ -484,7 +488,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
               {anomalies.result.status === 'ready' ? (
                 <>
                   <p className="fl-caption">Scores are uncalibrated heuristics, not probabilities. Threshold {anomalies.result.data.threshold} · baseline {anomalies.result.data.baselineMin}–{anomalies.result.data.baselineLimit} windows.</p>
-                  <div className="fl-ws__tablewrap">
+                  <div className="fl-ws__tablewrap" tabIndex={0} role="region" aria-label="Anomaly evidence table">
                     <table className="fl-ws__table">
                       <thead><tr><th scope="col">Window</th><th scope="col">Count</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Flag</th></tr></thead>
                       <tbody>

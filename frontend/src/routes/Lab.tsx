@@ -22,7 +22,6 @@ import {
   labUniforms,
 } from '../lens/lab-model.ts';
 import type { LabSpeed } from '../lens/lab-model.ts';
-import '../style-lab.css';
 
 const STEP_MS = 1800;
 

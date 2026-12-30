@@ -20,7 +20,6 @@ export function FlumeHeader({ go, current, chip, overlay = false }: { go: (scree
         <span>LiveLens</span>
       </a>
       <nav className="fl-nav" aria-label="Primary">
-        <a href="#playground" onClick={link('playground')}>Playground</a>
         <a href="#playground/architecture" onClick={event => { event.preventDefault(); location.hash = 'playground/architecture'; }}>Architecture</a>
         <a href="#lab" aria-current={current === 'lab' ? 'page' : undefined} onClick={link('lab')}>Lab</a>
         <a href="#onboarding" aria-current={current === 'onboarding' ? 'page' : undefined} onClick={link('onboarding')}>Onboarding</a>

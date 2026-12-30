@@ -106,3 +106,22 @@ export function documentTitle(screen: Screen, hash: string): string {
   };
   return `${labels[screen as WorkspaceRoute] ?? 'Workspace'} — LiveLens`;
 }
+
+/** V1 workspace hashes that the V2 workspace (`#ws`) fully replaces. The app rewrites these
+ * hashes to their V2 target on load and on navigation, so one product has one destination per
+ * capability. Hashes with no V2 equivalent yet (`pipeline`, `quality`, `consumers`, `source`,
+ * `replay`, `playground`, `explore` — whose V2 view lacks the record detail and CSV export) are
+ * left alone. */
+export const FOLDED_HASHES: Record<string, string> = {
+  home: 'ws',
+  overview: 'ws',
+  sources: 'ws?view=sources',
+  quarantine: 'ws?view=quarantine',
+  alerts: 'ws?view=alerts',
+};
+
+/** The V2 target for a folded V1 hash, or null when the hash is not folded. */
+export function foldedHash(hash: string): string | null {
+  const head = readHash(hash).split('?')[0];
+  return Object.prototype.hasOwnProperty.call(FOLDED_HASHES, head) ? FOLDED_HASHES[head] : null;
+}
