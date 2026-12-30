@@ -8,6 +8,7 @@ import sqlite3
 import time
 import uuid
 from datetime import datetime, timezone
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -173,7 +174,9 @@ def source(endpoint, producer, user_agent, *, state, limit=None, topic=BRONZE, r
         except HTTPError as exc:
             if exc.code < 500 and exc.code != 429:
                 raise
-        except (URLError, TimeoutError, ConnectionError, OSError):
+        except (URLError, TimeoutError, ConnectionError, OSError, HTTPException):
+            # A dropped chunked stream (http.client.IncompleteRead) or a half-closed socket is the
+            # same event as a reset connection: keep the last acknowledged cursor and reconnect.
             pass
         failures = min(failures + 1, 6)
         retry_delay(min(30.0, 0.5 * 2 ** (failures - 1)) * random.uniform(0.8, 1.0))
