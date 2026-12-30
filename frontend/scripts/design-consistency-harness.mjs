@@ -38,7 +38,7 @@ const goto = async (hash, theme) => {
 
 await c('Page.enable'); await c('Runtime.enable');
 
-const ROUTES = { landing: '', playground: '#playground', checker: '#playground/architecture', replay: '#replay', workspace: '#home' };
+const ROUTES = { playground: '#playground', checker: '#playground/architecture', replay: '#replay', pipeline: '#pipeline', quality: '#quality' };
 const failures = [];
 const asserts = [];
 const ok = (cond, label, detail) => { asserts.push({ label, pass: !!cond, detail }); if (!cond) failures.push(label + (detail ? ` — ${detail}` : '')); };
@@ -73,16 +73,16 @@ for (const theme of ['light', 'dark']) {
     const seen = {};
     for (const [name, hash] of Object.entries(ROUTES)) { await goto(hash, theme); seen[name] = await measure(); }
     parity[`${theme}-${w}`] = seen;
-    const appRoutes = ['playground', 'checker', 'replay', 'workspace'];
+    const appRoutes = ['playground', 'checker', 'replay', 'pipeline', 'quality'];
     const ref = seen.playground;
-    ok(seen.landing.header.h === ref.header.h && appRoutes.every(r => seen[r].header.h === ref.header.h),
+    ok(appRoutes.every(r => seen[r].header.h === ref.header.h),
       `${theme} ${w}: header height identical across routes`, JSON.stringify(Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, v.header?.h]))));
-    ok(seen.landing.logo.w === ref.logo.w && seen.landing.logo.h === ref.logo.h && appRoutes.every(r => seen[r].logo.w === ref.logo.w && seen[r].logo.h === ref.logo.h),
+    ok(appRoutes.every(r => seen[r].logo.w === ref.logo.w && seen[r].logo.h === ref.logo.h),
       `${theme} ${w}: logo box identical across routes`);
     ok(appRoutes.every(r => Math.abs(seen[r].titleFont === ref.titleFont ? 0 : 1) === 0), `${theme} ${w}: page-title font identical on app routes`, JSON.stringify(Object.fromEntries(appRoutes.map(r => [r, seen[r].titleFont]))));
-    ok(seen.landing.buttonHeight === ref.buttonHeight, `${theme} ${w}: primary/secondary button height identical`, `${seen.landing.buttonHeight} vs ${ref.buttonHeight}`);
-    ok(seen.landing.iconButton.w === ref.iconButton.w && seen.landing.iconButton.h === ref.iconButton.h, `${theme} ${w}: icon button size identical`);
-    ok(seen.landing.gutter === ref.gutter, `${theme} ${w}: content gutter identical`, `${seen.landing.gutter} vs ${ref.gutter}`);
+    ok(appRoutes.every(r => seen[r].buttonHeight === ref.buttonHeight), `${theme} ${w}: primary/secondary button height identical`, JSON.stringify(Object.fromEntries(appRoutes.map(r => [r, seen[r].buttonHeight]))));
+    ok(appRoutes.every(r => seen[r].iconButton.w === ref.iconButton.w && seen[r].iconButton.h === ref.iconButton.h), `${theme} ${w}: icon button size identical`);
+    ok(appRoutes.every(r => seen[r].gutter === ref.gutter), `${theme} ${w}: content gutter identical`, JSON.stringify(Object.fromEntries(appRoutes.map(r => [r, seen[r].gutter]))));
     const paddings = Object.values(seen).map(v => v.panelPadding).filter(Boolean);
     ok(new Set(paddings).size <= 1, `${theme} ${w}: panel inner padding identical across routes`, JSON.stringify(paddings));
   }
@@ -165,7 +165,7 @@ ok(replay.barTop >= replay.headerBottom - 1, 'replay: banner sits below the stic
 
 // ---- 4. Sidebar paints the full content column ----
 const sidebar = [];
-for (const hash of ['#home', '#sources', '#replay']) {
+for (const hash of ['#pipeline', '#quality', '#replay']) {
   await goto(hash, 'light');
   const s = await ev(`(() => {
     const layout = document.querySelector('.layout');

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>spike — light WebGL channel</title>
+<style>body{margin:0;background:#071113}canvas{width:100vw;height:100vh;display:block}</style></head>
+<body><canvas id="flume"></canvas>
+<script src="../assets/data.js"></script>
+<script src="../assets/flume.js"></script>
+<script>
+const step = LL_DATA.scenarios['source-failure'].steps[4];
+const fl = new Flume.Flume(document.getElementById('flume'), { labels: [] });
+const cfg = Flume.configFromStep(step);
+fl.setState(cfg.states, cfg.throughput, cfg);
+fl.renderStatic();
+window.__firstFrame = performance.now();
+fl.start();
+let n = 0, t0 = 0;
+function probe(t) { if (!t0) t0 = t; n += 1; if (n === 31) { window.__frameMs = (t - t0) / 30; return; } requestAnimationFrame(probe); }
+requestAnimationFrame(probe);
+</script></body></html>

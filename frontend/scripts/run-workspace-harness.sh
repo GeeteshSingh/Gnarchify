@@ -39,4 +39,4 @@ google-chrome --headless=new --disable-gpu --no-sandbox --remote-debugging-port=
   --user-data-dir="$WORK/chrome" about:blank >"$WORK/chrome.log" 2>&1 &
 for i in $(seq 1 60); do curl -sf "http://localhost:$CDP_PORT/json/version" >/dev/null && break; sleep 0.5; done
 
-node "$HERE/workspace-harness.mjs"
+node "$HERE/workspace-hierarchy-harness.mjs"

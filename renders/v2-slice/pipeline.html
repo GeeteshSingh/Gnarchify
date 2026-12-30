@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline lab — LiveLens Flume slice</title>
+<meta name="description" content="Step through a live pipeline: queues, backpressure, quarantine, failure propagation and recovery, driven by the deterministic scenario engine.">
+<script>try{var q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=q||localStorage.getItem('ll-theme')||'light';}catch(e){}</script>
+<link rel="preload" href="./assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/slice.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./index.html" aria-label="LiveLens — Flume slice home">
+    <svg viewBox="0 0 30 30" width="28" height="28" aria-hidden="true"><rect class="logo-bg" width="30" height="30" rx="8"/><path class="logo-mark" d="M4 15h5l3-8 4 16 4-8h6"/></svg>
+    <span>LiveLens</span>
+  </a>
+  <nav class="nav" aria-label="Slice surfaces">
+    <a href="./landing.html">Landing</a>
+    <a href="./pipeline.html" aria-current="page">Pipeline lab</a>
+    <a href="./onboarding.html">Onboarding</a>
+    <a href="./workspace.html">Workspace</a>
+    <a href="./lens.html">Lens</a>
+    <a href="./compare.html">Compare</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="dir-tag">Flume · V2 slice</span>
+  <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+    <span data-theme-label>Nightwater</span>
+  </button>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <p class="kicker">The laboratory</p>
+    <h1>Every movement, step by step.</h1>
+    <p class="lead">Pick a scenario and walk the channel one step at a time, or run the 30-second failure and watch it recover. Counts, states and notes all come from the same deterministic engine that powers the product.</p>
+  </div>
+
+  <div class="lab-grid">
+    <div class="lab-side">
+      <div class="panel-scene lab-scene" id="labScene">
+        <canvas id="flume" aria-hidden="true"></canvas>
+        <div class="gate-tag" data-gate="0" data-state="working"><span class="gt-dot"></span>01 Collect <span class="gt-count">—</span></div>
+        <div class="gate-tag" data-gate="1" data-state="working"><span class="gt-dot"></span>02 Store <span class="gt-count">—</span></div>
+        <div class="gate-tag" data-gate="2" data-state="working"><span class="gt-dot"></span>03 Clean <span class="gt-count">—</span></div>
+        <div class="gate-tag" data-gate="3" data-state="working"><span class="gt-dot"></span>04 Analyse <span class="gt-count">—</span></div>
+        <div class="gate-tag" data-gate="4" data-state="working"><span class="gt-dot"></span>05 Deliver <span class="gt-count">—</span></div>
+      </div>
+
+      <section class="panel">
+        <div class="lab-controls">
+          <div class="row">
+            <div class="seg" role="group" aria-label="Scenario">
+              <button type="button" data-scenario="normal" aria-pressed="true">Normal processing</button>
+              <button type="button" data-scenario="backlog" aria-pressed="false">Backpressure</button>
+              <button type="button" data-scenario="quarantine" aria-pressed="false">Quarantine</button>
+              <button type="button" data-scenario="source-failure" aria-pressed="false">Source failure</button>
+            </div>
+          </div>
+          <div class="step-nav">
+            <button class="icon-btn" id="prevStep" type="button" aria-label="Previous step">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="grow">
+              <div class="step-title" id="stepTitle">—</div>
+              <div class="step-count" id="stepCount">—</div>
+            </div>
+            <button class="icon-btn" id="nextStep" type="button" aria-label="Next step">
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <p class="caption" id="scenarioSummary"></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Reconciliation</h2><span class="pill" data-tone="inactive" id="recState">step 1</span></div>
+        <p class="reconcile" id="reconcile"></p>
+        <p class="caption" style="margin-top:6px" id="reconcileNote"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Records held between stages</h2><span class="caption">collected − processed</span></div>
+        <div class="pressure-list" id="pressureList"></div>
+      </section>
+    </div>
+
+    <div class="lab-side">
+      <section class="panel">
+        <div class="panel-head"><h2>What happened</h2><span class="pill" id="stepStatePill"><span class="glyph">●</span> <span data-step-state>Working</span></span></div>
+        <div class="step-notes" id="stepNotes"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Records in this step</h2><span class="caption" id="recordCount">—</span></div>
+        <div class="ledger" id="ledger"></div>
+        <p class="caption" id="ledgerEmpty" hidden>No individual records are listed for this step.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Stages</h2><span class="caption">tap a stage to focus the Lens</span></div>
+        <div class="stage-health" id="stageHealth" role="group" aria-label="Stages"></div>
+      </section>
+      <div id="lens-slot"></div>
+    </div>
+  </div>
+
+  <section class="panel walkthrough" aria-labelledby="walk-title">
+    <div class="walk-head">
+      <h2 id="walk-title">The 30-second failure, start to recovery</h2>
+      <span class="pill" data-tone="replaying">Source failure · 8 steps · 30 s</span>
+      <button class="btn btn-primary btn-sm" id="walkToggle" type="button">Play walkthrough</button>
+      <button class="btn btn-quiet btn-sm" id="walkReset" type="button">Reset</button>
+    </div>
+    <div class="walk-progress" aria-hidden="true"><span id="walkBar"></span></div>
+    <div class="walk-steps" id="walkSteps" role="group" aria-label="Walkthrough steps"></div>
+    <div class="walk-now">
+      <span class="walk-title" id="walkTitle">Step 1 — First poll returns</span>
+      <span class="walk-time" id="walkTime">0.0 s / 30.0 s</span>
+    </div>
+    <p class="walk-why" id="walkWhy">—</p>
+    <p class="walk-recovery"><b>Next</b><span id="walkRecovery">—</span></p>
+    <p class="caption" style="margin-top:10px">Press Play: the channel follows the same steps as the engine — poll returns, pipeline current, the poll times out, retry fails, the source answers again, catch-up catches up, fully recovered. Every count is from the USGS source-failure scenario.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>LiveLens V2 vertical slice · Flume direction · concept, not product code</span>
+  <span><a href="./index.html">Slice index</a></span>
+</footer>
+
+<script src="./assets/data.js"></script>
+<script src="./assets/ui.js"></script>
+<script src="./assets/flume.js"></script>
+<script src="./assets/lens-gl.js"></script>
+<script src="./assets/lens.js"></script>
+<script>
+(function () {
+  const DATA = window.LL_DATA;
+  const STAGES = ['collect', 'store', 'clean', 'analyse', 'deliver'];
+  const NAMES = { collect: 'Collect', store: 'Store', clean: 'Clean', analyse: 'Analyse', deliver: 'Deliver' };
+  const labels = [...document.querySelectorAll('.gate-tag')];
+  const canvas = document.getElementById('flume');
+  const flume = new Flume.Flume(canvas, { labels, cam: 'lab' });
+  window.__flume = flume;
+  if (flume.backend === 'none') document.documentElement.classList.add('no-webgl');
+
+  const state = { scenario: 'normal', step: 4, selected: -1, playing: false, walkIdx: 0, walkStart: 0, walkRaf: 0 };
+
+  const scenarioBtns = [...document.querySelectorAll('[data-scenario]')];
+  const $ = (id) => document.getElementById(id);
+
+  function sc() { return DATA.scenarios[state.scenario]; }
+  function step() { return sc().steps[state.step]; }
+
+  function lensForStep() {
+    const st = step();
+    const notes = st.notes || {};
+    if (state.selected >= 0) {
+      const s = st.stages[state.selected];
+      LensDock.show({
+        state: s.state === 'failed' ? 'failure' : s.state === 'degraded' ? 'warning' : 'explaining',
+        title: `${s.name} · ${s.stateWord} · ${UI.fmt(st.counts[s.id])} ${s.metricLabel.toLowerCase()}`,
+        text: s.evidenceSummary || notes.whatHappened || '',
+      });
+      return;
+    }
+    if (st.stages[0].state === 'failed') {
+      LensDock.show({ state: 'failure', title: `Collect failed · ${st.title}`, text: (notes.why || '') + ' ' + (notes.recovery || '') });
+    } else if (state.scenario === 'source-failure' && state.step === 5) {
+      LensDock.show({ state: 'recovery', title: 'The source answered again', text: notes.whatHappened + ' ' + (notes.recovery || '') });
+    } else if (st.stages.some((x) => x.state === 'degraded')) {
+      LensDock.show({ state: 'warning', title: st.title, text: notes.whatHappened || '' });
+    } else {
+      LensDock.show({ state: 'explaining', title: st.title, text: notes.whatHappened || sc().summary });
+    }
+  }
+
+  function render() {
+    const st = step();
+    const s = sc();
+    const cfg = Flume.configFromStep(st);
+    flume.setState(cfg.states, cfg.throughput, cfg);
+    flume.setEmphasis(state.selected);
+    if (!flume.running) flume.renderStatic();
+
+    scenarioBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scenario === state.scenario)));
+    labels.forEach((l, i) => {
+      const g = st.stages[i];
+      l.dataset.state = g.state;
+      l.querySelector('.gt-count').textContent = UI.fmt(st.counts[g.id]);
+    });
+
+    $('stepTitle').textContent = st.title;
+    $('stepCount').textContent = `step ${st.index + 1} / ${s.steps.length} · ${s.sourceName} · example values`;
+    $('scenarioSummary').textContent = s.summary;
+
+    // reconciliation
+    const r = st.reconciliation;
+    $('recState').textContent = `step ${st.index + 1}`;
+    $('reconcile').innerHTML =
+      `<b>${UI.fmt(r.received)}</b> received <span class="eq">=</span> <b>${UI.fmt(r.accepted)}</b> accepted <span class="eq">+</span> ` +
+      `<b>${UI.fmt(r.quarantined)}</b> quarantined <span class="eq">+</span> <b>${UI.fmt(r.pending)}</b> pending`;
+    $('reconcileNote').textContent = r.quarantined > 0
+      ? `${r.quarantined} rejected rows are counted and stored in quarantine with reason codes; nothing is dropped silently.`
+      : (r.pending > 0 ? `${r.pending} records are between stages or waiting while the pipeline catches up.` : 'Every received record is accounted for.');
+
+    // pressure bars
+    $('pressureList').innerHTML = STAGES.map((id, i) => {
+      const held = i === 0 ? (st.arriving || 0) : Math.max(0, st.counts[STAGES[i - 1]] - st.counts[id]);
+      const pct = Math.min(100, Math.round(held / 48 * 100));
+      const g = st.stages[i];
+      const tone = g.state === 'failed' ? 'fail' : g.state === 'degraded' ? 'warn' : '';
+      return `<div class="pressure-row"><span>${NAMES[id].toLowerCase()}</span><span class="pressure-bar"><span data-tone="${tone}" style="width:${pct}%"></span></span><span class="mono">${UI.fmt(held)}</span></div>`;
+    }).join('');
+
+    // notes
+    const order = st.stages[0].state === 'failed' ? ['whatHappened', 'why', 'affected', 'othersWorking', 'newRecords', 'recovery'] : ['whatHappened', 'why', 'affected', 'newRecords', 'recovery'];
+    const labelsMap = { whatHappened: 'What happened', why: 'Why', affected: 'Direct failure', othersWorking: 'Downstream', newRecords: 'New records', recovery: 'Recovery' };
+    $('stepNotes').innerHTML = order.filter((k) => st.notes && st.notes[k]).map((k) =>
+      `<div class="note"><h3>${labelsMap[k]}</h3><p>${UI.esc(st.notes[k])}</p></div>`).join('');
+    const worstState = st.stages.some((x) => x.state === 'failed') ? 'failed' : st.stages.some((x) => x.state === 'degraded') ? 'degraded' : st.stages.some((x) => x.state === 'working') ? 'working' : 'inactive';
+    const pill = $('stepStatePill');
+    pill.dataset.tone = UI.STATE_TONE[worstState] || 'inactive';
+    pill.innerHTML = `<span class="glyph">${UI.STATE_GLYPH[worstState] || '●'}</span> <span data-step-state>${UI.STATE_WORD[worstState]}</span>`;
+
+    // ledger
+    const recs = st.records || [];
+    $('recordCount').textContent = recs.length ? `${recs.length} records` : '';
+    $('ledgerEmpty').hidden = recs.length > 0;
+    const roleOf = (o) => o === 'quarantined' ? 'quarantine' : o === 'duplicate' ? 'stale' : 'healthy';
+    $('ledger').innerHTML = recs.slice(0, 5).map((r) =>
+      `<div class="ledger-row"><span class="lr-summary">${UI.esc(r.summary)}</span>` +
+      `<span class="pill" data-tone="${roleOf(r.outcome)}">${r.outcome}${r.reason ? ' · ' + UI.esc(r.reason) : ''}</span>` +
+      `<span class="lr-label">${UI.esc(r.label)}</span></div>`).join('');
+
+    // stage health list
+    $('stageHealth').innerHTML = st.stages.map((g, i) =>
+      `<button class="stage-health-row" type="button" data-stage="${i}" style="border:0;background:transparent;cursor:pointer;width:100%;text-align:left" aria-pressed="${state.selected === i}">` +
+      `<span class="pill" data-tone="${UI.STATE_TONE[g.state]}"><span class="glyph">${UI.STATE_GLYPH[g.state]}</span> ${g.stateWord}</span>` +
+      `<span><span class="sh-name">${g.name}</span> <span class="sh-tech">· ${g.tech}</span></span>` +
+      `<span class="sh-count">${UI.fmt(st.counts[g.id])}</span></button>`).join('');
+    $('stageHealth').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.stage;
+      state.selected = state.selected === i ? -1 : i;
+      render();
+    }));
+
+    renderWalk();
+    lensForStep();
+  }
+
+  // ---- walkthrough ----
+  const WALK = DATA.scenarios['source-failure'].steps.map((s, i) => ({ index: i, hold: [2.5, 2.5, 3, 4, 4, 5, 5, 4][i] }));
+  const WALK_TOTAL = WALK.reduce((a, b) => a + b.hold, 0);
+  const walkStartOf = (i) => WALK.slice(0, i).reduce((a, b) => a + b.hold, 0);
+
+  function buildWalkSteps() {
+    $('walkSteps').innerHTML = WALK.map((w) => {
+      const s = DATA.scenarios['source-failure'].steps[w.index];
+      const worst = s.stages.some((x) => x.state === 'failed') ? 'failed' : s.stages.some((x) => x.state === 'degraded') ? 'degraded' : 'working';
+      return `<button type="button" data-walk="${w.index}" data-state="${worst}">${w.index + 1} ${UI.esc(s.title.split(' ').slice(0, 3).join(' '))}</button>`;
+    }).join('');
+    $('walkSteps').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      stopWalk();
+      state.scenario = 'source-failure';
+      state.step = +b.dataset.walk;
+      state.walkIdx = state.step;
+      render();
+    }));
+  }
+
+  function renderWalk() {
+    const s = DATA.scenarios['source-failure'].steps[state.walkIdx];
+    const elapsed = state.playing ? (performance.now() - state.walkStart) / 1000 : walkStartOf(state.walkIdx);
+    const shown = Math.min(WALK_TOTAL, elapsed);
+    $('walkBar').style.width = (shown / WALK_TOTAL * 100).toFixed(2) + '%';
+    $('walkTitle').textContent = `Step ${state.walkIdx + 1} — ${s.title}`;
+    $('walkTime').textContent = `${shown.toFixed(1)} s / ${WALK_TOTAL.toFixed(1)} s`;
+    $('walkWhy').textContent = s.notes.whatHappened;
+    $('walkRecovery').textContent = s.notes.recovery;
+    $('walkSteps').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', +b.dataset.walk === state.walkIdx ? 'step' : 'false'));
+  }
+
+  function frame() {
+    if (!state.playing) return;
+    const t = (performance.now() - state.walkStart) / 1000;
+    let idx = WALK.length - 1;
+    for (let i = 0; i < WALK.length; i++) {
+      const end = walkStartOf(i) + WALK[i].hold;
+      if (t < end) { idx = i; break; }
+    }
+    if (idx !== state.walkIdx) {
+      state.walkIdx = idx;
+      state.scenario = 'source-failure';
+      state.step = idx;
+      render();
+    }
+    renderWalk();
+    if (t >= WALK_TOTAL) { finishWalk(); return; }
+    state.walkRaf = requestAnimationFrame(frame);
+  }
+
+  function playWalk() {
+    if (state.playing) return;
+    if (state.scenario !== 'source-failure') { state.scenario = 'source-failure'; state.walkIdx = 0; state.step = 0; }
+    state.playing = true;
+    state.selected = -1;
+    const base = walkStartOf(state.walkIdx);
+    state.walkStart = performance.now() - base * 1000;
+    $('walkToggle').textContent = 'Pause walkthrough';
+    render();
+    state.walkRaf = requestAnimationFrame(frame);
+  }
+  function stopWalk() {
+    state.playing = false;
+    cancelAnimationFrame(state.walkRaf);
+    $('walkToggle').textContent = 'Play walkthrough';
+  }
+  function finishWalk() {
+    state.playing = false;
+    $('walkToggle').textContent = 'Replay walkthrough';
+    const s = DATA.scenarios['source-failure'].steps[state.walkIdx];
+    LensDock.show({ state: 'recovery', title: 'Fully recovered', text: s.notes.whatHappened + ' ' + s.notes.recovery });
+  }
+
+  $('walkToggle').addEventListener('click', () => { if (state.playing) { stopWalk(); renderWalk(); } else playWalk(); });
+  $('walkReset').addEventListener('click', () => {
+    stopWalk();
+    state.scenario = 'source-failure'; state.walkIdx = 0; state.step = 0;
+    $('walkToggle').textContent = 'Play walkthrough';
+    render();
+  });
+
+  // ---- controls ----
+  scenarioBtns.forEach((b) => b.addEventListener('click', () => {
+    stopWalk();
+    state.scenario = b.dataset.scenario;
+    state.step = state.scenario === 'normal' ? 6 : state.scenario === 'backlog' ? 3 : state.scenario === 'quarantine' ? 1 : 4;
+    state.walkIdx = state.scenario === 'source-failure' ? state.step : state.walkIdx;
+    state.selected = -1;
+    render();
+  }));
+  $('prevStep').addEventListener('click', () => { stopWalk(); state.step = Math.max(0, state.step - 1); if (state.scenario === 'source-failure') state.walkIdx = state.step; state.selected = -1; render(); });
+  $('nextStep').addEventListener('click', () => { stopWalk(); state.step = Math.min(sc().steps.length - 1, state.step + 1); if (state.scenario === 'source-failure') state.walkIdx = state.step; state.selected = -1; render(); });
+
+  const params = new URLSearchParams(location.search);
+  const qs = params.get('scenario');
+  if (qs && DATA.scenarios[qs]) {
+    state.scenario = qs;
+    const qstep = params.get('step');
+    state.step = qstep != null ? Math.min(DATA.scenarios[qs].steps.length - 1, Math.max(0, +qstep)) : (qs === 'normal' ? 6 : qs === 'backlog' ? 3 : qs === 'quarantine' ? 1 : 4);
+    if (qs === 'source-failure') state.walkIdx = state.step;
+  }
+  if (params.get('select') != null) state.selected = +params.get('select');
+  if (params.get('lens') === 'collapsed') LensDock.collapse();
+
+  buildWalkSteps();
+  render();
+  flume.renderStatic();
+  flume.start();
+
+  if (params.get('autoplay') === '1') {
+    state.scenario = 'source-failure'; state.walkIdx = 0; state.step = 0;
+    render();
+    setTimeout(() => playWalk(), 1200);
+  }
+  document.addEventListener('ll-theme', () => flume.retheme());
+  window.addEventListener('resize', () => flume.resize());
+})();
+</script>
+</body>
+</html>

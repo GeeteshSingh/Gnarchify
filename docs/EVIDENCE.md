@@ -1124,3 +1124,93 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/v2_phase1_design_check_2026-12-28.txt` | `scripts/design_check.py` on the new `v2` token namespace (parity, contrast both appearances, CVD, scale checks) and `build_tokens.py --check`. | real |
 | `evidence/v2_phase1_concepts_2026-12-28.md` / `.json` | 28 concept screenshots (7 pages × light/dark × 1440/390): axe 0, overflow 0. | real |
 | `renders/v2-concepts/` | The seven rendered concept pages, shared CSS, fonts, capture script and `shots/`. | artefact |
+
+## V2 vertical slice: Flume (GNAR-82, 2026-12-28)
+
+| File | What it records | Status |
+|---|---|---|
+| `renders/v2-slice/` | Flume vertical slice: landing (pipeline is the viewport), pipeline lab + 30-second failure/recovery walkthrough, dimensional Lens companion, onboarding, representative workspace, V1/Prism comparison, capture and recording harnesses. No product route, token, engine or API contract changed. | artefact |
+| `evidence/v2_slice_capture_2026-12-28.md` / `.json` | `node renders/v2-slice/capture.mjs`: 36 captures (9 surfaces × light/dark × 1440×900 / 390×844), axe 0, overflow 0 px, console errors 0 on the final run. | real (this device) |
+| `evidence/v2_slice_feasibility_2026-12-28.md` / `.json` | `node renders/v2-slice/feasibility/measure.mjs`: Three.js + R3F 315.7 kB gzip, Three.js + GLTFLoader 160.1 kB gzip, light WebGL orb 4.3 kB gzip, light WebGL channel 6.6 kB gzip, Canvas 2D 0.7 kB, SVG/CSS 0.4 kB, with first-frame timings (SwiftShader). | real (this device) |
+| `evidence/v2_slice_recording_2026-12-28.md` | `node renders/v2-slice/record.mjs`: continuous CDP screencast of the tour encoded to `renders/v2-slice/walkthrough.mp4`. | real (this device) |
+| `docs/V2_SKILLS.md` §5 | Skills loaded in this thread and the decision each changed. | docs |
+| Re-run (revision 2, 2026-12-28) | The same harness after the founder review: **78 captures** (13 cases × light/dark × 1440/768/390, full-page) with pixel-coverage assertions, plus **14/14** robustness checks (playback changes pixels, 4× theme toggle, resize, real `WEBGL_lose_context` loss → Canvas 2D fallback with state preserved, client-side navigation). `renders/v2-slice/fallback.mp4` records the deliberate context loss. | real (this device) |
+
+## V2 art-direction targets: Flume (GNAR-82, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `renders/v2-artboards/` | Art-direction review package: `index.html` gallery, `png/` (12 rendered targets), `gl/` (mechanism and Lumen fragment shaders, shader runner), artboard pages (`landing`, `mechanisms`, `states`, `lumen`, `workspace`, `system`), `artboard.css`, `render.mjs`, self-hosted fonts. No product code or slice change. | artefact |
+| `evidence/v2_artboards_render_2026-12-29.md` | `node renders/v2-artboards/render.mjs` under headless Chrome + SwiftShader: all 12 targets captured, exit 0, 285.6 s; PIL size and colour-diversity check for every PNG. | real (this device) |
+| `docs/V2_ART_DIRECTION.md` | Direction statement, what each target decides, the five mechanisms, the three Lumen bodies, the visual system values, the weakest target, how to re-render. | docs |
+
+## V2 art-direction refinement: Flume final targets (GNAR-82, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `renders/v2-artboards/` | Refined package: desktop/tablet/mobile landings × light+dark, mechanism sheet, five-state matrix, Pebble eight-state sheet, workspace expanded+collapsed × light+dark, before/after comparison, visual system; source stills in `src/`, previous pass in `archive/`, shaders + render scripts. | artefact |
+| `evidence/v2_artboards_refinement_2026-12-29.md` | `node render-src.mjs` (34 + follow-up frames, exit 0) and `node render.mjs` (15 artboards); PIL size/colour check; feasibility numbers (shader bytes, asset bytes, Blender Cycles baseline). | real (this device) |
+| `docs/V2_ART_DIRECTION.md` | Direction, deliverable table, mechanism and Pebble state notes, daylight rig, workspace behaviour, weakest target, re-render commands. | docs |
+| `docs/V2_ARTBOARD_FEASIBILITY.md` | Asset pipeline, measured costs (shader bytes, CPU render times, asset sizes, Blender baseline), options and an engineer-day estimate. | measurement + estimate |
+
+## V2 Phase 2A — Flume foundation (GNAR-83, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2a_2026-12-29.md` | Phase 2A commands and results: token build/check, `npm test`, `npm run build` sizes, harness 81/81, Lighthouse mobile, bundle delta, what the founder fixes change. | real (this device) |
+| `renders/v2-phase2a/results.json` | Raw output of `node frontend/scripts/phase2a-harness.mjs` (checks, metrics, shot list). | real (this device) |
+| `renders/v2-phase2a/shots/` | 17 screenshots: landing desktop/tablet/mobile × light/dark, failure, recovery, `?nogl=1`, forced WebGL, after context loss, Pebble 40 px sheet, onboarding × themes. | artefact |
+| `renders/v2-phase2a/interaction.mp4` | 45 s interaction recording: scenarios, recovery, theme switch, stage selection, mobile pager keyboard/tabs, onboarding flow. | artefact |
+| `frontend/scripts/phase2a-harness.mjs` | Re-runnable harness (build first). | script |
+| `evidence/v2_phase2a_perf_2026-12-29.md` | Lighthouse mobile performance after the code-split, font subset and landing first-paint shell: 98 / 100 / 98 on `/`, plus the CSS reset specificity fix found while verifying. | real (this device) |
+
+## V2 Phase 2B — interactive pipeline (GNAR-83, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2b_2026-12-29.md` | Phase 2B scope, commands, harness 86/86 and unit-test results, bundle impact, limitations. | real (this device) |
+| `renders/v2-phase2b/results.json` | Raw output of `node frontend/scripts/phase2b-harness.mjs` (86 checks, metrics). | real (this device) |
+| `renders/v2-phase2b/shots/` | 11 screenshots of the pipeline laboratory: three layouts × both themes, record explanation, source failure and recovery, normal steady state, mobile dark. | artefact |
+| `renders/v2-phase2b/interaction.mp4` | 45 s recording of the lab: scenarios, stepping, stage inspection, record explanation, recovery, playback, theme switch, mobile. | artefact |
+| `frontend/scripts/phase2b-harness.mjs`, `phase2b-record.mjs` | Re-runnable harness and recording (build first). | script |
+| `evidence/v2_phase2b_perf_2026-12-29.md` | Landing Lighthouse mobile on the final Phase 2B dist: 98 / 98 / 98, with the host-contention runs recorded alongside. | real (this device) |
+| `evidence/v2_phase2_perf_before_after_2026-12-29.md` | Before/after performance gate: Lighthouse (score, LCP, TBT, CLS, FCP, bytes), bundle sizes and memory for the pre-split build (`cf10bab`) and the current build. | real (this device) |
+| `evidence/v2_phase2b_followup_2026-12-29.md` | Founder-review follow-up: mechanism hit areas, honest untracked record path, timeline scrubbing and speed, Lumen's four answers with contextual navigation, both-renderer sweep, context-loss continuity, swipe; harness 110/110, tests 222/222. | real (this device) |
+
+## V2 Phase 2C — Engineering Workspace (GNAR-83, 2026-12-29)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2c_2026-12-29.md` | Phase 2C scope, commands, harness 39/39 on two hosts, V1 harness pass, comparison with the approved workspace artboard, limits. | real (this device) |
+| `renders/v2-phase2c/results.json` | Raw output of `node frontend/scripts/phase2c-harness.mjs`. | real (this device) |
+| `renders/v2-phase2c/shots/` | 15 screenshots: workspace desktop/tablet/mobile × both themes, static local-setup × both themes, recorded run, each rail view. | artefact |
+| `renders/v2-phase2c/interaction.mp4` | 36 s recording: overview, window switch, sources, quarantine, alerts, recorded run, theme switch, mobile. | artefact |
+| `frontend/scripts/phase2c-harness.mjs`, `phase2c-record.mjs` | Re-runnable harness (starts the local API itself) and recording. | script |
+
+## V2 Phase 2D — integration and release readiness (GNAR-83, 2026-12-29/30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_phase2d_2026-12-29.md` | Phase 2D scope, commands, `npm test` 224/224, harness 84/84, V1 release gate 5/5 with the retired harnesses named, Lighthouse mobile per public route, bundle sizes, the `#ws` CLS miss, the `a11y-check` order dependency. | real (this device) |
+| `renders/v2-phase2d/results.json` | Raw output of `node frontend/scripts/phase2d-harness.mjs` (84 checks, metrics). | real (this device) |
+| `renders/v2-phase2d/shots/` | Phase 2D screenshots: V2 routes on both themes and three breakpoints, folded-hash landings, V1 screens, offline API setup, recorded run. | artefact |
+| `renders/v2-phase2d/lighthouse/*.json` | Full Lighthouse mobile JSON for `/`, `#lab`, `#onboarding`, `#ws`. | real (this device) |
+| `frontend/scripts/phase2d-harness.mjs` | Re-runnable integration harness (build first). | script |
+| `docs/V2_PARITY_MATRIX.md`, `docs/V2_DEPLOY_READINESS.md` | V1→V2 capability map with named gaps; the deploy path and rollback anchors, documented and not executed. | docs |
+
+## V2 release candidate — acceptance, soak, reliability (GNAR-83, 2026-12-30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_rc_acceptance_2026-12-30.md` | Clean install → live Wikimedia ingestion → API → V2 workspace; USGS source added, validated, previewed, started, paused, resumed, disconnected through the UI; restart persistence; the 90-minute soak (60,011 → 99,043 events, 37–39 MB API RSS); broker outage, API offline, refresh, context loss, malformed records; Lighthouse on the candidate build; V1 contrast provenance; findings F1 (fixed) and F2 (open). | real (this device) |
+| `renders/v2-phase2d/interaction.mp4`, `interaction-marks.json` | End-to-end 63 s tour recorded by `frontend/scripts/phase2d-record.mjs` against the live runtime. | artefact |
+| `renders/v2-phase2d/artboard-comparison.html` / `.png` | Integrated build against the approved artboards. | artefact |
+| `renders/v2-phase2d/lighthouse/rc-*.json`, `ws-sustained-ingestion.json` | Lighthouse mobile for `/`, `#lab`, `#onboarding`, `#ws` on the candidate build with live ingestion (100 / 98 / 98 / 95 perf; `#ws` CLS 0.0085). | real (this device) |
+| `docs/V2_RELEASE_CANDIDATE.md`, `docs/V2_FOUNDER_CHECKLIST.md` | Handover: preview, route map, parity, acceptance pointers, deploy/rollback, founder click-through list. | docs |
+
+## V2 review round — fixes (GNAR-83, 2026-12-30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_review_fixes_2026-12-30.md` | Finding-by-finding disposition of the four independent reviews (P0 1–4, P1 5–14, P2s), the re-verification numbers (231/231 tests, 313 Python, 81/110/39/83 harnesses, gate 5/5, Lighthouse 99/97/97/93, `#ws` CLS 0.004). | real (this device) |
+| `renders/v2-phase2d/lighthouse/rc-*.json` | Lighthouse mobile on the fixed build for `/`, `#lab`, `#onboarding`, `#ws`. | real (this device) |

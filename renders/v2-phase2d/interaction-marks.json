@@ -1,0 +1,122 @@
+[
+  {
+    "label": "landing — the pipeline is the viewport (light)",
+    "at": 5.8,
+    "frames": 3
+  },
+  {
+    "label": "landing scenario: backpressure",
+    "at": 8.4,
+    "frames": 5
+  },
+  {
+    "label": "landing scenario: source failure",
+    "at": 11,
+    "frames": 17
+  },
+  {
+    "label": "landing in the dark theme",
+    "at": 13.6,
+    "frames": 22
+  },
+  {
+    "label": "pipeline laboratory",
+    "at": 16.6,
+    "frames": 25
+  },
+  {
+    "label": "laboratory scenario: quarantine",
+    "at": 18.9,
+    "frames": 31
+  },
+  {
+    "label": "record explanation — quarantined",
+    "at": 21.1,
+    "frames": 39
+  },
+  {
+    "label": "laboratory scenario: source failure",
+    "at": 23.2,
+    "frames": 49
+  },
+  {
+    "label": "laboratory: recovery",
+    "at": 25.4,
+    "frames": 60
+  },
+  {
+    "label": "laboratory in the light theme",
+    "at": 29.4,
+    "frames": 76
+  },
+  {
+    "label": "onboarding — source",
+    "at": 33.6,
+    "frames": 84
+  },
+  {
+    "label": "onboarding — validate",
+    "at": 35.6,
+    "frames": 84
+  },
+  {
+    "label": "onboarding — review",
+    "at": 37.6,
+    "frames": 84
+  },
+  {
+    "label": "onboarding — start",
+    "at": 39.6,
+    "frames": 84
+  },
+  {
+    "label": "workspace overview — live runtime readings",
+    "at": 42.8,
+    "frames": 100
+  },
+  {
+    "label": "window switches to 60 minutes",
+    "at": 45,
+    "frames": 104
+  },
+  {
+    "label": "sources from the local runtime",
+    "at": 47.5,
+    "frames": 108
+  },
+  {
+    "label": "records and fields — Bronze / Silver / Gold",
+    "at": 49.9,
+    "frames": 112
+  },
+  {
+    "label": "quarantine evidence",
+    "at": 52.2,
+    "frames": 115
+  },
+  {
+    "label": "anomaly evidence",
+    "at": 54.4,
+    "frames": 118
+  },
+  {
+    "label": "recorded run — no API calls",
+    "at": 56.8,
+    "frames": 120
+  },
+  {
+    "label": "workspace in the dark theme",
+    "at": 61.2,
+    "frames": 129
+  },
+  {
+    "label": "landing on mobile",
+    "at": 64,
+    "frames": 137
+  },
+  {
+    "label": "mobile stage selector",
+    "at": 66,
+    "frames": 143
+  }
+]

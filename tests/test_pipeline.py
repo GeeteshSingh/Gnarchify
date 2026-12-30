@@ -1,3 +1,4 @@
+import http.client
 import io
 import hashlib
 import json
@@ -382,6 +383,33 @@ class FrameTests(unittest.TestCase):
             self.assertEqual(requests, [None, "cursor-1"])
             self.assertEqual(len(delays), 1)
             self.assertGreater(delays[0], 0)
+            state.close()
+
+    def test_source_reconnects_when_the_chunked_stream_is_cut(self):
+        now = datetime.now(timezone.utc)
+        event = dict(WIKI_EVENT)
+        event["meta"] = dict(event["meta"], dt=now.isoformat().replace("+00:00", "Z"))
+        frame = b"id: cursor-1\ndata: " + json.dumps(event).encode() + b"\n\n"
+        class Headers:
+            def get_content_type(self): return "text/event-stream"
+        class CutStream(io.BytesIO):
+            headers = Headers()
+            def readline(self, limit=-1):
+                line = super().readline(limit)
+                if not line:
+                    raise http.client.IncompleteRead(b"")
+                return line
+        requests, delays = [], []
+        def open_mock(request, timeout):
+            requests.append(request.get_header("Last-event-id"))
+            return CutStream(frame if len(requests) == 1 else frame.replace(b"cursor-1", b"cursor-2"))
+        with tempfile.TemporaryDirectory() as tmp:
+            state = pipeline.SourceState(os.path.join(tmp, "state.db"))
+            with patch.object(pipeline, "urlopen", open_mock), patch.object(pipeline, "send"):
+                self.assertEqual(pipeline.source("http://localhost/mock", object(), "test", state=state,
+                                                 limit=2, retry_delay=delays.append), (2, "cursor-2"))
+            self.assertEqual(requests, [None, "cursor-1"])
+            self.assertEqual(len(delays), 1)
             state.close()
 
     def test_rejected_source_frame_is_counted_and_skipped(self):

@@ -1,0 +1,57 @@
+[
+  {
+    "label": "landing light: backlog",
+    "at": 11.3,
+    "frames": 4
+  },
+  {
+    "label": "quarantine",
+    "at": 13.9,
+    "frames": 15
+  },
+  {
+    "label": "source failure",
+    "at": 16.6,
+    "frames": 23
+  },
+  {
+    "label": "recovery",
+    "at": 18.6,
+    "frames": 28
+  },
+  {
+    "label": "dark theme",
+    "at": 23.8,
+    "frames": 40
+  },
+  {
+    "label": "stage selection (Analyse)",
+    "at": 26.1,
+    "frames": 46
+  },
+  {
+    "label": "landing mobile dark",
+    "at": 28.9,
+    "frames": 55
+  },
+  {
+    "label": "mobile pager keyboard",
+    "at": 32.4,
+    "frames": 101
+  },
+  {
+    "label": "mobile tab selects Deliver",
+    "at": 34.1,
+    "frames": 126
+  },
+  {
+    "label": "mobile light theme",
+    "at": 35.9,
+    "frames": 144
+  },
+  {
+    "label": "onboarding flow",
+    "at": 45.9,
+    "frames": 177
+  }
+]

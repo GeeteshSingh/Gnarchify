@@ -1,0 +1,103 @@
+{
+  "measuredAt": "2026-12-28T15:01:16.689Z",
+  "env": {
+    "chrome": "google-chrome",
+    "node": "v22.23.1"
+  },
+  "bundles": {
+    "localGlb": {
+      "raw": 832,
+      "gzip": 457
+    },
+    "lightWebglOrb": {
+      "raw": 11932,
+      "gzip": 4280
+    },
+    "lightWebglChannel": {
+      "raw": 21342,
+      "gzip": 6617
+    },
+    "canvas2dOrb": {
+      "raw": 1864,
+      "gzip": 731
+    },
+    "svgCss3d": {
+      "raw": 1059,
+      "gzip": 381
+    },
+    "threeR3f": {
+      "raw": 1144039,
+      "gzip": 315671
+    },
+    "threeGltf": {
+      "raw": 632532,
+      "gzip": 160113
+    }
+  },
+  "timings": {
+    "lightWebglOrb": {
+      "firstFrameMs": [
+        492.9,
+        151.2,
+        134.2
+      ],
+      "median": 151.2,
+      "frameMs": null
+    },
+    "lightWebglChannel": {
+      "firstFrameMs": [
+        406,
+        109.6,
+        77
+      ],
+      "median": 109.6,
+      "frameMs": 23.89
+    },
+    "canvas2dOrb": {
+      "firstFrameMs": [
+        1.5,
+        0.3,
+        0.3
+      ],
+      "median": 0.3,
+      "frameMs": 17.22
+    },
+    "svgCss3d": {
+      "firstFrameMs": [
+        14.1,
+        31.4,
+        19.6
+      ],
+      "median": 19.6,
+      "frameMs": null
+    },
+    "threeR3f": {
+      "firstFrameMs": [
+        277.3,
+        125.7,
+        145.3
+      ],
+      "median": 145.3,
+      "frameMs": null
+    },
+    "threeGltf": {
+      "firstFrameMs": [
+        425.7,
+        279.1,
+        279
+      ],
+      "median": 279.1,
+      "frameMs": 30.55
+    }
+  },
+  "raw": {},
+  "verdict": {
+    "chosen": "light WebGL (hand-written, no library) for the channel and the Lens orb; SVG/CSS fallback for no-WebGL and reduced motion",
+    "rejected": {
+      "threeR3f": "lazy chunk is ~1.8x the whole V1 bundle (see bundles.threeR3f); first frame slower; animation/material quality achievable with a raymarched SDF at a fraction of the bytes",
+      "threeGltf": "still ships the three runtime; a local GLB adds an asset fetch before the first frame",
+      "canvas2d": "cheapest first frame but no real lighting, refraction or perspective depth; the orb reads flat beside the raymarched version",
+      "svgCss3d": "zero bytes of JS and good as fallback, but no material response to pointer or state; used as the no-WebGL orb"
+    }
+  }
+}

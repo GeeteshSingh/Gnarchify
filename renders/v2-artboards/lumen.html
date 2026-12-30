@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flume — Lumen / Pebble, eight states</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  .sheet { width: 2400px; background: var(--bg); }
+  .body { display: grid; grid-template-columns: 640px 1fr; gap: 48px; padding: 36px 64px 26px; }
+  .hero { display: flex; flex-direction: column; gap: 12px; }
+  .frame { position: relative; border-radius: 20px; overflow: hidden; background: #0c1113; border: 1px solid rgba(232,243,240,.12); }
+  .frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .frame.big { aspect-ratio: 640 / 720; }
+  .cap { display: flex; justify-content: space-between; align-items: baseline; }
+  .side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .states { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .state .frame { aspect-ratio: 380 / 420; border-radius: 14px; }
+  .state h4 { margin: 10px 0 2px; font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; display: flex; gap: 8px; align-items: baseline; }
+  .state h4 span { font-family: var(--font-data); font-size: 9.5px; color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase; }
+  .state p { margin: 0; font-size: 11.5px; line-height: 1.38; color: var(--ink-3); }
+  .tinyrow { display: flex; align-items: center; gap: 22px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  .tinyrow .tiles { display: flex; gap: 12px; }
+  .tile { text-align: center; }
+  .tile img { width: 40px; height: 40px; border-radius: 8px; display: block; object-fit: cover; }
+  .tile span { display: block; margin-top: 5px; font-family: var(--font-data); font-size: 8px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .tinyrow .lab { max-width: 560px; }
+  .tinyrow .lab b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .tinyrow .lab span { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 30px; }
+  .notes div { border-top: 1px solid var(--line); padding-top: 10px; }
+  .notes h5 { margin: 0 0 5px; font-family: var(--font-data); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .notes p { margin: 0; font-size: 12.5px; line-height: 1.42; color: var(--ink-2); }
+  .notes p b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body class="theme-dark">
+<div class="sheet">
+  <div class="sheet-head" style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div class="eyebrow">Flume · art direction · sheet 04 · Lumen — Pebble (selected)</div>
+      <h1 class="sheet-title" style="margin-top:10px">Pebble — eight signal states</h1>
+      <p class="sheet-sub">A satin ceramic pod with a bolted optical visor, two signal eyes and one lamp bead. Pebble shows state with its visor and its posture only — it points at the stage it is talking about and keeps its gaze on the thing that changed.</p>
+    </div>
+    <div class="caption" style="text-align:right">one body, eight states · full size 380 px and 40 px<br>signal-driven, deterministic — same input, same pose</div>
+  </div>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="hero">
+      <div class="frame big"><img src="src/pebble-hero-dark.png" alt="Pebble explaining"></div>
+      <div class="cap"><span class="caption">Pebble · explaining — visor up, bolder eye toward the stage</span><span class="caption">full size</span></div>
+    </div>
+    <div class="side">
+      <div class="states" id="states"></div>
+      <div class="tinyrow">
+        <div class="tiles" id="tiles"></div>
+        <div class="lab"><b>At 40 px</b><span>Each state still reads: eye shape (round, narrowed, closed), eye brightness, and the lamp bead colour. No detail smaller than the eyes.</span></div>
+      </div>
+      <div class="notes" id="notes"></div>
+    </div>
+  </div>
+  <div class="foot"><span class="caption">LiveLens · Flume direction · visual target — not implementation</span><span class="caption">states shown are simulated signals</span></div>
+</div>
+<script>
+const ST = [
+  ['idle', 'Idle', 'eyes round and small, bead dim', 'resting — nothing to report'],
+  ['explaining', 'Explaining', 'eyes full, near eye slightly larger, visor lifted', 'pointing at the stage it is talking about'],
+  ['validating', 'Validating', 'eyes narrowed to slits', 'checking a record against the rule set'],
+  ['processing', 'Processing', 'eyes wide, gaze swept left', 'reading across the window'],
+  ['waiting', 'Waiting', 'eyes half-lidded, visor dropped', 'holding a record for a person'],
+  ['warning', 'Warning', 'eyes wide, amber, gaze to the stage', 'backpressure or a held queue'],
+  ['failure', 'Failure', 'eyes nearly closed, red, body drooped forward', 'the source has stopped answering'],
+  ['recovery', 'Recovery', 'eyes bright and open, body lifted', 'the line is coming back']
+];
+const states = document.getElementById('states');
+ST.forEach(([key, name, exp, mean]) => {
+  const el = document.createElement('div');
+  el.className = 'state';
+  el.innerHTML = `<div class="frame"><img src="src/pebble-${key}-dark.png" alt="${name}"></div>
+    <h4>${name}</h4><p>${exp}.<br>${mean}</p>`;
+  states.appendChild(el);
+});
+const tiles = document.getElementById('tiles');
+ST.forEach(([key, name]) => {
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.innerHTML = `<img src="src/pebble-${key}-40.png" alt="${name} at 40 px"><span>${name}</span>`;
+  tiles.appendChild(el);
+});
+document.getElementById('notes').innerHTML = [
+  ['Proportions', 'Wider than tall (1.5 : 1.2 : 1.3), a river-stone body with a graphite base plate so it never looks like it is floating. The visor sits above centre, the lamp bead offset to the right so the silhouette is not symmetric.'],
+  ['Materials', 'Satin ceramic shell, anodised graphite bezel, brass brow band, fins and lamp stem, coated optical glass, two signal-glass eyes. Same five materials as the mechanisms.'],
+  ['Signal language', '<b>Eyes:</b> shape and brightness carry attention. <b>Bezel and bead:</b> colour carries state. <b>Body:</b> lean and lift carry posture. No mouth, no eyebrows, no hands.'],
+  ['Usefulness', 'Pebble always points at a mechanism and names its state: “Store is holding at 61%.” It is a deterministic companion driven by the state model, not a chat bot.'],
+  ['Restraint', 'Motion is limited to three things: a slow visor lift, eye reshaping, and one small body lean. No idle bounce, no floating, no blinking on a timer.'],
+  ['40 px', 'Eyes are the smallest element and still measure 8 px across at 40 px. The bead and eye colour survive the downscale; the bezel bolts and brow band do not need to.']
+].map(([h, p]) => `<div><h5>${h}</h5><p>${p}</p></div>`).join('');
+Promise.all([...document.images].map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })))
+  .then(() => document.fonts.ready)
+  .then(() => { window.__done = true; });
+</script>
+</body>
+</html>

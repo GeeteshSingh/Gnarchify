@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flume — before / after comparison</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  .sheet { width: 2400px; background: var(--bg); padding-bottom: 14px; }
+  .rows { padding: 22px 64px 0; display: flex; flex-direction: column; gap: 22px; }
+  .row { display: grid; grid-template-columns: 240px 1fr 40px 1fr 360px; gap: 18px; align-items: start; }
+  .row .lab h2 { margin: 6px 0 6px; font-size: 23px; letter-spacing: -0.03em; font-weight: 600; }
+  .row .lab p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  .row .lab .tagline { font-family: var(--font-data); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0c1113; position: relative; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .shot .badge { position: absolute; left: 10px; top: 10px; font-family: var(--font-data); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: rgba(10,16,18,.8); color: #cfe7e2; border: 1px solid rgba(232,243,240,.18); }
+  .shot.wide { height: 420px; }
+  .shot.tall { height: 460px; }
+  .arrow { display: flex; align-items: center; justify-content: center; padding-top: 190px; color: var(--ink-3); font-size: 20px; }
+  .what { border-top: 1px solid var(--line-strong); padding-top: 10px; }
+  .what h5 { margin: 0 0 6px; font-family: var(--font-data); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .what ul { margin: 0; padding-left: 15px; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+  .what li { margin-bottom: 3px; }
+  .what b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head" style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div class="eyebrow">Flume · art direction · sheet 07 · comparison</div>
+      <h1 class="sheet-title" style="margin-top:10px">Refinement — before and after</h1>
+      <p class="sheet-sub">Left: the artboards from the first art-direction pass (commit <span class="mono">e20a139</span>). Right: the refined targets after the founder review. Same direction, same five mechanisms, same identity — better objects, a real glass pass, a daylight rig for light mode, a mobile composition of its own, and honest labelling.</p>
+    </div>
+    <div class="caption" style="text-align:right">all artboards rendered stills · no stock imagery<br>before = archive/ · after = png/</div>
+  </div>
+  <div class="rule"></div>
+  <div class="rows" id="rows"></div>
+  <div class="foot" style="margin-top:24px"><span class="caption">LiveLens · Flume direction · visual target — not implementation</span><span class="caption">archive/ kept as history</span></div>
+</div>
+<script>
+const ROWS = [
+  { name: 'Landing · dark', before: 'archive/01-landing-desktop-dark.png', after: 'png/01-landing-desktop-dark.png', cls: 'wide',
+    what: ['Mechanisms are <b>2× larger</b> and sit on the stage rail with five labels tied to their positions.',
+           'Refined geometry and glass: intake horns, buffer window, sieve membrane, cage, emitter wheel.',
+           'Lumen (Pebble) is in the composition, pointing at Store with a plain-language line.',
+           'No “live” claims: the example is labelled as a <b>simulated scenario</b> in the chip, the note and the bubble.'] },
+  { name: 'Landing · light', before: 'archive/01-landing-desktop-light.png', after: 'png/01-landing-desktop-light.png', cls: 'wide',
+    what: ['<b>Own daylight rig</b>: front-left key, soft shadow floor, bright ground, no bloom, no vignette.',
+           'No grey haze — the veil is only where the type sits; the instrument band is clean.',
+           'Graphite reads dark, ceramic reads white, brass reads brass; the small print has real contrast.'] },
+  { name: 'Mechanisms', before: 'archive/02-mechanisms.png', after: 'png/02-mechanisms.png', cls: 'tall',
+    what: ['Glass is now a shell with a transmission pass: internal beads, plates, filament and tip cores are visible.',
+           'Tapered cone horns, stacked buffer plates, bolted bezel, brass vertex caps, emitter wheel with rim.',
+           'Labels are <b>tied to the mechanism</b> by a leader tick; the assembled line has stage labels aligned to each object.',
+           'Copy replaced with measured geometry, material and function notes.'] },
+  { name: 'Five states', before: 'archive/03-states.png', after: 'png/03-states.png', cls: 'tall',
+    what: ['Same five state sets on the refined mechanisms; the store window now shows fill level per state.',
+           'Stage names are aligned under each mechanism in every row.',
+           'Rows are marked as simulated values.'] },
+  { name: 'Lumen', before: 'archive/04-lumen-pebble.png', after: 'png/04-lumen-pebble.png', cls: 'tall',
+    what: ['Pebble redesigned as one body with <b>eight</b> signal states: idle, explaining, validating, processing, waiting, warning, failure, recovery.',
+           'Optical visor with a bolted bezel, coated glass, two shaped signal eyes, brass brow band and a lamp bead.',
+           'Aperture and Vessel sheets moved to <span class="mono">archive/</span> as closed studies.'] },
+  { name: 'Workspace', before: 'archive/05-workspace-dark.png', after: 'png/05-workspace-dark-expanded.png', cls: 'wide',
+    what: ['Operations first: the visualisation can be <b>collapsed</b> to one row of stage pills; health table, quarantine and alerts get the space.',
+           'Occupancy and throughput are now <b>two separate charts</b>, each with its own unit and window.',
+           'Reconciliation shown explicitly: 6,180 = 6,104 + 7 + 69. Scenario data marked simulated on every card.'] }
+];
+const rows = document.getElementById('rows');
+ROWS.forEach((r) => {
+  const el = document.createElement('section');
+  el.className = 'row';
+  el.innerHTML = `
+    <div class="lab"><div class="tagline">comparison</div><h2>${r.name}</h2>
+      <div class="what"><h5>What changed</h5><ul>${r.what.map((w) => `<li>${w}</li>`).join('')}</ul></div></div>
+    <div class="shot ${r.cls}"><span class="badge">before</span><img src="${r.before}" alt=""></div>
+    <div class="arrow">→</div>
+    <div class="shot ${r.cls}"><span class="badge">after</span><img src="${r.after}" alt=""></div>
+    <div class="lab"></div>`;
+  rows.appendChild(el);
+});
+Promise.all([...document.images].map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })))
+  .then(() => document.fonts.ready)
+  .then(() => { window.__done = true; });
+</script>
+</body>
+</html>

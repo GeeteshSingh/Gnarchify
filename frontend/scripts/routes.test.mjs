@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { screenFromHash, hashForScreen, readHash, hashQuery, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash, routeIdentity, documentTitle } from '../src/routes.ts';
+import { screenFromHash, hashForScreen, readHash, hashQuery, WORKSPACE_ROUTES, playgroundViewFromHash, playgroundHash, routeIdentity, documentTitle, foldedHash, FOLDED_HASHES } from '../src/routes.ts';
 
 test('route `/` (no fragment) is the landing page', () => {
   assert.equal(screenFromHash(''), 'landing');
@@ -13,6 +13,23 @@ test('playground resolves with and without a leading slash', () => {
   assert.equal(screenFromHash('#/playground'), 'playground');
   assert.equal(screenFromHash('#playground?scenario=source-failure'), 'playground');
   assert.equal(playgroundViewFromHash('#playground?scenario=source-failure'), 'walkthrough');
+});
+
+test('onboarding resolves with and without a query', () => {
+  assert.equal(screenFromHash('#onboarding'), 'onboarding');
+  assert.equal(screenFromHash('#/onboarding'), 'onboarding');
+  assert.equal(screenFromHash('#onboarding?step=2&kind=csv.batch'), 'onboarding');
+  assert.equal(hashForScreen('onboarding'), 'onboarding');
+  assert.equal(hashQuery('#onboarding?step=2', 'step'), '2');
+  assert.equal(documentTitle('onboarding', '#onboarding'), 'Onboarding — LiveLens');
+});
+
+test('the pipeline laboratory resolves at #lab', () => {
+  assert.equal(screenFromHash('#lab'), 'lab');
+  assert.equal(screenFromHash('#/lab'), 'lab');
+  assert.equal(hashForScreen('lab'), 'lab');
+  assert.equal(documentTitle('lab', '#lab'), 'Pipeline laboratory — LiveLens');
+  assert.equal(routeIdentity('lab', '#lab'), 'lab');
 });
 
 test('every workspace deep link keeps resolving', () => {
@@ -118,4 +135,18 @@ test('every route has a distinct, non-empty document title', () => {
   assert.equal(documentTitle('landing', ''), 'LiveLens — pipeline observability walkthrough');
   assert.equal(documentTitle('playground', '#playground/architecture'), 'Architecture checker — LiveLens');
   assert.equal(documentTitle('replay', '#replay'), 'Recorded runs — LiveLens');
+});
+
+test('the V1 duplicate workspace hashes fold onto the V2 workspace', () => {
+  assert.equal(foldedHash('#home'), 'ws');
+  assert.equal(foldedHash('#overview'), 'ws');
+  assert.equal(foldedHash('#quarantine'), 'ws?view=quarantine');
+  assert.equal(foldedHash('#alerts'), 'ws?view=alerts');
+  assert.equal(Object.keys(FOLDED_HASHES).length, 4);
+});
+
+test('hashes with no V2 replacement are not folded', () => {
+  for (const hash of ['#playground', '#playground/architecture', '#replay', '#source?id=x', '#pipeline', '#quality', '#consumers', '#explore', '#sources', '#lab', '#ws', '#onboarding', '']) {
+    assert.equal(foldedHash(hash), null, hash);
+  }
 });

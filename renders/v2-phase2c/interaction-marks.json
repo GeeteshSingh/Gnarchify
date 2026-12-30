@@ -1,0 +1,52 @@
+[
+  {
+    "label": "workspace overview with the local runtime",
+    "at": 8.5,
+    "frames": 2
+  },
+  {
+    "label": "window switches to 60 minutes",
+    "at": 10.9,
+    "frames": 8
+  },
+  {
+    "label": "sources from the local API",
+    "at": 13.3,
+    "frames": 12
+  },
+  {
+    "label": "quarantine evidence",
+    "at": 15.7,
+    "frames": 13
+  },
+  {
+    "label": "anomaly evidence",
+    "at": 18.1,
+    "frames": 15
+  },
+  {
+    "label": "recorded run (no API)",
+    "at": 20.5,
+    "frames": 18
+  },
+  {
+    "label": "workspace in the dark theme",
+    "at": 25,
+    "frames": 36
+  },
+  {
+    "label": "workspace on mobile",
+    "at": 28.1,
+    "frames": 42
+  },
+  {
+    "label": "window back to 15 minutes",
+    "at": 30.1,
+    "frames": 43
+  },
+  {
+    "label": "mobile light theme",
+    "at": 32.1,
+    "frames": 47
+  }
+]

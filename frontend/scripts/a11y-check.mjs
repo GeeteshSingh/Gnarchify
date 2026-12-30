@@ -21,6 +21,9 @@ const pollTopology = async (timeout = 25000) => { const t0 = Date.now(); while (
 const axeSource = await readFile(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 
 await c('Page.enable'); await c('Runtime.enable');
+// The gate shares one Chrome target with earlier harnesses; reset the media emulation so the
+// stored theme is the only colour-scheme input this run reads.
+await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
 
 const CONTRAST_PROBE = `(() => {
   const parse = value => (value.match(/[\\d.]+/g) || []).map(Number);
@@ -97,13 +100,13 @@ const CONTRAST_PROBE = `(() => {
 })()`;
 
 const VIEWPORTS = [['1440x900', 1440, 900], ['1280x800', 1280, 800], ['768x1024', 768, 1024], ['375x812', 375, 812]];
-const ROUTES = ['overview', 'pipeline', 'sources', 'alerts'];
+const ROUTES = ['pipeline', 'quality', 'consumers', 'replay'];
 const summary = [];
 
 for (const theme of ['light', 'dark']) {
   for (const [vp, width, height] of VIEWPORTS) {
     await c('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
-    await c('Page.navigate', { url: `${base}/#overview` });
+    await c('Page.navigate', { url: `${base}/#pipeline` });
     await wait(2200);
     await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
     for (const route of ROUTES) {
@@ -113,10 +116,10 @@ for (const theme of ['light', 'dark']) {
       // fixed 1200ms window races between skeleton and data. Skeleton placeholders are never
       // counted as content: we assert none remains once the panel is reported resolved.
       const resolvedExpr = {
-        overview: `document.querySelectorAll('.metric').length >= 3`,
         pipeline: `document.querySelectorAll('g.node').length >= 5`,
-        sources: `document.querySelectorAll('.source-row').length > 0 || document.body.innerText.includes('No sources configured')`,
-        alerts: `document.querySelectorAll('table.data-table tbody tr').length > 0 || document.body.innerText.includes('No window is flagged')`,
+        quality: `document.body.innerText.includes('Data quality')`,
+        consumers: `document.body.innerText.includes('Consumer and recovery')`,
+        replay: `(() => { const el = document.querySelector('[data-replay-state]'); return Boolean(el && el.getAttribute('data-replay-state') !== 'loading'); })()`,
       }[route];
       // Poll only for genuinely resolved content. A transient error or the "local runtime"
       // explanation can appear on a cold start (a re-seed briefly locks the projection DB, or the
@@ -157,10 +160,7 @@ for (const theme of ['light', 'dark']) {
       assert.equal(facts.overflow, false, `${theme} ${vp} ${route}: horizontal overflow`);
       assert.equal(facts.skeletonCount, 0, `${theme} ${vp} ${route}: skeleton placeholder still present where resolved data was expected`);
       assert.equal(facts.gradient || facts.shadow, false, `${theme} ${vp} ${route}: decoration found`);
-      if (route === 'overview') assert(facts.metricCount >= 3, `${theme} ${vp}: metric tiles missing`);
       if (route === 'pipeline') assert(facts.nodes >= 5, `${theme} ${vp}: topology nodes missing`);
-      if (route === 'alerts') assert(facts.alertRows >= 1 || facts.alertsEmpty, `${theme} ${vp}: alerts rendered neither rows nor an explicit empty state`);
-      if (route === 'sources') assert(facts.sourcesLoaded, `${theme} ${vp}: sources list did not load`);
 
       const contrast = await ev(CONTRAST_PROBE);
       await ev(axeSource);
@@ -182,10 +182,21 @@ const repaint = { light: 'rgb(150 150 150)', dark: 'rgb(100 100 104)' };
 const probeSelfTest = {};
 for (const theme of ['light', 'dark']) {
   await c('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  // Set the stored theme before the reload so the app mounts with it, instead of racing a theme
+  // switch against the first paint of the topology.
+  await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), true)`);
   await c('Page.navigate', { url: `${base}/#pipeline` });
   assert.ok(await pollTopology(), `${theme}: pipeline topology did not render for the contrast self-test`);
-  await ev(`(localStorage.setItem('livelens.theme', ${JSON.stringify(theme)}), document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
+  await ev(`(document.documentElement.dataset.theme = ${JSON.stringify(theme)}, true)`);
   await wait(300);
+  // The theme switch repaints the topology through CSS custom properties; on a loaded runner the
+  // first measurement can land before the new fill resolves (every reading collapses to [0,0,0]).
+  // Wait, bounded, until the node fill actually paints a colour for the active theme.
+  for (let i = 0; i < 50; i += 1) {
+    const fill = await ev(`(() => { const r = document.querySelector('g.node > rect.node-box'); return r ? getComputedStyle(r).fill : null; })()`);
+    if (fill && fill !== 'rgb(0, 0, 0)' && fill !== 'none') break;
+    await wait(100);
+  }
   const clean = await ev(CONTRAST_PROBE);
   assert.equal(clean.measured > 0, true, `${theme}: contrast probe measured no text at all`);
   assert.equal(clean.failures.length, 0, `${theme}: unmodified page already fails contrast: ${JSON.stringify(clean.failures)}`);
@@ -229,7 +240,7 @@ assert.notEqual(before, after, 'keyboard activation did not change the selected 
 
 // Reduced motion.
 await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-await c('Page.navigate', { url: `${base}/#overview` }); await wait(1500);
+await c('Page.navigate', { url: `${base}/#pipeline` }); await wait(1500);
 const motion = await ev(`Array.from(document.querySelectorAll('*')).some(el=>{const s=getComputedStyle(el);return (s.animationName!=='none'&&s.animationDuration!=='0s')||s.transitionDuration!=='0s'})`);
 assert.equal(motion, false, 'motion survived prefers-reduced-motion');
 

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flume — visual system</title>
+<link rel="stylesheet" href="artboard.css">
+<style>
+  .sheet { width: 1600px; background: var(--bg); padding-bottom: 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 0 64px; }
+  .block { padding: 30px 0 6px; }
+  .block h3 { margin: 0 0 4px; font-size: 12px; font-family: var(--font-data); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+  .block .lede { margin: 0 0 18px; font-size: 14px; color: var(--ink-2); line-height: 1.45; max-width: 620px; }
+  .big { font-size: 84px; line-height: 0.95; letter-spacing: -0.045em; font-weight: 600; margin: 0 0 8px; }
+  .scale-row { display: flex; align-items: baseline; gap: 18px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .scale-row .nm { width: 110px; font-family: var(--font-data); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .scale-row .ex { flex: 1; }
+  .scale-row .v { font-family: var(--font-data); font-size: 11px; color: var(--ink-3); }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .sw { border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+  .sw .chipc { height: 56px; }
+  .sw .lab { padding: 8px 9px 9px; font-size: 11.5px; line-height: 1.35; }
+  .sw .lab b { display: block; font-weight: 600; font-size: 12px; }
+  .sw .lab span { font-family: var(--font-data); font-size: 10px; color: var(--ink-3); }
+  .mats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .mat { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .mat .ball { height: 96px; }
+  .mat .m1 { background: radial-gradient(circle at 34% 28%, #8ea0a4 0%, #3a4a4e 32%, #10191c 70%, #060b0c 100%); }
+  .mat .m2 { background: radial-gradient(circle at 34% 28%, #ffffff 0%, #e6e5df 42%, #b7b6ae 78%, #8e8d86 100%); }
+  .mat .m3 { background: radial-gradient(circle at 34% 28%, #ffe3b0 0%, #d9a352 36%, #8b5c1e 78%, #4a3010 100%); }
+  .mat .m4 { background: radial-gradient(circle at 34% 28%, #d8fff7 0%, #4be0cf 30%, #0e7b74 68%, #063c3a 100%); }
+  .mat .m5 { background: radial-gradient(circle at 48% 52%, #b9fff4 0%, #19e0cc 40%, #0a7f77 80%, #06403c 100%); box-shadow: inset 0 0 30px rgba(24,224,204,.55); }
+  .mat p { margin: 0; padding: 9px 11px 11px; font-size: 11.5px; line-height: 1.4; color: var(--ink-2); }
+  .mat p b { display: block; font-size: 12.5px; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+  .lighting { display: grid; grid-template-columns: 260px 1fr; gap: 26px; align-items: center; }
+  .lighting .stage { position: relative; height: 190px; border-radius: 12px; background: #0c1113; overflow: hidden; }
+  .lighting .stage i { position: absolute; display: block; border-radius: 50%; filter: blur(22px); }
+  .lighting .stage .k { width: 110px; height: 110px; left: -18px; top: -22px; background: #d9fbf5; opacity: .55; }
+  .lighting .stage .f { width: 90px; height: 90px; right: -10px; bottom: -14px; background: #ffd9a6; opacity: .35; }
+  .lighting .stage .r { width: 60px; height: 60px; right: 22px; top: -16px; background: #ffb37a; opacity: .35; }
+  .lighting .stage .obj { position: absolute; left: 50%; top: 52%; width: 74px; height: 74px; margin: -37px; border-radius: 22px; background: linear-gradient(140deg, #f4f4f0 0%, #9a9d99 46%, #2c383a 100%); box-shadow: 0 22px 30px -12px #000; }
+  .lighting ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+  .lighting ul b { color: var(--ink); font-weight: 600; }
+  .spacing { display: flex; align-items: flex-end; gap: 6px; margin-bottom: 18px; }
+  .spacing div { background: var(--ink); border-radius: 2px 2px 0 0; opacity: .85; }
+  .spacing span { font-family: var(--font-data); font-size: 9px; color: var(--ink-3); margin-left: 3px; }
+  .radii { display: flex; gap: 12px; }
+  .radii div { width: 78px; height: 54px; border: 1px solid var(--line-strong); background: var(--surface); display: flex; align-items: center; justify-content: center; font-family: var(--font-data); font-size: 10px; color: var(--ink-3); }
+  .elev { display: flex; gap: 16px; align-items: center; }
+  .elev .card { flex: 1; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-size: 12.5px; }
+  .elev .card b { display: block; font-size: 13px; margin-bottom: 3px; }
+  .elev .flat { box-shadow: none; }
+  .states-demo { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn-sm { border-radius: 9px; padding: 8px 14px; font-size: 12.5px; font-weight: 500; border: 1px solid transparent; }
+  .btn-sm.pri { background: var(--ink); color: var(--bg); }
+  .btn-sm.gh { border-color: var(--line-strong); }
+  .btn-sm.focus { outline: 2px solid var(--aqua); outline-offset: 2px; }
+  .btn-sm.dis { opacity: .4; }
+  .motion-t { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .motion-t td { padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .motion-t td:first-child { font-family: var(--font-data); font-size: 11px; color: var(--ink); width: 120px; }
+  .motion-t td:last-child { font-family: var(--font-data); font-size: 10.5px; color: var(--ink-3); width: 150px; text-align: right; }
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 64px; }
+  .principles div { border-top: 1px solid var(--line-strong); padding-top: 12px; }
+  .principles b { display: block; font-size: 14px; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .principles p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  .dark-block { margin: 34px 64px 0; border-radius: 20px; background: #0a1113; color: #e8f3f0; padding: 30px 34px 26px; }
+  .dark-block h3 { color: #7c9290; }
+  .dark-block .lede { color: #a6b9b5; }
+  .dark-block .sw .lab span { color: #7c9290; }
+  .dark-block .sw { border-color: rgba(232,243,240,.13); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head" style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <div class="eyebrow">Flume · art direction · sheet 06</div>
+      <h1 class="sheet-title" style="margin-top:10px">Visual system</h1>
+      <p class="sheet-sub">Everything below is the direction the artboards are drawn with: one type pairing, one palette per theme, five materials, one light. Light mode is designed on its own terms — a daylight studio rather than a dimmed copy of the dark theme.</p>
+    </div>
+    <div class="caption" style="text-align:right">type · Bricolage Grotesque · Geist Mono<br>no stock imagery · rendered stills only</div>
+  </div>
+  <div class="rule"></div>
+
+  <div class="grid2">
+    <div class="block">
+      <h3>Typography</h3>
+      <p class="lede">Bricolage Grotesque for display and UI, Geist Mono for every number, label and state token.</p>
+      <div class="big">See the line</div>
+      <div class="scale-row"><span class="nm">Display</span><span class="ex" style="font-size:26px;font-weight:600;letter-spacing:-.03em">See the line before it breaks</span><span class="v">62–84 / 0.95 / −0.045em</span></div>
+      <div class="scale-row"><span class="nm">Title</span><span class="ex" style="font-size:20px;font-weight:600;letter-spacing:-.03em">Buffer drum · 61%</span><span class="v">34–44 / 1.05 / −0.03em</span></div>
+      <div class="scale-row"><span class="nm">Heading</span><span class="ex" style="font-size:16px;font-weight:600;letter-spacing:-.02em">Backpressure</span><span class="v">18–26 / 1.15 / −0.02em</span></div>
+      <div class="scale-row"><span class="nm">Body</span><span class="ex" style="font-size:14.5px;color:var(--ink-2)">Store is holding at 61% — Collect is being told to slow down.</span><span class="v">15.5–17 / 1.45</span></div>
+      <div class="scale-row"><span class="nm">Label</span><span class="ex mono" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)">Flume · data in motion</span><span class="v">10.5–11 mono / .1em</span></div>
+      <div class="scale-row" style="border-bottom:none"><span class="nm">Data</span><span class="ex mono" style="font-size:13px">6,180 events · 412/min · p95 48 ms</span><span class="v">11–13 mono / tabular</span></div>
+    </div>
+
+    <div class="block">
+      <h3>Colour — light · “Chalk”</h3>
+      <p class="lede">Paper slate, graphite ink, one signal aqua and one brass. State colours are reserved for the mechanism that owns them.</p>
+      <div class="swatches" style="margin-bottom:26px">
+        <div class="sw"><div class="chipc" style="background:#f1f2ee"></div><div class="lab"><b>Bg</b><span>#f1f2ee</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#fbfbf9"></div><div class="lab"><b>Surface</b><span>#fbfbf9</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#0b1416"></div><div class="lab"><b>Ink</b><span>#0b1416</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#384643"></div><div class="lab"><b>Ink 2</b><span>#384643</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#6b7a77"></div><div class="lab"><b>Ink 3</b><span>#6b7a77</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#0d7b74"></div><div class="lab"><b>Aqua</b><span>#0d7b74</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#9c661b"></div><div class="lab"><b>Brass</b><span>#9c661b</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#a85f0d"></div><div class="lab"><b>Amber</b><span>#a85f0d</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#a92e25"></div><div class="lab"><b>Red</b><span>#a92e25</span></div></div>
+        <div class="sw"><div class="chipc" style="background:#c9cdc8"></div><div class="lab"><b>Inactive</b><span>#c9cdc8</span></div></div>
+      </div>
+      <h3>Spacing &amp; shape</h3>
+      <p class="lede">A 4 px base, generous panels, one radius per role.</p>
+      <div class="spacing"></div>
+      <div class="radii">
+        <div style="border-radius:8px">8 · control</div>
+        <div style="border-radius:14px">14 · panel</div>
+        <div style="border-radius:20px">20 · board</div>
+        <div style="border-radius:999px">pill</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="block">
+      <h3>Materials</h3>
+      <p class="lede">Five materials, never more. Each mechanism composes two or three of them; emissive parts are the only saturated colour in a scene.</p>
+      <div class="mats">
+        <div class="mat"><div class="ball m1"></div><p><b>Graphite</b>anodised, semi-gloss, picks up a streak from the strip light</p></div>
+        <div class="mat"><div class="ball m2"></div><p><b>Ceramic</b>satin bone-white, soft specular, reads as the quiet parts</p></div>
+        <div class="mat"><div class="ball m3"></div><p><b>Brass</b>brushed, warm reflection, used for edges and collars</p></div>
+        <div class="mat"><div class="ball m4"></div><p><b>Signal glass</b>tinted borosilicate carrying the state colour</p></div>
+        <div class="mat"><div class="ball m5"></div><p><b>Emissive</b>flow strip, tips, cores — the only pure light</p></div>
+      </div>
+    </div>
+    <div class="block">
+      <h3>Lighting</h3>
+      <p class="lede">One studio rig for every artboard, dark and light.</p>
+      <div class="lighting">
+        <div class="stage"><i class="k"></i><i class="f"></i><i class="r"></i><div class="obj"></div></div>
+        <ul>
+          <li><b>Key</b> — back-left, 62° elevation: casts shadows forward-right under every mechanism.</li>
+          <li><b>Fill</b> — front-right, 40%: keeps the graphite from going black, never casts a shadow.</li>
+          <li><b>Rim</b> — high-right, warm: brass edges and glass edges catch it.</li>
+          <li><b>Ambient</b> — dark: night-water gradient + overhead strip light · light: daylight sweep with soft contact shadow.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="block">
+      <h3>Elevation</h3>
+      <p class="lede">Two levels only — panels sit on the canvas, controls sit on panels.</p>
+      <div class="elev">
+        <div class="card flat"><b>Flat</b>inset fields, metric rows, chips</div>
+        <div class="card"><b>Panel</b>1 px line + one long soft shadow</div>
+        <div class="card"><b>Board</b>rendered frame, 20 px radius, bloom on emissives</div>
+      </div>
+    </div>
+    <div class="block">
+      <h3>Interaction states</h3>
+      <p class="lede">State is colour and light; the object never moves or reshapes.</p>
+      <div class="states-demo">
+        <span class="btn-sm pri">Open the workspace</span>
+        <span class="btn-sm gh">Walk the pipeline</span>
+        <span class="btn-sm gh focus">Focus ring</span>
+        <span class="btn-sm pri dis">Disabled</span>
+        <span class="chip"><span class="dot"></span>Live</span>
+        <span class="chip"><span class="dot amber"></span>Holding</span>
+        <span class="chip"><span class="dot red"></span>Failed</span>
+        <span class="chip"><span class="dot off"></span>Inactive</span>
+      </div>
+      <div class="block" style="padding-top:22px">
+        <h3>Motion</h3>
+        <table class="motion-t">
+          <tr><td>state change</td><td>colour and emission only — geometry is fixed</td><td>160 ms · ease-out</td></tr>
+          <tr><td>flow pulse</td><td>a slow travelling band along the strip</td><td>2.4 s · linear</td></tr>
+          <tr><td>panel entry</td><td>4 px rise, no scale, no bounce</td><td>220 ms · cubic-bezier(.2,.7,.2,1)</td></tr>
+          <tr><td>Lumen reaction</td><td>iris / eyes / fluid, one beat behind the data</td><td>320 ms · ease-in-out</td></tr>
+          <tr><td>reduced motion</td><td>pulse held at mid, states switch instantly</td><td>0 ms</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="dark-block">
+    <h3>Colour — dark · “Nightwater”</h3>
+    <p class="lede" style="margin-bottom:16px">Deep teal-black, lit surfaces, the same five state colours raised for emission.</p>
+    <div class="swatches">
+      <div class="sw"><div class="chipc" style="background:#0a1113"></div><div class="lab"><b>Bg</b><span>#0a1113</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#121d1f"></div><div class="lab"><b>Surface</b><span>#121d1f</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#e8f3f0"></div><div class="lab"><b>Ink</b><span>#e8f3f0</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#a6b9b5"></div><div class="lab"><b>Ink 2</b><span>#a6b9b5</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#7c9290"></div><div class="lab"><b>Ink 3</b><span>#7c9290</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#6fe7d0"></div><div class="lab"><b>Aqua</b><span>#6fe7d0</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#e7b36a"></div><div class="lab"><b>Brass</b><span>#e7b36a</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#ffb05c"></div><div class="lab"><b>Amber</b><span>#ffb05c</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#ff8b7d"></div><div class="lab"><b>Red</b><span>#ff8b7d</span></div></div>
+      <div class="sw"><div class="chipc" style="background:#425c5c"></div><div class="lab"><b>Inactive</b><span>#425c5c</span></div></div>
+    </div>
+  </div>
+
+  <div class="principles" style="margin-top:34px">
+    <div><b>One line, one read.</b><p>The five mechanisms always appear in the same order, on the same rail, at the same scale — in the landing, the workspace and the Lumen studies.</p></div>
+    <div><b>Light carries state.</b><p>Nothing changes shape when the pipeline changes state. Emission colour, strip pulse and Lumen's iris are the whole vocabulary.</p></div>
+    <div><b>Plain language first.</b><p>Lumen speaks in one or two sentences with a number and a direction. Numbers are mono, tabular, never decorated.</p></div>
+  </div>
+  <div class="foot" style="margin-top:26px"><span class="caption">LiveLens · Flume direction · visual system — not implementation</span><span class="caption">rendered stills · self-hosted type · 0 external assets</span></div>
+</div>
+<script>
+  // spacing ramp rendered from data so the ladder stays honest
+  const el = document.querySelector('.spacing');
+  [4, 8, 12, 16, 24, 32, 48, 64].forEach((v) => {
+    const d = document.createElement('div');
+    d.style.width = v + 'px'; d.style.height = (10 + v) + 'px';
+    d.title = v + ' px';
+    el.appendChild(d);
+  });
+  el.insertAdjacentHTML('beforeend', '<span style="margin-left:8px">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64</span>');
+</script>
+</body>
+</html>

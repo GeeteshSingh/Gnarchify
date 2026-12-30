@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LiveLens V2 — artboard comparison (Phase 2D, integrated build)</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f5f2; --ink: #1d1d1f; --muted: #5c5c63; --rule: #d8d6d0; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111113; --ink: #ededf0; --muted: #a2a2ad; --rule: #2a2a30; --card: #16161a; } }
+  body { margin: 0; padding: 32px; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  p.lead { color: var(--muted); max-width: 76ch; margin: 0 0 28px; }
+  h2 { font-size: 18px; margin: 36px 0 4px; letter-spacing: -0.01em; }
+  .note { color: var(--muted); max-width: 90ch; margin: 0 0 12px; font-size: 13.5px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 8px; margin-right: 6px; }
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>V2 artboard comparison — integrated build, Phase 2D</h1>
+<p class="lead">Left: the approved artboard (<code>renders/v2-artboards/png</code>, frozen at <code>191b43c</code>).
+Right: the integrated build captured by <code>frontend/scripts/phase2d-harness.mjs</code> against the live local
+runtime (<code>renders/v2-phase2d/shots</code>, commit <code>632c590</code>). Same viewport and theme in both columns.</p>
+
+<h2>Landing — desktop</h2>
+<p class="note">Same composition: top bar with brand, navigation and theme toggle; headline left; the five-stage
+mechanism as the viewport; scenario selector and Pebble docked beside it. Differences are deliberate: the header
+carries Architecture / Lab / Onboarding / Workspace (the V1 Playground link is gone), and the scenario chips read the
+real deterministic engine values rather than the artboard's mock.</p>
+<div class="pair">
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/01-landing-desktop-light.png" alt="Landing artboard, desktop, light" /><figcaption>Artboard · desktop · light</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/landing-desktop-light.png" alt="Landing build, desktop, light" /><figcaption>Integrated build · desktop · light</figcaption></figure>
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/01-landing-desktop-dark.png" alt="Landing artboard, desktop, dark" /><figcaption>Artboard · desktop · dark (Nightwater)</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/landing-desktop-dark.png" alt="Landing build, desktop, dark" /><figcaption>Integrated build · desktop · dark</figcaption></figure>
+</div>
+
+<h2>Landing — mobile</h2>
+<p class="note">The mobile composition is the pager: one mechanism at a time, a stage selector row, the same
+scenario control. The build keeps the 44 px touch targets and the keyboard order the harness measures.</p>
+<div class="pair">
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/01-landing-mobile-light.png" alt="Landing artboard, mobile, light" /><figcaption>Artboard · mobile · light</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/landing-mobile-light.png" alt="Landing build, mobile, light" /><figcaption>Integrated build · mobile · light</figcaption></figure>
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/01-landing-mobile-dark.png" alt="Landing artboard, mobile, dark" /><figcaption>Artboard · mobile · dark</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/landing-mobile-dark.png" alt="Landing build, mobile, dark" /><figcaption>Integrated build · mobile · dark</figcaption></figure>
+</div>
+
+<h2>Engineering workspace</h2>
+<p class="note">Same reading order: rail (Operate / Investigate), workspace eyebrow and title, mode chip, window
+selector, four-card reading row with unit, window, source and scope, then the five-mechanism stage panel, the charts
+with their data tables, the stage health table and the Lumen bubble. Honest differences: the artboard's mock KPI
+values are replaced by readings from the runtime (with the "operator configured; not verified from records" tag), and
+buffer occupancy / processing time say "not measured" until the runtime exposes evidence.</p>
+<div class="pair">
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/05-workspace-light-collapsed.png" alt="Workspace artboard, light" /><figcaption>Artboard · workspace · light</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/workspace-desktop-light.png" alt="Workspace build, desktop, light" /><figcaption>Integrated build · workspace · desktop · light</figcaption></figure>
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/05-workspace-dark-collapsed.png" alt="Workspace artboard, dark" /><figcaption>Artboard · workspace · dark</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/workspace-desktop-dark.png" alt="Workspace build, desktop, dark" /><figcaption>Integrated build · workspace · desktop · dark</figcaption></figure>
+  <figure><span class="tag">artboard</span><img src="../v2-artboards/png/05-workspace-light-expanded.png" alt="Workspace artboard, light, expanded" /><figcaption>Artboard · workspace · light (expanded)</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/workspace-mobile-light.png" alt="Workspace build, mobile, light" /><figcaption>Integrated build · workspace · mobile · light (the rail becomes a scrollable row)</figcaption></figure>
+</div>
+
+<h2>Surfaces with no artboard</h2>
+<p class="note">The pipeline laboratory (<code>#lab</code>) and onboarding (<code>#onboarding</code>) were designed
+after the artboard freeze and have no artboard target; their captures are in <code>shots/</code> and their behaviour
+is measured by <code>phase2b-harness.mjs</code> (110 checks) and <code>phase2a-harness.mjs</code> (81 checks).</p>
+<div class="pair">
+  <figure><span class="tag">build</span><img src="shots/lab-desktop-light.png" alt="Laboratory, desktop, light" /><figcaption>Laboratory · desktop · light</figcaption></figure>
+  <figure><span class="tag">build</span><img src="shots/onboarding-desktop-dark.png" alt="Onboarding, desktop, dark" /><figcaption>Onboarding · desktop · dark</figcaption></figure>
+</div>
+</body>
+</html>
