@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-30T17:47:10.974Z",
+  "startedAt": "2026-12-31T07:54:29.649Z",
   "checks": [
     {
       "name": "landing desktop-light identity",
@@ -776,7 +776,7 @@
           "records=60",
           "stored=3",
           "throughput=20.0",
-          "freshness=16.4"
+          "freshness=17.0"
         ],
         "rows": 5
       }
@@ -871,5 +871,5 @@
   ],
   "metrics": {},
   "failures": 0,
-  "finishedAt": "2026-12-30T17:49:42.008Z"
+  "finishedAt": "2026-12-31T07:57:30.423Z"
 }

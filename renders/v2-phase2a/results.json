@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-30T16:17:27.808Z",
+  "startedAt": "2026-12-31T07:49:59.431Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -212,7 +212,7 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1282,
+        "coverage": 0.1283,
         "width": 688,
         "height": 380
       }
@@ -768,8 +768,8 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 0.8,
-    "ready_landing-desktop_light_ms": 3753,
+    "paint_landing-desktop": 0.6,
+    "ready_landing-desktop_light_ms": 4215,
     "cls_landing-desktop-light": 0,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
@@ -800,91 +800,91 @@
     },
     "assets": [
       {
-        "file": "Alerts-Bko8CNUZ.js",
+        "file": "Alerts-BzNpBZCV.js",
         "bytes": 5527
       },
       {
-        "file": "ArchitectureChecker-FfFD2LCI.js",
-        "bytes": 50367
+        "file": "ArchitectureChecker-BqkZ_jbK.js",
+        "bytes": 50554
       },
       {
-        "file": "Consumer-B2rlKOPB.js",
+        "file": "Consumer-_VVTirFf.js",
         "bytes": 4502
       },
       {
-        "file": "Explore-Dnp4PFav.js",
+        "file": "Explore-BrbgsWkV.js",
         "bytes": 9550
       },
       {
-        "file": "Home-D_DdKnB6.js",
+        "file": "Home-CZRDz0EM.js",
         "bytes": 12315
       },
       {
-        "file": "Lab-B4mrSMmi.js",
-        "bytes": 29274
+        "file": "Lab-BS8DXmIC.js",
+        "bytes": 29431
       },
       {
-        "file": "MechanismStage-CqnYtQtH.js",
+        "file": "MechanismStage-w6XUnKjr.js",
         "bytes": 16356
       },
       {
-        "file": "ModeIndicator-SkzclAGH.js",
+        "file": "ModeIndicator-xBclJDiV.js",
         "bytes": 963
       },
       {
-        "file": "Onboarding-CX_PDker.js",
-        "bytes": 17062
+        "file": "Onboarding-DLNip0jb.js",
+        "bytes": 17060
       },
       {
-        "file": "Overview-C2Pk-Xsm.js",
+        "file": "Overview-Bz1UwyKY.js",
         "bytes": 15580
       },
       {
-        "file": "Pipeline-_s4Gonl8.js",
+        "file": "Pipeline-C1IxR-EY.js",
         "bytes": 25672
       },
       {
-        "file": "Playground-Db91FU8K.js",
+        "file": "Playground-CfUlQH6-.js",
         "bytes": 17663
       },
       {
-        "file": "Quality-Z_H6YTcc.js",
+        "file": "Quality-ApWBaFBV.js",
         "bytes": 4056
       },
       {
-        "file": "Quarantine-G5c4ZdYY.js",
+        "file": "Quarantine-vGiQrNVg.js",
         "bytes": 3932
       },
       {
-        "file": "SourceDetail-BCKuPMWE.js",
+        "file": "SourceDetail-Cm7HXDfO.js",
         "bytes": 18082
       },
       {
-        "file": "Sources-CzRFLo2C.js",
+        "file": "Sources-C-pUPalz.js",
         "bytes": 16739
       },
       {
-        "file": "Workspace-CSrGOG1Q.js",
-        "bytes": 36539
+        "file": "Workspace-Df9kilNd.js",
+        "bytes": 38924
       },
       {
         "file": "explore-Cc57mHev.js",
         "bytes": 4474
       },
       {
-        "file": "health-DoGMVD6h.js",
+        "file": "health-RrJAxVzy.js",
         "bytes": 3012
       },
       {
-        "file": "index-BpaNJ5Wg.js",
-        "bytes": 296164
+        "file": "index-BvG3I9Ui.css",
+        "bytes": 72571
       },
       {
-        "file": "index-DsEU6UhQ.css",
-        "bytes": 71613
+        "file": "index-CAWJcvnK.js",
+        "bytes": 296755
       },
       {
-        "file": "ingestState-BY7DCGT2.js",
+        "file": "ingestState-Bxxnal4x.js",
         "bytes": 14237
       },
       {
@@ -896,22 +896,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-C_Y9Gn9Q.js",
+        "file": "ui-CmWjzXQp.js",
         "bytes": 682
       },
       {
-        "file": "workspace-Cdz4uKI5.js",
+        "file": "workspace-CWf13Kts.js",
         "bytes": 4661
       },
       {
-        "file": "workspace-app-C0aIfHS_.js",
+        "file": "workspace-app-kZqQz-PE.js",
         "bytes": 26311
       }
     ],
-    "assetsTotalBytes": 785217,
+    "assetsTotalBytes": 789493,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-30T16:18:53.893Z",
+  "finishedAt": "2026-12-31T07:51:25.602Z",
   "failures": 0
 }

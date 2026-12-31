@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-30T16:43:29.980Z",
+  "startedAt": "2026-12-31T07:53:05.575Z",
   "checks": [
     {
       "name": "static host shows the local-setup screen, not a dashboard",
@@ -81,9 +81,9 @@
         {
           "id": "freshness",
           "measured": "true",
-          "value": "16.4",
+          "value": "17.0",
           "unit": "days since the last ingest",
-          "window": "at 16:43:39 UTC · latest ingest 2026-12-14T08:02:05.000Z",
+          "window": "at 07:53:18 UTC · latest ingest 2026-12-14T08:02:05.000Z",
           "source": "GET /api/health · components.projection.latest_ingest_time",
           "scope": "Runtime data · Silver projection · operator configured; not verified from records"
         }
@@ -245,7 +245,7 @@
       "name": "painted contrast workspace desktop-light",
       "ok": true,
       "detail": {
-        "measured": 148
+        "measured": 152
       }
     },
     {
@@ -273,7 +273,7 @@
       "name": "painted contrast workspace mobile-light",
       "ok": true,
       "detail": {
-        "measured": 144
+        "measured": 148
       }
     },
     {
@@ -293,7 +293,7 @@
       "name": "painted contrast workspace desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 148
+        "measured": 152
       }
     },
     {
@@ -321,7 +321,7 @@
       "name": "painted contrast workspace mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 144
+        "measured": 148
       }
     },
     {
@@ -374,5 +374,5 @@
   "metrics": {},
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-30T16:44:35.387Z"
+  "finishedAt": "2026-12-31T07:54:26.861Z"
 }
