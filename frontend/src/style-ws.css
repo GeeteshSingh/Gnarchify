@@ -19,6 +19,10 @@ html[data-route='ws'] body {
 .fl-ws__railnote { margin-top: 6px; }
 
 .fl-ws__main { min-width: 0; display: grid; gap: 18px; }
+.fl-ws__main > * { min-width: 0; }
+.fl-ws__head { min-width: 0; max-width: 100%; }
+.fl-ws__head .fl-eyebrow { flex-wrap: wrap; white-space: normal; }
+.fl-ws__head h1, .fl-ws__head .fl-lead { overflow-wrap: anywhere; }
 .fl-ws__head h1 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.035em; line-height: 1.05; font-weight: 600; margin-top: 6px; }
 .fl-ws__head .fl-lead { max-width: 680px; margin-top: 10px; }
 .fl-ws__windows { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }

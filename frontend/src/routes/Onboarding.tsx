@@ -51,7 +51,7 @@ export function Onboarding({ go }: { go: (screen: Screen) => void }) {
   const continueLabel = state.step === 2 ? 'Continue to start' : 'Continue';
   const hint = state.step === 0 && !state.kind ? 'Pick a source kind to continue'
     : state.step === 1 && !state.validated ? 'Run validation to continue'
-    : state.step === 3 ? (state.started ? '' : 'Use Start ingestion above')
+    : state.step === 3 ? (state.started ? '' : 'Use Preview start above')
     : '';
   const tone = (outcome: string) => (outcome === 'quarantined' ? 'amber' : outcome === 'duplicate' ? 'off' : 'aqua');
 

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { Screen } from '../routes';
+import { hashQuery } from '../routes';
 import { FlumeFooter, FlumeHeader } from '../lens/FlumeChrome';
 const MechanismStage = lazy(() => import('../flume/MechanismStage').then(m => ({ default: m.MechanismStage })));
 import { Pebble } from '../lens/Pebble';
@@ -14,7 +15,7 @@ import {
   labReducer,
   labSnapshot,
 } from '../lens/lab-model.ts';
-import type { LabSpeed } from '../lens/lab-model.ts';
+import type { LabScenario, LabSpeed } from '../lens/lab-model.ts';
 
 const STEP_MS = 1800;
 
@@ -57,7 +58,13 @@ function RecordRow({ record, selected, onSelect }: {
  * identity and Lumen's four structured answers. Nothing here is live data and the page says so
  * on every reading. */
 export function Lab({ go }: { go: (screen: Screen) => void }) {
-  const [state, dispatch] = useReducer(labReducer, undefined, initialLabState);
+  const [state, dispatch] = useReducer(labReducer, undefined, () => {
+    const base = initialLabState();
+    const wanted = hashQuery(location.hash, 'scenario');
+    return wanted && (LAB_SCENARIOS as string[]).includes(wanted)
+      ? labReducer(base, { type: 'SELECT_SCENARIO', scenario: wanted as LabScenario })
+      : base;
+  });
   const layout = useFlumeLayout();
   const snapshot = useMemo(() => labSnapshot(state), [state]);
   const problems = useMemo(() => labConsistency(snapshot), [snapshot]);
@@ -293,7 +300,7 @@ export function Lab({ go }: { go: (screen: Screen) => void }) {
             {recon.holds ? 'The identity holds: every received record is accepted, quarantined or still pending.' : 'Mismatch: the received count does not equal accepted + quarantined + pending.'}
           </p>
           {recon.pendingNote && <p className="fl-lab__pending" data-testid="recon-pending">{recon.pendingNote}</p>}
-          <p className="fl-caption" data-testid="recon-scope">Accounting boundary: {recon.window} · {recon.unit} · validated {recon.validated.toLocaleString('en-US')} = accepted {recon.accepted.toLocaleString('en-US')} + quarantined {recon.quarantined.toLocaleString('en-US')} · received = stored count ({recon.received.toLocaleString('en-US')}). Occurrences are counted per record occurrence, not per event id.</p>
+          <p className="fl-caption" data-testid="recon-scope">Accounting boundary: {recon.window} · {recon.unit} · validated {recon.validated.toLocaleString('en-US')} = accepted {recon.accepted.toLocaleString('en-US')} + quarantined {recon.quarantined.toLocaleString('en-US')} · received = stored count ({recon.received.toLocaleString('en-US')}). Occurrences are counted per record occurrence, not per event id · quarantined includes duplicates.</p>
           <table className="fl-lab__table">
             <caption className="fl-sr-only">Stage counts at step {snapshot.stepNumber} of {snapshot.total}</caption>
             <thead>

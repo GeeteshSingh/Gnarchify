@@ -105,11 +105,12 @@ const ERROR_TEXT: Record<Design['errorHandling'], string> = {
   quarantine: 'Quarantine', fail_fast: 'Fail fast', drop: 'Drop', unspecified: 'Not specified',
 };
 
-/** A published reference becomes a link when it names a file in the repository; anything else
- * stays as text so the checker never invents a destination. */
-export function referenceHref(reference: string): string {
-  const path = reference.split(/\s+/).find(part => /^[\w./-]+\.(md|json|log)$/.test(part) || part.startsWith('docs/') || part.startsWith('evidence/'));
-  return path ? `https://github.com/GeeteshSingh/Gnarchify/blob/main/${path.replace(/^[./]+/, '')}` : reference;
+/** A published reference becomes a link only when it names a file that exists in this
+ * repository under docs/ or evidence/; anything else stays a plain citation so the checker
+ * never invents a destination. */
+export function referenceHref(reference: string): string | null {
+  const path = reference.split(/[\s,;()]+/).find(part => /^(docs|evidence)\/[\w./-]+\.(md|json|log)$/.test(part) || /^(docs|evidence)\/[\w./-]+$/.test(part));
+  return path ? `https://github.com/GeeteshSingh/Gnarchify/blob/main/${path.replace(/^[./]+/, '')}` : null;
 }
 
 type ArchNode = { key: string; title: string; value: string; tone: 'set' | 'unset' | 'warn' };
@@ -374,7 +375,9 @@ export function ArchitectureChecker({ go, flume = false }: { go?: (screen: Scree
                             <p><strong>Recommended correction:</strong> {f.correction}</p>
                           )}
                           <p className="small muted"><strong>Assumptions:</strong> {f.assumptions.join(' ')}</p>
-                          <p className="small muted"><strong>Reference:</strong> <a href={referenceHref(f.reference)} target="_blank" rel="noopener noreferrer">{f.reference}</a></p>
+                          <p className="small muted"><strong>Reference:</strong> {referenceHref(f.reference)
+                            ? <a href={referenceHref(f.reference) as string} target="_blank" rel="noopener noreferrer">{f.reference}</a>
+                            : <span data-reference-kind="citation">{f.reference}</span>}</p>
                         </div>
                       </details>
                     </li>
@@ -408,7 +411,9 @@ export function ArchitectureChecker({ go, flume = false }: { go?: (screen: Scree
                             <p><strong>Recommended correction:</strong> {f.correction}</p>
                           )}
                           <p className="small muted"><strong>Assumptions:</strong> {f.assumptions.join(' ')}</p>
-                          <p className="small muted"><strong>Reference:</strong> <a href={referenceHref(f.reference)} target="_blank" rel="noopener noreferrer">{f.reference}</a></p>
+                          <p className="small muted"><strong>Reference:</strong> {referenceHref(f.reference)
+                            ? <a href={referenceHref(f.reference) as string} target="_blank" rel="noopener noreferrer">{f.reference}</a>
+                            : <span data-reference-kind="citation">{f.reference}</span>}</p>
                         </div>
                       </details>
                     </li>

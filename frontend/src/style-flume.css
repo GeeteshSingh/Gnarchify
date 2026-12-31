@@ -64,6 +64,7 @@ html[data-route='onboarding'] body {
 .fl-nav a { padding: 6px 0; border-bottom: 1.5px solid transparent; transition: color var(--flume-duration-micro) ease, border-color var(--flume-duration-micro) ease; }
 .fl-nav a:hover { color: var(--flume-color-ink); }
 .fl-nav a[aria-current='page'] { color: var(--flume-color-ink); border-bottom-color: var(--flume-color-signal); }
+.fl-nav-strip { display: none; }
 .fl-top__spacer { flex: 1 1 auto; }
 .fl-theme { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--flume-color-rule); font-family: var(--flume-font-family-data); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--flume-color-ink-secondary); background: color-mix(in srgb, var(--flume-color-surface) 70%, transparent); transition: border-color var(--flume-duration-micro) ease, color var(--flume-duration-micro) ease; }
 .fl-theme:hover { border-color: var(--flume-color-rule-strong); color: var(--flume-color-ink); }
@@ -99,7 +100,7 @@ html[data-route='onboarding'] body {
 .fl-hero h1 em { font-style: normal; color: var(--flume-color-signal); }
 .fl-lead { font-size: 15.5px; line-height: 1.42; color: var(--flume-color-ink-secondary); margin-top: 16px; max-width: 440px; }
 .fl-cta { display: flex; gap: 12px; margin-top: 20px; align-items: center; flex-wrap: wrap; }
-.fl-simnote { margin-top: 14px; font-family: var(--flume-font-family-data); font-size: 11px; color: var(--flume-color-ink-tertiary); letter-spacing: 0.01em; }
+.fl-simnote { margin-top: 14px; display: inline-block; position: relative; z-index: 4; padding: 5px 9px; border-radius: 8px; background: color-mix(in srgb, var(--flume-color-canvas) 90%, transparent); font-family: var(--flume-font-family-data); font-size: 11px; color: var(--flume-color-ink-secondary); letter-spacing: 0.01em; }
 
 .fl-hero__bottom { position: absolute; left: 44px; right: 44px; bottom: 22px; z-index: 4; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .fl-hero__left { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
@@ -234,7 +235,7 @@ html[data-route='onboarding'] body {
 .fl-block { display: grid; gap: 8px; align-content: start; border-top: 1px solid var(--flume-color-rule); padding-top: 14px; }
 .fl-block h2 { font-size: 15px; letter-spacing: -0.01em; font-weight: 600; }
 .fl-block p { font-size: 12.5px; line-height: 1.5; color: var(--flume-color-ink-secondary); }
-.fl-link { font-size: 12px; font-weight: 500; color: var(--flume-color-signal); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+.fl-link { display: inline-flex; align-items: center; min-height: 24px; padding: 4px 0; font-size: 12px; font-weight: 500; color: var(--flume-color-signal); text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
 .fl-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; padding: 26px var(--fl-pad); border-top: 1px solid var(--flume-color-rule); font-size: 11.5px; color: var(--flume-color-ink-tertiary); }
 
 /* ---------- onboarding ---------- */
@@ -306,11 +307,15 @@ html[data-route='onboarding'] body {
 }
 @media (max-width: 899px) {
   .fl-nav { display: none; }
-  .fl-top { padding: 20px var(--fl-pad) 0; }
+  .fl-top { padding: 20px var(--fl-pad) 0; row-gap: 10px; }
+  .fl-nav-strip { display: flex; flex-basis: 100%; order: 9; gap: 18px; overflow-x: auto; padding: 2px 0 4px; font-size: 13px; color: var(--flume-color-ink-secondary); -webkit-overflow-scrolling: touch; }
+  .fl-nav-strip a { white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; border-bottom: 1.5px solid transparent; }
+  .fl-nav-strip a[aria-current='page'] { color: var(--flume-color-ink); border-bottom-color: var(--flume-color-signal); }
 }
 @media (max-width: 639px) {
   .fl-hero__copy { padding: 30px 20px 0; }
   .fl-btn, .fl-btn--sm { min-height: 44px; }
+  .fl-link { min-height: 44px; }
   .fl-scenario { min-height: 44px; padding: 8px 12px; }
   .fl-theme { min-height: 44px; min-width: 44px; justify-content: center; }
   .fl-step { min-height: 44px; }

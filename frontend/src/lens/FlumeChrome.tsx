@@ -29,6 +29,15 @@ export function FlumeHeader({ go, current, chip, overlay = false }: { go: (scree
       <span className="fl-top__spacer" />
       {chip}
       <FlumeThemeToggle />
+      {/* Below the desktop breakpoint the primary row is hidden, so the same destinations stay
+          reachable as one scrollable strip under the header instead of a hidden menu. */}
+      <nav className="fl-nav-strip" aria-label="Sections">
+        <a href="#architecture" aria-current={current === 'architecture' ? 'page' : undefined} onClick={link('architecture')}>Architecture</a>
+        <a href="#lab" aria-current={current === 'lab' ? 'page' : undefined} onClick={link('lab')}>Lab</a>
+        <a href="#onboarding" aria-current={current === 'onboarding' ? 'page' : undefined} onClick={link('onboarding')}>Onboarding</a>
+        <a href="#ws" aria-current={current === 'ws' ? 'page' : undefined} onClick={link('ws')}>Workspace</a>
+        <a href="#ws?view=runs">Recorded runs</a>
+      </nav>
     </header>
   );
 }

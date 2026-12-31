@@ -300,16 +300,17 @@ export function stageUniforms(rows: StageRow[]): number[] {
   return rows.map(row => (row.state === 'green' ? 0 : row.state === 'amber' ? 1 : row.state === 'red' ? 2 : 3));
 }
 
-/** One-sentence Lumen answers for the workspace overview, built only from measured fields. */
-export type WsLumen = { title: string; happened: string; why: string; affected: string; next: string; nav: { id: WsView | 'ingest-state'; label: string }[] };
+/** Lumen's reading for the workspace overview: cause, impact, evidence and next action, built
+ * only from measured fields. */
+export type WsLumen = { title: string; cause: string; impact: string; evidence: string; next: string; nav: { id: WsView | 'ingest-state'; label: string }[] };
 
 export function overviewLumen(projection: Projection | null, stage: StageRow[], ingest: IngestState | null): WsLumen {
   if (!projection) {
     return {
       title: 'Waiting for the runtime.',
-      happened: 'The workspace has not read a projection yet.',
-      why: 'The local API has not answered, so there is nothing measured to explain.',
-      affected: 'Every panel on this view stays empty until a reading arrives.',
+      cause: 'The local API has not answered, so there is nothing measured to explain.',
+      impact: 'Every panel on this view stays empty until a reading arrives.',
+      evidence: 'No projection read has succeeded yet; no value is shown in its place.',
       next: 'Check that the local runtime is running, then recheck.',
       nav: [{ id: 'sources', label: 'Open Sources' }],
     };
@@ -318,7 +319,10 @@ export function overviewLumen(projection: Projection | null, stage: StageRow[], 
   const amber = stage.filter(row => row.state === 'amber');
   const unknown = stage.filter(row => row.state !== 'green' && row.state !== 'amber' && row.state !== 'red');
   const named = (rows: StageRow[]) => rows.map(row => row.label).join(', ');
-  const stored = `${projection.eventCount === null ? 'no stored count was reported' : `${fmt(projection.eventCount)} events are stored`}${projection.quarantineCount === null ? '' : ` and ${fmt(projection.quarantineCount)} quarantined`}`;
+  const stored = `${projection.eventCount === null ? 'no stored count was reported' : `${fmt(projection.eventCount)} events stored`}${projection.quarantineCount === null ? '' : ` · ${fmt(projection.quarantineCount)} quarantined`}`;
+  const windowText = projection.windows.length === 0
+    ? 'no minute window recorded'
+    : `${projection.windows.length} minute windows recorded, ${projection.windows[projection.windows.length - 1].minute.slice(11, 16)}–${projection.windows[0].minute.slice(11, 16)} UTC`;
   const title = red.length
     ? 'A stage component is failing.'
     : amber.length
@@ -347,9 +351,9 @@ export function overviewLumen(projection: Projection | null, stage: StageRow[], 
         : 'Keep watching; nothing in the snapshot needs an action right now.';
   return {
     title,
-    happened: `The Silver projection records ${stored}.`,
-    why,
-    affected,
+    cause: why,
+    impact: affected,
+    evidence: `Silver projection read: ${stored}; ${windowText}; source ${projection.sourceLabel}; ${MODE_BASIS}.`,
     next,
     nav: [{ id: 'sources', label: 'Open Sources' }, { id: 'explore', label: 'Read the records' }],
   };
