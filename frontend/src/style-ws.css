@@ -33,7 +33,7 @@ html[data-route='ws'] body {
 
 .fl-ws .fl-top .fl-chip--sim { white-space: nowrap; min-height: 26px; min-width: 7.5rem; justify-content: center; }
 .fl-ws__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.fl-ws__kpi { padding: 14px 16px; border-radius: var(--flume-radius-frame); border: 1px solid var(--flume-color-rule); background: var(--flume-color-surface); min-width: 0; }
+.fl-ws__kpi { padding: 14px 16px; border-radius: var(--flume-radius-frame); border: 1px solid var(--flume-color-rule); background: var(--flume-color-surface); min-width: 0; min-height: 240px; }
 .fl-ws__kpi h2 { font-size: 12px; }
 .fl-ws__kpi header { display: flex; align-items: baseline; gap: 8px; }
 .fl-ws__kpi h3 { font-family: var(--flume-font-family-data); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--flume-color-ink-tertiary); font-weight: 500; }
@@ -126,6 +126,8 @@ html[data-route='ws'] body {
 
 @media (max-width: 639.98px) {
   .fl-ws__kpis { grid-template-columns: minmax(0, 1fr); }
+  /* Same height as the filled card at 390 px, so filling in a reading moves nothing. */
+  .fl-ws__kpi { min-height: 258px; }
   .fl-ws__head .fl-lead { min-height: 44px; }
   .fl-ws__charts { grid-template-columns: minmax(0, 1fr); }
   .fl-ws__answers { grid-template-columns: minmax(0, 1fr); }

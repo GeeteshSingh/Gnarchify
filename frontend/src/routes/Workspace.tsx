@@ -314,9 +314,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
     hasReading,
   });
   const runtime = RUNTIME_STATE[runtimeState];
-  // Until the first probe answers, neither readings nor the setup screen are rendered: showing
-  // one and then the other is what made the workspace body jump on every fresh load.
-  const probing = needsRuntime && probe.kind === 'checking';
+
   const rows = useMemo(() => stageRows(snapshot.result.status === 'ready' ? snapshot.result.data : null), [snapshot.result]);
   const mode = modeLabel(data);
   const stored = storedReading(data);
@@ -373,8 +371,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
 
           {needsRuntime && (
             <div className="fl-ws__stateslot" data-testid="ws-state-slot">
-              {probing && <p className="fl-ws__notice" role="status" data-testid="ws-probing">Checking the local runtime…</p>}
-              {!probing && runtimeState !== 'connected' && (
+              {runtimeState !== 'connected' && (
                 <p className="fl-ws__notice" role="status" data-testid="ws-runtime-state" data-runtime-state={runtimeState}>
                   <b>{runtime.word}.</b> {runtime.banner}
                 </p>
@@ -382,7 +379,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </div>
           )}
 
-          {blocked && !probing && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} kind={probe.kind} />}
+          {blocked && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} kind={probe.kind} />}
 
           {!blocked && needsRuntime && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
             <p className="fl-ws__notice" role="status" data-testid="ws-stale">
@@ -391,7 +388,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </p>
           )}
 
-          {!blocked && !probing && view === 'overview' && (
+          {!blocked && view === 'overview' && (
             <>
               {projection.result.status === 'error' && (
                 <p className="fl-ws__notice" role="status">The projection read failed: {String((projection.result.error as Error)?.message ?? 'no answer')}. Retrying — nothing below is a zero reading.</p>
@@ -504,11 +501,11 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </>
           )}
 
-          {!blocked && !probing && view === 'sources' && (
+          {!blocked && view === 'sources' && (
             <SourcesPanel state={sourcesState.result} envIngesting={data !== null && (data.eventCount ?? 0) > 0} operatorSource={data?.sourceLabel ?? null} eventCount={data?.eventCount ?? 0} />
           )}
 
-          {!blocked && !probing && view === 'explore' && (
+          {!blocked && view === 'explore' && (
             <section className="fl-ws__panel" aria-labelledby="ws-explore-heading">
               <header className="fl-ws__panelhead">
                 <h2 id="ws-explore-heading">Bronze · Silver · Gold</h2>
@@ -563,7 +560,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </section>
           )}
 
-          {!blocked && !probing && view === 'quarantine' && (
+          {!blocked && view === 'quarantine' && (
             <section className="fl-ws__panel" aria-labelledby="ws-quar-heading">
               <header className="fl-ws__panelhead">
                 <h2 id="ws-quar-heading">Quarantine</h2>
@@ -590,7 +587,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </section>
           )}
 
-          {!blocked && !probing && view === 'alerts' && (
+          {!blocked && view === 'alerts' && (
             <section className="fl-ws__panel" aria-labelledby="ws-alerts-heading">
               <header className="fl-ws__panelhead">
                 <h2 id="ws-alerts-heading">Anomaly evidence</h2>
