@@ -18,6 +18,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from fastapi import HTTPException
+
 from livelens import csv_ingest, pipeline, sources
 
 GREEN, AMBER, RED, GREY = "green", "amber", "red", "grey"
@@ -76,7 +78,10 @@ def _human_age(seconds):
 
 
 def _readonly(path):
-    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=1.0)
+    # Reads here go through the same bounded retry as the API's own reads, so a probe waits a
+    # fraction of a second for the consumer's commit instead of blocking for seconds.
+    from livelens import readpath
+    return readpath.connect_readonly(path)
 
 
 # --- probes -----------------------------------------------------------------------------------
@@ -140,13 +145,16 @@ def probe_silver(env):
     path = env.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         return _check("unknown", "projection database not configured or missing (LIVELENS_DB)")
+    from livelens import readpath
     try:
-        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0) as db:
+        with readpath.connect_readonly(path) as db:
             events = db.execute("SELECT count(*) FROM events").fetchone()[0]
             quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
             consumer = db.execute("""SELECT consecutive_retriable, total_retriable FROM consumer_health
                 WHERE id=1""").fetchone()
-    except sqlite3.OperationalError as exc:
+    except (sqlite3.OperationalError, HTTPException) as exc:
+        if not isinstance(exc, sqlite3.OperationalError):
+            exc = sqlite3.OperationalError(str(getattr(exc, "detail", exc)))
         text = str(exc).lower()
         if "locked" in text or "busy" in text:
             return _check("unknown", "projection database busy: the writer held the lock past the probe's read timeout",
@@ -173,11 +181,15 @@ def probe_gold(env):
     path = env.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         return _check("unknown", "projection database not configured or missing (LIVELENS_DB)")
+    from livelens import readpath
     try:
-        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0) as db:
+        with readpath.connect_readonly(path) as db:
             rows, latest = db.execute("SELECT count(*), max(minute) FROM minute_counts").fetchone()
             sources = db.execute("SELECT count(DISTINCT source) FROM source_counts").fetchone()[0]
-    except sqlite3.Error:
+    except (sqlite3.Error, HTTPException) as exc:
+        if isinstance(exc, HTTPException):
+            return _check("unknown", "projection database busy: the writer held the lock past the probe's read budget",
+                          evidence_ref="probe:sqlite:LIVELENS_DB#gold")
         return _check("fail", "aggregate tables unreadable", evidence_ref="probe:sqlite:LIVELENS_DB#gold")
     if not rows:
         return _check("unknown", "no aggregate windows recorded yet",

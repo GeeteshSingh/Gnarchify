@@ -11,7 +11,7 @@ resolves to the V2 surface.
 |---|---|---|---|
 | Public landing | `#` `routes/Landing.tsx` | `#` Flume landing (V2) | **V2** (Phase 2A) |
 | Deterministic five-stage walkthrough | `#playground` | `#lab` pipeline laboratory (V2) | **V2** (Phase 2B); V1 `#playground` kept out of navigation for its harness |
-| Architecture checker (rules v1, findings) | `#playground/architecture` | unchanged V1 screen, linked from the Flume header and the workspace rail | **kept** |
+| Architecture checker (rules v1, findings) | `#architecture` (Flume shell, new) · `#playground/architecture` still resolves | same checker module; bounded-batch arithmetic per execution, non-applicable findings collapsed | **V2 shell + kept deep link** |
 | Recorded run (hash chain, NOT LIVE) | `#replay` | `#ws?view=runs` summary + `#replay` detail, linked from the workspace rail | **V2 summary + kept detail** |
 | Guided source onboarding | — (V2) | `#onboarding` | **V2** (Phase 2A) |
 | Workspace overview / home | `#home`, `#overview` | `#ws` overview | **V2**, both hashes **folded** |

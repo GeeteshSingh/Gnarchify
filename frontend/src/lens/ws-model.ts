@@ -204,7 +204,9 @@ export function freshnessReading(projection: Projection | null, now: number): Re
     source: 'GET /api/health · components.projection.latest_ingest_time',
     scope: `${scope} · Silver projection · ${MODE_BASIS}`,
     measured: true,
-    note: ageSeconds > 300 ? 'No ingest for more than five minutes.' : null,
+    note: ageSeconds > 300
+      ? 'No ingest for more than five minutes. This is the runtime\'s consumed position (the newest stored record), not the producer\'s clock: the workspace cannot see how far the feed is ahead of the consumer.'
+      : null,
   };
 }
 

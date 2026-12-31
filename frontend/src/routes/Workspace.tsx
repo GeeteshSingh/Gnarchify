@@ -23,6 +23,10 @@ export function probeKind(error: unknown): ProbeKind {
   return 'unreachable';
 }
 
+/** How many transient probe failures are retried on a short backoff before the workspace shows
+ * the unreachable state: three attempts inside ~2 s, so one 503 or timeout never blanks the page. */
+export const PROBE_TRANSIENT_RETRIES = 3;
+
 /** A probe that answered before keeps its reading; a static host never had one. */
 function runtimeHasReading(probe: { state: unknown | null; kind: ProbeKind }): boolean {
   return probe.state !== null;
@@ -69,7 +73,7 @@ function ReadingCard({ reading }: { reading: Reading }) {
   return (
     <article className="fl-ws__kpi" data-measured={reading.measured ? 'true' : 'false'} data-reading={reading.id}>
       <header>
-        <h3>{reading.label}</h3>
+        <h2>{reading.label}</h2>
       </header>
       <p className="fl-ws__kpivalue"><b>{reading.value}</b> <span>{reading.unit}</span></p>
       <p className="fl-ws__kpiwindow">{reading.window}</p>
@@ -236,6 +240,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   // the header claiming a connection that is gone.
   const [probe, setProbe] = useState<{ state: unknown | null; kind: ProbeKind; detail: string | null }>({ state: null, kind: 'checking', detail: null });
   const [attempt, setAttempt] = useState(0);
+  const probeFailures = useRef(0);
   const needsRuntime = view !== 'runs';
   useEffect(() => {
     if (!needsRuntime) return;
@@ -246,12 +251,29 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
       loadIngestState(controller.signal)
         .then(state => {
           if (!live) return;
+          probeFailures.current = 0;
           setProbe({ state, kind: 'ok', detail: null });
           timer = setTimeout(tick, 15000);
         })
         .catch(error => {
           if (!live) return;
-          setProbe(current => ({ state: current.state, kind: probeKind(error), detail: error instanceof Error && error.message ? error.message : 'the request did not answer' }));
+          const kind = probeKind(error);
+          const detail = error instanceof Error && error.message ? error.message : 'the request did not answer';
+          // A host with no LiveLens API answers differently from a runtime that is busy: the first
+          // is definitive, the second is retried on a short backoff before anything is concluded.
+          if (kind === 'refused') {
+            probeFailures.current = 0;
+            setProbe(current => ({ state: current.state, kind: 'refused', detail }));
+            timer = setTimeout(tick, 15000);
+            return;
+          }
+          probeFailures.current += 1;
+          if (probeFailures.current <= PROBE_TRANSIENT_RETRIES) {
+            setProbe(current => ({ state: current.state, kind: current.kind === 'ok' ? 'ok' : 'checking', detail }));
+            timer = setTimeout(tick, 300 * 2 ** (probeFailures.current - 1));
+            return;
+          }
+          setProbe(current => ({ state: current.state, kind: 'unreachable', detail }));
           timer = setTimeout(tick, 5000);
         });
     };
@@ -292,6 +314,9 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
     hasReading,
   });
   const runtime = RUNTIME_STATE[runtimeState];
+  // Until the first probe answers, neither readings nor the setup screen are rendered: showing
+  // one and then the other is what made the workspace body jump on every fresh load.
+  const probing = needsRuntime && probe.kind === 'checking';
   const rows = useMemo(() => stageRows(snapshot.result.status === 'ready' ? snapshot.result.data : null), [snapshot.result]);
   const mode = modeLabel(data);
   const stored = storedReading(data);
@@ -346,13 +371,18 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             )}
           </header>
 
-          {needsRuntime && runtimeState !== 'connected' && (
-            <p className="fl-ws__notice" role="status" data-testid="ws-runtime-state" data-runtime-state={runtimeState}>
-              <b>{runtime.word}.</b> {runtime.banner}
-            </p>
+          {needsRuntime && (
+            <div className="fl-ws__stateslot" data-testid="ws-state-slot">
+              {probing && <p className="fl-ws__notice" role="status" data-testid="ws-probing">Checking the local runtime…</p>}
+              {!probing && runtimeState !== 'connected' && (
+                <p className="fl-ws__notice" role="status" data-testid="ws-runtime-state" data-runtime-state={runtimeState}>
+                  <b>{runtime.word}.</b> {runtime.banner}
+                </p>
+              )}
+            </div>
           )}
 
-          {blocked && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} kind={probe.kind} />}
+          {blocked && !probing && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} kind={probe.kind} />}
 
           {!blocked && needsRuntime && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
             <p className="fl-ws__notice" role="status" data-testid="ws-stale">
@@ -361,7 +391,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </p>
           )}
 
-          {!blocked && view === 'overview' && (
+          {!blocked && !probing && view === 'overview' && (
             <>
               {projection.result.status === 'error' && (
                 <p className="fl-ws__notice" role="status">The projection read failed: {String((projection.result.error as Error)?.message ?? 'no answer')}. Retrying — nothing below is a zero reading.</p>
@@ -474,11 +504,11 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </>
           )}
 
-          {!blocked && view === 'sources' && (
+          {!blocked && !probing && view === 'sources' && (
             <SourcesPanel state={sourcesState.result} envIngesting={data !== null && (data.eventCount ?? 0) > 0} operatorSource={data?.sourceLabel ?? null} eventCount={data?.eventCount ?? 0} />
           )}
 
-          {!blocked && view === 'explore' && (
+          {!blocked && !probing && view === 'explore' && (
             <section className="fl-ws__panel" aria-labelledby="ws-explore-heading">
               <header className="fl-ws__panelhead">
                 <h2 id="ws-explore-heading">Bronze · Silver · Gold</h2>
@@ -533,7 +563,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </section>
           )}
 
-          {!blocked && view === 'quarantine' && (
+          {!blocked && !probing && view === 'quarantine' && (
             <section className="fl-ws__panel" aria-labelledby="ws-quar-heading">
               <header className="fl-ws__panelhead">
                 <h2 id="ws-quar-heading">Quarantine</h2>
@@ -560,7 +590,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             </section>
           )}
 
-          {!blocked && view === 'alerts' && (
+          {!blocked && !probing && view === 'alerts' && (
             <section className="fl-ws__panel" aria-labelledby="ws-alerts-heading">
               <header className="fl-ws__panelhead">
                 <h2 id="ws-alerts-heading">Anomaly evidence</h2>

@@ -478,7 +478,7 @@ function buildEstimates(design: Design, context: Context, thresholds: Record<str
         label: 'Throughput during an execution',
         value: `${formatBytes(d.bytesPerSecond)}/s`,
         arithmetic: `${d.effectiveRate} events/s × ${design.eventBytes} bytes = ${formatBytes(d.bytesPerSecond)}/s while the batch runs`,
-        assumptions: ['Applies only while an execution is running; a bounded batch does not sustain this rate for the whole day.', REPLICATION, OVERHEAD],
+        assumptions: ['Applies only while an execution is running; a bounded batch does not sustain this rate for the whole day.', REPLICATION, OVERHEAD, UNITS],
       });
     }
     if (typeof d.executionsPerDay === 'number') {

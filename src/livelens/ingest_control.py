@@ -544,7 +544,7 @@ def _consumer_probe(env):
     if not path or not os.path.isfile(path):
         return {"running": None, "reason": "projection database not configured", "last_heartbeat_at": None}
     try:
-        with sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True) as db:
+        with __import__("livelens.readpath", fromlist=["readpath"]).connect_readonly(path) as db:
             row = db.execute("SELECT last_heartbeat_at FROM consumer_health WHERE id=1").fetchone()
     except sqlite3.Error:
         return {"running": None, "reason": "consumer heartbeat unreadable", "last_heartbeat_at": None}

@@ -9,7 +9,7 @@ html[data-route='ws'] body {
   -webkit-font-smoothing: antialiased;
 }
 
-.fl-ws__body { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 24px; padding: 22px var(--fl-pad) 0; align-items: start; }
+.fl-ws__body { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 24px; padding: 22px var(--fl-pad) 0; align-items: start; min-height: 72svh; }
 .fl-ws__rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--flume-radius-frame); border: 1px solid var(--flume-color-rule); background: color-mix(in srgb, var(--flume-color-surface) 78%, transparent); }
 .fl-ws__railgroup { font-family: var(--flume-font-family-data); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--flume-color-ink-tertiary); }
 .fl-ws__rail ul { display: grid; gap: 2px; }
@@ -19,6 +19,7 @@ html[data-route='ws'] body {
 .fl-ws__railnote { margin-top: 6px; }
 
 .fl-ws__main { min-width: 0; display: grid; gap: 18px; }
+.fl-ws__stateslot { min-height: 0; }
 .fl-ws__main > * { min-width: 0; }
 .fl-ws__head { min-width: 0; max-width: 100%; }
 .fl-ws__head .fl-eyebrow { flex-wrap: wrap; white-space: normal; }
@@ -33,6 +34,7 @@ html[data-route='ws'] body {
 .fl-ws .fl-top .fl-chip--sim { white-space: nowrap; min-height: 26px; min-width: 7.5rem; justify-content: center; }
 .fl-ws__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .fl-ws__kpi { padding: 14px 16px; border-radius: var(--flume-radius-frame); border: 1px solid var(--flume-color-rule); background: var(--flume-color-surface); min-width: 0; }
+.fl-ws__kpi h2 { font-size: 12px; }
 .fl-ws__kpi header { display: flex; align-items: baseline; gap: 8px; }
 .fl-ws__kpi h3 { font-family: var(--flume-font-family-data); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--flume-color-ink-tertiary); font-weight: 500; }
 .fl-ws__kpitag { margin-top: 4px; min-height: 3.2em; font-size: 12px; line-height: 1.35; color: var(--flume-color-ink-tertiary); overflow-wrap: anywhere; }
