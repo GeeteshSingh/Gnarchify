@@ -120,7 +120,6 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
                 <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('lab')}>Walk the pipeline</button>
                 <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('home')}>Open the workspace (needs a local runtime)</button>
               </div>
-              <p className="fl-simnote" data-testid="example-note">Example shown: simulated {SCENARIO_CHIP[state.scenario].toLowerCase()} scenario — values are illustrative, not live runtime data.</p>
             </div>
           </>
         )}
@@ -203,6 +202,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           <div className="fl-hero__bottom">
             <div className="fl-hero__left">
               <Scenarios state={state} dispatch={dispatch} />
+              <p className="fl-simnote" data-testid="example-note">Example shown: simulated {SCENARIO_CHIP[state.scenario].toLowerCase()} scenario — values are illustrative, not live runtime data.</p>
               <div className="fl-chips" data-testid="status-chips">
                 {chips.map(chip => (
                   <span key={chip.label} className="fl-chip" data-tone={chip.tone}>

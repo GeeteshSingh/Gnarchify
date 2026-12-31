@@ -100,7 +100,9 @@ html[data-route='onboarding'] body {
 .fl-hero h1 em { font-style: normal; color: var(--flume-color-signal); }
 .fl-lead { font-size: 15.5px; line-height: 1.42; color: var(--flume-color-ink-secondary); margin-top: 16px; max-width: 440px; }
 .fl-cta { display: flex; gap: 12px; margin-top: 20px; align-items: center; flex-wrap: wrap; }
-.fl-simnote { margin-top: 14px; display: inline-block; position: relative; z-index: 4; padding: 5px 9px; border-radius: 8px; background: color-mix(in srgb, var(--flume-color-canvas) 90%, transparent); font-family: var(--flume-font-family-data); font-size: 11px; color: var(--flume-color-ink-secondary); letter-spacing: 0.01em; }
+.fl-simnote { display: inline-block; padding: 5px 9px; border-radius: 8px; background: color-mix(in srgb, var(--flume-color-canvas) 90%, transparent); font-family: var(--flume-font-family-data); font-size: 11px; color: var(--flume-color-ink-secondary); letter-spacing: 0.01em; }
+/* The first-paint cover has no bottom bar: pin its note to the bottom-left of the hero, below the mechanisms. */
+.fl-hero > .fl-simnote--cover { position: absolute; left: 44px; bottom: 22px; z-index: 4; margin: 0; max-width: calc(100% - 88px); }
 
 .fl-hero__bottom { position: absolute; left: 44px; right: 44px; bottom: 22px; z-index: 4; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .fl-hero__left { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
