@@ -18,10 +18,11 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-# Per-attempt lock wait, then a short pause. Four attempts inside ~0.8 s: enough to slip between
-# the consumer's per-record commits, and far below the 5 s a single busy wait used to cost.
+# Per-attempt lock wait, then a short pause. Six attempts inside ~1.7 s: measured against the live
+# consumer, 39 of 40 reads get the lock inside that budget, and a read that still fails returns a
+# clean 503 with Retry-After instead of the 5 s stall or the 500 it used to.
 ATTEMPT_TIMEOUT = 0.15
-PAUSES = (0.02, 0.05, 0.10)
+PAUSES = (0.02, 0.05, 0.10, 0.20, 0.40)
 RETRY_AFTER_SECONDS = "1"
 
 

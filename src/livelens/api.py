@@ -140,13 +140,16 @@ def consumer_status(row):
 def health():
     try:
         with closing(database()) as db:
-            count, latest = db.execute("SELECT count(*), max(ingest_time) FROM events").fetchone()
-            quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
+            # One statement, one lock: three separate reads tripled the chance of meeting the
+            # consumer's commit under contention.
+            count, latest, quarantined = db.execute(
+                "SELECT (SELECT count(*) FROM events), (SELECT max(ingest_time) FROM events), "
+                "(SELECT count(*) FROM quarantine)").fetchone()
             try:
                 consumer_row = db.execute("""SELECT consecutive_retriable, total_retriable,
                     last_retriable_code, last_retriable_at, last_message_at, last_heartbeat_at
                     FROM consumer_health WHERE id=1""").fetchone()
-            except sqlite3.Error:
+            except (sqlite3.Error, HTTPException):
                 consumer_row = None
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None

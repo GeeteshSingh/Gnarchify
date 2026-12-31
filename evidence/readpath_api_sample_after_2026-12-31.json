@@ -1,0 +1,44 @@
+{
+  "/health": {
+    "samples": 25,
+    "ok": 25,
+    "statuses": {
+      "200": 25
+    },
+    "p50_ms": 625.8,
+    "p95_ms": 1871.9,
+    "max_ms": 2450.9
+  },
+  "/v3/dead-letters": {
+    "samples": 25,
+    "ok": 24,
+    "statuses": {
+      "200": 24,
+      "503": 1
+    },
+    "p50_ms": 301.9,
+    "p95_ms": 981.0,
+    "max_ms": 1679.0
+  },
+  "/metrics/windows": {
+    "samples": 25,
+    "ok": 23,
+    "statuses": {
+      "200": 23,
+      "503": 2
+    },
+    "p50_ms": 228.0,
+    "p95_ms": 678.8,
+    "max_ms": 1679.5
+  },
+  "/ingest/state": {
+    "samples": 25,
+    "ok": 25,
+    "statuses": {
+      "200": 25
+    },
+    "p50_ms": 401.2,
+    "p95_ms": 1252.1,
+    "max_ms": 1924.0
+  }
+}

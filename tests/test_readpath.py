@@ -48,7 +48,7 @@ class ReadPathTest(unittest.TestCase):
 
     def test_a_persistent_lock_returns_one_retryable_503_within_a_bounded_time(self):
         ready, release = threading.Event(), threading.Event()
-        writer = threading.Thread(target=self._hold_write_lock, args=(3.0, ready, release))
+        writer = threading.Thread(target=self._hold_write_lock, args=(4.0, ready, release))
         writer.start()
         ready.wait(2)
         started = time.monotonic()
@@ -60,7 +60,7 @@ class ReadPathTest(unittest.TestCase):
         self.assertEqual(caught.exception.status_code, 503)
         self.assertEqual(caught.exception.headers.get("Retry-After"), "1")
         self.assertEqual(caught.exception.detail, "projection busy")
-        self.assertLess(elapsed, 1.5, f"bounded retry budget overshot: {elapsed:.2f}s")
+        self.assertLess(elapsed, 2.2, f"bounded retry budget overshot: {elapsed:.2f}s")
 
     def test_a_missing_table_is_not_treated_as_a_busy_database(self):
         with self.assertRaises(sqlite3.OperationalError):

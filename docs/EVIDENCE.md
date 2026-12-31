@@ -1231,3 +1231,10 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 |---|---|---|
 | `evidence/v2_qa1_fixes_2026-12-31.md` | Disposition of GNAR-88 (2 P1, 6 P2, 5 P3) with the re-verification against a scratch build; live stale/no-reading runtime-state check. | real (this device) |
 | `evidence/qa1_fix_probe_2026-12-31.json` | `frontend/scripts/qa1-fix-probe.mjs` output for the landing links, mobile nav, header width, disclaimer surface, references and tab order. | real (this device) |
+
+## QA #2 read contention (GNAR-83, 2026-12-31)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_qa2_readpath_2026-12-31.md` | Lock duty (82 %), read path before/after (fail rate, p50/p95/p99/max), HTTP 503 rate after the change, and why WAL needs sign-off. | real (this device) |
+| `evidence/readpath_compare_2026-12-31.json`, `evidence/readpath_api_sample_after_2026-12-31.json` | Raw samples behind the tables. | real (this device) |
