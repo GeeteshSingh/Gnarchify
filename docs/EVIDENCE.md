@@ -1224,3 +1224,10 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 | `evidence/remediation_probe_public_2026-12-30.json` | The probe run against the public build (`https://livelens.pages.dev`) that carries the defects. | real (this device) |
 | `evidence/remediation_probe_candidate_2026-12-30.json` | The same probe run against the candidate `dist/`. | real (this device) |
 | `renders/v2-remediation/lighthouse/rc-{home,lab,arch}.json` | Lighthouse mobile on the candidate build: `/` 95, `#lab` 97, `#architecture` 98, accessibility 100, CLS ≤ 0.006. | real (this device) |
+
+## QA #1 fixes (GNAR-83, 2026-12-31)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_qa1_fixes_2026-12-31.md` | Disposition of GNAR-88 (2 P1, 6 P2, 5 P3) with the re-verification against a scratch build; live stale/no-reading runtime-state check. | real (this device) |
+| `evidence/qa1_fix_probe_2026-12-31.json` | `frontend/scripts/qa1-fix-probe.mjs` output for the landing links, mobile nav, header width, disclaimer surface, references and tab order. | real (this device) |

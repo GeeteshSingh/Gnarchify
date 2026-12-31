@@ -1,0 +1,240 @@
+{
+  "base": "http://127.0.0.1:8464",
+  "startedAt": "2026-12-31T05:39:40.930Z",
+  "probes": {
+    "p1-1-landing-links": [
+      {
+        "text": "LiveLens",
+        "href": "#"
+      },
+      {
+        "text": "Architecture",
+        "href": "#architecture"
+      },
+      {
+        "text": "Lab",
+        "href": "#lab"
+      },
+      {
+        "text": "Onboarding",
+        "href": "#onboarding"
+      },
+      {
+        "text": "Workspace",
+        "href": "#ws"
+      },
+      {
+        "text": "Recorded runs",
+        "href": "#ws?view=runs"
+      },
+      {
+        "text": "Architecture",
+        "href": "#architecture"
+      },
+      {
+        "text": "Lab",
+        "href": "#lab"
+      },
+      {
+        "text": "Onboarding",
+        "href": "#onboarding"
+      },
+      {
+        "text": "Workspace",
+        "href": "#ws"
+      },
+      {
+        "text": "Recorded runs",
+        "href": "#ws?view=runs"
+      },
+      {
+        "text": "Walk the stages in the pipeline laboratory",
+        "href": "#lab"
+      },
+      {
+        "text": "Set up a first source",
+        "href": "#onboarding"
+      },
+      {
+        "text": "Trace a dependency path in the source-failure ",
+        "href": "#lab?scenario=source-failure"
+      },
+      {
+        "text": "Open the recorded run",
+        "href": "#ws?view=runs"
+      }
+    ],
+    "p1-1b-lab-scenario-link": {
+      "scenario": "source-failure",
+      "step": "4",
+      "pressed": "true"
+    },
+    "p2-1-ws-lumen": {
+      "answers": [],
+      "labels": [],
+      "bubble": null,
+      "runtimeState": "not-configured",
+      "chip": "RUNTIME NOT CONFIGURED",
+      "setup": true,
+      "stateBanner": "Runtime not configured. No LiveLens runtime answered at /api on this host. This page is static, so nothing here is measu"
+    },
+    "p2-4-ws-head-390": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "rects": [
+        {
+          "sel": ".fl-eyebrow",
+          "left": 24,
+          "right": 366,
+          "width": 342
+        },
+        {
+          "sel": "h1",
+          "left": 24,
+          "right": 366,
+          "width": 342
+        },
+        {
+          "sel": ".fl-lead",
+          "left": 24,
+          "right": 366,
+          "width": 342
+        }
+      ]
+    },
+    "p2-5-mobile-nav": {
+      "links": [
+        {
+          "text": "Architecture",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        },
+        {
+          "text": "Lab",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        },
+        {
+          "text": "Onboarding",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        },
+        {
+          "text": "Workspace",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        },
+        {
+          "text": "Recorded runs",
+          "w": 0,
+          "h": 0,
+          "visible": false
+        },
+        {
+          "text": "Architecture",
+          "w": 76,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "text": "Lab",
+          "w": 22,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "text": "Onboarding",
+          "w": 72,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "text": "Workspace",
+          "w": 69,
+          "h": 44,
+          "visible": true
+        },
+        {
+          "text": "Recorded runs",
+          "w": 90,
+          "h": 44,
+          "visible": true
+        }
+      ],
+      "visibleCount": 5
+    },
+    "p2-3-simnote": {
+      "left": 52,
+      "top": 365,
+      "width": 592,
+      "height": 32,
+      "background": "color(srgb 0.945098 0.94902 0.933333 / 0.9)",
+      "position": "relative",
+      "zIndex": "4"
+    },
+    "p3-3-link-targets": [
+      {
+        "text": "Walk the stages in the pipeline labo",
+        "h": 25
+      },
+      {
+        "text": "Set up a first source",
+        "h": 25
+      },
+      {
+        "text": "Trace a dependency path in the sourc",
+        "h": 43
+      },
+      {
+        "text": "Open the recorded run",
+        "h": 25
+      }
+    ],
+    "p3-4-tab-order": [
+      {
+        "tag": "A",
+        "text": "LiveLens",
+        "y": 38
+      },
+      {
+        "tag": "A",
+        "text": "Architecture",
+        "y": 33
+      },
+      {
+        "tag": "A",
+        "text": "Lab",
+        "y": 33
+      },
+      {
+        "tag": "A",
+        "text": "Onboarding",
+        "y": 33
+      },
+      {
+        "tag": "A",
+        "text": "Workspace",
+        "y": 33
+      },
+      {
+        "tag": "A",
+        "text": "Recorded runs",
+        "y": 33
+      }
+    ],
+    "p2-2-references": {
+      "anchors": [],
+      "anchorCount": 0,
+      "wellFormed": 0,
+      "citations": 10
+    },
+    "p2-6-sources": {
+      "needsRuntime": false
+    }
+  },
+  "finishedAt": "2026-12-31T05:40:02.357Z"
+}
