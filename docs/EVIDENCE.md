@@ -1238,3 +1238,11 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 |---|---|---|
 | `evidence/v2_qa2_readpath_2026-12-31.md` | Lock duty (82 %), read path before/after (fail rate, p50/p95/p99/max), HTTP 503 rate after the change, and why WAL needs sign-off. | real (this device) |
 | `evidence/readpath_compare_2026-12-31.json`, `evidence/readpath_api_sample_after_2026-12-31.json` | Raw samples behind the tables. | real (this device) |
+
+## QA #2 fixes and final candidate (GNAR-83, 2026-12-31)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_qa2_fixes_2026-12-31.md` | Disposition of GNAR-89 (P0-1, P1-1..3, P2/P3), GNAR-88's CLS regression and the landing disclaimer; verification at the final candidate `082a4d0`. | real (this device) |
+| `renders/v2-remediation/lighthouse/rc-{home,lab,arch,ws}.json` | Lighthouse mobile on the final candidate (`#ws` CLS 0.0085). | real (this device) |
+| `renders/v2-remediation/shots/landing-1440-disclaimer-below-mechanisms.png` | Landing at 1440×900 with the disclaimer below the mechanisms. | artefact |
