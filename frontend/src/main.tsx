@@ -5,6 +5,7 @@ const Onboarding = lazy(() => import('./routes/Onboarding').then(m => ({ default
 const Lab = lazy(() => import('./routes/Lab').then(m => ({ default: m.Lab })));
 const WorkspaceV2 = lazy(() => import('./routes/Workspace').then(m => ({ default: m.Workspace })));
 const Playground = lazy(() => import('./routes/Playground').then(m => ({ default: m.Playground })));
+const Architecture = lazy(() => import('./routes/ArchitectureChecker').then(m => ({ default: m.ArchitectureChecker })));
 const Workspace = lazy(() => import('./workspace-app').then(m => ({ default: m.Workspace })));
 import { RouteEntrance } from './motion-ui';
 import { PublicShell } from './PublicShell';
@@ -22,6 +23,30 @@ const loadV1Css = () => (v1CssLoaded
 
 function RouteLoading({ label }: { label: string }) {
   return <div role="status" aria-live="polite" style={{ padding: 'var(--space-6, 24px)', fontSize: '0.875rem', color: 'var(--text-muted, #6b7280)' }}>{label}</div>;
+}
+
+/** Shown while a Flume route's code is loading: the navigation stays on screen and the body
+ * is a skeleton, so a slow route never blanks the header or the way back. */
+function ShellSkeleton() {
+  return (
+    <div className="fl-shell-skeleton" role="status" aria-live="polite" aria-busy="true" data-testid="route-skeleton">
+      <div className="fl-top fl-top--skeleton">
+        <span className="fl-brand"><span className="fl-brand__mark" aria-hidden="true" /><span>LiveLens</span></span>
+        <nav className="fl-nav" aria-label="Primary">
+          <a href="#architecture">Architecture</a>
+          <a href="#lab">Lab</a>
+          <a href="#onboarding">Onboarding</a>
+          <a href="#ws">Workspace</a>
+        </nav>
+      </div>
+      <div className="fl-shell-skeleton__body">
+        <span className="fl-skeleton fl-shell-skeleton__line" />
+        <span className="fl-skeleton fl-shell-skeleton__line fl-shell-skeleton__line--short" />
+        <span className="fl-skeleton fl-shell-skeleton__block" />
+      </div>
+      <span className="fl-sr-only">Loading…</span>
+    </div>
+  );
 }
 
 /** Rewrites a folded V1 hash to its V2 destination before the route is resolved, so a old
@@ -87,6 +112,7 @@ function App() {
     setScreen(next);
     setRouteKey(routeIdentity(next, hash));
   };
+  const flumeScreen = screen === 'landing' || screen === 'onboarding' || screen === 'lab' || screen === 'ws' || screen === 'architecture';
   const needsV1Css = screen !== 'landing' && screen !== 'onboarding' && screen !== 'lab' && screen !== 'ws';
   // The V1 stylesheet is a lazy chunk: load it whenever a V1 screen is reached, not only when the
   // first screen happened to be one, and remember it across navigations either way.
@@ -95,13 +121,17 @@ function App() {
     if (needsV1Css && !v1CssReady) loadV1Css().then(() => setV1CssReady(true)).catch(() => setV1CssReady(true));
   }, [needsV1Css, v1CssReady]);
   if (needsV1Css && !v1CssReady) return <RouteLoading label="Loading…" />;
-  if (screen === 'landing' || screen === 'onboarding' || screen === 'lab' || screen === 'ws') {
-    // Flume surfaces bring their own header and footer; the playground keeps the V1 public
-    // shell until Phase 2B rebuilds it in place.
+  if (flumeScreen) {
+    // The shared Flume shell: the navigation and a skeleton stay mounted while a route's code
+    // loads, and every public screen keeps the same header, footer and theme switch.
     return (
       <RouteEntrance routeKey={routeKey}>
-        <Suspense fallback={<RouteLoading label="Loading…" />}>
-          {screen === 'landing' ? <Landing go={go} /> : screen === 'lab' ? <Lab go={go} /> : screen === 'ws' ? <WorkspaceV2 go={go} /> : <Onboarding go={go} />}
+        <Suspense fallback={<ShellSkeleton />}>
+          {screen === 'landing' ? <Landing go={go} />
+            : screen === 'lab' ? <Lab go={go} />
+            : screen === 'ws' ? <WorkspaceV2 go={go} />
+            : screen === 'architecture' ? <Architecture go={go} flume />
+            : <Onboarding go={go} />}
         </Suspense>
       </RouteEntrance>
     );

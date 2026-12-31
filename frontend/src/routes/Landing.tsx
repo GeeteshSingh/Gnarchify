@@ -89,13 +89,20 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
               <h1 id="fl-title">See the line<br /><em>before</em> it breaks.</h1>
               <p className="fl-lead">Five mechanisms, one rail. Tap a stage to see what it does and what Lumen reads there.</p>
               <div className="fl-cta">
-                <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('home')}>Open the workspace</button>
-                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('lab')}>Walk the pipeline</button>
+                <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('lab')}>Walk the pipeline</button>
+                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('home')}>Open the workspace (needs a local runtime)</button>
               </div>
             </div>
           </div>
         ) : (
           <>
+            <FlumeHeader
+              go={go}
+              current="landing"
+              overlay
+              chip={<span className="fl-chip fl-chip--sim" data-testid="simulated-chip"><span className="fl-dot fl-dot--amber" aria-hidden="true" />Simulated scenario</span>}
+            />
+            <div className="fl-hero__veil" aria-hidden="true" />
             <div className="fl-hero__stage">
               <MechanismStage
                 states={uniforms}
@@ -105,22 +112,14 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
                 labels={labels}
               />
             </div>
-            <div className="fl-hero__veil" aria-hidden="true" />
-            <FlumeHeader
-              go={go}
-              current="landing"
-              overlay
-              chip={<span className="fl-chip fl-chip--sim" data-testid="simulated-chip"><span className="fl-dot fl-dot--amber" aria-hidden="true" />Simulated scenario</span>}
-            />
             <div className="fl-hero__copy">
               <p className="fl-eyebrow"><span>Flume</span><span aria-hidden="true">·</span><span>data in motion</span></p>
               <h1 id="fl-title">See the line<br /><em>before</em> it breaks.</h1>
               <p className="fl-lead">Five mechanisms, one rail, one read. LiveLens shows an event pipeline as a system you can follow — and Lumen points at the stage that matters and says why.</p>
               <div className="fl-cta">
-                <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('home')}>Open the workspace</button>
-                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('lab')}>Walk the pipeline</button>
+                <button type="button" className="fl-btn fl-btn--primary" onClick={() => go('lab')}>Walk the pipeline</button>
+                <button type="button" className="fl-btn fl-btn--ghost" onClick={() => go('home')}>Open the workspace (needs a local runtime)</button>
               </div>
-              <p className="fl-simnote" data-testid="example-note">Example shown: simulated {SCENARIO_CHIP[state.scenario].toLowerCase()} scenario — values are illustrative, not live runtime data.</p>
             </div>
           </>
         )}
@@ -203,6 +202,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
           <div className="fl-hero__bottom">
             <div className="fl-hero__left">
               <Scenarios state={state} dispatch={dispatch} />
+              <p className="fl-simnote" data-testid="example-note">Example shown: simulated {SCENARIO_CHIP[state.scenario].toLowerCase()} scenario — values are illustrative, not live runtime data.</p>
               <div className="fl-chips" data-testid="status-chips">
                 {chips.map(chip => (
                   <span key={chip.label} className="fl-chip" data-tone={chip.tone}>
@@ -307,7 +307,7 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
         <article className="fl-block">
           <h2>What it is</h2>
           <p>A local-first pipeline: source → broker → Bronze → Silver → Gold → read-only API. Connected ingestion runs locally, not here.</p>
-          <a className="fl-link" href="#playground" onClick={event => { event.preventDefault(); go('playground'); }}>Walk the stages in the playground</a>
+          <a className="fl-link" href="#lab" onClick={event => { event.preventDefault(); go('lab'); }}>Walk the stages in the pipeline laboratory</a>
         </article>
         <article className="fl-block">
           <h2>Who it helps</h2>
@@ -317,12 +317,12 @@ export function Landing({ go }: { go: (screen: Screen) => void }) {
         <article className="fl-block">
           <h2>How failures propagate</h2>
           <p>A stalled source leaves Bronze stale; bad rows are quarantined, not dropped; Gold is only as fresh as what it consumed.</p>
-          <a className="fl-link" href="#playground?scenario=source-failure" onClick={event => { event.preventDefault(); location.hash = 'playground?scenario=source-failure'; }}>Trace a dependency path</a>
+          <a className="fl-link" href="#lab?scenario=source-failure" onClick={event => { event.preventDefault(); location.hash = 'lab?scenario=source-failure'; }}>Trace a dependency path in the source-failure scenario</a>
         </article>
         <article className="fl-block">
           <h2>How to experiment</h2>
-          <p data-testid="recorded-run-note">Step each scenario in the playground. The recorded run at #replay is a real USGS run from 2026-12-06, replayed — not live.</p>
-          <a className="fl-link" href="#replay" onClick={event => { event.preventDefault(); go('replay'); }}>Open the recorded run</a>
+          <p data-testid="recorded-run-note">Step each scenario in the pipeline laboratory. The recorded run in the workspace is a real USGS capture, replayed — not live.</p>
+          <a className="fl-link" href="#ws?view=runs" data-nav-recorded-runs>Open the recorded run</a>
         </article>
       </section>
 

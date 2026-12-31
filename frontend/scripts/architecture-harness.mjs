@@ -300,7 +300,7 @@ await wait(80);
 await setNum('Total events in the batch', '10000000');
 await validate();
 const unblocked = await ev(`(() => [...document.querySelectorAll('.estimates .estimate')].map(e => e.innerText.replace(/\\n/g, ' | ')))()`);
-assert.ok(unblocked.some(e => /Batch volume/.test(e)), 'batch volume is shown once a time basis exists');
+assert.ok(unblocked.some(e => /Volume per execution/.test(e)), 'volume per execution is shown once a time basis exists');
 assert.ok(unblocked.some(e => /5\.12 GB/.test(e)), 'batch volume uses the supplied total events');
 assert.ok(unblocked.every(e => !/\/day/.test(e)), 'no daily projection from a single batch');
 transcript.push({ step: 'bounded-unblocked', estimates: unblocked });

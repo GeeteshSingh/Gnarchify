@@ -52,6 +52,52 @@ export type Reading = {
 
 export const NOT_MEASURED = 'not measured';
 
+/** Which condition the screen is in, kept separate from the readings it shows. A recorded
+ * artifact is never a runtime failure, and a runtime that was never configured is not the
+ * same state as one that was reachable a minute ago. */
+export type RuntimeState = 'not-configured' | 'unreachable-no-reading' | 'unreachable-stale-reading' | 'connected' | 'simulated' | 'recorded';
+
+export const RUNTIME_STATE: Record<RuntimeState, { word: string; tone: 'live' | 'simulated' | 'unknown' | 'warn' | 'recorded'; banner: string }> = {
+  'connected': {
+    word: 'Runtime connected',
+    tone: 'live',
+    banner: 'Readings below come from the local runtime that answered this page.',
+  },
+  'not-configured': {
+    word: 'Runtime not configured',
+    tone: 'unknown',
+    banner: 'No LiveLens runtime answered at /api on this host. This page is static, so nothing here is measured — these are not zero readings.',
+  },
+  'unreachable-no-reading': {
+    word: 'Runtime unreachable · no reading',
+    tone: 'warn',
+    banner: 'The runtime did not answer and no earlier read succeeded, so there is nothing to show. These are not zero readings.',
+  },
+  'unreachable-stale-reading': {
+    word: 'Runtime unreachable · stale reading',
+    tone: 'warn',
+    banner: 'The runtime answered earlier but did not answer the last probe. Readings below are the last successful read, not current values.',
+  },
+  'simulated': {
+    word: 'Simulated scenario',
+    tone: 'simulated',
+    banner: 'Values come from the deterministic playground engine and are illustrative, not live runtime data.',
+  },
+  'recorded': {
+    word: 'Recorded artifact · not live',
+    tone: 'recorded',
+    banner: 'This run was recorded and is replayed from static artifacts; it calls no runtime and inherits no runtime error.',
+  },
+};
+
+/** The state for a screen. A recorded view is always `recorded`, whatever the runtime did. */
+export function runtimeStateFor(input: { view: WsView; probeAnswered: boolean; probeRefused: boolean; hasReading: boolean }): RuntimeState {
+  if (input.view === 'runs') return 'recorded';
+  if (input.probeRefused) return 'not-configured';
+  if (input.probeAnswered) return 'connected';
+  return input.hasReading ? 'unreachable-stale-reading' : 'unreachable-no-reading';
+}
+
 /** The last `minutes` of the window series, oldest first, whatever order the API sent them in.
  * `GET /api/metrics/windows` answers newest-first, so the slice is taken after ordering. */
 export function windowSlice(windows: WindowCount[], minutes: number): WindowCount[] {
@@ -158,7 +204,9 @@ export function freshnessReading(projection: Projection | null, now: number): Re
     source: 'GET /api/health · components.projection.latest_ingest_time',
     scope: `${scope} · Silver projection · ${MODE_BASIS}`,
     measured: true,
-    note: ageSeconds > 300 ? 'No ingest for more than five minutes.' : null,
+    note: ageSeconds > 300
+      ? 'No ingest for more than five minutes. This is the runtime\'s consumed position (the newest stored record), not the producer\'s clock: the workspace cannot see how far the feed is ahead of the consumer.'
+      : null,
   };
 }
 
@@ -254,16 +302,17 @@ export function stageUniforms(rows: StageRow[]): number[] {
   return rows.map(row => (row.state === 'green' ? 0 : row.state === 'amber' ? 1 : row.state === 'red' ? 2 : 3));
 }
 
-/** One-sentence Lumen answers for the workspace overview, built only from measured fields. */
-export type WsLumen = { title: string; happened: string; why: string; affected: string; next: string; nav: { id: WsView | 'ingest-state'; label: string }[] };
+/** Lumen's reading for the workspace overview: cause, impact, evidence and next action, built
+ * only from measured fields. */
+export type WsLumen = { title: string; cause: string; impact: string; evidence: string; next: string; nav: { id: WsView | 'ingest-state'; label: string }[] };
 
 export function overviewLumen(projection: Projection | null, stage: StageRow[], ingest: IngestState | null): WsLumen {
   if (!projection) {
     return {
       title: 'Waiting for the runtime.',
-      happened: 'The workspace has not read a projection yet.',
-      why: 'The local API has not answered, so there is nothing measured to explain.',
-      affected: 'Every panel on this view stays empty until a reading arrives.',
+      cause: 'The local API has not answered, so there is nothing measured to explain.',
+      impact: 'Every panel on this view stays empty until a reading arrives.',
+      evidence: 'No projection read has succeeded yet; no value is shown in its place.',
       next: 'Check that the local runtime is running, then recheck.',
       nav: [{ id: 'sources', label: 'Open Sources' }],
     };
@@ -272,7 +321,10 @@ export function overviewLumen(projection: Projection | null, stage: StageRow[], 
   const amber = stage.filter(row => row.state === 'amber');
   const unknown = stage.filter(row => row.state !== 'green' && row.state !== 'amber' && row.state !== 'red');
   const named = (rows: StageRow[]) => rows.map(row => row.label).join(', ');
-  const stored = `${projection.eventCount === null ? 'no stored count was reported' : `${fmt(projection.eventCount)} events are stored`}${projection.quarantineCount === null ? '' : ` and ${fmt(projection.quarantineCount)} quarantined`}`;
+  const stored = `${projection.eventCount === null ? 'no stored count was reported' : `${fmt(projection.eventCount)} events stored`}${projection.quarantineCount === null ? '' : ` · ${fmt(projection.quarantineCount)} quarantined`}`;
+  const windowText = projection.windows.length === 0
+    ? 'no minute window recorded'
+    : `${projection.windows.length} minute windows recorded, ${projection.windows[projection.windows.length - 1].minute.slice(11, 16)}–${projection.windows[0].minute.slice(11, 16)} UTC`;
   const title = red.length
     ? 'A stage component is failing.'
     : amber.length
@@ -301,9 +353,9 @@ export function overviewLumen(projection: Projection | null, stage: StageRow[], 
         : 'Keep watching; nothing in the snapshot needs an action right now.';
   return {
     title,
-    happened: `The Silver projection records ${stored}.`,
-    why,
-    affected,
+    cause: why,
+    impact: affected,
+    evidence: `Silver projection read: ${stored}; ${windowText}; source ${projection.sourceLabel}; ${MODE_BASIS}.`,
     next,
     nav: [{ id: 'sources', label: 'Open Sources' }, { id: 'explore', label: 'Read the records' }],
   };

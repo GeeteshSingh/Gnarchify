@@ -146,6 +146,7 @@ const V2_ROUTES = [
   { name: 'lab', hash: '#lab', route: 'lab' },
   { name: 'onboarding', hash: '#onboarding', route: 'onboarding' },
   { name: 'workspace', hash: '#ws', route: 'ws' },
+  { name: 'architecture', hash: '#architecture', route: 'architecture' },
 ];
 let axeRuns = 0;
 for (const theme of ['light', 'dark']) {
@@ -157,7 +158,7 @@ for (const theme of ['light', 'dark']) {
       check(`${route.name} ${vp.n}-${theme} no overflow`, state.scroll <= state.inner + 1, { scroll: state.scroll, inner: state.inner });
       if (vp.n !== 'tablet') await shot(`${route.name}-${vp.n}-${theme}`);
       if (vp.n === 'desktop' || vp.n === 'mobile') {
-        if (axeRuns < 8 || (vp.n === 'desktop' && theme === 'light')) {
+        if (axeRuns < 8 || (vp.n === 'desktop' && theme === 'light') || route.name === 'architecture') {
           const a = await axe();
           check(`${route.name} ${vp.n}-${theme} axe 0`, a.length === 0, a);
           const paint = await ev(CONTRAST);

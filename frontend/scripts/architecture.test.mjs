@@ -193,12 +193,55 @@ test('a bounded batch without a time basis blocks volume projection instead of i
   assert.ok(report.estimates.every(e => !/\/day|\/s/.test(e.value)), 'no rate or volume value is shown');
 });
 
-test('a bounded batch with total events shows a measured batch volume, not a projected rate', () => {
+test('a bounded batch with total events shows a measured volume per execution, not a projected rate', () => {
   const report = evaluate(design({ workload: 'bounded_batch', eventRate: 5000, eventBytes: 512, retentionDays: 30, batchTotalEvents: 10_000_000 }), doc);
   const labels = report.estimates.map(e => e.label);
-  assert.ok(labels.includes('Batch volume'));
+  assert.ok(labels.includes('Volume per execution'));
   assert.ok(!labels.includes('Daily volume'));
-  assert.equal(report.estimates.find(e => e.label === 'Batch volume').value, '5.12 GB');
+  assert.equal(report.estimates.find(e => e.label === 'Volume per execution').value, '5.12 GB');
+});
+
+test('regression: 5,000 records/s × 60 s × 512 B is 153.6 MB per execution, and one execution retained 30 days is not multiplied by 30', () => {
+  const report = evaluate(design({
+    workload: 'bounded_batch', buffering: 'file', eventRate: 5000, eventBytes: 512, retentionDays: 30,
+    batchDurationSeconds: 60, batchTotalEvents: 300_000,
+  }), doc);
+  const byLabel = Object.fromEntries(report.estimates.map(e => [e.label, e]));
+  assert.equal(byLabel['Volume per execution'].value, '153.6 MB');
+  assert.match(byLabel['Volume per execution'].arithmetic, /153,600,000 bytes/);
+  assert.equal(byLabel['Retained volume (one execution)'].value, '153.6 MB');
+  assert.ok(!report.estimates.some(e => /^Retained volume$/.test(e.label)), 'no scheduled retained figure without a schedule');
+  assert.equal(byLabel['Executions per day'].value, 'not computable');
+  assert.ok(!report.estimates.some(e => e.label === 'Projected daily volume'), 'daily volume waits for a schedule');
+  assert.ok(!/4\.6|4\.61|4\.608/.test(byLabel['Retained volume (one execution)'].arithmetic), 'retention days do not multiply a one-off batch');
+});
+
+test('a bounded batch projects daily and retained volume only once a schedule is given', () => {
+  const scheduled = evaluate(design({
+    workload: 'bounded_batch', buffering: 'file', eventRate: 5000, eventBytes: 512, retentionDays: 30,
+    batchDurationSeconds: 60, batchTotalEvents: 300_000, executionsPerDay: 4,
+  }), doc);
+  const byLabel = Object.fromEntries(scheduled.estimates.map(e => [e.label, e]));
+  assert.equal(byLabel['Executions per day'].value, '4.00 / day');
+  assert.equal(byLabel['Projected daily volume'].value, '614.4 MB/day');
+  assert.equal(byLabel['Retained volume'].value, '18.43 GB');
+  assert.match(byLabel['Retained volume'].arithmetic, /× 4\.00 executions\/day × 30 days/);
+  const duty = evaluate(design({
+    workload: 'bounded_batch', buffering: 'file', eventRate: 5000, eventBytes: 512, retentionDays: 30,
+    batchDurationSeconds: 60, batchTotalEvents: 300_000, dutyCyclePercent: 10,
+  }), doc);
+  const dutyByLabel = Object.fromEntries(duty.estimates.map(e => [e.label, e]));
+  assert.equal(dutyByLabel['Executions per day'].value, '144.00 / day');
+  assert.match(dutyByLabel['Executions per day'].arithmetic, /% of 86,400 s/);
+});
+
+test('a continuous stream keeps its own daily arithmetic and never reports a per-execution volume', () => {
+  const report = evaluate(design({ workload: 'streaming', buffering: 'kafka', eventRate: 5000, eventBytes: 512, retentionDays: 2, brokerRetentionGb: 1000 }), doc);
+  const byLabel = Object.fromEntries(report.estimates.map(e => [e.label, e]));
+  assert.equal(byLabel['Throughput'].value, '2.56 MB/s');
+  assert.equal(byLabel['Daily volume'].value, '221.2 GB/day');
+  assert.equal(byLabel['Retained volume'].value, '442.4 GB');
+  assert.ok(!('Volume per execution' in byLabel));
 });
 
 test('every estimate carries its assumption labels', () => {

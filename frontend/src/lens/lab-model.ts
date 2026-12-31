@@ -37,6 +37,7 @@ export type LabAction =
   | { type: 'SELECT_STAGE'; stage: number }
   | { type: 'SELECT_RECORD'; key: string | null }
   | { type: 'TOGGLE_PLAY' }
+  | { type: 'REPLAY' }
   | { type: 'STOP_PLAY' }
   | { type: 'SET_SPEED'; speed: LabSpeed };
 
@@ -117,6 +118,8 @@ export function labReducer(state: LabState, action: LabAction): LabState {
       const from = state.step >= total - 1 ? 0 : state.step;
       return { ...state, playing: true, step: from, record: null };
     }
+    case 'REPLAY':
+      return { ...state, step: 0, record: null, playing: true };
     case 'STOP_PLAY':
       return state.playing ? { ...state, playing: false } : state;
     default:
@@ -227,60 +230,119 @@ export function labReconciliation(step: PlaygroundStep): Reconciliation {
   };
 }
 
-export type RecordVerdict = 'passed' | 'stopped' | 'untracked';
+export type RecordVerdict = 'passed' | 'stopped' | 'pending' | 'untracked';
 
 export type RecordPathStep = { stageId: StageId; name: string; verdict: RecordVerdict; detail: string };
 
-export type RecordExplanation = {
-  key: string;
-  label: 'RECORDED' | 'SYNTHETIC';
-  summary: string;
-  fields: { name: string; value: string }[];
-  outcome: PlaygroundRecord['outcome'];
-  outcomeWord: string;
-  reason: string | null;
-  sentence: string;
-  path: RecordPathStep[];
+/** Where a record is now, at this step. Derived from the step's own cumulative counters and
+ * the record's arrival order — never from the fixture's eventual outcome alone. */
+export type RecordState = 'arrived' | 'pending' | 'accepted' | 'quarantined' | 'duplicate';
+
+export const RECORD_STATE_WORD: Record<RecordState, string> = {
+  arrived: 'Arrived at Collect · not stored yet',
+  pending: 'Stored raw · waiting at Clean',
+  accepted: 'Accepted at Clean',
+  quarantined: 'Quarantined at Clean',
+  duplicate: 'Rejected at Clean as a duplicate',
 };
 
-const OUTCOME_WORD: Record<PlaygroundRecord['outcome'], string> = {
+export const RECORD_STATE_SHORT: Record<RecordState, string> = {
+  arrived: 'arrived',
+  pending: 'pending',
+  accepted: 'accepted',
+  quarantined: 'quarantined',
+  duplicate: 'duplicate',
+};
+
+export const RECORD_STATE_WORD_ONE: Record<RecordState, string> = {
+  arrived: 'Arrived',
+  pending: 'Pending',
   accepted: 'Accepted',
   quarantined: 'Quarantined',
   duplicate: 'Duplicate',
 };
 
-/** What the engine can honestly say about one record: which stages it passed, where it
- * stopped, and — downstream of Clean — the run's aggregate state instead of a per-record claim
- * the engine does not track. */
+const OUTCOME_WORD: Record<PlaygroundRecord['outcome'], string> = {
+  accepted: 'accepted',
+  quarantined: 'quarantined',
+  duplicate: 'duplicate',
+};
+
+/** A record's state at a step. Validation runs in arrival order, so every arrival before the
+ * validated count (`accepted + quarantined`) has a decided outcome, every arrival before the
+ * stored count is waiting at Clean, and the rest have only reached Collect. */
+export function recordStateAt(step: PlaygroundStep, record: PlaygroundRecord): RecordState {
+  if (record.arrivalIndex < step.reconciliation.validated) return record.outcome;
+  if (record.arrivalIndex < step.counts.store) return 'pending';
+  return 'arrived';
+}
+
+export type RecordExplanation = {
+  key: string;
+  arrivalIndex: number;
+  label: 'RECORDED' | 'SYNTHETIC';
+  summary: string;
+  fields: { name: string; value: string }[];
+  /** Where the record is at this step. */
+  state: RecordState;
+  stateWord: string;
+  /** The fixture's eventual outcome; equal to the state once validation reached the record. */
+  outcome: PlaygroundRecord['outcome'];
+  outcomeWord: string;
+  decided: boolean;
+  eventualWord: string;
+  reason: string | null;
+  sentence: string;
+  path: RecordPathStep[];
+};
+
+/** What the engine can honestly say about one record at this step: the boundary it has reached,
+ * where it is waiting, and — downstream of Clean — the run's aggregate state instead of a
+ * per-record claim the engine does not track. */
 export function explainRecord(step: PlaygroundStep, record: PlaygroundRecord): RecordExplanation {
   const scenario = SCENARIOS[step.scenario];
   const source = `${scenario.sourceName} · ${scenario.transport}`;
-  const collected: RecordPathStep = { stageId: 'collect', name: 'Collect', verdict: 'passed', detail: `Received from ${source} in step ${step.index + 1}.` };
-  const stored: RecordPathStep = { stageId: 'store', name: 'Store', verdict: 'passed', detail: 'Raw payload kept unchanged on the broker and in Bronze before validation.' };
+  const state = recordStateAt(step, record);
+  const collected: RecordPathStep = { stageId: 'collect', name: 'Collect', verdict: 'passed', detail: `Received from ${source} at step ${step.index + 1}.` };
+  const stored: RecordPathStep = state === 'arrived'
+    ? { stageId: 'store', name: 'Store', verdict: 'pending', detail: 'Not stored yet: this arrival has not been committed to the broker and Bronze in this step.' }
+    : { stageId: 'store', name: 'Store', verdict: 'passed', detail: 'Raw payload kept unchanged on the broker and in Bronze before validation.' };
+  const cleanWaiting: RecordPathStep = { stageId: 'clean', name: 'Clean', verdict: 'pending', detail: 'Validation has not reached this record yet — it is neither accepted nor quarantined.' };
+  const notYet = (stageId: StageId, name: string): RecordPathStep => ({ stageId, name, verdict: 'pending', detail: `Not reached yet: the record has not passed Clean, so there is nothing to show at ${name}.` });
   const untracked = (stageId: StageId, name: string, detail: string): RecordPathStep => ({ stageId, name, verdict: 'untracked', detail });
   const analyse = untracked('analyse', 'Analyse', `The engine does not track individual records at Analyse — it holds only the aggregate count (${step.counts.analyse.toLocaleString('en-US')} records aggregated through step ${step.index + 1}). No per-record state exists to show here.`);
   const deliver = untracked('deliver', 'Deliver', `The engine does not track individual records at Deliver — it holds only the aggregate count (${step.counts.deliver.toLocaleString('en-US')} records served through step ${step.index + 1}). No per-record state exists to show here.`);
-  const notReached = (stageId: StageId, name: string, detail: string): RecordPathStep => ({ stageId, name, verdict: 'stopped', detail });
+  const stoppedAt = (stageId: StageId, name: string, detail: string): RecordPathStep => ({ stageId, name, verdict: 'stopped', detail });
 
   let path: RecordPathStep[];
   let sentence: string;
-  if (record.outcome === 'accepted') {
+  if (state === 'arrived' || state === 'pending') {
+    path = [collected, stored, cleanWaiting, notYet('analyse', 'Analyse'), notYet('deliver', 'Deliver')];
+    sentence = state === 'arrived'
+      ? `Arrived at Collect from ${source} in step ${step.index + 1} and not stored yet — the record has not reached the validation boundary, so its outcome is not decided.`
+      : `Stored raw from step ${step.index + 1} and waiting at Clean — validation has not reached this record yet, so it is neither accepted nor quarantined.`;
+  } else if (state === 'accepted') {
     path = [collected, stored, { stageId: 'clean', name: 'Clean', verdict: 'passed', detail: 'Parsed, validated and deduplicated: accepted.' }, analyse, deliver];
     sentence = 'Accepted at Clean. This row is counted in Records accepted and feeds the aggregation; the engine keeps only aggregate counts past Clean, so Analyse and Deliver are shown as untracked rather than traced.';
-  } else if (record.outcome === 'quarantined') {
-    path = [collected, stored, { stageId: 'clean', name: 'Clean', verdict: 'stopped', detail: `Rejected by validation: ${record.reason ?? 'schema rule'}. Kept in quarantine, not dropped.` }, notReached('analyse', 'Analyse', 'Rejected rows do not enter the aggregation.'), notReached('deliver', 'Deliver', 'Rejected rows are not served as aggregates; they stay inspectable in quarantine.')];
+  } else if (state === 'quarantined') {
+    path = [collected, stored, stoppedAt('clean', 'Clean', `Rejected by validation: ${record.reason ?? 'schema rule'}. Kept in quarantine, not dropped.`), stoppedAt('analyse', 'Analyse', 'Rejected rows do not enter the aggregation.'), stoppedAt('deliver', 'Deliver', 'Rejected rows are not served as aggregates; they stay inspectable in quarantine.')];
     sentence = `Stopped at Clean. ${record.reason ?? 'Validation rejected this row'} — the row is kept in quarantine with its reason and excluded from accepted counts.`;
   } else {
-    path = [collected, stored, { stageId: 'clean', name: 'Clean', verdict: 'stopped', detail: `Rejected as a duplicate: ${record.reason ?? 'the event id matches an earlier record'}.` }, notReached('analyse', 'Analyse', 'Duplicates do not enter the aggregation.'), notReached('deliver', 'Deliver', 'Duplicates are not served as aggregates.')];
+    path = [collected, stored, stoppedAt('clean', 'Clean', `Rejected as a duplicate: ${record.reason ?? 'the event id matches an earlier record'}.`), stoppedAt('analyse', 'Analyse', 'Duplicates do not enter the aggregation.'), stoppedAt('deliver', 'Deliver', 'Duplicates are not served as aggregates.')];
     sentence = `Stopped at Clean as a duplicate. ${record.reason ?? 'The event id matches an earlier record'} — nothing is dropped; the row stays inspectable.`;
   }
   return {
     key: record.key,
+    arrivalIndex: record.arrivalIndex,
     label: record.label,
     summary: record.summary,
     fields: record.fields,
+    state,
+    stateWord: RECORD_STATE_WORD[state],
     outcome: record.outcome,
-    outcomeWord: OUTCOME_WORD[record.outcome],
+    outcomeWord: RECORD_STATE_WORD_ONE[state],
+    decided: state === 'accepted' || state === 'quarantined' || state === 'duplicate',
+    eventualWord: OUTCOME_WORD[record.outcome],
     reason: record.reason,
     sentence,
     path,
@@ -291,11 +353,47 @@ export function labRecords(step: PlaygroundStep): RecordExplanation[] {
   return step.records.map(record => explainRecord(step, record));
 }
 
-/** Records per outcome for the step, counted from the engine's records. */
+/** Records per current state for the step, counted from the engine's records and counters. */
 export function labRecordCounts(step: PlaygroundStep) {
-  const counts = { accepted: 0, quarantined: 0, duplicate: 0 };
-  for (const record of step.records) counts[record.outcome] += 1;
+  const counts: Record<RecordState, number> = { arrived: 0, pending: 0, accepted: 0, quarantined: 0, duplicate: 0 };
+  for (const record of step.records) counts[recordStateAt(step, record)] += 1;
   return counts;
+}
+
+/** Records from earlier steps that crossed the validation boundary at this step: their
+ * previous-step arrival index was at or past its validated count and is below this step's. */
+export function labValidatedNowRecords(step: PlaygroundStep): PlaygroundRecord[] {
+  const previous = step.index > 0 ? labStep(step.scenario, step.index - 1) : null;
+  const from = previous ? previous.reconciliation.validated : 0;
+  const to = step.reconciliation.validated;
+  if (to <= from) return [];
+  const out: PlaygroundRecord[] = [];
+  for (let i = 0; i < step.index; i += 1) {
+    for (const record of labStep(step.scenario, i).records) {
+      if (record.arrivalIndex >= from && record.arrivalIndex < to) out.push(record);
+    }
+  }
+  return out;
+}
+
+export function labValidatedNow(step: PlaygroundStep): RecordExplanation[] {
+  return labValidatedNowRecords(step).map(record => explainRecord(step, record));
+}
+
+/** Rejected records of this run that validation has already decided by this step — the rows a
+ * person can still inspect after the step that carried them has gone by. */
+export function labRejectedSoFarRecords(step: PlaygroundStep): PlaygroundRecord[] {
+  const out: PlaygroundRecord[] = [];
+  for (let i = 0; i <= step.index; i += 1) {
+    for (const record of labStep(step.scenario, i).records) {
+      if (record.outcome !== 'accepted' && record.arrivalIndex < step.reconciliation.validated) out.push(record);
+    }
+  }
+  return out;
+}
+
+export function labRejectedSoFar(step: PlaygroundStep): RecordExplanation[] {
+  return labRejectedSoFarRecords(step).map(record => explainRecord(step, record));
 }
 
 export type LabLumen = { state: PebbleState; title: string; text: string };
@@ -342,25 +440,81 @@ export function labLumen(state: LabState, step: PlaygroundStep, stageIndex: numb
   };
 }
 
-/** The eight lab facts a reviewer checks after any interaction: scenario, step, stage, record,
- * reconciliation, counts, records and the engine's own markers. Deterministic for a given state. */
+/** One authoritative snapshot of the lab for a state. Every rendered surface on the lab reads
+ * from this object: the mechanism labels, the stage inspector, the record list, the
+ * reconciliation panel and Lumen. Nothing derives its own reading from a different step. */
 export function labSnapshot(state: LabState) {
   const step = labStep(state.scenario, state.step);
   const stageIndex = labFocusStage(step, state.stage);
+  const records = step.records.map(record => explainRecord(step, record));
+  const validatedNow = labValidatedNow(step);
+  const rejected = labRejectedSoFar(step).filter(item => !validatedNow.some(other => other.key === item.key));
+  const pool = [...records, ...validatedNow, ...rejected];
+  const selected = state.record ? pool.find(item => item.key === state.record) ?? null : null;
   return {
+    state,
     scenario: state.scenario,
-    step: step.index + 1,
+    scenarioName: SCENARIOS[state.scenario].name,
+    source: step.source,
+    step,
+    stepIndex: step.index,
+    stepNumber: step.index + 1,
     total: step.total,
     title: step.title,
-    stage: step.stages[stageIndex].id,
-    stageState: step.stages[stageIndex].state,
+    stageIndex,
+    stage: step.stages[stageIndex],
     metric: labMetric(step, stageIndex),
+    stageRows: labStageRows(step),
     reconciliation: labReconciliation(step),
+    recon: labReconciliation(step),
     counts: step.counts,
-    records: labRecordCounts(step),
+    arriving: step.arriving,
+    records,
+    validatedNow,
+    rejected,
+    recordCounts: labRecordCounts(step),
+    selected,
+    uniforms: labUniforms(step),
+    labels: step.stages.map(item => ({ name: item.name, state: item.state })),
     pebble: labPebble(state, step, stageIndex),
-    simulated: true,
+    lumen: labLumenAnswers(state, step, stageIndex),
+    atStart: step.index === 0,
+    atEnd: step.index >= step.total - 1,
+    playing: state.playing,
+    speed: state.speed,
+    simulated: true as const,
   };
+}
+
+export type LabSnapshot = ReturnType<typeof labSnapshot>;
+
+export type LabMismatch = { surface: string; detail: string };
+
+/** Cross-surface agreement for one snapshot. Every count a reader can see on the lab — the
+ * mechanism labels, the stage inspector, the record list, the reconciliation panel and Lumen —
+ * must state the same value for the same step. Returns every disagreement it finds. */
+export function labConsistency(snapshot: LabSnapshot): LabMismatch[] {
+  const problems: LabMismatch[] = [];
+  const { step, stageIndex, stage, metric, stageRows, reconciliation, records, validatedNow, recordCounts, lumen } = snapshot;
+  const name = step.stages[stageIndex].name;
+  if (metric.label !== stage.metricLabel) problems.push({ surface: 'inspector', detail: `metric label ${metric.label} differs from the mechanism label ${stage.metricLabel}` });
+  if (metric.value !== step.counts[stage.id]) problems.push({ surface: 'inspector', detail: `value ${metric.value} differs from the stage counter ${step.counts[stage.id]}` });
+  if (stageRows[stageIndex].value !== metric.value) problems.push({ surface: 'reconciliation', detail: `stage row ${stageRows[stageIndex].value} differs from the inspector ${metric.value}` });
+  if (!metric.display.startsWith(metric.value.toLocaleString('en-US'))) problems.push({ surface: 'inspector', detail: `display ${metric.display} does not show the value ${metric.value}` });
+  if (!reconciliation.holds) problems.push({ surface: 'reconciliation', detail: 'received does not equal accepted + quarantined + pending' });
+  if (reconciliation.accepted !== step.counts.clean) problems.push({ surface: 'reconciliation', detail: `accepted ${reconciliation.accepted} differs from clean count ${step.counts.clean}` });
+  if (reconciliation.received !== step.counts.store) problems.push({ surface: 'reconciliation', detail: `received ${reconciliation.received} differs from stored count ${step.counts.store}` });
+  const listed = records.length + validatedNow.length;
+  const stated = Object.values(recordCounts).reduce((sum, value) => sum + value, 0);
+  if (records.length && stated !== records.length) problems.push({ surface: 'records', detail: `record counts sum to ${stated} but ${records.length} records are listed` });
+  if (listed > step.reconciliation.validated + step.reconciliation.pending + step.counts.collect) problems.push({ surface: 'records', detail: 'more records are listed than arrived' });
+  for (const record of [...records, ...validatedNow]) {
+    if (!record.sentence.length) problems.push({ surface: 'records', detail: `${record.key} has no explanation` });
+    if (!record.decided && (record.stateWord.includes('Accepted'))) problems.push({ surface: 'records', detail: `${record.key} reads accepted before validation` });
+  }
+  if (!lumen.cause || !lumen.impact || !lumen.evidence || !lumen.next) problems.push({ surface: 'lumen', detail: 'a Lumen answer is empty' });
+  if (lumen.title && !lumen.title.includes(name) && !lumen.title.includes('record')) problems.push({ surface: 'lumen', detail: `Lumen title ${lumen.title} does not name ${name}` });
+  return problems;
 }
 
 /** What the person can jump to from a Lumen reading. Each one lands on something that exists
@@ -370,19 +524,19 @@ export type LumenNavId = 'record' | 'reconciliation' | 'recovery' | 'metric';
 
 export type LumenNav = { id: LumenNavId; label: string };
 
+/** Lumen's reading, structured as cause, impact, evidence and next action. Every sentence is
+ * built from the engine's own step notes, counts and record reasons: it never diagnoses
+ * beyond what the engine recorded. */
 export type LumenAnswers = {
   state: PebbleState;
   title: string;
-  happened: string;
-  why: string;
-  affected: string;
+  cause: string;
+  impact: string;
+  evidence: string;
   next: string;
   nav: LumenNav[];
 };
 
-/** Lumen's four answers for the focused stage, every sentence built from the engine's own
- * step notes, counts and record reasons. It never diagnoses beyond what the engine recorded:
- * when a stage is healthy the reading says so and points at the metric that shows it. */
 export function labLumenAnswers(state: LabState, step: PlaygroundStep, stageIndex: number): LumenAnswers {
   const stage = step.stages[stageIndex];
   const metric = labMetric(step, stageIndex);
@@ -391,41 +545,45 @@ export function labLumenAnswers(state: LabState, step: PlaygroundStep, stageInde
   const before = previous ? previous.counts[stage.id] : 0;
   const delta = step.counts[stage.id] - before;
   const pebble = labPebble(state, step, stageIndex);
-  const selected = state.record ? step.records.find(record => record.key === state.record) : undefined;
+  const pool: PlaygroundRecord[] = [...step.records, ...labValidatedNowRecords(step), ...labRejectedSoFarRecords(step)];
+  const selected = state.record ? pool.find(record => record.key === state.record) : undefined;
+  const rejected = pool.find(record => recordStateAt(step, record) === 'quarantined' || recordStateAt(step, record) === 'duplicate');
 
-  const rejected = step.records.find(record => record.outcome !== 'accepted');
   const nav: LumenNav[] = [];
   if (rejected) nav.push({ id: 'record', label: `Open the ${rejected.outcome === 'duplicate' ? 'duplicate' : 'quarantined'} record` });
   if (stage.state === 'failed' || stage.state === 'degraded') nav.push({ id: 'reconciliation', label: 'Check the reconciliation' });
   else nav.push({ id: 'metric', label: 'Read the metric scope' });
   if (step.scenario === 'source-failure' && step.index < step.total - 1) nav.push({ id: 'recovery', label: 'Jump to the recovered step' });
 
+  const evidence = `${metric.label}: ${metric.display} — ${metric.window}; source ${metric.source}. Evidence on file: ${stage.evidenceSummary} (${stage.evidencePath}). Reconciliation: ${recon.identity}.`;
+
   if (selected) {
     const explanation = explainRecord(step, selected);
     return {
       state: pebble,
       title: `${explanation.outcomeWord} record.`,
-      happened: explanation.sentence,
-      why: selected.reason
+      cause: selected.reason && explanation.decided
         ? `Validation rejected this row with reason ${selected.reason}. The rule codes are documented in docs/contracts; nothing is dropped, the row stays inspectable.`
-        : step.notes.why,
-      affected: `This row is counted in ${selected.outcome === 'accepted' ? 'the accepted total' : 'quarantine, not the accepted total'}. Across the run so far: ${recon.identity}.`,
-      next: selected.outcome === 'accepted' ? step.notes.recovery : 'Inspect the reason above, then fix the producer or the payload; do not relax validation to clear the row.',
+        : explanation.sentence,
+      impact: `This row is counted in ${explanation.state === 'accepted' ? 'the accepted total' : explanation.decided ? 'quarantine, not the accepted total' : 'the records that have not yet reached validation'}. Across the run so far: ${recon.identity}.`,
+      evidence: `${explanation.path.map(item => `${item.name}: ${item.verdict}`).join(' → ')}. Fields come from a ${explanation.label.toLowerCase()} fixture; source ${metric.source}.`,
+      next: explanation.state === 'accepted' ? step.notes.recovery
+        : explanation.decided ? 'Inspect the reason above, then fix the producer or the payload; do not relax validation to clear the row.'
+        : 'Step forward until validation reaches this record: until then it is neither accepted nor quarantined.',
       nav,
     };
   }
 
-  const happened = `${stage.name} ${STATE_PHRASE[stage.state]} at step ${step.index + 1} of ${step.total} (${step.title.toLowerCase()}). ${metric.label}: ${metric.display}, ${delta === 0 ? 'unchanged from the previous step' : delta > 0 ? `${delta.toLocaleString('en-US')} more than the previous step` : `${Math.abs(delta).toLocaleString('en-US')} fewer than the previous step`}.`;
-  const why = step.notes.why;
-  const affected = `${stage.dependency} In this step ${step.notes.affected} is the affected stage. ${step.notes.othersWorking}`;
+  const cause = step.notes.why;
+  const impact = `${stage.dependency} In this step ${step.notes.affected} is the affected stage. ${step.notes.othersWorking}`;
   const next = step.notes.recovery;
 
   return {
     state: pebble,
     title: `${stage.name} ${STATE_PHRASE[stage.state]}.`,
-    happened,
-    why,
-    affected,
+    cause: `${stage.name} ${STATE_PHRASE[stage.state]} at step ${step.index + 1} of ${step.total} (${step.title.toLowerCase()}). ${delta === 0 ? 'Unchanged from the previous step' : delta > 0 ? `${delta.toLocaleString('en-US')} more records than the previous step` : `${Math.abs(delta).toLocaleString('en-US')} fewer records than the previous step`}. ${cause}`,
+    impact,
+    evidence,
     next,
     nav,
   };

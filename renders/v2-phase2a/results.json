@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-30T11:14:59.284Z",
+  "startedAt": "2026-12-31T08:57:16.927Z",
   "checks": [
     {
       "name": "landing-desktop-light identity",
@@ -24,9 +24,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1735,
-        "width": 1139,
-        "height": 720
+        "coverage": 0.1854,
+        "width": 1214,
+        "height": 675
       }
     },
     {
@@ -165,9 +165,9 @@
       "ok": true,
       "detail": {
         "backend": "canvas2d",
-        "coverage": 0.1144,
-        "width": 1139,
-        "height": 720
+        "coverage": 0.1252,
+        "width": 1214,
+        "height": 675
       }
     },
     {
@@ -292,13 +292,13 @@
       "name": "painted contrast landing-desktop-light",
       "ok": true,
       "detail": {
-        "measured": 77
+        "measured": 78
       }
     },
     {
       "name": "CLS landing-desktop-light <= 0.02",
       "ok": true,
-      "detail": 0
+      "detail": 0.0017
     },
     {
       "name": "axe landing-desktop-dark",
@@ -309,7 +309,7 @@
       "name": "painted contrast landing-desktop-dark",
       "ok": true,
       "detail": {
-        "measured": 77
+        "measured": 78
       }
     },
     {
@@ -326,7 +326,7 @@
       "name": "painted contrast landing-mobile-light",
       "ok": true,
       "detail": {
-        "measured": 72
+        "measured": 73
       }
     },
     {
@@ -343,13 +343,13 @@
       "name": "painted contrast onboarding-desktop-light",
       "ok": true,
       "detail": {
-        "measured": 61
+        "measured": 62
       }
     },
     {
       "name": "CLS onboarding-desktop-light <= 0.02",
       "ok": true,
-      "detail": 0
+      "detail": 0.0017
     },
     {
       "name": "axe onboarding-mobile-dark",
@@ -360,7 +360,7 @@
       "name": "painted contrast onboarding-mobile-dark",
       "ok": true,
       "detail": {
-        "measured": 60
+        "measured": 61
       }
     },
     {
@@ -567,9 +567,9 @@
         },
         "noglCov": {
           "backend": "canvas2d",
-          "coverage": 0.1143,
-          "width": 1139,
-          "height": 720
+          "coverage": 0.1253,
+          "width": 1214,
+          "height": 675
         }
       }
     },
@@ -605,7 +605,7 @@
       "name": "forced WebGL canvas painted pixels",
       "ok": true,
       "detail": {
-        "coverage": 0.9446,
+        "coverage": 0.8565,
         "samples": 42840,
         "region": [
           0,
@@ -635,9 +635,9 @@
         },
         "lostCov": {
           "backend": "canvas2d",
-          "coverage": 0.1031,
-          "width": 149,
-          "height": 94
+          "coverage": 0.1159,
+          "width": 159,
+          "height": 88
         }
       }
     },
@@ -768,16 +768,16 @@
     "onboarding-mobile-light.png"
   ],
   "metrics": {
-    "paint_landing-desktop": 0.9,
-    "ready_landing-desktop_light_ms": 4369,
-    "cls_landing-desktop-light": 0,
+    "paint_landing-desktop": 1.1,
+    "ready_landing-desktop_light_ms": 5712,
+    "cls_landing-desktop-light": 0.0017,
     "cls_landing-desktop-dark": 0,
     "cls_landing-mobile-light": 0,
-    "cls_onboarding-desktop-light": 0,
+    "cls_onboarding-desktop-light": 0.0017,
     "cls_onboarding-mobile-dark": 0,
     "reducedMotionStatic": true,
     "softwareWebGlFirstFrameMs": 0,
-    "webglCoverage": 0.9446,
+    "webglCoverage": 0.8565,
     "pebble40": {
       "count": 8,
       "states": [
@@ -800,83 +800,91 @@
     },
     "assets": [
       {
-        "file": "Alerts-BzCgPUcZ.js",
-        "bytes": 5491
+        "file": "Alerts-CFhsa99F.js",
+        "bytes": 5527
       },
       {
-        "file": "Consumer-ul3Inx79.js",
-        "bytes": 4466
+        "file": "ArchitectureChecker-CUI8yVgX.js",
+        "bytes": 50554
       },
       {
-        "file": "Explore-B-bi_sg0.js",
-        "bytes": 9514
+        "file": "Consumer-D0tBLgOk.js",
+        "bytes": 4502
       },
       {
-        "file": "Home-DCoytXUT.js",
-        "bytes": 12277
+        "file": "Explore-Clhbozs0.js",
+        "bytes": 9550
       },
       {
-        "file": "Lab-CYq65EbZ.js",
-        "bytes": 22430
+        "file": "Home-BVCUDui7.js",
+        "bytes": 12315
       },
       {
-        "file": "MechanismStage-Cj2-H38j.js",
+        "file": "Lab-Cux1p63p.js",
+        "bytes": 29431
+      },
+      {
+        "file": "MechanismStage-D6J_W9kq.js",
         "bytes": 16356
       },
       {
-        "file": "Onboarding-BxfLBN6x.js",
-        "bytes": 15402
+        "file": "ModeIndicator-CrpeABEp.js",
+        "bytes": 963
       },
       {
-        "file": "Overview-BcDInvC1.js",
-        "bytes": 15544
+        "file": "Onboarding-B_g3FisM.js",
+        "bytes": 17060
       },
       {
-        "file": "Pipeline-B_IiXTI4.js",
-        "bytes": 25636
+        "file": "Overview-BU_cPc_u.js",
+        "bytes": 15580
       },
       {
-        "file": "Playground-CfSgUZEX.js",
-        "bytes": 60270
+        "file": "Pipeline-BL8QYWJz.js",
+        "bytes": 25672
       },
       {
-        "file": "Quality-Ch2kyR1M.js",
-        "bytes": 4020
+        "file": "Playground-o_edvSS0.js",
+        "bytes": 17663
       },
       {
-        "file": "Quarantine-iVYOes9G.js",
-        "bytes": 3896
+        "file": "Quality-BGdvuZd-.js",
+        "bytes": 4056
       },
       {
-        "file": "SourceDetail-DwAEoqtk.js",
-        "bytes": 18046
+        "file": "Quarantine-BNC-K7fh.js",
+        "bytes": 3932
       },
       {
-        "file": "Sources-yQ1Dr_-x.js",
-        "bytes": 16703
+        "file": "SourceDetail-DglPepiW.js",
+        "bytes": 18082
       },
       {
-        "file": "Workspace-DSYsqZro.js",
-        "bytes": 34609
+        "file": "Sources-BuAd7-SH.js",
+        "bytes": 16739
+      },
+      {
+        "file": "Workspace-B6BIPpLM.js",
+        "bytes": 38741
       },
       {
         "file": "explore-Cc57mHev.js",
         "bytes": 4474
       },
       {
-        "file": "health-zNuZSVIS.js",
+        "file": "health-C1wIOzG5.js",
         "bytes": 3012
       },
       {
-        "file": "index-BbMRMKxD.js",
-        "bytes": 294577
+        "file": "index-1l2zOXe0.css",
+        "bytes": 72688
       },
       {
-        "file": "index-DBoi08FQ.css",
-        "bytes": 70251
+        "file": "index-B8F4_YVH.js",
+        "bytes": 296755
       },
       {
-        "file": "ingestState-Bt28aScD.js",
+        "file": "ingestState-BuLqNndD.js",
         "bytes": 14237
       },
       {
@@ -888,22 +896,22 @@
         "bytes": 69422
       },
       {
-        "file": "ui-B_ZPoEEI.js",
-        "bytes": 1596
+        "file": "ui-DV-Av7uV.js",
+        "bytes": 682
       },
       {
-        "file": "workspace-CgReAOxw.js",
+        "file": "workspace-CdDGFvks.js",
         "bytes": 4661
       },
       {
-        "file": "workspace-app-Dz2aaWn3.js",
-        "bytes": 26209
+        "file": "workspace-app-DfgXCRDw.js",
+        "bytes": 26311
       }
     ],
-    "assetsTotalBytes": 763561,
+    "assetsTotalBytes": 789427,
     "consoleErrors": []
   },
   "errors": [],
-  "finishedAt": "2026-12-30T11:16:11.595Z",
+  "finishedAt": "2026-12-31T08:59:06.627Z",
   "failures": 0
 }

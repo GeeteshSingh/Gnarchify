@@ -1,0 +1,80 @@
+{
+  "base": "https://livelens.pages.dev",
+  "startedAt": "2026-12-30T17:46:40.290Z",
+  "probes": {
+    "landing-cta": [
+      {
+        "text": "Open the workspace",
+        "primary": true
+      },
+      {
+        "text": "Walk the pipeline",
+        "primary": false
+      }
+    ],
+    "landing-hero-height": 757,
+    "lab-step1-records": {
+      "step": "1",
+      "recon": "0 received = 0 accepted + 0 quarantined + 0 pending",
+      "rows": [
+        "RECORDED | eu.wikipedia.org · new page · bot · 1105 bytes | ACCEPTED",
+        "RECORDED | ce.wikipedia.org · categorize · bot · 1673 bytes | ACCEPTED",
+        "RECORDED | ce.wikipedia.org · categorize · bot · 1673 bytes | ACCEPTED"
+      ],
+      "acceptedRows": 12
+    },
+    "lab-lumen-structure": {
+      "answers": [
+        "happened",
+        "why",
+        "affected",
+        "next"
+      ],
+      "labels": [
+        "WHAT HAPPENED",
+        "WHY IT HAPPENED",
+        "WHAT IS AFFECTED",
+        "WHAT TO DO NEXT"
+      ],
+      "bubble": "Collect is working. Collect is working at step 1 of 7 (first frames arrive). Records received: 12 records, 12 more than the previous step."
+    },
+    "lab-first-viewport": {
+      "transportTop": 350,
+      "scenarioTop": 267,
+      "summaryTop": -1,
+      "consistent": null
+    },
+    "lab-final-frame": {
+      "label": "Play",
+      "atEnd": "7"
+    },
+    "architecture-bounded-batch": {
+      "durationSet": true,
+      "totalSet": true,
+      "executionInput": false,
+      "estimates": [
+        "Batch volume | 154 MB | 300000 events × 512 bytes = 154 MB for this batch | A measured total for this input, not a projected rate.",
+        "Throughput | 2.56 MB/s | 5000 events/s × 512 bytes = 2.56 MB/s | Projects the batch rate across a full second; assumes the rate held for the whole batch.",
+        "Projected daily volume | 221 GB/day | 2.56 MB/s × 86,400 s/day = 221 GB/day | Projects this batch running back-to-back for 24 hours; a less frequent schedule produces proportionally less.",
+        "Retained volume | 6.64 TB | 221 GB/day × 30 days = 6.64 TB | Assumes the daily volume repeats across the whole retention period; ignores replication and compression."
+      ]
+    },
+    "architecture-route": {
+      "route": "landing",
+      "flumeHeader": true,
+      "h1": "See the line\nbefore it breaks.",
+      "notFoundFallback": true
+    },
+    "onboarding-start": {
+      "button": "Start ingestion",
+      "counts": null
+    },
+    "ws-recorded-chip": {
+      "chip": "NO READING",
+      "runtimeState": null,
+      "runtimeBanner": false,
+      "recordedBanner": "RECORDED · NOT LIVE. This run was recorded and is replayed from three static artifacts; no"
+    }
+  },
+  "finishedAt": "2026-12-30T17:47:05.284Z"
+}

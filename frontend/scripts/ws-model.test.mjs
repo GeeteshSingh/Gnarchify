@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { windowSlice, recordsReading, throughputSeries, freshnessSeries, throughputReading, overviewLumen } from '../src/lens/ws-model.ts';
+import {
+  windowSlice, recordsReading, throughputSeries, freshnessSeries, throughputReading, overviewLumen,
+  RUNTIME_STATE, runtimeStateFor,
+} from '../src/lens/ws-model.ts';
 
 // GET /api/metrics/windows answers newest-first; every consumer must read the newest minutes.
 const newestFirst = [
@@ -62,8 +65,8 @@ test('Lumen does not call unmeasured stages green', () => {
   const projection = { windows: [], eventCount: 10, quarantineCount: 0, latestIngest: null, sourceLabel: 's', overall: 'ok', mode: 'live', attribution: null };
   const lumen = overviewLumen(projection, stages, null);
   assert.match(lumen.title, /not measured/i);
-  assert.match(lumen.why, /not measured/i);
-  assert.doesNotMatch(lumen.why, /Every stage component .* is green/i);
+  assert.match(lumen.cause, /not measured/i);
+  assert.doesNotMatch(lumen.cause, /Every stage component .* is green/i);
 });
 
 test('Lumen names a failing stage from the snapshot rows', () => {
@@ -77,5 +80,50 @@ test('Lumen names a failing stage from the snapshot rows', () => {
   const projection = { windows: [], eventCount: 10, quarantineCount: 0, latestIngest: null, sourceLabel: 's', overall: 'ok', mode: 'live', attribution: null };
   const lumen = overviewLumen(projection, stages, null);
   assert.match(lumen.title, /failing/i);
-  assert.match(lumen.why, /Store/);
+  assert.match(lumen.cause, /Store/);
+});
+
+
+test('recorded runs are a static recorded state and never inherit a runtime failure', () => {
+  for (const view of ['overview', 'sources', 'explore', 'quarantine', 'alerts']) {
+    assert.notEqual(runtimeStateFor({ view, probeAnswered: false, probeRefused: true, hasReading: false }), 'recorded');
+  }
+  assert.equal(runtimeStateFor({ view: 'runs', probeAnswered: false, probeRefused: true, hasReading: false }), 'recorded');
+  assert.equal(runtimeStateFor({ view: 'runs', probeAnswered: true, probeRefused: false, hasReading: true }), 'recorded');
+  assert.match(RUNTIME_STATE.recorded.banner, /calls no runtime/i);
+});
+
+test('the four runtime conditions are distinct states with their own words and banners', () => {
+  const connected = runtimeStateFor({ view: 'overview', probeAnswered: true, probeRefused: false, hasReading: true });
+  const notConfigured = runtimeStateFor({ view: 'overview', probeAnswered: false, probeRefused: true, hasReading: false });
+  const unreachableNoReading = runtimeStateFor({ view: 'overview', probeAnswered: false, probeRefused: false, hasReading: false });
+  const unreachableStale = runtimeStateFor({ view: 'overview', probeAnswered: false, probeRefused: false, hasReading: true });
+  assert.deepEqual([connected, notConfigured, unreachableNoReading, unreachableStale], ['connected', 'not-configured', 'unreachable-no-reading', 'unreachable-stale-reading']);
+  const words = new Set([connected, notConfigured, unreachableNoReading, unreachableStale].map(state => RUNTIME_STATE[state].word));
+  assert.equal(words.size, 4, 'every state reads differently');
+  assert.match(RUNTIME_STATE['unreachable-stale-reading'].banner, /last successful read/i);
+  assert.match(RUNTIME_STATE['not-configured'].banner, /not configured|static/i);
+  assert.match(RUNTIME_STATE['unreachable-no-reading'].banner, /not zero/i);
+});
+
+
+test('the workspace Lumen is structured cause, impact, evidence and next action, with a title-only bubble', () => {
+  const stages = [
+    { stage: 'collect', label: 'Collect', state: 'green', detail: '', componentId: 'a' },
+    { stage: 'store', label: 'Store', state: 'green', detail: '', componentId: 'b' },
+    { stage: 'clean', label: 'Clean', state: 'green', detail: '', componentId: 'c' },
+    { stage: 'analyse', label: 'Analyse', state: 'green', detail: '', componentId: 'd' },
+    { stage: 'deliver', label: 'Deliver', state: 'green', detail: '', componentId: 'e' },
+  ];
+  const projection = {
+    windows: [{ minute: '2026-12-30T09:15:00Z', count: 3 }, { minute: '2026-12-30T09:14:00Z', count: 4 }],
+    eventCount: 73859, quarantineCount: 0, latestIngest: null, sourceLabel: 'wikimedia.recentchange', overall: 'ok', mode: 'live', attribution: null,
+  };
+  const lumen = overviewLumen(projection, stages, null);
+  for (const field of [lumen.cause, lumen.impact, lumen.evidence, lumen.next]) assert.ok(field.trim().length > 10);
+  assert.match(lumen.evidence, /73,859 events stored/);
+  assert.match(lumen.evidence, /minute windows recorded/);
+  assert.match(lumen.evidence, /wikimedia\.recentchange/);
+  assert.deepEqual(Object.keys(lumen).filter(key => ['cause', 'impact', 'evidence', 'next'].includes(key)).sort(), ['cause', 'evidence', 'impact', 'next']);
+  assert.equal('happened' in lumen, false, 'no repeated "what happened" answer');
 });

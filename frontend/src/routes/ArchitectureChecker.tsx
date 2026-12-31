@@ -4,6 +4,8 @@ import { evaluate, formatBytes, parseNumberInput } from '../playground/checker.t
 import type { Design, NumberField, Report, RuleDoc, Status } from '../playground/checker.ts';
 import { STARTERS, DEFAULT_DESIGN } from '../playground/starters.ts';
 import { PageHeading } from '../ui';
+import { FlumeFooter, FlumeHeader } from '../lens/FlumeChrome';
+import type { Screen } from '../routes';
 
 const DOC = RULE_DOC as unknown as RuleDoc;
 
@@ -103,6 +105,14 @@ const ERROR_TEXT: Record<Design['errorHandling'], string> = {
   quarantine: 'Quarantine', fail_fast: 'Fail fast', drop: 'Drop', unspecified: 'Not specified',
 };
 
+/** A published reference becomes a link only when it names a file that exists in this
+ * repository under docs/ or evidence/; anything else stays a plain citation so the checker
+ * never invents a destination. */
+export function referenceHref(reference: string): string | null {
+  const path = reference.split(/[\s,;()]+/).find(part => /^(docs|evidence)\/[\w./-]+\.(md|json|log)$/.test(part) || /^(docs|evidence)\/[\w./-]+$/.test(part));
+  return path ? `https://github.com/GeeteshSingh/Gnarchify/blob/main/${path.replace(/^[./]+/, '')}` : null;
+}
+
 type ArchNode = { key: string; title: string; value: string; tone: 'set' | 'unset' | 'warn' };
 
 export function architectureNodes(design: Design): ArchNode[] {
@@ -153,7 +163,7 @@ function Diagram({ design }: { design: Design }) {
   );
 }
 
-export function ArchitectureChecker() {
+export function ArchitectureChecker({ go, flume = false }: { go?: (screen: Screen) => void; flume?: boolean } = {}) {
   const [design, setDesign] = useState<Design>(DEFAULT_DESIGN);
   const [report, setReport] = useState<Report>(() => evaluate(DEFAULT_DESIGN, DOC));
   const [reportRev, setReportRev] = useState(0);
@@ -205,8 +215,8 @@ export function ArchitectureChecker() {
     items: report.findings.filter(f => f.status === status),
   })).filter(group => group.items.length > 0), [report]);
 
-  return (
-    <main className="checker-workspace" id="main" data-route="architecture" tabIndex={-1}>
+  const content = (
+    <>
       <header className="cw-head">
         <PageHeading eyebrow="PLAYGROUND · ARCHITECTURE CHECKER" title="Architecture checker" lead="Describe a pipeline; the diagram redraws from your choices and a versioned rule set reports what could fail." />
       </header>
@@ -263,8 +273,10 @@ export function ArchitectureChecker() {
                     <Num key={`${loadCount}-brokerRetentionGb`} label="Broker retention capacity (GB)" field="brokerRetentionGb" value={design.brokerRetentionGb} onChange={v => set('brokerRetentionGb', v)} placeholder="e.g. 500" hint="Only when buffering is Kafka" />
                     {design.workload === 'bounded_batch' && (
                       <>
-                        <Num key={`${loadCount}-batchDurationSeconds`} label="Batch duration (seconds)" field="batchDurationSeconds" value={design.batchDurationSeconds} onChange={v => set('batchDurationSeconds', v)} placeholder="e.g. 3600" hint="Needed before volume or retention can be projected" />
-                        <Num key={`${loadCount}-batchTotalEvents`} label="Total events in the batch" field="batchTotalEvents" value={design.batchTotalEvents} onChange={v => set('batchTotalEvents', v)} placeholder="e.g. 5000000" hint="Or give the duration above" />
+                        <Num key={`${loadCount}-batchDurationSeconds`} label="Batch duration (seconds)" field="batchDurationSeconds" value={design.batchDurationSeconds} onChange={v => set('batchDurationSeconds', v)} placeholder="e.g. 60" hint="Needed before volume or retention can be projected" />
+                        <Num key={`${loadCount}-batchTotalEvents`} label="Total events in the batch" field="batchTotalEvents" value={design.batchTotalEvents} onChange={v => set('batchTotalEvents', v)} placeholder="e.g. 300000" hint="Or give the duration above" />
+                        <Num key={`${loadCount}-executionsPerDay`} label="Batch executions per day" field="executionsPerDay" value={design.executionsPerDay} onChange={v => set('executionsPerDay', v)} placeholder="e.g. 4" hint="Needed to project daily or retained volume" />
+                        <Num key={`${loadCount}-dutyCyclePercent`} label="Duty cycle (percent of the day the batch runs)" field="dutyCyclePercent" value={design.dutyCyclePercent} onChange={v => set('dutyCyclePercent', v)} placeholder="e.g. 10" hint="Alternative to executions per day — needs a batch duration" />
                       </>
                     )}
                   </div>
@@ -336,7 +348,43 @@ export function ArchitectureChecker() {
           </div>
           <p className="muted small">{triggered.length} of {report.findings.length} checks raised something at ruleset {report.version}. A clean result means these structural rules held on the input you gave, not production readiness.</p>
           <div className="finding-groups">
-            {groups.map(group => (
+            {groups.map(group => group.status === 'not_applicable' ? (
+              <details key={group.status} className="finding-group finding-group--na" data-severity={group.status}>
+                <summary><h3>{GROUP_LABEL[group.status]} <span className="muted small">({group.items.length})</span></h3><span className="muted small">Rules that do not apply to this design — open to read why.</span></summary>
+                <ol className="finding-list">
+                  {group.items.map(f => (
+                    <li key={f.id}>
+                      <details className="finding" data-status={f.status} data-rule={f.id}>
+                        <summary>
+                          <StatusTag status={f.status} />
+                          <span className="finding-id mono">{f.id}</span>
+                          <span className="finding-title">{f.status === 'passed' ? f.outcome : f.finding}</span>
+                        </summary>
+                        <div className="finding-body">
+                          {f.status !== 'passed' && <p className="finding-rule"><strong>{f.title}</strong></p>}
+                          <p className="finding-outcome"><strong>Outcome:</strong> {f.outcome}</p>
+                          <p>{f.explanation}</p>
+                          <div className="table-scroll" role="region" aria-label="Values the rule used" tabIndex={0}>
+                            <table className="data-table values-used">
+                              <caption>Values the rule used</caption>
+                              <thead><tr><th scope="col">Input</th><th scope="col">Value</th></tr></thead>
+                              <tbody>{f.used.map(u => <tr key={u.key}><th scope="row">{u.label}</th><td className="num">{u.display}</td></tr>)}</tbody>
+                            </table>
+                          </div>
+                          {f.status !== 'passed' && f.status !== 'not_applicable' && (
+                            <p><strong>Recommended correction:</strong> {f.correction}</p>
+                          )}
+                          <p className="small muted"><strong>Assumptions:</strong> {f.assumptions.join(' ')}</p>
+                          <p className="small muted"><strong>Reference:</strong> {referenceHref(f.reference)
+                            ? <a href={referenceHref(f.reference) as string} target="_blank" rel="noopener noreferrer">{f.reference}</a>
+                            : <span data-reference-kind="citation">{f.reference}</span>}</p>
+                        </div>
+                      </details>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : (
               <section key={group.status} className="finding-group" data-severity={group.status} aria-labelledby={`group-${group.status}`}>
                 <h3 id={`group-${group.status}`}>{GROUP_LABEL[group.status]} <span className="muted small">({group.items.length})</span></h3>
                 <ol className="finding-list">
@@ -363,7 +411,9 @@ export function ArchitectureChecker() {
                             <p><strong>Recommended correction:</strong> {f.correction}</p>
                           )}
                           <p className="small muted"><strong>Assumptions:</strong> {f.assumptions.join(' ')}</p>
-                          <p className="small muted"><strong>Reference:</strong> {f.reference}</p>
+                          <p className="small muted"><strong>Reference:</strong> {referenceHref(f.reference)
+                            ? <a href={referenceHref(f.reference) as string} target="_blank" rel="noopener noreferrer">{f.reference}</a>
+                            : <span data-reference-kind="citation">{f.reference}</span>}</p>
                         </div>
                       </details>
                     </li>
@@ -401,6 +451,17 @@ export function ArchitectureChecker() {
         <ul className="bullets small">{report.backendAssumptions.map((t, i) => <li key={i}>{t}</li>)}</ul>
         <p className="muted small">Volume example shown for illustration: 1 GB = 1,000,000,000 bytes; formatted as {formatBytes(1_000_000_000)}.</p>
       </section>
-    </main>
+    </>
   );
+
+  if (flume && go) {
+    return (
+      <main className="fl-page fl-arch" id="main" data-route="architecture" data-flume="" tabIndex={-1}>
+        <FlumeHeader go={go} current="architecture" chip={<span className="fl-chip"><span className="fl-dot fl-dot--off" aria-hidden="true" />Evaluated locally · ruleset {DOC.version}</span>} />
+        <div className="fl-arch__body">{content}</div>
+        <FlumeFooter />
+      </main>
+    );
+  }
+  return <main className="checker-workspace" id="main" data-route="architecture" tabIndex={-1}>{content}</main>;
 }

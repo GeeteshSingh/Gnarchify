@@ -1,0 +1,80 @@
+{
+  "base": "http://127.0.0.1:8462",
+  "startedAt": "2026-12-30T17:46:16.074Z",
+  "probes": {
+    "landing-cta": [
+      {
+        "text": "Walk the pipeline",
+        "primary": true
+      },
+      {
+        "text": "Open the workspace (needs a local runtime)",
+        "primary": false
+      }
+    ],
+    "landing-hero-height": 666,
+    "lab-step1-records": {
+      "step": "1",
+      "recon": "0 received = 0 accepted + 0 quarantined + 0 pending",
+      "rows": [
+        "RECORDED | eu.wikipedia.org · new page · bot · 1105 bytes | ARRIVED AT COLLECT · NOT STORED YET",
+        "RECORDED | ce.wikipedia.org · categorize · bot · 1673 bytes | ARRIVED AT COLLECT · NOT STORED YET",
+        "RECORDED | ce.wikipedia.org · categorize · bot · 1673 bytes | ARRIVED AT COLLECT · NOT STORED YET"
+      ],
+      "acceptedRows": 0
+    },
+    "lab-lumen-structure": {
+      "answers": [
+        "cause",
+        "impact",
+        "evidence",
+        "next"
+      ],
+      "labels": [
+        "CAUSE",
+        "IMPACT",
+        "EVIDENCE",
+        "NEXT ACTION"
+      ],
+      "bubble": "Collect is working."
+    },
+    "lab-first-viewport": {
+      "transportTop": 188,
+      "scenarioTop": 111,
+      "summaryTop": 775,
+      "consistent": "true"
+    },
+    "lab-final-frame": {
+      "label": "Replay",
+      "atEnd": "7"
+    },
+    "architecture-bounded-batch": {
+      "durationSet": true,
+      "totalSet": true,
+      "executionInput": true,
+      "estimates": [
+        "Volume per execution | 153.6 MB | 5000 events/s × 60 s × 512 bytes = 153,600,000 bytes = 153.6 MB per execution | A measured total for one execution, not a projected rate. | Assumes one replica of the stored data (×1): multiply by the replication factor if the store or broker keeps copies. | Assumes no compression and no extra encoding overhead: compression lowers the stored bytes, index and metadata overhead raises them. | Decimal units: 1 KB = 1,000 bytes, 1 GB = 1,000,000,000 bytes.",
+        "Throughput during an execution | 2.56 MB/s | 5000 events/s × 512 bytes = 2.56 MB/s while the batch runs | Applies only while an execution is running; a bounded batch does not sustain this rate for the whole day. | Assumes one replica of the stored data (×1): multiply by the replication factor if the store or broker keeps copies. | Assumes no compression and no extra encoding overhead: compression lowers the stored bytes, index and metadata overhead raises them.",
+        "Executions per day | not computable | add executions per day, or a duty cycle plus a batch duration | Without a schedule the daily volume and the volume kept over the retention window are not projected.",
+        "Retained volume (one execution) | 153.6 MB | one execution of 153.6 MB held for 30 days = 153.6 MB — retention days do not multiply a one-off batch | No schedule was entered, so the single execution you described is the only one retained. Enter executions per day or a duty cycle to project a repeating batch. | Assumes one replica of the stored data (×1): multiply by the replication factor if the store or broker keeps copies. | Assumes no compression and no extra encoding overhead: compression lowers the stored bytes, index and metadata overhead raises them. | Decimal units: 1 KB = 1,000 bytes, 1 GB = 1,000,000,000 bytes."
+      ]
+    },
+    "architecture-route": {
+      "route": "architecture",
+      "flumeHeader": true,
+      "h1": "Architecture checker",
+      "notFoundFallback": false
+    },
+    "onboarding-start": {
+      "button": "Preview start",
+      "counts": "VALIDATED | 6 rows | ACCEPTED | 6 rows | REJECTED | 0 rows | PREVIEWED | 0 rows | SCOPE | 6 recorded sample rows, file upload, checked against the admission caps — preview only, nothing ingested"
+    },
+    "ws-recorded-chip": {
+      "chip": "RECORDED ARTIFACT · NOT LIVE",
+      "runtimeState": "recorded",
+      "runtimeBanner": false,
+      "recordedBanner": "RECORDED · NOT LIVE. This run was recorded and is replayed from three static artifacts; no"
+    }
+  },
+  "finishedAt": "2026-12-30T17:46:38.976Z"
+}

@@ -36,10 +36,15 @@ export type RecordLabel = 'RECORDED' | 'SYNTHETIC';
 
 export type PlaygroundRecord = {
   key: string;
+  /** Zero-based arrival order across the whole scenario: arrival 0 is the first record the
+   * source delivered. Used with the cumulative counters to say where a record is now. */
+  arrivalIndex: number;
   label: RecordLabel;
   provenance: string | null;
   summary: string;
   fields: { name: string; value: string }[];
+  /** The eventual outcome decided at the validation boundary. Whether the record has reached
+   * that boundary yet is a separate question answered by the step's counters. */
   outcome: 'accepted' | 'quarantined' | 'duplicate';
   reason: string | null;
 };
@@ -748,6 +753,7 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
   const source = SOURCES[scenario.source];
   const random = seededRandom(scenario.seed);
   const total = scenario.steps.length;
+  let arrivedSoFar = 0;
 
   return scenario.steps.map((spec, index) => {
     const synthetic = spec.synthetic ?? [];
@@ -757,6 +763,7 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
     synthetic.forEach((item, i) => {
       records.push({
         key: `${index}-synthetic-${i}`,
+        arrivalIndex: arrivedSoFar + records.length,
         label: 'SYNTHETIC',
         provenance: null,
         summary: item.summary,
@@ -769,6 +776,7 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
       const fixture = source.records[Math.floor(random() * source.records.length)];
       records.push({
         key: `${index}-recorded-${i}`,
+        arrivalIndex: arrivedSoFar + records.length,
         label: 'RECORDED',
         provenance: fixture.provenance,
         summary: fixture.summary,
@@ -795,6 +803,8 @@ export function buildScenario(id: ScenarioId): PlaygroundStep[] {
         dependency: dependencyFor(state),
       };
     });
+
+    arrivedSoFar += records.length;
 
     return {
       index,

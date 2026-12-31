@@ -8,6 +8,7 @@ The read routes never return raw source data. The control-plane routes (``/sourc
 import os
 import sqlite3
 from contextlib import closing
+from livelens import readpath
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -54,7 +55,9 @@ def database():
     path = os.environ.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         raise HTTPException(status_code=503, detail="projection unavailable")
-    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
+    # Bounded retry: a short per-attempt lock wait, a few quick re-attempts while the consumer
+    # finishes a commit, then one honest retryable 503 instead of a multi-second stall.
+    return readpath.connect_readonly(path)
 
 
 def source_status():
@@ -63,11 +66,11 @@ def source_status():
     if not path or not os.path.isfile(path):
         return {"status": "unknown", "reason": "source state unavailable", "checked_at": checked_at}
     try:
-        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)) as db:
+        with closing(readpath.connect_readonly(path)) as db:
             rows = db.execute(
                 "SELECT acknowledged_at, rejected, last_reason, rejected_at FROM source_state LIMIT 2"
             ).fetchall()
-    except sqlite3.Error:
+    except (sqlite3.Error, HTTPException):
         return {"status": "unknown", "reason": "source state unavailable or requires migration", "checked_at": checked_at}
     if len(rows) != 1:
         return {"status": "unknown", "reason": "expected exactly one source state", "checked_at": checked_at}
@@ -137,13 +140,16 @@ def consumer_status(row):
 def health():
     try:
         with closing(database()) as db:
-            count, latest = db.execute("SELECT count(*), max(ingest_time) FROM events").fetchone()
-            quarantined = db.execute("SELECT count(*) FROM quarantine").fetchone()[0]
+            # One statement, one lock: three separate reads tripled the chance of meeting the
+            # consumer's commit under contention.
+            count, latest, quarantined = db.execute(
+                "SELECT (SELECT count(*) FROM events), (SELECT max(ingest_time) FROM events), "
+                "(SELECT count(*) FROM quarantine)").fetchone()
             try:
                 consumer_row = db.execute("""SELECT consecutive_retriable, total_retriable,
                     last_retriable_code, last_retriable_at, last_message_at, last_heartbeat_at
                     FROM consumer_health WHERE id=1""").fetchone()
-            except sqlite3.Error:
+            except (sqlite3.Error, HTTPException):
                 consumer_row = None
     except sqlite3.Error:
         raise HTTPException(status_code=503, detail="projection unavailable") from None
@@ -385,7 +391,7 @@ def usgs_source():
     if not path or not os.path.isfile(path):
         return {"status": "unknown", "checked_at": checked_at, "reason": "poll state unavailable"}
     try:
-        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)) as db:
+        with closing(readpath.connect_readonly(path)) as db:
             rows = db.execute("""SELECT attempts, completed, unknown_loss_batches, potential_unacknowledged,
                 invalid_features, stage, batch_total, acknowledged, last_reason, accounting_since FROM polls LIMIT 2""").fetchall()
     except sqlite3.Error:
@@ -412,7 +418,7 @@ def csv_source():
     if not path or not os.path.isfile(path):
         return {"status": "unknown", "checked_at": checked_at, "reason": "CSV batch state unavailable"}
     try:
-        with closing(sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)) as db:
+        with closing(readpath.connect_readonly(path)) as db:
             row = db.execute("""SELECT count(*),
                 coalesce(sum(stage='complete'), 0), coalesce(sum(stage='failed'), 0),
                 coalesce(sum(stage='publishing'), 0), coalesce(sum(uncertain_runs), 0),

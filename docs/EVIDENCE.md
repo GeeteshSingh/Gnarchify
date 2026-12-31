@@ -1214,3 +1214,35 @@ at commit `976603b` on `opstree-Latitude-3410`, serialised through
 |---|---|---|
 | `evidence/v2_review_fixes_2026-12-30.md` | Finding-by-finding disposition of the four independent reviews (P0 1–4, P1 5–14, P2s), the re-verification numbers (231/231 tests, 313 Python, 81/110/39/83 harnesses, gate 5/5, Lighthouse 99/97/97/93, `#ws` CLS 0.004). | real (this device) |
 | `renders/v2-phase2d/lighthouse/rc-*.json` | Lighthouse mobile on the fixed build for `/`, `#lab`, `#onboarding`, `#ws`. | real (this device) |
+
+## V2 release remediation (GNAR-83, 2026-12-30)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_remediation_2026-12-30.md` | Finding-by-finding disposition of the founder remediation order (A1–A4, B, C), the before/after probe table, and the verification run on the candidate commit. | real (this device) |
+| `evidence/v2_ledger_contracts_2026-12-30.md` | The accounting boundary of every counter on the lab and the workspace, and the six runtime states. | docs |
+| `evidence/remediation_probe_public_2026-12-30.json` | The probe run against the public build (`https://livelens.pages.dev`) that carries the defects. | real (this device) |
+| `evidence/remediation_probe_candidate_2026-12-30.json` | The same probe run against the candidate `dist/`. | real (this device) |
+| `renders/v2-remediation/lighthouse/rc-{home,lab,arch}.json` | Lighthouse mobile on the candidate build: `/` 95, `#lab` 97, `#architecture` 98, accessibility 100, CLS ≤ 0.006. | real (this device) |
+
+## QA #1 fixes (GNAR-83, 2026-12-31)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_qa1_fixes_2026-12-31.md` | Disposition of GNAR-88 (2 P1, 6 P2, 5 P3) with the re-verification against a scratch build; live stale/no-reading runtime-state check. | real (this device) |
+| `evidence/qa1_fix_probe_2026-12-31.json` | `frontend/scripts/qa1-fix-probe.mjs` output for the landing links, mobile nav, header width, disclaimer surface, references and tab order. | real (this device) |
+
+## QA #2 read contention (GNAR-83, 2026-12-31)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_qa2_readpath_2026-12-31.md` | Lock duty (82 %), read path before/after (fail rate, p50/p95/p99/max), HTTP 503 rate after the change, and why WAL needs sign-off. | real (this device) |
+| `evidence/readpath_compare_2026-12-31.json`, `evidence/readpath_api_sample_after_2026-12-31.json` | Raw samples behind the tables. | real (this device) |
+
+## QA #2 fixes and final candidate (GNAR-83, 2026-12-31)
+
+| File | What it records | Status |
+|---|---|---|
+| `evidence/v2_qa2_fixes_2026-12-31.md` | Disposition of GNAR-89 (P0-1, P1-1..3, P2/P3), GNAR-88's CLS regression and the landing disclaimer; verification at the final candidate `082a4d0`. | real (this device) |
+| `renders/v2-remediation/lighthouse/rc-{home,lab,arch,ws}.json` | Lighthouse mobile on the final candidate (`#ws` CLS 0.0085). | real (this device) |
+| `renders/v2-remediation/shots/landing-1440-disclaimer-below-mechanisms.png` | Landing at 1440×900 with the disclaimer below the mechanisms. | artefact |

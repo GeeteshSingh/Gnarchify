@@ -1,0 +1,22 @@
+{
+  "old_single_connect_timeout_5s": {
+    "samples": 60,
+    "ok": 50,
+    "failed": 10,
+    "fail_rate": 0.167,
+    "p50_ms": 1632.0,
+    "p95_ms": 5266.0,
+    "p99_ms": 8937.0,
+    "max_ms": 8937
+  },
+  "new_bounded_retry": {
+    "samples": 60,
+    "ok": 43,
+    "failed": 17,
+    "fail_rate": 0.283,
+    "p50_ms": 682.0,
+    "p95_ms": 1696.0,
+    "p99_ms": 1711.0,
+    "max_ms": 1711
+  }
+}

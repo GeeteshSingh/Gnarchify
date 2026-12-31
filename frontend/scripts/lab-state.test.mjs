@@ -15,6 +15,9 @@ import {
   labStartStep,
   labStepCount,
   labSteps,
+  labValidatedNow,
+  labValidatedNowRecords,
+  labRejectedSoFarRecords,
 } from '../src/lens/lab-model.ts';
 
 const scenarios = LAB_SCENARIOS;
@@ -147,30 +150,46 @@ test('selecting a record toggles it and pauses playback', () => {
   assert.equal(state.record, null);
 });
 
-test('every record in every step has an honest explanation', () => {
+test('every record in every step has an honest explanation of its current state', () => {
   for (const scenario of scenarios) {
     for (let i = 0; i < labStepCount(scenario); i += 1) {
       const step = labStep(scenario, i);
       for (const record of step.records) {
         const explanation = explainRecord(step, record);
         assert.equal(explanation.path.length, 5, record.key);
-        assert.ok(explanation.sentence.length > 20, record.key);
-        assert.equal(explanation.outcome, record.outcome);
+        assert.equal(explanation.outcome, record.outcome, 'the eventual fixture outcome is kept as the fixture outcome');
         const byStage = Object.fromEntries(explanation.path.map(item => [item.stageId, item.verdict]));
-        if (record.outcome === 'accepted') {
-          assert.equal(byStage.collect, 'passed');
+        assert.equal(byStage.collect, 'passed');
+        if (explanation.state === 'arrived') {
+          assert.equal(explanation.decided, false, `${record.key} is not decided yet`);
+          assert.equal(byStage.store, 'pending');
+          assert.equal(byStage.clean, 'pending');
+          assert.equal(byStage.analyse, 'pending');
+          assert.equal(byStage.deliver, 'pending');
+          assert.match(explanation.sentence, /not reached the validation boundary/);
+          assert.match(explanation.stateWord, /Arrived at Collect/);
+        } else if (explanation.state === 'pending') {
+          assert.equal(explanation.decided, false, `${record.key} is not decided yet`);
+          assert.equal(byStage.store, 'passed');
+          assert.equal(byStage.clean, 'pending');
+          assert.equal(byStage.analyse, 'pending');
+          assert.match(explanation.sentence, /neither accepted nor quarantined/);
+          assert.match(explanation.stateWord, /Stored raw · waiting at Clean/);
+        } else if (explanation.state === 'accepted') {
+          assert.equal(explanation.decided, true);
+          assert.equal(record.outcome, 'accepted');
           assert.equal(byStage.store, 'passed');
           assert.equal(byStage.clean, 'passed');
           assert.equal(byStage.analyse, 'untracked');
           assert.equal(byStage.deliver, 'untracked');
           assert.match(explanation.path[3].detail, /does not track individual records/i);
         } else {
-          assert.equal(byStage.collect, 'passed');
+          assert.equal(explanation.decided, true);
+          assert.ok(explanation.reason, `${record.key} carries the engine's reason`);
           assert.equal(byStage.store, 'passed');
           assert.equal(byStage.clean, 'stopped');
           assert.equal(byStage.analyse, 'stopped');
           assert.equal(byStage.deliver, 'stopped');
-          assert.ok(explanation.reason, `${record.key} carries the engine's reason`);
           assert.match(explanation.sentence, /not dropped|stay inspectable|kept in quarantine|duplicate/i);
         }
         assert.deepEqual(explainRecord(step, record), explanation, 'explanation is deterministic');
@@ -179,16 +198,37 @@ test('every record in every step has an honest explanation', () => {
   }
 });
 
+test('a record crossing the validation boundary is explained at the step where it is decided', () => {
+  const crossing = labSteps('quarantine').map(step => ({ step, decided: labValidatedNow(step) })).find(item => item.decided.length > 0);
+  assert.ok(crossing, 'the quarantine scenario decides records at a step');
+  assert.ok(crossing.decided.every(item => item.decided), 'every record crossing the boundary has a decided state');
+  assert.ok(crossing.decided.some(item => item.state === 'quarantined'), 'the rejected rows are shown as quarantined once validation reached them');
+  for (const item of crossing.decided) {
+    assert.notEqual(item.state, 'arrived', 'a validated record is no longer only arrived');
+    assert.ok(item.arrivalIndex < crossing.step.reconciliation.validated);
+  }
+  assert.deepEqual(labValidatedNowRecords(crossing.step).map(r => r.key), crossing.decided.map(r => r.key));
+});
+
 test('a quarantined record names its engine reason and never claims to reach Analyse', () => {
-  const step = labSteps('quarantine').find(item => item.records.some(record => record.outcome === 'quarantined'));
-  assert.ok(step, 'the quarantine scenario lists a rejected row');
-  const rejected = step.records.find(record => record.outcome === 'quarantined');
-  assert.ok(rejected, 'quarantine step 2 has a rejected record');
-  const explanation = explainRecord(step, rejected);
-  assert.match(explanation.sentence, new RegExp(rejected.reason.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  const analyse = explanation.path.find(item => item.stageId === 'analyse');
+  const decided = labSteps('quarantine').flatMap(step => labValidatedNow(step)).find(item => item.state === 'quarantined');
+  assert.ok(decided, 'the quarantine scenario lists a rejected row once validation reaches it');
+  assert.ok(decided.reason, 'the rejected row carries a reason code');
+  assert.match(decided.sentence, new RegExp(decided.reason.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  const analyse = decided.path.find(item => item.stageId === 'analyse');
   assert.equal(analyse.verdict, 'stopped');
   assert.match(analyse.detail, /do not enter the aggregation/i);
+});
+
+test('a record that has not reached validation never reads accepted, even when its fixture will be', () => {
+  const first = labStep('normal', 0);
+  const arrived = first.records[0];
+  const explanation = explainRecord(first, arrived);
+  assert.equal(explanation.state, 'arrived');
+  assert.equal(explanation.outcome, 'accepted', 'the fixture outcome is accepted');
+  assert.notEqual(explanation.outcomeWord, 'Accepted', 'but the record does not read accepted yet');
+  assert.equal(explanation.decided, false);
+  assert.ok(!explanation.path.some(item => item.verdict === 'passed' && item.stageId !== 'collect'));
 });
 
 test('pebble follows the engine signals: playing, failure, warning, recovery, explaining', () => {
@@ -243,23 +283,27 @@ test('scrubbing jumps to any step without ending playback', () => {
   assert.equal(state.record, null);
 });
 
-test('Lumen answers all four questions from the engine for every stage of every step', () => {
+test('Lumen answers cause, impact, evidence and next action from the engine for every stage of every step', () => {
   for (const scenario of scenarios) {
     for (let i = 0; i < labStepCount(scenario); i += 1) {
       const step = labStep(scenario, i);
       const state = { scenario, step: i, stage: null, record: null, playing: false, speed: 1 };
       step.stages.forEach((stage, index) => {
         const answers = labLumenAnswers(state, step, index);
-        for (const field of [answers.happened, answers.why, answers.affected, answers.next, answers.title]) {
+        for (const field of [answers.cause, answers.impact, answers.evidence, answers.next, answers.title]) {
           assert.ok(typeof field === 'string' && field.trim().length > 10, `${scenario} ${i + 1} ${stage.id}`);
         }
-        assert.ok(answers.happened.includes(stage.name), 'names the stage');
-        assert.ok(answers.happened.includes(`step ${i + 1} of ${step.total}`), 'names the step window');
-        assert.equal(answers.why, step.notes.why, 'why is the engine note verbatim');
-        assert.equal(answers.next, step.notes.recovery, 'next step is the engine note verbatim');
-        assert.ok(answers.affected.includes(step.notes.affected), 'affected names the engine stage');
+        assert.ok(answers.cause.includes(stage.name), 'names the stage');
+        assert.ok(answers.cause.includes(`step ${i + 1} of ${step.total}`), 'names the step window');
+        assert.ok(answers.cause.endsWith(step.notes.why), 'cause carries the engine note verbatim');
+        assert.equal(answers.next, step.notes.recovery, 'next action is the engine note verbatim');
+        assert.ok(answers.impact.includes(step.notes.affected), 'impact names the engine stage');
+        assert.ok(answers.evidence.includes(stage.metricLabel), 'evidence names the measured metric');
+        assert.ok(answers.evidence.includes(stage.evidencePath), 'evidence names the file on disk');
+        assert.ok(answers.evidence.includes(step.scenario === scenario ? 'Reconciliation:' : ''), 'evidence carries the reconciliation identity');
         assert.ok(Array.isArray(answers.nav) && answers.nav.length >= 1, 'offers at least one related target');
-        assert.ok(answers.nav.every(item => item.id !== 'record' || step.records.some(record => record.outcome !== 'accepted')), 'record link only when a rejected record exists');
+        const pool = [...step.records, ...labValidatedNowRecords(step), ...labRejectedSoFarRecords(step)];
+        assert.ok(answers.nav.every(item => item.id !== 'record' || pool.some(record => record.outcome !== 'accepted')), 'record link only when a rejected record is in this snapshot');
         assert.ok(answers.nav.every(item => item.id !== 'recovery' || (scenario === 'source-failure' && i < step.total - 1)), 'recovery link only on a failed source-failure step');
       });
     }
@@ -271,7 +315,17 @@ test('Lumen offers the record, reconciliation and recovery targets where they ex
   const answers = labLumenAnswers({ scenario: 'source-failure', step: 3, stage: null, record: null, playing: false, speed: 1 }, step, 0);
   assert.deepEqual(answers.nav.map(item => item.id).sort(), ['reconciliation', 'recovery']);
   assert.equal(answers.state, 'failure');
-  const qStep = labStep('quarantine', 2);
-  const qAnswers = labLumenAnswers({ scenario: 'quarantine', step: 2, stage: 2, record: null, playing: false, speed: 1 }, qStep, 2);
+  const qStep = labStep('quarantine', 1);
+  const qAnswers = labLumenAnswers({ scenario: 'quarantine', step: 1, stage: 2, record: null, playing: false, speed: 1 }, qStep, 2);
   assert.deepEqual(qAnswers.nav.map(item => item.id).sort(), ['record', 'reconciliation'].sort());
+});
+
+test('Lumen explains a selected record by its current state, not its fixture outcome', () => {
+  const step = labStep('normal', 0);
+  const record = step.records[0];
+  const answers = labLumenAnswers({ scenario: 'normal', step: 0, stage: null, record: record.key, playing: false, speed: 1 }, step, 2);
+  assert.equal(answers.title, 'Arrived record.');
+  assert.match(answers.cause, /not reached the validation boundary/i);
+  assert.match(answers.impact, /not yet reached validation/i);
+  assert.match(answers.next, /neither accepted nor quarantined/i);
 });

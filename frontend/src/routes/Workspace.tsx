@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { Screen } from '../routes';
 import { FlumeFooter, FlumeHeader } from '../lens/FlumeChrome';
 const MechanismStage = lazy(() => import('../flume/MechanismStage').then(m => ({ default: m.MechanismStage })));
@@ -7,7 +7,31 @@ import { useFlumeLayout } from '../lens/hooks';
 import { useObservation } from '../useObservation';
 import type { Loaded } from '../useObservation';
 import { needsRuntimeExplanation, RUNTIME_START_COMMANDS } from '../runtime';
-import { loadProjection } from '../projection';
+
+/** How the probe failed: `refused` is a host with no LiveLens API (404, or an HTML fallback that
+ * is not JSON); `unreachable` is a runtime that did not answer (network error, timeout, 5xx, 429). */
+export type ProbeKind = 'checking' | 'ok' | 'refused' | 'unreachable';
+
+export function probeKind(error: unknown): ProbeKind {
+  if (error instanceof RequestError) {
+    if (error.status === 0) return 'unreachable';
+    if (error.status === 404 || error.status === 200 || error.status === 405) return 'refused';
+    return 'unreachable';
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  if (error instanceof SyntaxError || /invalid ingest state|unexpected token|json/i.test(message)) return 'refused';
+  return 'unreachable';
+}
+
+/** How many transient probe failures are retried on a short backoff before the workspace shows
+ * the unreachable state: three attempts inside ~2 s, so one 503 or timeout never blanks the page. */
+export const PROBE_TRANSIENT_RETRIES = 3;
+
+/** A probe that answered before keeps its reading; a static host never had one. */
+function runtimeHasReading(probe: { state: unknown | null; kind: ProbeKind }): boolean {
+  return probe.state !== null;
+}
+import { loadProjection, RequestError } from '../projection';
 import type { Projection } from '../projection';
 import { loadSnapshot } from '../health';
 import { loadConsumerLag, loadDeadLetters, loadWorkspaceState } from '../workspace';
@@ -29,6 +53,8 @@ import {
   latencyReading,
   modeLabel,
   overviewLumen,
+  RUNTIME_STATE,
+  runtimeStateFor,
   quarantinedReading,
   recordsReading,
   stageRows,
@@ -39,7 +65,7 @@ import {
   wsViewFromHash,
   wsWindowFromHash,
 } from '../lens/ws-model.ts';
-import type { Reading, WsView } from '../lens/ws-model.ts';
+import type { Reading, RuntimeState, WsView } from '../lens/ws-model.ts';
 
 const SOURCE = 'wikimedia.recentchange';
 
@@ -47,7 +73,7 @@ function ReadingCard({ reading }: { reading: Reading }) {
   return (
     <article className="fl-ws__kpi" data-measured={reading.measured ? 'true' : 'false'} data-reading={reading.id}>
       <header>
-        <h3>{reading.label}</h3>
+        <h2>{reading.label}</h2>
       </header>
       <p className="fl-ws__kpivalue"><b>{reading.value}</b> <span>{reading.unit}</span></p>
       <p className="fl-ws__kpiwindow">{reading.window}</p>
@@ -119,14 +145,14 @@ function LumenPanel({ title, lumen }: { title: string; lumen: ReturnType<typeof 
         <Pebble state="explaining" size={44} />
         <div>
           <p className="fl-ws__lumenvia">Lumen · <span>{title}</span></p>
-          <p className="fl-bubble" role="status" aria-live="polite"><b>{lumen.title}</b> {lumen.happened}</p>
+          <p className="fl-bubble" role="status" aria-live="polite"><b>{lumen.title}</b></p>
         </div>
       </div>
       <dl className="fl-ws__answers">
-        <div><dt>What happened</dt><dd>{lumen.happened}</dd></div>
-        <div><dt>Why it happened</dt><dd>{lumen.why}</dd></div>
-        <div><dt>What is affected</dt><dd>{lumen.affected}</dd></div>
-        <div><dt>What to do next</dt><dd>{lumen.next}</dd></div>
+        <div data-answer="cause"><dt>Cause</dt><dd data-testid="ws-lumen-cause">{lumen.cause}</dd></div>
+        <div data-answer="impact"><dt>Impact</dt><dd data-testid="ws-lumen-impact">{lumen.impact}</dd></div>
+        <div data-answer="evidence"><dt>Evidence</dt><dd data-testid="ws-lumen-evidence">{lumen.evidence}</dd></div>
+        <div data-answer="next"><dt>Next action</dt><dd data-testid="ws-lumen-next">{lumen.next}</dd></div>
       </dl>
       <div className="fl-ws__nav" role="group" aria-label="Related">
         {lumen.nav.map(item => (
@@ -137,12 +163,18 @@ function LumenPanel({ title, lumen }: { title: string; lumen: ReturnType<typeof 
   );
 }
 
-function LocalSetup({ detail, recheck }: { detail: string | null; recheck: () => void }) {
+function LocalSetup({ detail, recheck, kind }: { detail: string | null; recheck: () => void; kind: ProbeKind }) {
   const refused = Boolean(detail && (/\b429\b|budget|rate limit|too many/i.test(detail)));
+  const unreachable = kind === 'unreachable';
   return (
-    <section className="fl-ws__setup" data-testid="ws-local-setup">
-      <h2 className="fl-section-title">This workspace runs against a local runtime</h2>
-      {refused ? (
+    <section className="fl-ws__setup" data-testid="ws-local-setup" data-probe-kind={kind}>
+      <h2 className="fl-section-title">{unreachable ? 'The local runtime did not answer' : 'This workspace runs against a local runtime'}</h2>
+      {unreachable ? (
+        <p className="fl-lead">
+          A LiveLens runtime answered this host earlier or is expected here, and the last probe did not reach it.
+          Nothing below is a zero reading — there is no reading at all until it answers again. Recheck once it is running.
+        </p>
+      ) : refused ? (
         <p className="fl-lead">
           The runtime answered this page but refused the request (the request budget was exhausted — HTTP 429). The
           workspace shows no readings until the budget allows another request; these are not zero readings.
@@ -181,7 +213,7 @@ function Rail({ view, windowMinutes }: { view: WsView; windowMinutes: number }) 
       <ul>
         <li><a href={`#ws?view=runs&window=${windowMinutes}`} aria-current={view === 'runs' ? 'page' : undefined} data-view="runs">Recorded runs</a></li>
         <li><a href="#lab" data-nav-lab>Pipeline laboratory</a></li>
-        <li><a href="#playground/architecture">Architecture checker</a></li>
+        <li><a href="#architecture">Architecture checker</a></li>
         <li><a href="#quality">Data quality</a></li>
         <li><a href="#consumers">Consumer &amp; recovery</a></li>
         <li><a href="#sources">All sources</a></li>
@@ -203,24 +235,57 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   const windowMinutes = wsWindowFromHash(hash);
   const layout = useFlumeLayout();
 
-  // Runtime probe — the same `GET /api/ingest/state` the V1 workspace uses.
-  const [probe, setProbe] = useState<{ state: unknown | null; unavailable: boolean; detail: string | null }>({ state: null, unavailable: false, detail: null });
+  // Runtime probe — the same `GET /api/ingest/state` the V1 workspace uses. It keeps running on
+  // the refresh cadence, so a runtime that dies mid-session flips the state instead of leaving
+  // the header claiming a connection that is gone.
+  const [probe, setProbe] = useState<{ state: unknown | null; kind: ProbeKind; detail: string | null }>({ state: null, kind: 'checking', detail: null });
   const [attempt, setAttempt] = useState(0);
+  const probeFailures = useRef(0);
   const needsRuntime = view !== 'runs';
   useEffect(() => {
     if (!needsRuntime) return;
     let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
-    loadIngestState(controller.signal)
-      .then(state => { if (live) setProbe({ state, unavailable: false, detail: null }); })
-      .catch(error => { if (live) setProbe(current => ({ state: current.state, unavailable: true, detail: error instanceof Error && error.message ? error.message : 'the request did not answer' })); });
-    return () => { live = false; controller.abort(); };
+    const tick = () => {
+      loadIngestState(controller.signal)
+        .then(state => {
+          if (!live) return;
+          probeFailures.current = 0;
+          setProbe({ state, kind: 'ok', detail: null });
+          timer = setTimeout(tick, 15000);
+        })
+        .catch(error => {
+          if (!live) return;
+          const kind = probeKind(error);
+          const detail = error instanceof Error && error.message ? error.message : 'the request did not answer';
+          // A host with no LiveLens API answers differently from a runtime that is busy: the first
+          // is definitive, the second is retried on a short backoff before anything is concluded.
+          if (kind === 'refused') {
+            probeFailures.current = 0;
+            setProbe(current => ({ state: current.state, kind: 'refused', detail }));
+            timer = setTimeout(tick, 15000);
+            return;
+          }
+          probeFailures.current += 1;
+          if (probeFailures.current <= PROBE_TRANSIENT_RETRIES) {
+            setProbe(current => ({ state: current.state, kind: current.kind === 'ok' ? 'ok' : 'checking', detail }));
+            timer = setTimeout(tick, 300 * 2 ** (probeFailures.current - 1));
+            return;
+          }
+          setProbe(current => ({ state: current.state, kind: 'unreachable', detail }));
+          timer = setTimeout(tick, 5000);
+        });
+    };
+    tick();
+    return () => { live = false; if (timer) clearTimeout(timer); controller.abort(); };
   }, [needsRuntime, attempt]);
 
-  const blocked = needsRuntime && (needsRuntimeExplanation(probe) || (!probe.state && probe.unavailable));
-
-  // The readings start with the probe rather than after it: a static host answers the probe with a
-  // failure, these reads fail alongside it, and the setup screen replaces them either way.
+  // A static host has no API at all (the probe route does not exist there) — that is the only
+  // "not configured" case. A runtime that answered before and stopped is unreachable: with a
+  // reading it shows the stale one, without a reading it shows the unreachable-no-reading state.
+  const probeView = { state: probe.state, unavailable: probe.kind === 'refused' || probe.kind === 'unreachable' };
+  const blocked = needsRuntime && (probe.kind === 'refused' ? !runtimeHasReading(probe) : needsRuntimeExplanation(probeView) && probe.kind === 'unreachable');
   const REFRESH_MS = 15000;
   const projection = useObservation('ws-projection', loadProjection, needsRuntime, REFRESH_MS);
   const snapshot = useObservation('ws-snapshot', loadSnapshot, needsRuntime, REFRESH_MS);
@@ -236,7 +301,20 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   const page = useObservation('ws-page', signal => loadPage({ tier, source: sourceFilter, from: '', to: '', q: '', cursor: null }, signal), needsRuntime && !blocked && view === 'explore');
   const schema = useObservation('ws-schema', signal => loadSchema(tier, signal), needsRuntime && !blocked && view === 'explore');
 
-  const data: Projection | null = projection.result.status === 'ready' ? projection.result.data : null;
+  // The last successful projection read is kept: when the runtime stops answering the workspace
+  // shows that reading as stale rather than blanking the screen or calling it zero.
+  const lastProjection = useRef<Projection | null>(null);
+  useEffect(() => { if (projection.result.status === 'ready') lastProjection.current = projection.result.data; }, [projection.result]);
+  const data: Projection | null = projection.result.status === 'ready' ? projection.result.data : lastProjection.current;
+  const hasReading = data !== null;
+  const runtimeState: RuntimeState = runtimeStateFor({
+    view,
+    probeAnswered: probe.kind === 'ok' || probe.kind === 'checking',
+    probeRefused: probe.kind === 'refused',
+    hasReading,
+  });
+  const runtime = RUNTIME_STATE[runtimeState];
+
   const rows = useMemo(() => stageRows(snapshot.result.status === 'ready' ? snapshot.result.data : null), [snapshot.result]);
   const mode = modeLabel(data);
   const stored = storedReading(data);
@@ -257,11 +335,11 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   }, [sourcesState.result, sourceFilter]);
 
   return (
-    <main className="fl-page fl-ws" id="main" tabIndex={-1} data-route="ws" data-view={view} data-layout={layout} data-window={windowMinutes} data-mode={mode.tone}>
+    <main className="fl-page fl-ws" id="main" tabIndex={-1} data-route="ws" data-view={view} data-layout={layout} data-window={windowMinutes} data-mode={mode.tone} data-runtime-state={runtimeState}>
       <FlumeHeader
         go={go}
         current="ws"
-        chip={<span className="fl-chip fl-chip--sim" data-testid="mode-chip"><span className="fl-dot fl-dot--amber" aria-hidden="true" />{mode.word}</span>}
+        chip={<span className="fl-chip" data-testid="mode-chip" data-runtime-state={runtimeState} data-mode-word={mode.word}><span className={`fl-dot ${runtime.tone === 'live' ? 'fl-dot--aqua' : runtime.tone === 'warn' ? 'fl-dot--amber' : 'fl-dot--off'}`} aria-hidden="true" />{runtime.word}</span>}
       />
 
       <div className="fl-ws__body">
@@ -291,9 +369,19 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
             )}
           </header>
 
-          {blocked && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} />}
+          {needsRuntime && (
+            <div className="fl-ws__stateslot" data-testid="ws-state-slot">
+              {runtimeState !== 'connected' && (
+                <p className="fl-ws__notice" role="status" data-testid="ws-runtime-state" data-runtime-state={runtimeState}>
+                  <b>{runtime.word}.</b> {runtime.banner}
+                </p>
+              )}
+            </div>
+          )}
 
-          {!blocked && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
+          {blocked && <LocalSetup detail={probe.detail} recheck={() => setAttempt(n => n + 1)} kind={probe.kind} />}
+
+          {!blocked && needsRuntime && [projection, snapshot, lag, dead].some(o => o.result.status === 'error') && (
             <p className="fl-ws__notice" role="status" data-testid="ws-stale">
               The last refresh failed{projection.result.status === 'error' ? `: ${String((projection.result.error as Error)?.message ?? 'no answer')}` : ''}.
               Readings shown are from the previous successful read and will update as soon as the runtime answers again.
@@ -414,7 +502,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
           )}
 
           {!blocked && view === 'sources' && (
-            <SourcesPanel state={sourcesState.result} envIngesting={data !== null && (data.eventCount ?? 0) > 0} />
+            <SourcesPanel state={sourcesState.result} envIngesting={data !== null && (data.eventCount ?? 0) > 0} operatorSource={data?.sourceLabel ?? null} eventCount={data?.eventCount ?? 0} />
           )}
 
           {!blocked && view === 'explore' && (
@@ -539,7 +627,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
               </header>
               {replay.result.status === 'ready' ? (
                 <>
-                  <p className="fl-ws__notice" data-testid="runs-not-live"><b>RECORDED · NOT LIVE.</b> This run was recorded and is replayed from three static artifacts; nothing here reads a runtime.</p>
+                  <p className="fl-ws__notice" data-testid="runs-not-live" data-runtime-state="recorded"><b>RECORDED · NOT LIVE.</b> This run was recorded and is replayed from three static artifacts; nothing here reads a runtime, and a runtime failure elsewhere does not apply to it.</p>
                   <dl className="fl-ws__meta">
                     <div><dt>Recorded at</dt><dd>{replay.result.data.recordedAt}</dd></div>
                     <div><dt>Run hash</dt><dd className="fl-ws__mono">{replay.result.data.runHash}</dd></div>
@@ -561,7 +649,7 @@ export function Workspace({ go }: { go: (screen: Screen) => void }) {
   );
 }
 
-function SourcesPanel({ state, envIngesting }: { state: Loaded<Awaited<ReturnType<typeof loadWorkspaceState>>>; envIngesting: boolean }) {
+function SourcesPanel({ state, envIngesting, operatorSource, eventCount }: { state: Loaded<Awaited<ReturnType<typeof loadWorkspaceState>>>; envIngesting: boolean; operatorSource: string | null; eventCount: number }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const api = useMemo(() => createSourcesApi(), []);
@@ -585,7 +673,7 @@ function SourcesPanel({ state, envIngesting }: { state: Loaded<Awaited<ReturnTyp
     <section className="fl-ws__panel" aria-labelledby="ws-sources-heading">
       <header className="fl-ws__panelhead">
         <h2 id="ws-sources-heading">Sources</h2>
-        <span className="fl-caption">GET /api/sources · {sources.length} configured</span>
+        <span className="fl-caption" data-testid="ws-sources-count" data-operator-source={operatorSource ?? ''}>GET /api/sources · {sources.length} configured{sources.length === 0 && operatorSource ? ` · operator source running: ${operatorSource}` : ''}</span>
         <a className="fl-btn fl-btn--primary fl-btn--sm" data-testid="ws-add-source" href="#sources" onClick={event => { event.preventDefault(); location.hash = 'sources'; }}>Add a source</a>
       </header>
       {message && <p className="fl-ws__notice" role="status">{message}</p>}
@@ -593,7 +681,7 @@ function SourcesPanel({ state, envIngesting }: { state: Loaded<Awaited<ReturnTyp
         <p className="fl-ws__empty">
           No source is configured in this list.{' '}
           <a href="#sources" onClick={event => { event.preventDefault(); location.hash = 'sources'; }}>Open the Sources screen</a> to add one — Wikimedia SSE, USGS polling or a CSV upload, validate, preview and start it there.
-          {envIngesting && ' The projection already holds records: the runtime is ingesting from a source it was started with (LIVELENS_SOURCE), which is not managed here.'}
+          {envIngesting && ` The projection holds ${eventCount.toLocaleString('en-US')} records: the runtime is ingesting from the source it was started with${operatorSource ? ` (${operatorSource})` : ' (LIVELENS_SOURCE)'}, which is not managed in this list — the Overview counts it.`}
         </p>
       ) : (
         <ul className="fl-ws__sources">

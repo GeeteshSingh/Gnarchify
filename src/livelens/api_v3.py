@@ -15,7 +15,7 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
 
-from livelens import health
+from livelens import health, readpath
 
 router = APIRouter(prefix="/v3")
 
@@ -28,7 +28,7 @@ def _readonly_db():
     path = os.environ.get("LIVELENS_DB")
     if not path or not os.path.isfile(path):
         raise HTTPException(status_code=503, detail="projection unavailable")
-    return sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=5.0)
+    return readpath.connect_readonly(path)
 
 
 def _evidence():

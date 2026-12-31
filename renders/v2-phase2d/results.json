@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-30T11:03:41.418Z",
+  "startedAt": "2026-12-31T08:42:45.881Z",
   "checks": [
     {
       "name": "landing desktop-light identity",
@@ -118,6 +118,35 @@
       "detail": []
     },
     {
+      "name": "architecture desktop-light identity",
+      "ok": true,
+      "detail": {
+        "route": "architecture",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "architecture desktop-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "architecture desktop-light axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "architecture desktop-light painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "landing tablet-light identity",
       "ok": true,
       "detail": {
@@ -187,6 +216,25 @@
     },
     {
       "name": "workspace tablet-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "architecture tablet-light identity",
+      "ok": true,
+      "detail": {
+        "route": "architecture",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "architecture tablet-light no overflow",
       "ok": true,
       "detail": {
         "scroll": 768,
@@ -300,12 +348,31 @@
       }
     },
     {
-      "name": "workspace mobile-light axe 0",
+      "name": "architecture mobile-light identity",
+      "ok": true,
+      "detail": {
+        "route": "architecture",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "architecture mobile-light no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "architecture mobile-light axe 0",
       "ok": true,
       "detail": []
     },
     {
-      "name": "workspace mobile-light painted contrast 0",
+      "name": "architecture mobile-light painted contrast 0",
       "ok": true,
       "detail": []
     },
@@ -386,6 +453,35 @@
       }
     },
     {
+      "name": "architecture desktop-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "architecture",
+        "h1": 1,
+        "scroll": 1440,
+        "inner": 1440,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "architecture desktop-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 1440,
+        "inner": 1440
+      }
+    },
+    {
+      "name": "architecture desktop-dark axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "architecture desktop-dark painted contrast 0",
+      "ok": true,
+      "detail": []
+    },
+    {
       "name": "landing tablet-dark identity",
       "ok": true,
       "detail": {
@@ -455,6 +551,25 @@
     },
     {
       "name": "workspace tablet-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 768,
+        "inner": 768
+      }
+    },
+    {
+      "name": "architecture tablet-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "architecture",
+        "h1": 1,
+        "scroll": 768,
+        "inner": 768,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "architecture tablet-dark no overflow",
       "ok": true,
       "detail": {
         "scroll": 768,
@@ -536,6 +651,35 @@
         "scroll": 390,
         "inner": 390
       }
+    },
+    {
+      "name": "architecture mobile-dark identity",
+      "ok": true,
+      "detail": {
+        "route": "architecture",
+        "h1": 1,
+        "scroll": 390,
+        "inner": 390,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "architecture mobile-dark no overflow",
+      "ok": true,
+      "detail": {
+        "scroll": 390,
+        "inner": 390
+      }
+    },
+    {
+      "name": "architecture mobile-dark axe 0",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "architecture mobile-dark painted contrast 0",
+      "ok": true,
+      "detail": []
     },
     {
       "name": "folded #home lands on the V2 workspace (overview)",
@@ -632,7 +776,7 @@
           "records=60",
           "stored=3",
           "throughput=20.0",
-          "freshness=16.1"
+          "freshness=17.0"
         ],
         "rows": 5
       }
@@ -674,17 +818,17 @@
       "name": "reduced motion holds the lab scene still",
       "ok": true,
       "detail": {
-        "still1": 264750,
-        "still2": 264750
+        "still1": 263130,
+        "still2": 263130
       }
     },
     {
       "name": "every landing nav and CTA control is focusable and named",
       "ok": true,
       "detail": {
-        "total": 7,
-        "focusable": 7,
-        "labels": 7
+        "total": 8,
+        "focusable": 8,
+        "labels": 8
       }
     },
     {
@@ -703,18 +847,22 @@
     "lab-desktop-light.png",
     "onboarding-desktop-light.png",
     "workspace-desktop-light.png",
+    "architecture-desktop-light.png",
     "landing-mobile-light.png",
     "lab-mobile-light.png",
     "onboarding-mobile-light.png",
     "workspace-mobile-light.png",
+    "architecture-mobile-light.png",
     "landing-desktop-dark.png",
     "lab-desktop-dark.png",
     "onboarding-desktop-dark.png",
     "workspace-desktop-dark.png",
+    "architecture-desktop-dark.png",
     "landing-mobile-dark.png",
     "lab-mobile-dark.png",
     "onboarding-mobile-dark.png",
     "workspace-mobile-dark.png",
+    "architecture-mobile-dark.png",
     "v1-architecture-light.png",
     "v1-replay-light.png",
     "v1-quality-light.png",
@@ -723,5 +871,5 @@
   ],
   "metrics": {},
   "failures": 0,
-  "finishedAt": "2026-12-30T11:05:56.360Z"
+  "finishedAt": "2026-12-31T08:45:28.825Z"
 }

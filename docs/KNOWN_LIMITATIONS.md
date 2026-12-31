@@ -252,3 +252,56 @@ the store is cleared (`local_up.py --down --remove-volumes` or a new `LIVELENS_L
 is the documented retention behaviour ("no automatic expiry; consumption stops at capacity") and the
 supervisor's rule for any dead child, not a V2 change. Observed during the release-candidate
 acceptance (`evidence/v2_rc_acceptance_2026-12-30.md`, finding F2).
+
+## QA #2 round (GNAR-89, 2026-12-31)
+
+### 20. The consumer runs behind the live feed — a V1 capacity limit, not a V2 regression
+
+Independent QA #2 measured the ingestion rate on the release candidate (60-minute soak, real
+Wikimedia feed, clean root): **+32,331 events ≈ 542 events/min** during the soak and **~1,352
+events/min** on a quiet stack with no sampler and light API polling, against a feed of **~2,400
+events/min**. Zero quarantine rows, zero consumer errors, no loss and no duplicates; the consumer
+process grew 85 → 154 MB and the API stayed at ~36–40 MB. After a broker restart the newest
+consumed record was 65–85 minutes behind wall clock and the workspace freshness card read "71.3
+minutes since the last ingest" while the consumer was working.
+
+This is the documented V1 write model, not something the V2 branch introduced: the consumer
+commits each event to the rollback-journal SQLite projection with `synchronous=FULL` (three
+synchronous commits per event — event, heartbeat, progress), which was already measured at ~38–39
+events/s (~2,300/min peak, ~1,350/min typical) on V1. The only V2 changes to that path are
+additive resilience: a longer busy timeout on the writer (`timeout=15`, `PRAGMA busy_timeout`) and
+the SSE reconnect in `pipeline.py`. `git diff v1.0.0..HEAD -- src/livelens/silver.py` shows no
+change to the commit model.
+
+What is **not** true is that the workspace measures the gap: it reads the newest *stored* record
+(its own consumed position), not the producer's clock. The freshness card now says so in words.
+Fixing the rate itself would mean changing the commit model (batched commits, or WAL) — a storage
+decision that needs the founder's sign-off (backlog item V2-01) and is not taken here.
+
+### 21. Restarting after a broker outage needs `--down` first
+
+If the Kafka container dies, the broker probe reports `unavailable` for a few seconds and
+`scripts/local_up.py` (which stops whenever a supervised child dies) then stops the stack. The
+broker container can be left running while the API side is down, so a plain restart refuses with
+`LIVELENS_KAFKA_PORT=<port> is already in use`. Exact steps:
+
+```
+scripts/local_up.py --down
+docker start <project>-kafka        # or: scripts/local_up.py brings its own broker up
+scripts/local_up.py                 # same LIVELENS_PROJECT / LIVELENS_LOCAL_ROOT
+```
+
+`--down` releases the ports and leaves the data root intact; the restart resumes from the
+committed broker offset (no loss, no duplicates — verified by QA #2: 38,647 → 38,975 events,
+`count = count(distinct event_id)`).
+
+### 22. Reads under write contention
+
+API reads and the consumer's per-record commits exclude each other on the rollback-journal
+projection. QA #2 measured `GET /health` returning `503 {"detail":"projection unavailable"}` in 6
+of 10 probes at one moment, 8 of 53 soak samples overall, with latency up to 11.6 s, and one
+unhandled `500` on `/api/v3/dead-letters`. The read path now goes through one bounded helper
+(`src/livelens/readpath.py`): a 0.15 s lock wait per attempt, three short re-attempts (worst case
+~0.8 s), then a clean `503` with `Retry-After: 1`. The workspace treats a busy runtime as busy,
+not as unconfigured or unreachable: it retries the probe three times on a short backoff before
+concluding anything, and never shows the local-setup screen on a single failed read.
