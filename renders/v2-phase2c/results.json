@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-31T07:53:05.575Z",
+  "startedAt": "2026-12-31T08:41:26.240Z",
   "checks": [
     {
       "name": "static host shows the local-setup screen, not a dashboard",
@@ -83,7 +83,7 @@
           "measured": "true",
           "value": "17.0",
           "unit": "days since the last ingest",
-          "window": "at 07:53:18 UTC · latest ingest 2026-12-14T08:02:05.000Z",
+          "window": "at 08:41:38 UTC · latest ingest 2026-12-14T08:02:05.000Z",
           "source": "GET /api/health · components.projection.latest_ingest_time",
           "scope": "Runtime data · Silver projection · operator configured; not verified from records"
         }
@@ -374,5 +374,5 @@
   "metrics": {},
   "errors": [],
   "failures": 0,
-  "finishedAt": "2026-12-31T07:54:26.861Z"
+  "finishedAt": "2026-12-31T08:42:43.381Z"
 }
